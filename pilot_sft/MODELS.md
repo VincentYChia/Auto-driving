@@ -133,6 +133,7 @@ Each training run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20
 | `c-r152-l12-18-24` | C, R15 tuning run 2 (phase 6): Beta time sampling (`--time-sampling beta`) | 12, 18, 24 | 0 | 20 | 41.0M | 2 h 12 min | 3.8 | `67b9a0445b79a200` | yes | yes |
 | `c-r153-l12-18-24` | C, R15 tuning run 3 (phase 6): logit-normal time sampling (`--time-sampling logit-normal`) | 12, 18, 24 | 0 | 20 | 41.0M | 1 h 52 min | 3.8 | `c9ddde4d79ddefae` | yes | yes |
 | `c-r152-l12-18-24-s1` | C, R15 tuning run 2, seed 1 (Beta time sampling, `--time-sampling beta`; R20's first seed of contender C6) | 12, 18, 24 | 1 | 20 | 41.0M | 1 h 51 min | 3.7 | `847ec2a09f9fbd7d` | yes | yes |
+| `c-r152-l12-18-24-s2` | C, R15 tuning run 2, seed 2 (Beta time sampling, `--time-sampling beta`; R20's second seed of contender C6) | 12, 18, 24 | 2 | 20 | 41.0M | 3 h 22 min | 3.7 | `db2822bc3476caa9` | yes | yes |
 
 ### RL runs
 
