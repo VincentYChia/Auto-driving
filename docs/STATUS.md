@@ -4,18 +4,19 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 28 08:50, version 59: R17's three-seed test, A3 below A1 on navtest by 1.70; phase 2's first follow-up; R14's controls complete for all eight contenders; R20's block; the final system A4 88.83 on navtest, C6 89.50): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-28 14:47 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-28 16:20 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
 **Goal to Mon 2026-11-30:** a controlled answer to which generation method the path generator should use (A, B, C or D) and how continuous its output should be. All on H1's same frozen features, the same training data and the same network body, measured by single-path PDMS and best-of-6 on the full navtest, before and after a matched RL stage. Then the best single-path PDMS from the chosen path generator after the full RL stage, with the selector, against H1's 85.6 today. Day-by-day plan: `pilot_sft/EXPERIMENTS.md`, "Compute plan to Monday 2026-11-30". Access from a new device: `docs/ACCESS.md`.
 
 ## Inbox
-- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 28 14:47). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
+- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 28 16:20). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
-- **4090 desktop, GPU queue** (one job at a time; read 14:47 Nov 28):
-  - **Running: R20's full RL stages.** A4 seed 1 (`z_47a4s1`) has been on the GPU since 13:11 Nov 28, at about 1.5 s per update (update 3,650 at 14:47; training reward 0.91-0.94, no scorer errors; about 15:35 with its navdev paths [D]). Then A4 seed 2, C6 seed 1 and C6 seed 2 (queued 13:15): four stages of 5,000 updates, about 9.5 GPU hours in all [D]. Each is chosen on navdev by R11 and scored once on navtest, then C6 - A4 over three seeds each, about Sun 00:00 [D]. More if a stage needs R18's second round.
+- **4090 desktop, GPU queue** (one job at a time; read 16:20 Nov 28):
+  - **Running: R20's full RL stages.** A4 seed 2 (`z_47a4s2`) has been on the GPU since 15:23 Nov 28 (update 1,830 at 16:18, training reward 0.90). Then A4 seed 1's navtest paths (minutes), C6 seed 1 and C6 seed 2: about 5 GPU hours more [D]. Each stage is chosen on navdev by R11 and scored once on navtest. C6 - A4 over three seeds each comes about Sun 00:00 [D].
+  - **Done 16:01 Nov 28: A4 seed 1's full RL stage** (`a3-l12-18-24-s1-rlfull4`, 15:23 end, rc 0). R11 chose **rl_4500: navdev single path 84.84**, from the start's 76.37 (+8.47), best-of-6 88.13. One round: the last save (80.76) was not the best. Seed 0, the final system, chose rl_2500 at 88.09. The navdev curve by save: 83.25, 82.22, 82.85, 82.86, 80.34, 84.03, 81.66, 83.14, 84.84, 80.76; training reward fell late, from 0.91-0.94 to 0.82 by update 4,840 (RL4's late swing). It is kept twice (Anvil size matches) with its MODELS row.
   - **Done 13:11 Nov 28: R20's second C training run** (`c-r152-l12-18-24-s2`, 3 h 22 min, rc 0; seed 1's took 1 h 51 min, and the GPU showed no other user). It is kept twice (Anvil size matches) with its MODELS row. All four of R20's training seeds are now done.
   - **Done 09:49 Nov 28: R20's first C training run** (`c-r152-l12-18-24-s1`, 1 h 51 min, rc 0). It is kept twice (Anvil size matches) with its MODELS row.
   - **New 08:49 Nov 28: R17's three-seed test. The continuity series' best, A3, is below A1 on navtest.** Each configuration is scored at its own seed-0 choices, three seeds each, with the bootstrap over drives and seeds (`method_seeds.py`; `docs/navsim_eval/results/heads_method_seeds_2026-11-21.json`):
