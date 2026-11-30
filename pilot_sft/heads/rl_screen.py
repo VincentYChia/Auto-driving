@@ -1,0 +1,222 @@
+"""R21 (docs/HEADS_PLAN.md): the RL screen on flow matching. A 2^(4-1) design of RL6 continuations from C6 seed 0's
+save at 5,000 updates, judged on navdev only.
+
+    python pilot_sft/heads/rl_screen.py prepare      # the skip list: RL scenes where all 7 of C6's candidates score 1
+    python pilot_sft/heads/rl_screen.py queue        # the 8 GPU jobs, ~/queue/pending/501scr<n>_<run>.sh
+    python pilot_sft/heads/rl_screen.py average --run <dir> --lo 1500 --hi 2500
+    python pilot_sft/heads/rl_screen.py analyse      # scores what has finished; effects once all 8 have
+
+**Factors** (level -1 is RL6 as C6 ran it, +1 the change):
+- ``lr``: 1e-5 or 3e-5.
+- ``bc``: the BC weight seed 0 measured at its start (R13, balance 1), or a quarter of it.
+- ``sde_a``: C's Flow-GRPO noise level a, 0.7 or 1.0.
+- ``scenes``: every RL scene, or only those where the deployed C6's 7 candidates do not all score 1 (``prepare``).
+  Those all-perfect scenes are 34.3% of the 80,626, and a group of equal rewards gives no gradient.
+Runs 1-8 take every sign pattern of the first three factors, and ``scenes`` = lr x bc x sde_a (resolution IV: no
+main effect is aliased with a two-factor interaction). Run 1 is the plain continuation.
+
+**Response:** navdev single path (2 steps) of each run's weight average over its saves 1,500-2,500 (``average``).
+**Effects:** mean of the +1 runs minus mean of the -1 runs, per scene, with the drive interval; the three
+two-factor contrasts (lr x bc = sde_a x scenes, lr x sde_a = bc x scenes, lr x scenes = bc x sde_a) measure noise.
+**Adoption:** a factor's +1 level is adopted if its effect is at least +0.5 points and larger in size than every
+two-factor contrast.
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+import json
+import os
+import sys
+
+import numpy as np
+import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import driver  # noqa: E402
+
+START_RUN = "c-r152-l12-18-24-rlfull6"  # C6 seed 0 (RL6 from c-r152 epoch 10)
+START_WEIGHTS = "rl_5000"  # the end of its first R18 round
+UPDATES, EVERY, AVG = 2500, 500, (1500, 2500)
+STEPS, SCALE = 2, 2.0  # C's generation steps and RL sampling setting, as C6 ran
+FACTORS = ("lr", "bc", "sde_a", "scenes")
+MIN_EFFECT = 0.5  # points of navdev PDMS
+SCREEN = "rl_screen"  # folder in heads/ for the skip list and the result
+
+
+def design():
+    """The 8 runs as sign tuples (lr, bc, sde_a, scenes), run 1 all -1; scenes = lr x bc x sde_a."""
+    out = []
+    for c, b, a in itertools.product((-1, 1), repeat=3):
+        out.append((a, b, c, a * b * c))
+    return out
+
+
+def levels(signs, bc0: float) -> dict:
+    lr, bc, sde, sc = signs
+    return {"lr": 1e-5 if lr < 0 else 3e-5, "bc": bc0 if bc < 0 else bc0 / 4, "sde_a": 0.7 if sde < 0 else 1.0,
+            "scenes": "all" if sc < 0 else "informative"}
+
+
+def run_name(n: int) -> str:
+    return f"{START_RUN}-scr{n}"
+
+
+def skip_path() -> str:
+    return os.path.join(driver.P["heads"], SCREEN, "skip_all_perfect.txt")
+
+
+def start_bc_weight() -> float:
+    return float(driver.read_json(os.path.join(driver.P["heads"], START_RUN, "run.json"))["bc"]["weight"])
+
+
+def all_perfect_tokens(candidates: str) -> list:
+    """Tokens whose every candidate scored exactly 1 (a scoring error counts as 0)."""
+    out = []
+    with open(candidates, encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if all("error" not in x and float(x.get("score", 0.0)) >= 1.0 for x in r["results"]):
+                out.append(r["token"])
+    return out
+
+
+def prepare() -> None:
+    cand = os.path.join(driver.P["heads"], "selector-c6", "candidates_infold.jsonl")
+    toks = all_perfect_tokens(cand)
+    os.makedirs(os.path.dirname(skip_path()), exist_ok=True)
+    with open(skip_path() + ".part", "w", encoding="utf-8") as f:
+        f.write("".join(t + "\n" for t in sorted(toks)))
+    os.replace(skip_path() + ".part", skip_path())
+    print(json.dumps({"skip_tokens": len(toks), "from": os.path.relpath(cand, driver.P["heads"])}))
+
+
+def job_body(n: int, lv: dict) -> str:
+    skip = f"--skip-tokens {skip_path()}" if lv["scenes"] == "informative" else ""
+    ws = " ".join([f"rl_{u}" for u in range(EVERY, UPDATES + 1, EVERY)] + [f"avg_{AVG[0]}_{AVG[1]}"])
+    return f"""H=$HOME/navsim_workspace/exp/heads; NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1; OUT=$H/{run_name(n)}
+export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
+export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
+mkdir -p $OUT
+PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 > $OUT/server.log 2>&1 < /dev/null &
+for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
+taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{START_RUN} --weights {START_WEIGHTS} --out $OUT \\
+  --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/v1-nt-p12 --steps {STEPS} --scale {SCALE:g} \\
+  --lr {lv['lr']:g} --kl-beta 0 --g 8 --scenes-per-update 32 --adv dr --bc-weight {lv['bc']:.6g} --lp-sd-floor 0.1 \\
+  --sde-a {lv['sde_a']:g} {skip} --seed 0 --updates {UPDATES} --save-every {EVERY} --resume
+rc=$?
+pkill -f "pdm_server.py serve --cache $NC"
+[ $rc -eq 0 ] || exit $rc
+taskset -c 16-31 $PY pilot_sft/heads/rl_screen.py average --run $OUT --lo {AVG[0]} --hi {AVG[1]}
+for w in {ws}; do
+  [ -f $OUT/navdev_$w/timing.json ] || taskset -c 16-31 $PY pilot_sft/heads/predict_head.py --run $OUT --weights $w \\
+    --split navdev --cache $C/dev --steps {STEPS} --k 0
+done
+"""
+
+
+def queue() -> None:
+    if not os.path.exists(skip_path()):
+        raise SystemExit("run 'prepare' first")
+    bc0 = start_bc_weight()
+    for n, s in enumerate(design(), 1):
+        lv = levels(s, bc0)
+        what = (f"R21 screen run {n} of 8 from {START_RUN} {START_WEIGHTS}: " +
+                ", ".join(f"{k} {lv[k]:g}" if isinstance(lv[k], float) else f"{k} {lv[k]}" for k in FACTORS))
+        driver.queue_job(f"501scr{n}_{run_name(n)}", what, job_body(n, lv))
+
+
+def average(run_dir: str, lo: int, hi: int) -> str:
+    """Weight average of saves lo..hi (every EVERY updates): float tensors averaged in double, the rest from the last."""
+    name = f"avg_{lo}_{hi}"
+    path = os.path.join(run_dir, f"{name}.pt")
+    if os.path.exists(path):
+        return path
+    ws = [torch.load(os.path.join(run_dir, f"rl_{u}.pt"), map_location="cpu", weights_only=False)
+          for u in range(lo, hi + 1, EVERY)]
+    sd = {}
+    for k, v in ws[0]["model"].items():
+        sd[k] = ((sum(w["model"][k].double() for w in ws) / len(ws)).to(v.dtype) if torch.is_floating_point(v)
+                 else ws[-1]["model"][k])
+    torch.save({**ws[-1], "model": sd, "epoch": name, "averaged": [f"rl_{u}" for u in range(lo, hi + 1, EVERY)]},
+               path + ".part")
+    os.replace(path + ".part", path)
+    return path
+
+
+def folder(run: str, weights: str) -> str:
+    return os.path.join(driver.P["heads"], run, f"navdev_{weights}", f"steps{STEPS}", "single")
+
+
+def effects(Y: np.ndarray, signs: list, groups) -> dict:
+    """Main effects and two-factor contrasts (points) of per-scene responses Y [8, scenes], with drive intervals."""
+    S = np.array(signs, dtype=float)  # [8, 4]
+    cols = {f: S[:, i] for i, f in enumerate(FACTORS)}
+    for i, j in ((0, 1), (0, 2), (0, 3)):
+        cols[f"{FACTORS[i]} x {FACTORS[j]}"] = S[:, i] * S[:, j]
+    out = {}
+    for k, s in cols.items():
+        per_scene = 100 * (s[:, None] * Y).sum(0) / 4  # mean of the +1 runs minus mean of the -1 runs
+        out[k] = {"effect": round(float(per_scene.mean()), 3),
+                  "drive_interval": [round(x, 3) for x in driver.drive_interval(per_scene, groups)]}
+    return out
+
+
+def adopt(eff: dict) -> dict:
+    noise = max(abs(v["effect"]) for k, v in eff.items() if " x " in k)
+    return {f: bool(eff[f]["effect"] >= MIN_EFFECT and abs(eff[f]["effect"]) > noise) for f in FACTORS}
+
+
+def analyse() -> dict:
+    bc0 = start_bc_weight()
+    drives = driver.read_json(os.path.join(os.path.dirname(driver.P["cache"]), "drives_navdev.json"))
+    res = {"rule": "docs/HEADS_PLAN.md R21", "start": f"{START_RUN} {START_WEIGHTS}", "runs": {}}
+    s0 = driver.score(folder(START_RUN, START_WEIGHTS), "navdev")
+    res["start_navdev"] = None if s0 is None else round(100 * float(s0.mean()), 2)
+    Y, signs, done = [], [], True
+    for n, s in enumerate(design(), 1):
+        run = run_name(n)
+        sc = {w: driver.score(folder(run, w), "navdev")
+              for w in [f"rl_{u}" for u in range(EVERY, UPDATES + 1, EVERY)] + [f"avg_{AVG[0]}_{AVG[1]}"]}
+        row = {"levels": levels(s, bc0), "signs": s,
+               "navdev": {w: (None if v is None else round(100 * float(v.mean()), 2)) for w, v in sc.items()}}
+        res["runs"][run] = row
+        a = sc[f"avg_{AVG[0]}_{AVG[1]}"]
+        if a is None:
+            done = False
+            continue
+        Y.append(a.sort_index().values)
+        signs.append(s)
+        toks = a.sort_index().index
+    if done:
+        groups = [drives[t] for t in toks]
+        eff = effects(np.array(Y), signs, groups)
+        res["effects"] = eff
+        res["adopted"] = adopt(eff)
+        out = os.path.join(driver.P["heads"], SCREEN, "r21_screen.json")
+        driver.write_json(out, res)
+    print(json.dumps(res))
+    return res
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse"))
+    p.add_argument("--run")
+    p.add_argument("--lo", type=int)
+    p.add_argument("--hi", type=int)
+    a = p.parse_args()
+    if a.cmd == "prepare":
+        prepare()
+    elif a.cmd == "queue":
+        queue()
+    elif a.cmd == "average":
+        print(average(a.run, a.lo, a.hi))
+    else:
+        analyse()
+
+
+if __name__ == "__main__":
+    main()

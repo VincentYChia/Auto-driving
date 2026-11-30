@@ -23,6 +23,11 @@
     term's: each the mean over the first 4 batches, from a separate noise seed. It is logged in run.json.
   - ``--lp-sd-floor 0.1``: every Gaussian step's SD is floored at 0.1 inside the log-probability and KL (D, B, C);
     sampling is unchanged.
+- R21's screen options (all off by default):
+  - ``--sde-a``: C's Flow-GRPO noise level a (the model's default is 0.7), for sampling and the log-probability.
+  - ``--bc-weight``: the BC term's weight, given instead of measured (a screen keeps its start run's weight).
+  - ``--skip-tokens``: a file of RL-scene tokens to leave out (R21: scenes where every candidate already scores 1).
+- ``--weights`` may be an RL save (``rl_<u>``), so a run can start from another run's save.
 
 **Outputs:**
 - Every ``--save-every`` updates, ``rl_<u>.pt`` in the format of the supervised epochs, so ``predict_head.py
@@ -55,14 +60,25 @@ SUBS = ["no_at_fault_collisions", "drivable_area_compliance", "time_to_collision
         "comfort", "driving_direction_compliance"]
 
 
-def rl_rows(store: features.Store, rl_view: str, limit_tokens=None):
-    """Rows of the stored training features that are RL scenes (the view's train ids), and their bare tokens."""
+def rl_rows(store: features.Store, rl_view: str, limit_tokens=None, skip_tokens=None):
+    """Rows of the stored training features that are RL scenes (the view's train ids), optionally only those in
+    ``limit_tokens`` and never those in ``skip_tokens`` (bare tokens)."""
     with open(os.path.join(rl_view, "train.jsonl"), encoding="utf-8") as f:
         ids = {json.loads(l)["id"] for l in f if l.strip()}
     rows = [i for i, x in enumerate(store.ids) if x in ids]
     if limit_tokens is not None:
         rows = [i for i in rows if store.ids[i].rsplit("/", 1)[-1] in limit_tokens]
+    if skip_tokens:
+        rows = [i for i in rows if store.ids[i].rsplit("/", 1)[-1] not in skip_tokens]
     return rows
+
+
+def read_tokens(path):
+    """A file of bare tokens, one per line, as a set (None without a path)."""
+    if not path:
+        return None
+    with open(path, encoding="utf-8") as f:
+        return {l.strip() for l in f if l.strip()}
 
 
 def save(path: str, obj) -> None:
@@ -146,6 +162,11 @@ def main() -> None:
                         "multiple of the RL term's at the start; 0 = none")
     p.add_argument("--lp-sd-floor", type=float, default=0.0,
                    help="R13: floor on every Gaussian step's SD inside the log-probability and KL; 0 = exact")
+    p.add_argument("--sde-a", type=float, default=0.0,
+                   help="R21: C's Flow-GRPO noise level a for sampling and the log-probability; 0 = the model's 0.7")
+    p.add_argument("--bc-weight", type=float, default=0.0,
+                   help="R21: the BC term's weight, given instead of measured by --bc-balance; 0 = not given")
+    p.add_argument("--skip-tokens", default=None, help="R21: a file of RL-scene tokens to leave out")
     p.add_argument("--warmup", type=int, default=50)
     p.add_argument("--save-every", type=int, default=250)
     p.add_argument("--seed", type=int, default=0, help="the RL seed: sampling noise (the scene order is always seed 0)")
@@ -163,14 +184,19 @@ def main() -> None:
         ref = load_head(os.path.join(args.run, f"{args.weights}.pt"), device)
         for q in ref.parameters():
             q.requires_grad_(False)
+    if args.sde_a > 0:  # R21: an instance attribute shadows the class's FLOW_GRPO_A in _flow_sde_step
+        if head.cfg.kind != "flow":
+            raise SystemExit("--sde-a applies to flow matching (C) only")
+        for h in (head, ref):
+            if h is not None:
+                h.FLOW_GRPO_A = args.sde_a
     store = features.Store(args.cache, head.cfg.layers)
-    only = None
-    if args.only_tokens:
-        with open(args.only_tokens, encoding="utf-8") as f:
-            only = {l.strip() for l in f if l.strip()}
-    rows = rl_rows(store, args.rl_scenes, only)
+    only = read_tokens(args.only_tokens)
+    skip = read_tokens(args.skip_tokens)
+    rows = rl_rows(store, args.rl_scenes, only, skip)
     order = random.Random(0).sample(rows, len(rows))  # the same scene order for every method and seed
-    need = max(args.updates, 4 if args.bc_balance > 0 else 0) * args.scenes_per_update  # BC's weight reads 4 batches
+    measure_bc = args.bc_balance > 0 and args.bc_weight <= 0
+    need = max(args.updates, 4 if measure_bc else 0) * args.scenes_per_update  # BC's weight reads 4 batches
     while len(order) < need:  # more updates than scenes: further passes, each its own fixed permutation
         order += random.Random(len(order)).sample(rows, len(rows))
     opt = torch.optim.AdamW(head.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.0)
@@ -187,7 +213,8 @@ def main() -> None:
         u0, bc_w = c["update"], c.get("bc_weight", 0.0)
         print(f"resumed at update {u0}", flush=True)
     run = {"args": vars(args), "start": {"run": args.run, "weights": args.weights, "dev": src.get("dev")},
-           "config": head.cfg.to_dict(), "rl_scenes": len(rows), "scenes_used": need,
+           "config": head.cfg.to_dict(), "rl_scenes": len(rows), "skipped_scenes": len(skip or ()),
+           "sde_a": getattr(head, "FLOW_GRPO_A", None) if head.cfg.kind == "flow" else None, "scenes_used": need,
            "passes": round(need / max(1, len(rows)), 3), "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu"}
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
@@ -195,7 +222,12 @@ def main() -> None:
           f"{args.scenes_per_update} scenes x {args.g} candidates ({run['passes']} passes)", flush=True)
 
     client = PDMClient(args.port)
-    if args.bc_balance > 0:
+    if args.bc_weight > 0:  # R21: given (a resumed run keeps its stored weight, which is the same)
+        bc_w = bc_w if bc_w > 0 else args.bc_weight
+        run["bc"] = {"weight": bc_w, "given": True, "rule": "docs/HEADS_PLAN.md R21"}
+        with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
+            json.dump(run, f, indent=1)
+    elif args.bc_balance > 0:
         if bc_w <= 0:  # measured once, at the starting weights; a resumed run keeps its weight
             bc_w, rl_n, bc_n = measure_bc_weight(head, store, order, args, device, client)
             run["bc"] = {"weight": bc_w, "balance": args.bc_balance, "rl_grad_norms": rl_n, "bc_grad_norms": bc_n,
