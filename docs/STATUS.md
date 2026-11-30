@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-29 22:27 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-29 22:33 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -22,7 +22,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
     - Each seed's R11 choice: A4 seed 1 rl_4500 (navdev 84.84), seed 2 rl_4000 (85.06); C6 seed 1 rl_4500 (87.05), seed 2 rl_13500 after three R18 rounds (88.89).
     - **What it changes:** no choice. The final system stays A4 (88.83, chosen on navdev before any navtest score), and it is the best of A4's three seeds. The method answer is now flow matching. Both final reports state this beside the headline, as recommended at 08:52 Nov 28.
   - **Phase 2's follow-ups, done (R17; navtest single path minus A1, one seed each):** without soft labels +0.43 (+0.08 to +0.80), without the metric embedding +0.89 (+0.59 to +1.22), 0.05 m bins +0.52 (+0.14 to +0.91), 0.25 m bins +0.65 (+0.35 to +0.98). None clears the 1.4-point bar: within seed noise.
-  - **Done 22:25 Nov 29: both final reports updated for R20 and phase 2, with PDFs** (technical 3 pages, plain 2; every page checked to clear its footer). Report version 60 published 22:27. Still to do: Anvil copies of the six runs finished since Sat 17:48 (running since 22:26) and their MODELS rows.
+  - **Done 22:25 Nov 29: both final reports updated for R20 and phase 2, with PDFs** (technical 3 pages, plain 2; every page checked to clear its footer). Report version 60 published 22:27. The six runs finished since Sat 17:48 are kept twice (Anvil sizes match) with MODELS rows (22:33 Nov 29). The recurring checks are paused at your request (22:33 Nov 29).
   - **Done 16:01 Nov 28: A4 seed 1's full RL stage** (`a3-l12-18-24-s1-rlfull4`, 15:23 end, rc 0). R11 chose **rl_4500: navdev single path 84.84**, from the start's 76.37 (+8.47), best-of-6 88.13. One round: the last save (80.76) was not the best. Seed 0, the final system, chose rl_2500 at 88.09. The navdev curve by save: 83.25, 82.22, 82.85, 82.86, 80.34, 84.03, 81.66, 83.14, 84.84, 80.76; training reward fell late, from 0.91-0.94 to 0.82 by update 4,840 (RL4's late swing). It is kept twice (Anvil size matches) with its MODELS row.
   - **Done 13:11 Nov 28: R20's second C training run** (`c-r152-l12-18-24-s2`, 3 h 22 min, rc 0; seed 1's took 1 h 51 min, and the GPU showed no other user). It is kept twice (Anvil size matches) with its MODELS row. All four of R20's training seeds are now done.
   - **Done 09:49 Nov 28: R20's first C training run** (`c-r152-l12-18-24-s1`, 1 h 51 min, rc 0). It is kept twice (Anvil size matches) with its MODELS row.
