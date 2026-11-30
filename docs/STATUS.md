@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-30 11:48 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-30 12:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,7 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
-- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 11:45.**
+- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 12:45.**
   - **Track 1 done (00:18, navdev single path, CPU):**
     - **The 3-seed path ensemble scores 89.21:** the per-scene mean of the waypoints of C6 seeds 0, 1 and 2 at their R11 saves (87.43, 87.05, 88.89). That is +0.32 over the best seed and +1.42 over their mean, the highest navdev of any model so far.
     - **Weight averages** beat the average save but not the best one: seed 2 88.55 (saves 9,000-15,000) and 88.58 (13,000-15,000), against those saves' mean of 87.96 and 88.00; seeds 0 and 1 86.89 and 86.82 (3,000-5,000), against 86.64 and 86.72. All four are kept twice with MODELS rows.
@@ -44,7 +44,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
     - Its saves swing as in the other runs at 3e-5: 83.30, 85.51, 83.87, 83.86 and 87.33. Averaging recovers them.
     - With 6 of 8 runs in, the informative-scene runs average 87.65 (runs 2, 3, 5) and the all-scene runs 86.96 (runs 1, 4, 6).
     - It is kept twice with its MODELS row.
-  - **GPU queue:** R21's runs 7-8 (`501scr7-8`), each about 70 minutes; run 7 started at 11:30, and both end about 13:50. The confirmation follows, seed 2 first (about 16:30). Seed 1's plain continuation is parked: by R21's stop rule it runs only if the screen adopts nothing.
+  - **R21 run 7 done (12:37, rc 0): a quarter of the BC weight and SDE noise a 1.0, on all scenes. Its average scores 86.98, +0.19 over run 1.** Its saves are 85.44, 85.57, 85.99, 83.95 and 86.65. The four all-scene runs now average 86.97, the three informative-scene runs 87.65. It is kept twice with its MODELS row.
+  - **GPU queue:** R21's run 8 (`501scr8`) started at 12:37 and ends about 13:50.
+    - A one-shot watcher on the desktop (`~/queue/r21_end.sh`, log `heads/rl_screen/r21_end.log`, started 12:45) then scores the screen and applies R21's rule. If anything is adopted, it queues the confirmation, seed 2 first (about 16:30). If nothing is adopted, R21's stop rule returns seed 1's plain continuation to the queue. Either way the GPU does not wait for a check.
   - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.
