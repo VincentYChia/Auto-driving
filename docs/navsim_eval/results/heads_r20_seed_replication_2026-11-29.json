@@ -1,0 +1,120 @@
+{
+ "contenders": {
+  "A4": {
+   "seeds": [
+    {
+     "seed": 0,
+     "run": "a3-l12-18-24-rlfull4",
+     "checkpoint": "rl_2500",
+     "updates": 2500,
+     "rounds": 1,
+     "navdev_single_pdms": 0.8809,
+     "navtest_single_pdms": 0.8883
+    },
+    {
+     "seed": 1,
+     "run": "a3-l12-18-24-s1-rlfull4",
+     "checkpoint": "rl_4500",
+     "updates": 4500,
+     "rounds": 1,
+     "navdev_single_pdms": 0.8484,
+     "navtest_single_pdms": 0.8606
+    },
+    {
+     "seed": 2,
+     "run": "a3-l12-18-24-s2-rlfull4",
+     "checkpoint": "rl_4000",
+     "updates": 4000,
+     "rounds": 1,
+     "navdev_single_pdms": 0.8506,
+     "navtest_single_pdms": 0.8846
+    }
+   ],
+   "navdev_mean": 0.86,
+   "navdev_between_seed_sd": 0.0182,
+   "navtest_mean": 0.8779,
+   "navtest_between_seed_sd": 0.015
+  },
+  "C6": {
+   "seeds": [
+    {
+     "seed": 0,
+     "run": "c-r152-l12-18-24-rlfull6",
+     "checkpoint": "rl_4500",
+     "updates": 4500,
+     "rounds": 1,
+     "navdev_single_pdms": 0.8743,
+     "navtest_single_pdms": 0.895
+    },
+    {
+     "seed": 1,
+     "run": "c-r152-l12-18-24-s1-rlfull6",
+     "checkpoint": "rl_4500",
+     "updates": 4500,
+     "rounds": 1,
+     "navdev_single_pdms": 0.8705,
+     "navtest_single_pdms": 0.8901
+    },
+    {
+     "seed": 2,
+     "run": "c-r152-l12-18-24-s2-rlfull6",
+     "checkpoint": "rl_13500",
+     "updates": 13500,
+     "rounds": 3,
+     "navdev_single_pdms": 0.8889,
+     "navtest_single_pdms": 0.9043
+    }
+   ],
+   "navdev_mean": 0.8779,
+   "navdev_between_seed_sd": 0.0097,
+   "navtest_mean": 0.8965,
+   "navtest_between_seed_sd": 0.0072
+  }
+ },
+ "C6_minus_A4": {
+  "navdev": {
+   "difference": 0.0179,
+   "ci": [
+    -0.0143,
+    0.0421
+   ],
+   "mean_pdms": {
+    "A4": 0.86,
+    "C6": 0.8779
+   },
+   "between_seed_sd": {
+    "A4": 0.0182,
+    "C6": 0.0097
+   },
+   "seeds": {
+    "A4": 3,
+    "C6": 3
+   },
+   "scenes": 743,
+   "drives": 11
+  },
+  "navtest": {
+   "difference": 0.0186,
+   "ci": [
+    0.0035,
+    0.0355
+   ],
+   "mean_pdms": {
+    "A4": 0.8779,
+    "C6": 0.8965
+   },
+   "between_seed_sd": {
+    "A4": 0.015,
+    "C6": 0.0072
+   },
+   "seeds": {
+    "A4": 3,
+    "C6": 3
+   },
+   "scenes": 12146,
+   "drives": 44
+  }
+ },
+ "rule": "docs/HEADS_PLAN.md R20 (reporting only, post hoc; R16's final system and headline stand)",
+ "decided": "2026-11-29 11:47:23"
+}
