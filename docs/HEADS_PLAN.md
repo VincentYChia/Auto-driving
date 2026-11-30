@@ -399,7 +399,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - Seed 1's confirmation runs 10,000 updates instead of 5,000, so that, like seeds 0 and 2, it ends past 15,000 updates in all: from 5,000 to 15,000.
   - Reason: seed 0's plain continuation (05:00) replicated seed 2's gain from long RL. Weights averaged over the last 2,000 updates scored 88.15 at 15,000 updates, against 86.89 at 5,000 (+1.26 navdev). Seed 2's mean of five saves rose from 86.85 to 88.00 over the same span.
   - Otherwise the ensemble's seed-1 member would lag the others by RL length alone. The cost rises by about 2.3 GPU hours, to about 9.1 hours for the confirmation.
-- **Amended 2026-11-30 08:37, before the adoption is read.** Runs 1-3 of 8 have navdev scores; the adoption is read only after run 8. The researcher suggested this at 08:3x: "what if you used the seed of flow matching that scored 90+ to start your search".
+- **Amended 2026-11-30 08:35, before the adoption is read.** Runs 1-3 of 8 have navdev scores; the adoption is read only after run 8. The researcher suggested this at 08:32: "what if you used the seed of flow matching that scored 90+ to start your search".
   - **Order:** the confirmation runs seed 2 first, then seed 0, then seed 1 (jobs `502conf1s2_`, `502conf2s0_`, `502conf3s1_`).
   - **Starts:** each seed starts from its weight average, not its last save: seeds 2 and 0 from saves 13,000-15,000 (R22's candidates, navdev 88.58 and 88.15), seed 1 from saves 3,000-5,000 (86.82).
   - **Navdev alone justifies seed 2:** it leads every navdev measure, with a best save of 88.89 and an average of 88.58. So the choice does not rest on its navtest score (90.43 at rl_13500, R20).
