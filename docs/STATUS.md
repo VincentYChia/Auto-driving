@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-29 22:33 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-30 00:15 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
+- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 00:09.**
+  - GPU: C6 seeds 0 and 1 continue their RL6 stages from 5,000 to 15,000 updates. Seed 0 was at update 5,181 at 00:09 (about 2.1 s per update, so it ends about 06:00); seed 1 is next (about 12:00). Their navdev saves are scored by hand, because the driver has already made their choices.
+  - Desktop CPU: Track 1 (`pilot_sft/heads/salvage_track1.py`) builds weight averages of late saves and a 3-seed path ensemble, scored on navdev. **First result, 00:08:** C6 seed 2 averaged over saves 9,000-15,000 scores 88.55, against 87.96 for the average of those 13 saves and 88.89 for the best one.
+  - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.
   - **R20's result (11:47 Nov 29; reporting only, post hoc): flow matching beats masked diffusion after the full RL stage, over three seeds of each whole pipeline.** `docs/navsim_eval/results/heads_r20_seed_replication_2026-11-29.json`.
