@@ -221,6 +221,14 @@ Each file is the mean of an RL run's saves (float tensors averaged in double, th
 | `avg_13000_15000.pt` | `c-r152-l12-18-24-rlfull6` (C6 seed 0) | 5: 13,000-15,000 (R22 candidate) | 88.15 (87.68, 88.66) | 0.16 | `23af3a61b5e45810` | yes | yes |
 | `avg_3000_5000.pt` | `c-r152-l12-18-24-s1-rlfull6` (C6 seed 1) | 5: 3,000-5,000 | 86.82 (86.72, 87.05) | 0.16 | `fad7532d287b6dad` | yes | yes |
 
+### R21's RL screen (2026-11-30)
+
+Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under RL6 with a fresh optimizer, changing up to four settings (`docs/HEADS_PLAN.md` R21, `pilot_sft/heads/rl_screen.py`). Each folder holds `rl_500`-`rl_2500`, `avg_1500_2500.pt` (the response) and `checkpoint.pt`. navdev is the single path at 2 steps.
+
+| Run | Settings (lr, BC weight, SDE a, scenes) | navdev: saves 500-2,500; average 1,500-2,500 | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `c-r152-l12-18-24-rlfull6-scr1` | 1e-5, 11.74, 0.7, all (the plain continuation) | 86.94, 86.52, 87.15, 85.89, 86.38; **86.79** | 1.4 | rl_2500 `091de9ae1ccd2d2d`, avg `f7b12b41f87a24d5` | yes | yes |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).
