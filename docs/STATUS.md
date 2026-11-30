@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-30 00:32 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-30 05:02 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,14 +14,21 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
-- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 00:30.**
+- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 05:00.**
   - **Track 1 done (00:18, navdev single path, CPU):**
     - **The 3-seed path ensemble scores 89.21:** the per-scene mean of the waypoints of C6 seeds 0, 1 and 2 at their R11 saves (87.43, 87.05, 88.89). That is +0.32 over the best seed and +1.42 over their mean, the highest navdev of any model so far.
     - **Weight averages** beat the average save but not the best one: seed 2 88.55 (saves 9,000-15,000) and 88.58 (13,000-15,000), against those saves' mean of 87.96 and 88.00; seeds 0 and 1 86.89 and 86.82 (3,000-5,000), against 86.64 and 86.72. All four are kept twice with MODELS rows.
   - **R21 and R22 registered at 00:29, before any of their runs** (`docs/HEADS_PLAN.md`):
     - R21 is the RL screen: 8 continuations of C6 seed 0 from 5,000 updates, 2,500 updates each, varying learning rate, BC weight, exploration noise and skipping all-perfect scenes. The skip list has 27,629 scenes (34.3%).
     - R22 is the final pick: the highest navdev among weight averages and the 3-seed ensemble, then navtest once.
-  - **GPU queue:** seed 0's continuation (5,000 to 15,000 updates, about 1.64 s per update; ends about 05:00), then R21's 8 runs (`501scr1-8`, about 9.5 h, to about 14:30). Seed 1's plain continuation is parked: by R21's stop rule it runs only if the screen adopts nothing.
+  - **Done 04:39: seed 0's continuation to 15,000 updates (rc 0). Long RL replicates on a second seed.**
+    - Seed 0's weights averaged over saves 13,000-15,000 score **88.15** on navdev, against 86.89 at 3,000-5,000 (+1.26).
+    - Its mean of five saves is 86.64 at 3,000-5,000, 86.64 at 8,000-10,000 and 87.68 at 13,000-15,000. Seed 2's is 86.85, 88.10 and 88.00.
+    - R22's candidates so far are seed 0 at 88.15 and seed 2 at 88.58. Seed 1 has none until it passes 15,000 updates.
+    - For information only, the ensemble of the three seeds' averaged models, with seed 1 still at 5,000 updates, scores 88.81.
+    - The run is kept twice (30 saves, Anvil checksums match), with its MODELS rows.
+    - R21 was amended at 05:01, before any of its results: seed 1's confirmation runs 10,000 updates, to 15,000.
+  - **GPU queue:** R21's 8 runs (`501scr1-8`), each about 70 minutes; run 1 started at 04:39, and all 8 end about 14:10. Seed 1's plain continuation is parked: by R21's stop rule it runs only if the screen adopts nothing.
   - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.

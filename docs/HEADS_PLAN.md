@@ -395,6 +395,10 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Then.** If any change is adopted, the adopted settings continue each C6 seed from its latest save for 5,000 updates: seed 0 from 15,000, seed 1 from 5,000 and seed 2 from 15,000 (jobs `502conf<s>_`). Their weight averages join R22's candidates.
 - **Stop rule.** If nothing is adopted, no confirmation runs. Seed 1's plain continuation runs instead (parked until then), and R22 picks among the plain runs.
 - **Cost** [D]: 20,000 updates at the measured 1.64 s per update, about 9.1 GPU hours, plus about 2 minutes of navdev predictions per run. The confirmation is 15,000 updates, about 6.8 hours. The screen queues after seed 0's running continuation (to about 05:00 Nov 30).
+- **Amended 2026-11-30 05:01, before any R21 result** (screen run 1 started at 04:39 and has no save yet).
+  - Seed 1's confirmation runs 10,000 updates instead of 5,000, so that, like seeds 0 and 2, it ends past 15,000 updates in all: from 5,000 to 15,000.
+  - Reason: seed 0's plain continuation (05:00) replicated seed 2's gain from long RL. Weights averaged over the last 2,000 updates scored 88.15 at 15,000 updates, against 86.89 at 5,000 (+1.26 navdev). Seed 2's mean of five saves rose from 86.85 to 88.00 over the same span.
+  - Otherwise the ensemble's seed-1 member would lag the others by RL length alone. The cost rises by about 2.3 GPU hours, to about 9.1 hours for the confirmation.
 
 **R22. The final pick** (committed 2026-11-30 00:29). It is fixed before any R21 run and before any navdev score of seeds 0 and 1 beyond 5,000 updates. Track 1's navdev scores were already known: C6 seed 2's weight averages 88.55 (saves 9,000–15,000) and 88.58 (13,000–15,000), seeds 0 and 1 86.89 and 86.82 (3,000–5,000), and its seed ensemble.
 - **Candidates:**
