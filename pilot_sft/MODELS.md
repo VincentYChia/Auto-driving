@@ -209,6 +209,17 @@ A's RL7 is the same run as its RL0 (A's steps are not Gaussian, so the SD floor 
 
 The RL trial lowered navdev's single-path PDMS (81.18 → 73.97 after 200 updates), which led to R12 in `docs/HEADS_PLAN.md`. It is kept as the evidence for that rule, not used further.
 
+### Weight averages (salvage plan, 2026-11-30)
+
+Each file is the mean of an RL run's saves (float tensors averaged in double, the rest from the last save), written in the run's folder in the `rl_<u>.pt` format (`pilot_sft/heads/salvage_track1.py`, `rl_screen.py average`). The navdev score is the single path at 2 steps.
+
+| File | Run | Saves averaged | navdev (mean of those saves, best of them) | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|---|
+| `avg_9000_15000.pt` | `c-r152-l12-18-24-s2-rlfull6` (C6 seed 2) | 13: 9,000-15,000 | 88.55 (87.96, 88.89) | 0.16 | `11ccdb62b9571f1d` | yes | yes |
+| `avg_13000_15000.pt` | `c-r152-l12-18-24-s2-rlfull6` (C6 seed 2) | 5: 13,000-15,000 | 88.58 (88.00, 88.89) | 0.16 | `7767d42b1d8eacdb` | yes | yes |
+| `avg_3000_5000.pt` | `c-r152-l12-18-24-rlfull6` (C6 seed 0) | 5: 3,000-5,000 | 86.89 (86.64, 87.43) | 0.16 | `3f19fe09550c1af2` | yes | yes |
+| `avg_3000_5000.pt` | `c-r152-l12-18-24-s1-rlfull6` (C6 seed 1) | 5: 3,000-5,000 | 86.82 (86.72, 87.05) | 0.16 | `fad7532d287b6dad` | yes | yes |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).

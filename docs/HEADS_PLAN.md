@@ -379,7 +379,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - That is about 14 GPU hours, more if a stage needs R18's second round.
 - **Amended 2026-11-28 02:20 (scheduling only, before any R20 result).** R20's jobs now run ahead of phase 2's three remaining follow-up runs (A3 without soft labels, and the 0.05 m and 0.25 m bins). Those wait in the desktop's `~/queue/parked` under their own names until nothing else waits, and then return to the queue by themselves. Reason: R20 bears on the method answer in Monday's report, and those runs feed no choice. No rule, run or measure changes.
 
-**R21. The RL screen on flow matching** (committed 2026-11-30 00:30, before any of its runs; the salvage plan's track 2, approved by the researcher at 00:01 Nov 30). Code: `pilot_sft/heads/rl_screen.py`; the new `rl_head.py` options are off by default.
+**R21. The RL screen on flow matching** (committed 2026-11-30 00:29, before any of its runs; the salvage plan's track 2, approved by the researcher at 00:01 Nov 30). Code: `pilot_sft/heads/rl_screen.py`; the new `rl_head.py` options are off by default.
 - **Why.** RL settings had 2% of the study's GPU time (5.1 of 232.7 h), all on A and D on Nov 20, and C6 runs the RL6 settings fixed then. C6 seed 2 kept improving through 15,000 updates: training reward 0.889 → 0.930, EP 0.854 → 0.905, DAC 0.957 → 0.982 (means over updates 1–2,500 and 12,501–15,000). Two measured limits:
   - groups of 8 equal rewards give no gradient, and their share rose from 27% to 38.5% over those updates. In the deployed C6's 7 candidates per RL scene (R14's in-fold set), 34.3% of the 80,626 scenes are all 1.0 and 0.4% all 0;
   - the PDM scorer takes 84–86% of each update (1.35–1.68 s of about 1.6–2.0 s).
@@ -396,7 +396,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Stop rule.** If nothing is adopted, no confirmation runs. Seed 1's plain continuation runs instead (parked until then), and R22 picks among the plain runs.
 - **Cost** [D]: 20,000 updates at the measured 1.64 s per update, about 9.1 GPU hours, plus about 2 minutes of navdev predictions per run. The confirmation is 15,000 updates, about 6.8 hours. The screen queues after seed 0's running continuation (to about 05:00 Nov 30).
 
-**R22. The final pick** (committed 2026-11-30 00:30). It is fixed before any R21 run and before any navdev score of seeds 0 and 1 beyond 5,000 updates. Track 1's navdev scores were already known: C6 seed 2's weight averages 88.55 (saves 9,000–15,000) and 88.58 (13,000–15,000), seeds 0 and 1 86.89 and 86.82 (3,000–5,000), and its seed ensemble.
+**R22. The final pick** (committed 2026-11-30 00:29). It is fixed before any R21 run and before any navdev score of seeds 0 and 1 beyond 5,000 updates. Track 1's navdev scores were already known: C6 seed 2's weight averages 88.55 (saves 9,000–15,000) and 88.58 (13,000–15,000), seeds 0 and 1 86.89 and 86.82 (3,000–5,000), and its seed ensemble.
 - **Candidates:**
   - each C6 RL run's weight average over its last 5 saves (the last 2,000 updates), for every run trained to its end by the cut-off: seeds 0 and 1 (plain RL6 continuations to 15,000 updates; seed 1 only if its continuation runs), seed 2 (`avg_13000_15000`), and R21's confirmation runs;
   - one path ensemble: the per-scene mean of the waypoints of the three seeds' candidates with the most RL updates.

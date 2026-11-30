@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-30 00:15 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-30 00:32 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,9 +14,14 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
-- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 00:09.**
-  - GPU: C6 seeds 0 and 1 continue their RL6 stages from 5,000 to 15,000 updates. Seed 0 was at update 5,181 at 00:09 (about 2.1 s per update, so it ends about 06:00); seed 1 is next (about 12:00). Their navdev saves are scored by hand, because the driver has already made their choices.
-  - Desktop CPU: Track 1 (`pilot_sft/heads/salvage_track1.py`) builds weight averages of late saves and a 3-seed path ensemble, scored on navdev. **First result, 00:08:** C6 seed 2 averaged over saves 9,000-15,000 scores 88.55, against 87.96 for the average of those 13 saves and 88.89 for the best one.
+- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 00:30.**
+  - **Track 1 done (00:18, navdev single path, CPU):**
+    - **The 3-seed path ensemble scores 89.21:** the per-scene mean of the waypoints of C6 seeds 0, 1 and 2 at their R11 saves (87.43, 87.05, 88.89). That is +0.32 over the best seed and +1.42 over their mean, the highest navdev of any model so far.
+    - **Weight averages** beat the average save but not the best one: seed 2 88.55 (saves 9,000-15,000) and 88.58 (13,000-15,000), against those saves' mean of 87.96 and 88.00; seeds 0 and 1 86.89 and 86.82 (3,000-5,000), against 86.64 and 86.72. All four are kept twice with MODELS rows.
+  - **R21 and R22 registered at 00:29, before any of their runs** (`docs/HEADS_PLAN.md`):
+    - R21 is the RL screen: 8 continuations of C6 seed 0 from 5,000 updates, 2,500 updates each, varying learning rate, BC weight, exploration noise and skipping all-perfect scenes. The skip list has 27,629 scenes (34.3%).
+    - R22 is the final pick: the highest navdev among weight averages and the 3-seed ensemble, then navtest once.
+  - **GPU queue:** seed 0's continuation (5,000 to 15,000 updates, about 1.64 s per update; ends about 05:00), then R21's 8 runs (`501scr1-8`, about 9.5 h, to about 14:30). Seed 1's plain continuation is parked: by R21's stop rule it runs only if the screen adopts nothing.
   - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.
