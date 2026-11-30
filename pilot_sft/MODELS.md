@@ -230,6 +230,7 @@ Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under 
 | `c-r152-l12-18-24-rlfull6-scr1` | 1e-5, 11.74, 0.7, all (the plain continuation) | 86.94, 86.52, 87.15, 85.89, 86.38; **86.79** | 1.4 | rl_2500 `091de9ae1ccd2d2d`, avg `f7b12b41f87a24d5` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scr2` | 3e-5, 11.74, 0.7, informative | 85.39, 85.97, 86.94, 85.31, 86.20; **87.69** | 1.4 | rl_2500 `65cb08e616dbe56c`, avg `0cef9baac2d9d1fe` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scr3` | 1e-5, 2.93, 0.7, informative | 86.76, 87.10, 87.49, 87.24, 87.04; **87.88** | 1.4 | rl_2500 `24252a172e0ede37`, avg `8e62e6e031dde1da` | yes | yes |
+| `c-r152-l12-18-24-rlfull6-scr4` | 3e-5, 2.93, 0.7, all | 83.62, 82.48, 82.57, 85.16, 87.69; **86.99** | 1.4 | rl_2500 `e04ff07f682e95a8`, avg `7d4a2b607b0fb9ef` | yes | yes |
 
 ### Selectors
 
