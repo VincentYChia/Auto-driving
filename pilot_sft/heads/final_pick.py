@@ -6,9 +6,9 @@ navtest once for the pick.
     python pilot_sft/heads/final_pick.py navtest                         # the pick's navtest paths and score, once
 
 **Candidates** (R22): every C6 RL run trained to its planned end contributes its weight average over the last 5
-saves (the last 2,000 updates). The runs are each seed's plain RL6 run and R21's confirmation runs
-(``<seed run>-conf``), which start from a save of the seed's run. The ensemble is the per-scene mean of the
-waypoints of the three seeds' candidates with the most RL updates.
+saves (the last 2,000 updates). The runs are each seed's plain RL6 run, R21's confirmation runs (``<seed run>-conf``)
+and R23's follow-ups (``<seed run>-scn``), which start from a weight average of the seed's run. The ensemble is the
+per-scene mean of the waypoints of each seed's candidate with the highest navdev (R22 as amended with R23).
 **Pick:** the highest navdev single path (2 steps); a tie within 0.10 goes to a single model over the ensemble, then
 to fewer RL updates.
 """
@@ -30,6 +30,8 @@ import rl_screen  # noqa: E402
 
 SEEDS = {0: "c-r152-l12-18-24-rlfull6", 1: "c-r152-l12-18-24-s1-rlfull6", 2: "c-r152-l12-18-24-s2-rlfull6"}
 CONF = "-conf"  # R21's confirmation run of a seed: "<seed run>-conf", started from a save of the seed's run
+SCN = "-scn"  # R23's follow-up of a seed (informative scenes alone): "<seed run>-scn"
+FOLLOWUPS = (CONF, SCN)
 PLAIN_END = 15000  # R22: a seed's plain run counts once it reaches 15,000 updates (seed 1 only if continued)
 STEPS, EVERY, LAST = 2, 500, 5  # C's generation steps; saves every 500 updates; the last 5 saves are averaged
 TIE = 0.10  # points
@@ -76,7 +78,7 @@ def candidates() -> Dict[int, List[dict]]:
         plain = candidate(run)
         if plain is not None and plain["hi"] != PLAIN_END:
             plain = None
-        out[s] = [c for c in (plain, candidate(f"{run}{CONF}")) if c is not None]
+        out[s] = [c for c in (plain, *(candidate(f"{run}{x}") for x in FOLLOWUPS)) if c is not None]
     return out
 
 
@@ -117,11 +119,13 @@ def write_mean(members: List[str], out: str) -> str:
     return out
 
 
-def ensemble_members(cands: Dict[int, List[dict]]) -> Optional[List[dict]]:
-    """Each seed's candidate with the most RL updates; None unless every seed has one."""
-    if any(not cands.get(s) for s in SEEDS):
+def ensemble_members(singles: List[dict]) -> Optional[List[dict]]:
+    """R22 (amended 2026-11-30, with R23): each seed's single candidate with the highest navdev, a tie going to fewer
+    RL updates; None unless every seed has one."""
+    by_seed = {s: [r for r in singles if r.get("seed") == s and r.get("navdev") is not None] for s in SEEDS}
+    if any(not v for v in by_seed.values()):
         return None
-    return [max(cands[s], key=lambda c: c["rl_updates"]) for s in SEEDS]
+    return [min(by_seed[s], key=lambda r: (-r["navdev"], r["rl_updates"])) for s in SEEDS]
 
 
 def choose(rows: List[dict]) -> dict:
@@ -141,7 +145,7 @@ def table(score: bool = True) -> List[dict]:
             v = driver.score(f, "navdev") if score else None
             rows.append({"name": f"seed {s} {c['run']} {c['weights']}", "seed": s, **c, "ensemble": False,
                          "navdev": None if v is None else round(100 * float(v.mean()), 2)})
-    members = ensemble_members(cands)
+    members = ensemble_members(rows)
     if members is not None:
         f = write_mean([folder(m) for m in members], H(ENSEMBLE, "navdev", f"steps{STEPS}", "single"))
         v = driver.score(f, "navdev") if score else None

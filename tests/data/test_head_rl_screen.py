@@ -111,6 +111,20 @@ def test_confirm_queues_seed_2_first_with_the_adopted_levels(queue_dirs):
     assert "--bc-weight 2.5" in s0 and "--seed 0" in s0
 
 
+def test_followup_queues_the_informative_scenes_alone_seed_2_first(queue_dirs):
+    rl_screen.followup()
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name.split("_")[0] for j in jobs] == ["503scn1s2", "503scn2s0", "503scn3s1"]
+    s2, s0, s1 = (j.read_text() for j in jobs)
+    for text, seed, bc in ((s2, 2, "12"), (s0, 0, "10"), (s1, 1, "11")):
+        avg_line = text.index("rl_screen.py average --run $HOME/navsim_workspace/exp/heads/")
+        assert avg_line < text.index("rl_head.py")  # the start's average is written before the run reads it
+        assert "--lo 13000 --hi 15000 || exit 1" in text
+        assert "--weights avg_13000_15000" in text and "--updates 5000" in text and f"--seed {seed}" in text
+        assert f"--bc-weight {bc} " in text and "--lr 1e-05" in text and "--sde-a 0.7" in text
+        assert "--skip-tokens" in text and "--lo 3000 --hi 5000" in text and "-scn" in text
+
+
 def test_confirm_follows_the_stop_rule(queue_dirs):
     (queue_dirs / "heads" / rl_screen.SCREEN / "r21_screen.json").write_text(
         json.dumps({"adopted": {f: False for f in rl_screen.FACTORS}}))

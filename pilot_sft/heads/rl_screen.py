@@ -6,6 +6,7 @@ save at 5,000 updates, judged on navdev only.
     python pilot_sft/heads/rl_screen.py average --run <dir> --lo 1500 --hi 2500
     python pilot_sft/heads/rl_screen.py analyse      # scores what has finished; effects once all 8 have
     python pilot_sft/heads/rl_screen.py confirm      # the adopted levels on each C6 seed (``CONFIRM``), seed 2 first
+    python pilot_sft/heads/rl_screen.py followup     # R23: the informative scenes alone on each seed, seed 2 first
 
 **Factors** (level -1 is RL6 as C6 ran it, +1 the change):
 - ``lr``: 1e-5 or 3e-5.
@@ -150,6 +151,27 @@ def confirm() -> None:
                          rl_job(f"{run}{CONF}", run, weights, updates, lv, (updates - EVERY * 4, updates), seed))
 
 
+SCN = "-scn"  # final_pick.py reads the same suffix
+FOLLOWUP = ((2, "c-r152-l12-18-24-s2-rlfull6"), (0, "c-r152-l12-18-24-rlfull6"), (1, "c-r152-l12-18-24-s1-rlfull6"))
+FOLLOWUP_UPDATES = 5000
+
+
+def followup() -> None:
+    """R23: the informative scenes alone (every other setting RL6 as each seed ran it: lr 1e-5, its own BC weight,
+    a 0.7), continuing each seed from its weight average over saves 13,000-15,000 for 5,000 updates, seed 2 first.
+    The job writes that average first, so seed 1's exists once its plain continuation (queued before) has run."""
+    for k, (seed, run) in enumerate(FOLLOWUP, 1):
+        bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], run, "run.json"))["bc"]["weight"])
+        lv = levels((-1, -1, -1, 1), bc_seed)
+        what = (f"R23 follow-up {k} of 3: C6 seed {seed} from {run} avg_13000_15000, {FOLLOWUP_UPDATES:,} updates, "
+                f"the informative scenes alone (lr {lv['lr']:g}, bc {lv['bc']:g}, sde_a {lv['sde_a']:g})")
+        body = (f"taskset -c 16-31 $PY pilot_sft/heads/rl_screen.py average --run $HOME/navsim_workspace/exp/heads/{run} "
+                f"--lo 13000 --hi 15000 || exit 1\n" +
+                rl_job(f"{run}{SCN}", run, "avg_13000_15000", FOLLOWUP_UPDATES, lv,
+                       (FOLLOWUP_UPDATES - EVERY * 4, FOLLOWUP_UPDATES), seed))
+        driver.queue_job(f"503scn{k}s{seed}_{run}{SCN}", what, body)
+
+
 def queue() -> None:
     if not os.path.exists(skip_path()):
         raise SystemExit("run 'prepare' first")
@@ -236,7 +258,7 @@ def analyse() -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm"))
+    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup"))
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
     p.add_argument("--hi", type=int)
@@ -249,6 +271,8 @@ def main() -> None:
         print(average(a.run, a.lo, a.hi))
     elif a.cmd == "confirm":
         confirm()
+    elif a.cmd == "followup":
+        followup()
     else:
         analyse()
 

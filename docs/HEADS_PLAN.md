@@ -406,6 +406,23 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - **Settings per seed:** each seed keeps its own measured BC weight (R13), times a quarter if that change is adopted, and its own RL seed. The informative-scene list is the one from seed 0's candidates (the only seed with in-fold candidates).
   - **The screen keeps its start** (seed 0's rl_5000): three of its runs have finished, and its effects need a common start.
   - Code: `rl_screen.py confirm`.
+- **Result (2026-11-30 13:47; the desktop's watcher applied the rule, `heads/rl_screen/r21_screen.json`): nothing adopted.**
+  - Run 8 collapsed: it had all four changes at once. Its saves scored 86.20, 83.78, 82.05, 79.50 and 85.27, and its average 84.11.
+  - The run averages (navdev, saves 1,500-2,500), runs 1-8: 86.79, 87.69, 87.88, 86.99, 87.38, 87.11, 86.98, 84.11.
+  - Main effects: learning rate −0.78 (−1.68 to +0.54), BC −0.75 (−2.37 to +0.07), SDE a −0.94 (−1.61 to −0.37), scenes −0.20 (−1.06 to +1.43).
+  - The two-factor contrasts, which measure the noise, are −1.10, −0.79 and −0.95.
+  - By the stop rule, seed 1's plain continuation was queued at 13:47.
+
+**R23. The informative scenes alone** (committed 2026-11-30 13:50, before any of its runs). It is post hoc: R21's runs prompted it.
+- **Why.** Each of R21's runs that paired the informative scenes with one other change beat the plain run: runs 2, 3 and 5, by +0.90, +1.09 and +0.59. The four all-scene runs stayed within 0.32 of it, and the one run with all four changes collapsed.
+  - R21's design never ran the informative scenes alone, so this reading is post hoc. R23 tests it directly.
+  - The mechanism was measured: groups of equal rewards fell from 34.7% (run 1) to 8.5–14.6% in those runs.
+- **Runs.** Each C6 seed continues from its weight average over saves 13,000-15,000 for 5,000 updates (jobs `503scn<k>s<s>_`, runs `<seed run>-scn`), seed 2 first. Seed 1 runs after its plain continuation.
+  - Settings: RL6 as each seed ran it (learning rate 1e-5, its own BC weight, a 0.7), with the 27,629 all-perfect scenes of seed 0's list skipped. Each uses its own RL seed and saves every 500 updates.
+- **Measure (reported):** each run's weight average over its last 5 saves against the seed's plain average over 13,000-15,000, paired on navdev scenes with drive intervals, and the mean over the three seeds.
+- **Its runs join R22's candidates** (R22 amended below).
+- **Cost** [D]: 15,000 updates, about 6.8 GPU hours plus navdev predictions. With seed 1's continuation first, it ends about 01:30 on Dec 1.
+- Code: `rl_screen.py followup`.
 
 **R22. The final pick** (committed 2026-11-30 00:29). It is fixed before any R21 run and before any navdev score of seeds 0 and 1 beyond 5,000 updates. Track 1's navdev scores were already known: C6 seed 2's weight averages 88.55 (saves 9,000–15,000) and 88.58 (13,000–15,000), seeds 0 and 1 86.89 and 86.82 (3,000–5,000), and its seed ensemble.
 - **Candidates:**
@@ -416,6 +433,10 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Then navtest once,** with the official scorer on all 12,146 scenes: the headline. No other candidate is scored on navtest before it. Any later navtest score of another candidate is labelled post hoc.
 - **Disclosure.** The method (C6) and the long RL were chosen after R20's navtest results. There, seed 2's save at 13,500 updates scored 90.43. A seed-2 pick is therefore not independent of a navtest score already seen, and the report says so.
 - **Cut-off.** When the last run R21 calls for has its navdev scores, and at the latest 12:00 on Dec 2.
+- **Amended 2026-11-30 13:50, with R23.** This comes before any R23 run and before seed 1's 15,000-update candidate exists; seeds 0 and 2 each have one candidate so far.
+  - R23's runs are candidates.
+  - The ensemble takes each seed's candidate with the highest navdev, a tie going to fewer RL updates, instead of the one with the most RL updates. A worse follow-up cannot then displace a better plain member.
+  - The cut-off is when R23's last run has its navdev scores (about 01:30 Dec 1), and still at the latest 12:00 on Dec 2.
 
 **R14. The selector's design** (committed 2026-11-20 11:38, before any selector result and before its code runs on real data). Evidence: `docs/research/heads/notes/selector_design.md`, a review of about 25 published NAVSIM selectors.
 - **The score it predicts, checked on our files:** NAVSIM v1.1's PDMS is NC × DAC × (5·TTC + 5·EP + 2·C)/12.

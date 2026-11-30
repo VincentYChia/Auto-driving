@@ -45,8 +45,19 @@ def test_candidates_follow_r22(heads):
     assert [x["weights"] for x in c[0]] == ["avg_13000_15000"] and c[0][0]["rl_updates"] == 15000
     assert [(x["run"], x["weights"], x["rl_updates"]) for x in c[1]] == [(s1 + fp.CONF, "avg_3000_5000", 10000)]
     assert [x["run"] for x in c[2]] == [s2]
-    members = fp.ensemble_members(c)
-    assert [m["run"] for m in members] == [s0, s1 + fp.CONF, s2]
+
+
+def test_r23_follow_ups_are_candidates_and_the_ensemble_takes_each_seeds_best(heads):
+    s0, s1, s2 = fp.SEEDS[0], fp.SEEDS[1], fp.SEEDS[2]
+    for s, run in fp.SEEDS.items():
+        make_run(heads, run, f"sft{s}", "epoch_10", 15000)
+        make_run(heads, run + fp.SCN, run, "avg_13000_15000", 5000)
+    c = fp.candidates()
+    assert [(x["run"], x["rl_updates"]) for x in c[2]] == [(s2, 15000), (s2 + fp.SCN, 20000)]
+    rows = [{**x, "seed": s, "navdev": nd} for s, nd in ((0, (88.2, 88.0)), (1, (87.9, 88.4)), (2, (88.6, 88.6)))
+            for x, nd in zip(c[s], nd)]
+    members = fp.ensemble_members(rows)
+    assert [m["run"] for m in members] == [s0, s1 + fp.SCN, s2]  # seed 2's tie goes to fewer RL updates
 
 
 def test_a_confirmation_from_a_weight_average_counts_its_updates(heads):
@@ -60,7 +71,9 @@ def test_a_confirmation_from_a_weight_average_counts_its_updates(heads):
 def test_no_ensemble_without_every_seed(heads):
     make_run(heads, fp.SEEDS[0], "c-r152-l12-18-24", "epoch_10", 15000)
     make_run(heads, fp.SEEDS[2], "c-r152-l12-18-24-s2", "epoch_10", 15000)
-    assert fp.ensemble_members(fp.candidates()) is None
+    c = fp.candidates()
+    rows = [{**x, "seed": s, "navdev": 88.0} for s in c for x in c[s]]
+    assert fp.ensemble_members(rows) is None
 
 
 def test_a_run_missing_one_of_its_last_saves_is_no_candidate(heads):
