@@ -234,6 +234,9 @@ Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under 
 | `c-r152-l12-18-24-rlfull6-scr5` | 1e-5, 11.74, 1.0, informative | 86.71, 86.17, 86.67, 86.86, 87.75; **87.38** | 1.4 | rl_2500 `06d98fecd94ad0dc`, avg `c7ed607e4fee7e22` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scr6` | 3e-5, 11.74, 1.0, all | 83.30, 85.51, 83.87, 83.86, 87.33; **87.11** | 1.4 | rl_2500 `da445a754aecf6e3`, avg `983da50375fcad85` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scr7` | 1e-5, 2.93, 1.0, all | 85.44, 85.57, 85.99, 83.95, 86.65; **86.98** | 1.4 | rl_2500 `9c82d1e83d2e2e20`, avg `5e2b84453f599598` | yes | yes |
+| `c-r152-l12-18-24-rlfull6-scr8` | 3e-5, 2.93, 1.0, informative (all four changes) | 86.20, 83.78, 82.05, 79.50, 85.27; **84.11** | 1.4 | rl_2500 `3495bc58b26360f3`, avg `b2b0ee3d10d77fd7` | yes | yes |
+
+R21's result: nothing adopted (`docs/HEADS_PLAN.md` R21, result).
 
 ### Selectors
 
