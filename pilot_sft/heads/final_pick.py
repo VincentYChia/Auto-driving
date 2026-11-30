@@ -42,12 +42,17 @@ def H(*p) -> str:
 
 
 def start_updates(run: str) -> int:
-    """RL updates already in the run's start weights (0 from a supervised epoch, u from another run's rl_<u>)."""
+    """RL updates already in the run's start weights: 0 from a supervised epoch, u from another run's rl_<u>, and hi
+    from its weight average avg_<lo>_<hi> (R21's confirmation runs start from those)."""
     j = driver.read_json(H(run, "run.json"))
     w = j["start"]["weights"]
-    if not w.startswith("rl_"):
+    if w.startswith("rl_"):
+        u = int(w[3:])
+    elif w.startswith("avg_"):
+        u = int(w.rsplit("_", 1)[1])
+    else:
         return 0
-    return start_updates(os.path.basename(j["start"]["run"].rstrip("/"))) + int(w[3:])
+    return start_updates(os.path.basename(j["start"]["run"].rstrip("/"))) + u
 
 
 def candidate(run: str) -> Optional[dict]:

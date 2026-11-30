@@ -49,6 +49,14 @@ def test_candidates_follow_r22(heads):
     assert [m["run"] for m in members] == [s0, s1 + fp.CONF, s2]
 
 
+def test_a_confirmation_from_a_weight_average_counts_its_updates(heads):
+    s2 = fp.SEEDS[2]
+    make_run(heads, s2, "c-r152-l12-18-24-s2", "epoch_10", 15000)
+    make_run(heads, s2 + fp.CONF, s2, "avg_13000_15000", 5000)
+    c = fp.candidates()[2]
+    assert [(x["run"], x["rl_updates"]) for x in c] == [(s2, 15000), (s2 + fp.CONF, 20000)]
+
+
 def test_no_ensemble_without_every_seed(heads):
     make_run(heads, fp.SEEDS[0], "c-r152-l12-18-24", "epoch_10", 15000)
     make_run(heads, fp.SEEDS[2], "c-r152-l12-18-24-s2", "epoch_10", 15000)

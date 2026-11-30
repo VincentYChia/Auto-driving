@@ -5,6 +5,7 @@ save at 5,000 updates, judged on navdev only.
     python pilot_sft/heads/rl_screen.py queue        # the 8 GPU jobs, ~/queue/pending/501scr<n>_<run>.sh
     python pilot_sft/heads/rl_screen.py average --run <dir> --lo 1500 --hi 2500
     python pilot_sft/heads/rl_screen.py analyse      # scores what has finished; effects once all 8 have
+    python pilot_sft/heads/rl_screen.py confirm      # the adopted levels on each C6 seed (``CONFIRM``), seed 2 first
 
 **Factors** (level -1 is RL6 as C6 ran it, +1 the change):
 - ``lr``: 1e-5 or 3e-5.
@@ -93,28 +94,60 @@ def prepare() -> None:
     print(json.dumps({"skip_tokens": len(toks), "from": os.path.relpath(cand, driver.P["heads"])}))
 
 
-def job_body(n: int, lv: dict) -> str:
+def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: dict, avg, rl_seed: int = 0) -> str:
+    """One GPU job: RL6 with the levels ``lv`` from ``start_run``/``start_weights`` into ``out_run``, then the weight
+    average of saves avg[0]..avg[1] and navdev paths for every save and the average."""
     skip = f"--skip-tokens {skip_path()}" if lv["scenes"] == "informative" else ""
-    ws = " ".join([f"rl_{u}" for u in range(EVERY, UPDATES + 1, EVERY)] + [f"avg_{AVG[0]}_{AVG[1]}"])
-    return f"""H=$HOME/navsim_workspace/exp/heads; NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1; OUT=$H/{run_name(n)}
+    ws = " ".join([f"rl_{u}" for u in range(EVERY, updates + 1, EVERY)] + [f"avg_{avg[0]}_{avg[1]}"])
+    return f"""H=$HOME/navsim_workspace/exp/heads; NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1; OUT=$H/{out_run}
 export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
 export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
 mkdir -p $OUT
 PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 > $OUT/server.log 2>&1 < /dev/null &
 for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
-taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{START_RUN} --weights {START_WEIGHTS} --out $OUT \\
+taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{start_run} --weights {start_weights} --out $OUT \\
   --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/v1-nt-p12 --steps {STEPS} --scale {SCALE:g} \\
   --lr {lv['lr']:g} --kl-beta 0 --g 8 --scenes-per-update 32 --adv dr --bc-weight {lv['bc']:.6g} --lp-sd-floor 0.1 \\
-  --sde-a {lv['sde_a']:g} {skip} --seed 0 --updates {UPDATES} --save-every {EVERY} --resume
+  --sde-a {lv['sde_a']:g} {skip} --seed {rl_seed} --updates {updates} --save-every {EVERY} --resume
 rc=$?
 pkill -f "pdm_server.py serve --cache $NC"
 [ $rc -eq 0 ] || exit $rc
-taskset -c 16-31 $PY pilot_sft/heads/rl_screen.py average --run $OUT --lo {AVG[0]} --hi {AVG[1]}
+taskset -c 16-31 $PY pilot_sft/heads/rl_screen.py average --run $OUT --lo {avg[0]} --hi {avg[1]}
 for w in {ws}; do
   [ -f $OUT/navdev_$w/timing.json ] || taskset -c 16-31 $PY pilot_sft/heads/predict_head.py --run $OUT --weights $w \\
     --split navdev --cache $C/dev --steps {STEPS} --k 0
 done
 """
+
+
+def job_body(n: int, lv: dict) -> str:
+    return rl_job(run_name(n), START_RUN, START_WEIGHTS, UPDATES, lv, AVG)
+
+
+CONF = "-conf"  # final_pick.py reads the same suffix
+CONFIRM = (  # R21 (amended 08:33 Nov 30): order, start weights (R22's averages) and length of each seed's confirmation
+    (2, "c-r152-l12-18-24-s2-rlfull6", "avg_13000_15000", 5000),
+    (0, "c-r152-l12-18-24-rlfull6", "avg_13000_15000", 5000),
+    (1, "c-r152-l12-18-24-s1-rlfull6", "avg_3000_5000", 10000),
+)
+
+
+def confirm() -> None:
+    """R21's confirmation: the adopted levels on each C6 seed, seed 2 first. Each seed keeps its own measured BC
+    weight (R13), times a quarter if that change was adopted, and its own RL seed. By R21's stop rule nothing is
+    queued when nothing was adopted."""
+    res = driver.read_json(os.path.join(driver.P["heads"], SCREEN, "r21_screen.json"))
+    adopted = res["adopted"]
+    if not any(adopted.values()):
+        raise SystemExit("R21 adopted nothing: no confirmation (by its stop rule seed 1's plain continuation runs)")
+    signs = tuple(1 if adopted[f] else -1 for f in FACTORS)
+    for k, (seed, run, weights, updates) in enumerate(CONFIRM, 1):
+        bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], run, "run.json"))["bc"]["weight"])
+        lv = levels(signs, bc_seed)
+        what = (f"R21 confirmation {k} of 3: C6 seed {seed} from {run} {weights}, {updates:,} updates: " +
+                ", ".join(f"{f} {lv[f]:g}" if isinstance(lv[f], float) else f"{f} {lv[f]}" for f in FACTORS))
+        driver.queue_job(f"502conf{k}s{seed}_{run}{CONF}", what,
+                         rl_job(f"{run}{CONF}", run, weights, updates, lv, (updates - EVERY * 4, updates), seed))
 
 
 def queue() -> None:
@@ -203,7 +236,7 @@ def analyse() -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse"))
+    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm"))
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
     p.add_argument("--hi", type=int)
@@ -214,6 +247,8 @@ def main() -> None:
         queue()
     elif a.cmd == "average":
         print(average(a.run, a.lo, a.hi))
+    elif a.cmd == "confirm":
+        confirm()
     else:
         analyse()
 

@@ -81,6 +81,44 @@ def test_weight_average_of_saves(tmp_path):
     assert w["epoch"] == "avg_500_1500" and w["averaged"] == ["rl_500", "rl_1000", "rl_1500"]
 
 
+@pytest.fixture
+def queue_dirs(tmp_path, monkeypatch):
+    import driver
+    heads = tmp_path / "heads"
+    for k, v in {"heads": heads, "queue": tmp_path / "q" / "pending", "queue_root": tmp_path / "q",
+                 "queue2_root": tmp_path / "q2"}.items():
+        monkeypatch.setitem(driver.P, k, str(v))
+    for seed, run, _, _ in rl_screen.CONFIRM:
+        (heads / run).mkdir(parents=True)
+        (heads / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    (heads / rl_screen.SCREEN).mkdir(parents=True)
+    return tmp_path
+
+
+def test_confirm_queues_seed_2_first_with_the_adopted_levels(queue_dirs):
+    adopted = {"lr": False, "bc": True, "sde_a": False, "scenes": True}
+    (queue_dirs / "heads" / rl_screen.SCREEN / "r21_screen.json").write_text(json.dumps({"adopted": adopted}))
+    rl_screen.confirm()
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name.split("_")[0] for j in jobs] == ["502conf1s2", "502conf2s0", "502conf3s1"]
+    s2, s0, s1 = (j.read_text() for j in jobs)
+    assert "--weights avg_13000_15000" in s2 and "--updates 5000" in s2 and "--seed 2" in s2
+    assert "--bc-weight 3" in s2  # seed 2's own weight (12) times a quarter
+    assert "--lr 1e-05" in s2 and "--sde-a 0.7" in s2 and "--skip-tokens" in s2
+    assert "OUT=$H/c-r152-l12-18-24-s2-rlfull6-conf" in s2 and "--lo 3000 --hi 5000" in s2
+    assert "--weights avg_3000_5000" in s1 and "--updates 10000" in s1 and "--lo 8000 --hi 10000" in s1
+    assert "--bc-weight 2.75" in s1 and "--seed 1" in s1
+    assert "--bc-weight 2.5" in s0 and "--seed 0" in s0
+
+
+def test_confirm_follows_the_stop_rule(queue_dirs):
+    (queue_dirs / "heads" / rl_screen.SCREEN / "r21_screen.json").write_text(
+        json.dumps({"adopted": {f: False for f in rl_screen.FACTORS}}))
+    with pytest.raises(SystemExit):
+        rl_screen.confirm()
+    assert not (queue_dirs / "q" / "pending").exists()
+
+
 def test_rl_head_screen_options_end_to_end(tmp_path):
     """--sde-a, --bc-weight and --skip-tokens on flow matching: the given BC weight is used (not measured), the
     skipped scenes leave the RL set, and a run can start from another run's RL save."""
