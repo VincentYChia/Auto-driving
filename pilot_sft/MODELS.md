@@ -239,6 +239,14 @@ Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under 
 
 R21's result: nothing adopted (`docs/HEADS_PLAN.md` R21, result).
 
+### R23's follow-ups: the informative scenes alone (2026-11-30)
+
+Each run continues a C6 seed from its weight average over saves 13,000-15,000 for 5,000 updates under RL6 as the seed ran it, skipping the 27,629 all-perfect scenes (`docs/HEADS_PLAN.md` R23). Each folder holds `rl_500`-`rl_5000`, `avg_3000_5000.pt` (its R22 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
+
+| Run | navdev: saves 500-5,000; average 3,000-5,000; minus the seed's plain average (drive interval) | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-rlfull6-scn` (seed 2) | 87.62, 86.67, 88.17, 86.49, 88.64, 87.82, 87.52, 87.90, 87.75, 88.77; **88.42**; −0.17 (−0.68 to +0.23) against 88.58 | 2.2 | rl_5000 `e0539e8b4f2645d1`, avg `a1d49dc66cffbfff` | yes | yes |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).
