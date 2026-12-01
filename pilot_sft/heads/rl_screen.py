@@ -7,6 +7,8 @@ save at 5,000 updates, judged on navdev only.
     python pilot_sft/heads/rl_screen.py analyse      # scores what has finished; effects once all 8 have
     python pilot_sft/heads/rl_screen.py confirm      # the adopted levels on each C6 seed (``CONFIRM``), seed 2 first
     python pilot_sft/heads/rl_screen.py followup     # R23: the informative scenes alone on each seed, seed 2 first
+    python pilot_sft/heads/rl_screen.py more-tokens  # R24: RL scenes with a metric cache (navtrain + v1-hard extra)
+    python pilot_sft/heads/rl_screen.py more --seeds 2   # R24: RL6 on all of them from the R22 member
 
 **Factors** (level -1 is RL6 as C6 ran it, +1 the change):
 - ``lr``: 1e-5 or 3e-5.
@@ -30,6 +32,8 @@ import itertools
 import json
 import os
 import sys
+
+from typing import List
 
 import numpy as np
 import torch
@@ -95,19 +99,23 @@ def prepare() -> None:
     print(json.dumps({"skip_tokens": len(toks), "from": os.path.relpath(cand, driver.P["heads"])}))
 
 
-def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: dict, avg, rl_seed: int = 0) -> str:
+def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: dict, avg, rl_seed: int = 0,
+           view: str = "v1-nt-p12", caches=("metric_cache_navtrain_v1",), only: str = "") -> str:
     """One GPU job: RL6 with the levels ``lv`` from ``start_run``/``start_weights`` into ``out_run``, then the weight
-    average of saves avg[0]..avg[1] and navdev paths for every save and the average."""
+    average of saves avg[0]..avg[1] and navdev paths for every save and the average. R24: the RL scenes are the
+    ``view``'s training rows (only the tokens in the file ``only``, if given), scored with every cache in ``caches``."""
     skip = f"--skip-tokens {skip_path()}" if lv["scenes"] == "informative" else ""
+    restrict = f"--only-tokens {only} " if only else ""
+    nc = ",".join(f"$HOME/navsim_workspace/exp/{c}" for c in caches)
     ws = " ".join([f"rl_{u}" for u in range(EVERY, updates + 1, EVERY)] + [f"avg_{avg[0]}_{avg[1]}"])
-    return f"""H=$HOME/navsim_workspace/exp/heads; NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1; OUT=$H/{out_run}
+    return f"""H=$HOME/navsim_workspace/exp/heads; NC={nc}; OUT=$H/{out_run}
 export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
 export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
 mkdir -p $OUT
 PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 > $OUT/server.log 2>&1 < /dev/null &
 for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
 taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{start_run} --weights {start_weights} --out $OUT \\
-  --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/v1-nt-p12 --steps {STEPS} --scale {SCALE:g} \\
+  --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/{view} {restrict}--steps {STEPS} --scale {SCALE:g} \\
   --lr {lv['lr']:g} --kl-beta 0 --g 8 --scenes-per-update 32 --adv dr --bc-weight {lv['bc']:.6g} --lp-sd-floor 0.1 \\
   --sde-a {lv['sde_a']:g} {skip} --seed {rl_seed} --updates {updates} --save-every {EVERY} --resume
 rc=$?
@@ -170,6 +178,76 @@ def followup() -> None:
                 rl_job(f"{run}{SCN}", run, "avg_13000_15000", FOLLOWUP_UPDATES, lv,
                        (FOLLOWUP_UPDATES - EVERY * 4, FOLLOWUP_UPDATES), seed))
         driver.queue_job(f"503scn{k}s{seed}_{run}{SCN}", what, body)
+
+
+XS = "-xs"  # R24's run of a seed: "<R22 member run>-xs"; final_pick.py reads the same suffix (R25)
+MORE = (  # R24: order, and each seed's R22 member (run, weights) to continue from
+    (2, "c-r152-l12-18-24-s2-rlfull6", "avg_13000_15000"),
+    (0, "c-r152-l12-18-24-rlfull6-scn", "avg_3000_5000"),
+    (1, "c-r152-l12-18-24-s1-rlfull6", "avg_13000_15000"),
+)
+MORE_UPDATES = 10000
+MORE_VIEW = "v1-hard-p12"  # its training rows are the stored features' rows; R24's RL scenes are those with a cache
+MORE_CACHES = ("metric_cache_navtrain_v1", "metric_cache_v1hard_extra_a_v1", "metric_cache_v1hard_extra_b_v1")
+MORE_DIR = "rl_more"  # folder in heads/ for R24's token file and its record
+
+
+def more_tokens_path() -> str:
+    return os.path.join(driver.P["heads"], MORE_DIR, "rl_tokens.txt")
+
+
+def cache_tokens(cache_dir: str) -> List[str]:
+    """Tokens with a metric cache, from the cache's metadata CSV (NAVSIM's MetricCacheLoader reads the same file:
+    the first name in metadata/ containing ".csv"; each listed path ends in <token>/metric_cache.pkl)."""
+    meta = os.path.join(cache_dir, "metadata")
+    name = next(f for f in sorted(os.listdir(meta)) if ".csv" in f)
+    with open(os.path.join(meta, name), encoding="utf-8") as f:
+        rows = [l.strip() for l in f if l.strip()]
+    return sorted({r.replace("\\", "/").split("/")[-2] for r in rows if r.endswith("metric_cache.pkl")})
+
+
+def write_more_tokens() -> dict:
+    """R24's RL scenes: every training row of MORE_VIEW whose token has a metric cache in one of MORE_CACHES. Every
+    cache must be marked .ready (copied and checked)."""
+    exp = os.path.dirname(driver.P["heads"])
+    dirs = [os.path.join(exp, c) for c in MORE_CACHES]
+    missing = [d for d in dirs if not os.path.exists(os.path.join(d, ".ready"))]
+    if missing:
+        raise SystemExit(f"not ready: {missing}")
+    cached, per = set(), {}
+    for d in dirs:
+        t = cache_tokens(d)
+        per[os.path.basename(d)] = len(t)
+        cached.update(t)
+    view = os.path.join(os.path.dirname(exp), "training_data", "pilot_v1", MORE_VIEW, "train.jsonl")
+    with open(view, encoding="utf-8") as f:
+        rows = [json.loads(l)["id"].rsplit("/", 1)[-1] for l in f if l.strip()]
+    keep = sorted(set(rows) & cached)
+    out = more_tokens_path()
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out + ".part", "w", encoding="utf-8") as f:
+        f.write("".join(t + "\n" for t in keep))
+    os.replace(out + ".part", out)
+    rec = {"view_rows": len(rows), "cached_per_cache": per, "rl_scenes": len(keep), "file": out}
+    driver.write_json(os.path.join(driver.P["heads"], MORE_DIR, "rl_tokens.json"), rec)
+    print(json.dumps(rec))
+    return rec
+
+
+def more(seeds) -> None:
+    """R24: RL6 on all RL scenes (navtrain's and the extra v1-hard ones), each listed seed continuing from its R22
+    member for MORE_UPDATES updates, in MORE's order. By R24's stop rule seeds 0 and 1 are queued only after seed 2's
+    result."""
+    if not os.path.exists(more_tokens_path()):
+        raise SystemExit("no token file: run rl_screen.py more-tokens once the caches are ready")
+    for seed, run, weights in [m for m in MORE if m[0] in seeds]:
+        bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], run, "run.json"))["bc"]["weight"])
+        lv = levels((-1, -1, -1, -1), bc_seed)
+        what = (f"R24 seed {seed}: C6 from {run} {weights} (R22 member), {MORE_UPDATES:,} updates on all RL scenes "
+                f"(lr {lv['lr']:g}, bc {lv['bc']:g}, sde_a {lv['sde_a']:g})")
+        body = rl_job(f"{run}{XS}", run, weights, MORE_UPDATES, lv, (MORE_UPDATES - EVERY * 4, MORE_UPDATES), seed,
+                      view=MORE_VIEW, caches=MORE_CACHES, only=more_tokens_path())
+        driver.queue_job(f"504xs{seed}_{run}{XS}", what, body)
 
 
 def queue() -> None:
@@ -258,7 +336,9 @@ def analyse() -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup"))
+    p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
+                                    "more"))
+    p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
     p.add_argument("--hi", type=int)
@@ -273,6 +353,10 @@ def main() -> None:
         confirm()
     elif a.cmd == "followup":
         followup()
+    elif a.cmd == "more-tokens":
+        write_more_tokens()
+    elif a.cmd == "more":
+        more([int(x) for x in a.seeds.split(",")])
     else:
         analyse()
 

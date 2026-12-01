@@ -170,3 +170,60 @@ def test_rl_head_screen_options_end_to_end(tmp_path):
     log = [json.loads(l) for l in (second / "log.jsonl").read_text().splitlines()]
     assert [r["update"] for r in log] == [1, 2] and all(r["bc"] > 0 for r in log)
     assert json.loads((first / "run.json").read_text())["sde_a"] == 0.7  # the model's default when not given
+
+
+def test_pdm_server_merges_several_caches():
+    """R24: the scorer takes several metric caches (navtrain's and the v1-hard extra scenes'); the first wins."""
+    import pdm_server
+
+    caches = {"A": {"t1": "A/t1.pkl", "t2": "A/t2.pkl"}, "B": {"t2": "B/t2.pkl", "t3": "B/t3.pkl"}}
+    got = pdm_server.merged_paths("A,B", loader=lambda d: caches[d])
+    assert got == {"t1": "A/t1.pkl", "t2": "A/t2.pkl", "t3": "B/t3.pkl"}
+    assert pdm_server.merged_paths("B", loader=lambda d: caches[d]) == caches["B"]
+    assert pdm_server.merged_paths("A,", loader=lambda d: caches[d]) == caches["A"]
+
+
+def test_rl_job_default_body_is_unchanged_by_r24_options():
+    lv = rl_screen.levels((-1, -1, -1, -1), 10.0)
+    text = rl_screen.rl_job("out", "start", "rl_5000", 2500, lv, (1500, 2500))
+    assert "NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1;" in text
+    assert "pilot_v1/v1-nt-p12 --steps 2" in text and "--only-tokens" not in text
+
+
+def test_more_tokens_and_more_queue_seed_2_on_all_cached_scenes(queue_dirs):
+    """R24: the RL scenes are the v1-hard training rows with a metric cache in any cache; seed 2 first, alone."""
+    exp = queue_dirs  # driver.P["heads"] is <tmp>/heads, so exp = <tmp>
+    view = exp.parent / "training_data" / "pilot_v1" / rl_screen.MORE_VIEW
+    view.mkdir(parents=True)
+    view.joinpath("train.jsonl").write_text("".join(json.dumps({"id": f"openscene/L{i % 2}/t{i}"}) + "\n"
+                                                    for i in range(6)))
+    for k, cache in enumerate(rl_screen.MORE_CACHES):
+        meta = exp / cache / "metadata"
+        meta.mkdir(parents=True)
+        toks = [f"t{2 * k}", f"t{2 * k + 1}"] if k < 2 else ["t4", "x9"]  # x9 has a cache but no stored features
+        meta.joinpath(f"{cache}_metadata_node_0.csv").write_text(
+            "file_name\n" + "".join(f"/c/{cache}/L0/type/{t}/metric_cache.pkl\n" for t in toks))
+    with pytest.raises(SystemExit):  # caches not marked ready yet
+        rl_screen.write_more_tokens()
+    for cache in rl_screen.MORE_CACHES:
+        (exp / cache / ".ready").write_text("")
+    rec = rl_screen.write_more_tokens()
+    assert rec["rl_scenes"] == 5 and rec["view_rows"] == 6
+    assert open(rl_screen.more_tokens_path()).read().split() == ["t0", "t1", "t2", "t3", "t4"]
+    for seed, run, _ in rl_screen.MORE:
+        (exp / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (exp / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    rl_screen.more([2])
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name for j in jobs] == ["504xs2_c-r152-l12-18-24-s2-rlfull6-xs.sh"]
+    text = jobs[0].read_text()
+    assert "NC=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1,$HOME/navsim_workspace/exp/metric_cache_v1hard_extra_a_v1," in text
+    assert f"pilot_v1/v1-hard-p12 --only-tokens {rl_screen.more_tokens_path()} --steps 2" in text
+    assert "--weights avg_13000_15000" in text and "--updates 10000" in text and "--seed 2" in text
+    assert "--bc-weight 12 " in text and "--lr 1e-05" in text and "--sde-a 0.7" in text and "--skip-tokens" not in text
+    assert "--lo 8000 --hi 10000" in text and "OUT=$H/c-r152-l12-18-24-s2-rlfull6-xs" in text
+    rl_screen.more([0, 1])
+    names = sorted(j.name.split("_")[0] for j in (queue_dirs / "q" / "pending").iterdir())
+    assert names == ["504xs0", "504xs1", "504xs2"]
+    s0 = next((queue_dirs / "q" / "pending").glob("504xs0_*")).read_text()
+    assert "--run $H/c-r152-l12-18-24-rlfull6-scn --weights avg_3000_5000" in s0 and "--bc-weight 10 " in s0

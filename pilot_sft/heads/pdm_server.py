@@ -8,7 +8,7 @@ Runs in the navsim env (Python 3.9; ``PYTHONPATH`` = the repo). Each candidate i
 
 A scene's metric cache is loaded once per request, however many candidates it holds.
 
-    python pilot_sft/heads/pdm_server.py serve --cache <metric cache> --workers 12 --port 47411
+    python pilot_sft/heads/pdm_server.py serve --cache <metric cache>[,<another>...] --workers 12 --port 47411
     python pilot_sft/heads/pdm_server.py check --cache <metric cache> --predictions <dir> --csv <official scores>
 
 ``check`` re-scores saved predictions and compares every scene with NAVSIM's own CSV, then reports how many paths
@@ -49,11 +49,24 @@ def scoring_parts():
     return simulator, scorer
 
 
-def init_worker(cache_dir: str, lru: int = 64) -> None:
-    from navsim.common.dataloader import MetricCacheLoader
+def merged_paths(cache_dirs: str, loader=None) -> dict:
+    """token -> metric cache file over a comma-separated list of caches (R24: navtrain's and the v1-hard extra
+    scenes'); a token found in several keeps the first cache's file. ``loader(dir)`` returns one cache's dict."""
+    if loader is None:
+        from navsim.common.dataloader import MetricCacheLoader
 
+        def loader(d):
+            return MetricCacheLoader(Path(d)).metric_cache_paths
+    out = {}
+    for d in [x for x in cache_dirs.split(",") if x]:
+        for token, path in loader(d).items():
+            out.setdefault(token, path)
+    return out
+
+
+def init_worker(cache_dir: str, lru: int = 64) -> None:
     _W["sim"], _W["scorer"] = scoring_parts()
-    _W["paths"] = MetricCacheLoader(Path(cache_dir)).metric_cache_paths
+    _W["paths"] = merged_paths(cache_dir)
     _W["caches"], _W["lru"] = OrderedDict(), lru
 
 
@@ -144,7 +157,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("serve")
-    s.add_argument("--cache", required=True)
+    s.add_argument("--cache", required=True, help="a metric cache, or several separated by commas (R24)")
     s.add_argument("--workers", type=int, default=12)
     s.add_argument("--port", type=int, default=47411)
     c = sub.add_parser("check")

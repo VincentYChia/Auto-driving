@@ -437,6 +437,34 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - R23's runs are candidates.
   - The ensemble takes each seed's candidate with the highest navdev, a tie going to fewer RL updates, instead of the one with the most RL updates. A worse follow-up cannot then displace a better plain member.
   - The cut-off is when R23's last run has its navdev scores (about 01:30 Dec 1), and still at the latest 12:00 on Dec 2.
+- **Result (2026-12-01 01:35):** the pick is the ensemble (navdev 89.08), and it scored 90.89 (89.93 to 91.99) on navtest, once. Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`.
+
+**R24. RL on more scenes** (committed 2026-12-01 12:40, before any of its runs; the researcher at about 12:10: "continue pushing the RL. See if we can't get it as high as possible"). It is post hoc: R22's result and the diagnostic below prompted it.
+- **Why.** The diagnostic used C6 seed 2's deterministic 2-step paths on 4,000 of its own 80,626 RL scenes, scored with the navtrain cache (`exp/heads/diag_train_1201`).
+  - PDMS on the training scenes: 88.51 before RL, 94.39 at 2,500 updates, 95.48 at 7,500, 95.68 at 15,000, and 95.91 for the average of saves 13,000-15,000. 0.60% of those scenes score 0.
+  - navdev over the same saves: 87.09 at 2,500 and 87.73 at 7,500. Means of five saves: 88.09 at 9,000-11,000 and 88.00 at 13,000-15,000. The weight average scores 88.58.
+  - So RL has nearly solved its training scenes, about 7 points above navdev, after 5.95 passes over them. More passes over the same scenes added nothing (R23: −0.17, +0.09, −0.02).
+  - The path generator's stored features cover all 236,133 v1-hard training scenes, but only navtrain's 80,626 had a metric cache.
+- **Data:** NAVSIM v1.1 metric caches for the v1-hard training scenes outside navtrain.
+  - Built from `navsim_eval/rl_split.py`, in two parts of whole logs, by `scripts/anvil/helpers/rl_extra_cache.sbatch` on Anvil's CPU account, then copied to the desktop. Scenes NAVSIM cannot build (no route, under 5 s of future) are left out.
+  - Leakage: R6's audit holds, since v1-hard holds no warm-up scene and no navdev or navtest drive. `rl_split.py` checks the navdev drives again.
+  - The training data is unchanged: v1-hard already trained H1 and every path generator. Nothing is extracted or labelled anew.
+- **Runs.** Each C6 seed continues from its R22 member's weights:
+  - seed 2 from `c-r152-l12-18-24-s2-rlfull6` avg_13000_15000;
+  - seed 0 from `c-r152-l12-18-24-rlfull6-scn` avg_3000_5000;
+  - seed 1 from `c-r152-l12-18-24-s1-rlfull6` avg_13000_15000.
+  - Each runs 10,000 updates over all RL scenes (navtrain's and the new ones; about 1.4 passes), seed 2 first, with RL6 as the seed ran it: learning rate 1e-5, its own BC weight, a 0.7, 8 candidates × 32 scenes, a fresh optimizer with 50 warm-up updates, saves every 500 and its own RL seed. Run names: `<member run>-xs`.
+- **Measure.** Each run's weight average over its last 5 saves (8,000-10,000), navdev single path at 2 steps, paired against its R22 member with drive intervals. Then the 3-seed path ensemble against R22's pick (89.08).
+- **Stop rule.** If seed 2's average is less than +0.3 above its member (88.58), seeds 0 and 1 do not run, and R24 ends.
+- **Cost** [D]: 10,000 updates at the measured 1.65 s are about 4.6 GPU hours per seed, 13.8 for all three. The cache build is CPU only; navtrain's took 1 h 16 min on one 128-CPU node.
+
+**R25. The final pick after R24** (committed with R24, before any of its runs). R22's rule, with R24's runs added.
+- **Candidates:** R22's candidates and each R24 run's weight average over its last 5 saves.
+- **Ensemble:** each seed's highest-navdev candidate, a tie going to fewer RL updates.
+- **Pick:** the highest navdev single path, a tie within 0.10 going to a single model, then to fewer RL updates.
+- **Then navtest once,** only if the pick differs from R22's. The report shows both final picks in order, and R22's 90.89 stays the first score. Any other navtest score is labelled post hoc.
+- **Cut-off:** when the last R24 run has its navdev scores, or when R24 stops.
+- **Disclosure:** R22's disclosure holds, and R24 was designed after R22's navtest score was known.
 
 **R14. The selector's design** (committed 2026-11-20 11:38, before any selector result and before its code runs on real data). Evidence: `docs/research/heads/notes/selector_design.md`, a review of about 25 published NAVSIM selectors.
 - **The score it predicts, checked on our files:** NAVSIM v1.1's PDMS is NC × DAC × (5·TTC + 5·EP + 2·C)/12.
