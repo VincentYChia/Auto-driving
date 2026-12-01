@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 14:26 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 15:28 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -30,7 +30,8 @@ Terms (path generator, configuration, training run, layer test, continuity serie
   - **Diagnostic 12:20-12:28 (desktop, `exp/heads/diag_train_1201`):** C6 seed 2's deterministic path scores 95.91 on 4,000 of its own 80,626 RL scenes (0.60% at 0) against 88.58 on navdev, and both curves are flat after about 10,000 updates. RL has used up its scenes.
   - **R24 and R25 registered at 12:40 (a62615c), before any run:** RL on more scenes. The 155,507 v1-hard training scenes outside navtrain already have stored features; they get NAVSIM metric caches. Each seed then continues from its R22 member for 10,000 updates on all 236k scenes, seed 2 first; seeds 0 and 1 follow only if seed 2 gains +0.3 on navdev. R25 picks again by R22's rule, navtest once if the pick changes.
   - **Caches built (Anvil CPU, `wide`, cis220051; both COMPLETED):** part a 22502534 cached 71,721 of 77,753 scenes (44 GB, 1 h 14 min), part b 22502535 cached 70,045 of 77,754 (43 GB, 58 min). That is 141,766 new RL scenes (91.2%); NAVSIM could not build the rest (no route or too little future). Watchers on login07 copy each cache to the desktop, check it with NAVSIM's loader and mark it ready (logs `~/xv/cache_to_desk_*.log`); part b's copy started 14:08.
-  - **Then:** `rl_screen.py more-tokens`, then `rl_screen.py more --seeds 2` (job 504xs2, about 4.6 h). The GPU stays idle until the caches arrive.
+  - **Copied and checked (15:04 and 15:22):** both caches are on the desktop and NAVSIM's loader finds every scene (a: 71,721, 26 GB; b: 70,045, 25 GB).
+  - **R24 seed 2 started 15:26 (job 504xs2, run `c-r152-l12-18-24-s2-rlfull6-xs`):** 10,000 updates from its R22 member (avg_13000_15000, navdev 88.58) on **222,392 RL scenes** (80,626 navtrain + 141,766 new), BC weight 12.07, lr 1e-5, a 0.7. Before queueing, the scorer was tested with all three caches: 96 random scenes, 0 errors. Expected end about 20:10, then navdev for every save and the average of saves 8,000-10,000; the +0.3 rule decides seeds 0 and 1.
 - **The GPU queue is empty (01:05 Dec 1).**
 - **00:02 Nov 30 - 01:35 Dec 1: the salvage plan (approved 00:01 Nov 30; flow matching, C6). Done.**
   - **R23 done:** the informative scenes alone do nothing on the 15,000-update models. Seed 2 −0.17, seed 0 +0.09, seed 1 −0.02 on navdev (seed 1: 87.99 against 88.01, −1.62 to +1.07). All three are kept twice with MODELS rows.
