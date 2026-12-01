@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-30 23:23 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 01:37 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -13,8 +13,21 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
+## Headline (Dec 1 01:35): 90.89 on navtest, chosen cleanly and scored once
+- **The pick:** R22's registered rule picked on navdev at 01:19 (89.08). Its navtest score is **90.89** (drive interval 89.93 to 91.99), from NAVSIM v1.1's scorer on all 12,146 scenes, scored once at 01:35.
+- **What it is:** a path ensemble of three flow-matching path generators (C6), one per training seed, each the weight average of its last five RL saves, on H1's frozen 0.8B features. Each scene's path is the mean of the three generators' waypoints.
+- **Against the references on navtest** (paired by scene, drive intervals; reported only):
+  - +5.28 (+4.50 to +6.08) over H1's text output (85.61);
+  - +2.06 (+1.30 to +2.77) over A4, the study's final system (88.83);
+  - +0.46 (+0.24 to +0.68) over C6 seed 2's single save at 13,500 updates (90.43, post hoc).
+- **Where the points go:** 3.77% of scenes score 0 (A4: 5.01%): collisions 1.82%, off road 1.98%. Progress averages 87.23 (A4: 83.58).
+- **Disclosure:** the method and the long RL were chosen after R20's navtest results; seed 2's averaged weights are a member.
+- Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
+
 ## Running now
-- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 23:15.**
+- **The GPU queue is empty (01:05 Dec 1); no further runs are planned.**
+- **00:02 Nov 30 - 01:35 Dec 1: the salvage plan (approved 00:01 Nov 30; flow matching, C6). Done.**
+  - **R23 done:** the informative scenes alone do nothing on the 15,000-update models. Seed 2 −0.17, seed 0 +0.09, seed 1 −0.02 on navdev (seed 1: 87.99 against 88.01, −1.62 to +1.07). All three are kept twice with MODELS rows.
   - **Track 1 done (00:18, navdev single path, CPU):**
     - **The 3-seed path ensemble scores 89.21:** the per-scene mean of the waypoints of C6 seeds 0, 1 and 2 at their R11 saves (87.43, 87.05, 88.89). That is +0.32 over the best seed and +1.42 over their mean, the highest navdev of any model so far.
     - **Weight averages** beat the average save but not the best one: seed 2 88.55 (saves 9,000-15,000) and 88.58 (13,000-15,000), against those saves' mean of 87.96 and 88.00; seeds 0 and 1 86.89 and 86.82 (3,000-5,000), against 86.64 and 86.72. All four are kept twice with MODELS rows.
@@ -69,7 +82,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
   - **Fixed 23:21 (`final_pick.py`):** each ensemble's paths now go in a folder named after its members.
     - The score cache is keyed by folder name, so at 23:15 the new composition first reused the plain ensemble's 88.98.
     - The pick has not run, so no choice was affected. `ensembles/r22_c6_seeds` (unsuffixed) is stale and no longer read.
-  - **GPU queue:** R23's seed 1 run started at 22:50 (about 01:10 Dec 1). Then comes R22's pick, with navtest once.
+  - R23 seed 1 finished at 01:05 Dec 1; R22 picked at 01:19 and navtest was scored once at 01:35 (headline above).
   - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.
