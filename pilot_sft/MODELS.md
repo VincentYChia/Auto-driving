@@ -246,6 +246,7 @@ Each run continues a C6 seed from its weight average over saves 13,000-15,000 fo
 | Run | navdev: saves 500-5,000; average 3,000-5,000; minus the seed's plain average (drive interval) | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-rlfull6-scn` (seed 2) | 87.62, 86.67, 88.17, 86.49, 88.64, 87.82, 87.52, 87.90, 87.75, 88.77; **88.42**; −0.17 (−0.68 to +0.23) against 88.58 | 2.2 | rl_5000 `e0539e8b4f2645d1`, avg `a1d49dc66cffbfff` | yes | yes |
+| `c-r152-l12-18-24-rlfull6-scn` (seed 0) | 88.15, 86.20, 86.23, 86.86, 86.91, 85.91, 86.37, 88.09, 86.89, 88.29; **88.23**; +0.09 (−0.32 to +0.47) against 88.15 | 2.2 | rl_5000 `a1242206b747127b`, avg `ce1dc650386a81ac` | yes | yes |
 
 ### Selectors
 

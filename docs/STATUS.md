@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-11-30 20:51 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-11-30 23:23 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,7 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Running now
-- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 20:45.**
+- **New 00:02 Nov 30: the salvage plan is running (approved 00:01; flow matching, C6). Read 23:15.**
   - **Track 1 done (00:18, navdev single path, CPU):**
     - **The 3-seed path ensemble scores 89.21:** the per-scene mean of the waypoints of C6 seeds 0, 1 and 2 at their R11 saves (87.43, 87.05, 88.89). That is +0.32 over the best seed and +1.42 over their mean, the highest navdev of any model so far.
     - **Weight averages** beat the average save but not the best one: seed 2 88.55 (saves 9,000-15,000) and 88.58 (13,000-15,000), against those saves' mean of 87.96 and 88.00; seeds 0 and 1 86.89 and 86.82 (3,000-5,000), against 86.64 and 86.72. All four are kept twice with MODELS rows.
@@ -63,7 +63,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
     - Its saves average 87.95 over the last five, the plateau of the plain run (88.00).
     - R22's standings are unchanged: the ensemble leads at 88.98, with seed 2's plain average as its member.
     - Seeds 0 and 1 run as registered: they start lower (88.15, 88.01) and have more room. The run is kept twice with its MODELS row.
-  - **GPU queue:** R23's seed 0 run started at 20:35 (about 23:00), then seed 1 (about 01:20 Dec 1). Then comes R22's pick, with navtest once.
+  - **R23 seed 0 done (22:50, rc 0): +0.09 (−0.32 to +0.47) over its plain average, within noise.**
+    - Its average over saves 3,000-5,000 scores 88.23 on navdev, against 88.15.
+    - By R22 (as amended) the ensemble now takes it as seed 0's member: **the ensemble scores 89.08**, against 88.98 with the three plain averages. The run is kept twice with its MODELS row.
+  - **Fixed 23:21 (`final_pick.py`):** each ensemble's paths now go in a folder named after its members.
+    - The score cache is keyed by folder name, so at 23:15 the new composition first reused the plain ensemble's 88.98.
+    - The pick has not run, so no choice was affected. `ensembles/r22_c6_seeds` (unsuffixed) is stale and no longer read.
+  - **GPU queue:** R23's seed 1 run started at 22:50 (about 01:10 Dec 1). Then comes R22's pick, with navtest once.
   - Ten-day history table: `docs/STUDY_HISTORY_2026-11-19_to_30.md`.
 - **4090 desktop, GPU queue** (one job at a time; read 22:25 Nov 29):
   - **New 22:25 Nov 29: every registered run is done; the GPU has been idle since 11:42 Nov 29** (no planned work is left, and no filler runs). The session was away from Sat 17:48 to Sun 22:18; the driver carried everything on its own, with every pass healthy.
