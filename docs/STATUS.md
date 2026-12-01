@@ -4,14 +4,14 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 01:37 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 12:48 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
 **Goal to Mon 2026-11-30:** a controlled answer to which generation method the path generator should use (A, B, C or D) and how continuous its output should be. All on H1's same frozen features, the same training data and the same network body, measured by single-path PDMS and best-of-6 on the full navtest, before and after a matched RL stage. Then the best single-path PDMS from the chosen path generator after the full RL stage, with the selector, against H1's 85.6 today. Day-by-day plan: `pilot_sft/EXPERIMENTS.md`, "Compute plan to Monday 2026-11-30". Access from a new device: `docs/ACCESS.md`.
 
 ## Inbox
-- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Nov 29 22:25). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
+- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 1 12:13). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 1 01:35): 90.89 on navtest, chosen cleanly and scored once
 - **The pick:** R22's registered rule picked on navdev at 01:19 (89.08). Its navtest score is **90.89** (drive interval 89.93 to 91.99), from NAVSIM v1.1's scorer on all 12,146 scenes, scored once at 01:35.
@@ -25,7 +25,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
-- **The GPU queue is empty (01:05 Dec 1); no further runs are planned.**
+- **12:10 Dec 1, the researcher: update the reports, then "continue pushing the RL. See if we can't get it as high as possible".**
+  - **Reports updated (local, `navsim_demo_renders/`, PDFs printed):** the plain 2-page report now leads with 90.9 and discloses how its design was chosen; the technical report has a new page 4 (section 5: the work after the study, Figure 7, Tables 7-8, R24).
+  - **Diagnostic 12:20-12:28 (desktop, `exp/heads/diag_train_1201`):** C6 seed 2's deterministic path scores 95.91 on 4,000 of its own 80,626 RL scenes (0.60% at 0) against 88.58 on navdev, and both curves are flat after about 10,000 updates. RL has used up its scenes.
+  - **R24 and R25 registered at 12:40 (a62615c), before any run:** RL on more scenes. The 155,507 v1-hard training scenes outside navtrain already have stored features; they get NAVSIM metric caches. Each seed then continues from its R22 member for 10,000 updates on all 236k scenes, seed 2 first; seeds 0 and 1 follow only if seed 2 gains +0.3 on navdev. R25 picks again by R22's rule, navtest once if the pick changes.
+  - **Anvil CPU jobs now (cis220051, `wide`):** v1hx-cache-a 22502534 (77,753 scenes) and v1hx-cache-b 22502535 (77,754). navtrain's cache took 1 h 16 min. Watchers on login07 copy each cache to the desktop, check it with NAVSIM's loader and mark it ready (logs `~/xv/cache_to_desk_*.log`).
+  - **Then:** `rl_screen.py more-tokens`, then `rl_screen.py more --seeds 2` (job 504xs2, about 4.6 h). The GPU stays idle until the caches arrive.
+- **The GPU queue is empty (01:05 Dec 1).**
 - **00:02 Nov 30 - 01:35 Dec 1: the salvage plan (approved 00:01 Nov 30; flow matching, C6). Done.**
   - **R23 done:** the informative scenes alone do nothing on the 15,000-update models. Seed 2 −0.17, seed 0 +0.09, seed 1 −0.02 on navdev (seed 1: 87.99 against 88.01, −1.62 to +1.07). All three are kept twice with MODELS rows.
   - **Track 1 done (00:18, navdev single path, CPU):**
