@@ -81,6 +81,14 @@ def test_a_run_missing_one_of_its_last_saves_is_no_candidate(heads):
     assert fp.candidates()[2] == []
 
 
+def test_each_ensemble_composition_has_its_own_folder(heads):
+    a = [{"run": "r0", "weights": "avg_13000_15000"}, {"run": "r1", "weights": "avg_13000_15000"}]
+    b = [{"run": "r0-scn", "weights": "avg_3000_5000"}, {"run": "r1", "weights": "avg_13000_15000"}]
+    assert fp.ensemble_dir(a, "navdev") == fp.ensemble_dir(list(a), "navdev")
+    assert fp.ensemble_dir(a, "navdev") != fp.ensemble_dir(b, "navdev")  # a cached score cannot be reused
+    assert fp.ensemble_dir(a, "navdev") != fp.ensemble_dir(a, "navtest")
+
+
 def test_choose_takes_the_highest_then_breaks_close_ties():
     rows = [{"name": "a", "navdev": 88.50, "ensemble": False, "rl_updates": 15000},
             {"name": "e", "navdev": 89.20, "ensemble": True, "rl_updates": 45000},

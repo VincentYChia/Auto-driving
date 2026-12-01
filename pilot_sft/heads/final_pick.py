@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 import subprocess
@@ -119,6 +120,13 @@ def write_mean(members: List[str], out: str) -> str:
     return out
 
 
+def ensemble_dir(members: List[dict], split: str) -> str:
+    """The ensemble's path folder, named after its members, so that a new composition gets new paths and a new score
+    (scores are cached by folder name)."""
+    key = "|".join(f"{m['run']}/{m['weights']}" for m in members)
+    return H(ENSEMBLE + "_" + hashlib.sha1(key.encode()).hexdigest()[:10], split, f"steps{STEPS}", "single")
+
+
 def ensemble_members(singles: List[dict]) -> Optional[List[dict]]:
     """R22 (amended 2026-11-30, with R23): each seed's single candidate with the highest navdev, a tie going to fewer
     RL updates; None unless every seed has one."""
@@ -147,7 +155,7 @@ def table(score: bool = True) -> List[dict]:
                          "navdev": None if v is None else round(100 * float(v.mean()), 2)})
     members = ensemble_members(rows)
     if members is not None:
-        f = write_mean([folder(m) for m in members], H(ENSEMBLE, "navdev", f"steps{STEPS}", "single"))
+        f = write_mean([folder(m) for m in members], ensemble_dir(members, "navdev"))
         v = driver.score(f, "navdev") if score else None
         rows.append({"name": "ensemble of " + ", ".join(f"{m['run']} {m['weights']}" for m in members),
                      "members": members, "ensemble": True, "rl_updates": sum(m["rl_updates"] for m in members),
@@ -177,7 +185,7 @@ def main() -> None:
     ch = driver.read_json(out)  # navtest: once, for the pick only
     pick = ch["pick"]
     if pick["ensemble"]:
-        f = write_mean([predict(m, "navtest") for m in pick["members"]], H(ENSEMBLE, "navtest", f"steps{STEPS}", "single"))
+        f = write_mean([predict(m, "navtest") for m in pick["members"]], ensemble_dir(pick["members"], "navtest"))
     else:
         f = predict(pick, "navtest")
     v = driver.score(f, "navtest")
