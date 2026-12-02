@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 21:29 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 00:35 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -31,6 +31,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **00:35 Dec 2, the researcher: "the goal is a single consistent best model ... I personally care most about the collision score"; "the most usable product from this stage will be a single best model".**
+  - **R28 and R29 registered at 00:35 (fd33d4f), before R27's result:**
+    - R28: the final pick is one set of weights, either the best navdev single model or seed 2's weight soup. Candidates within 0.20 PDMS tie, and the fewest collision scenes wins. Then navtest once, with the collision rate reported first. R26's and R22's ensembles become references.
+    - R29: R27's run with a collision penalty in the reward (a collision scores −0.5 instead of 0). Job 504nc2 runs right after R27's seed 2, about 02:05-06:45. R28 decides once it has navdev scores, about 07:00.
 - **21:27 Dec 1: R27 runs** (job 505xf2, about 21:28 to 02:00): seed 2 from its member on 101,466 scenes, navtrain's plus the 20,840 new scenes that pass navtest's filter. The filter check found that 85.3% of R24's new scenes fail it: in 71% constant velocity scores over 0.8 (near-trivial), and in 21% the logged path scores under 0.8 (noisy labels). Of navtrain, 94.4% passes. That explains R24. R27's runs can only join R26's ensemble, which they must beat by more than 0.10 on navdev.
 - **21:20 Dec 1: R26's navtest, once: 91.03** (see the headline).
 - **20:57 Dec 1: R26 wins on navdev.** The ensemble of all 7 C6 candidates (each seed's members averaged first) scores **89.32** against R22's pick at 89.08: +0.24 (−0.34 to +1.02). That is above R26's +0.10 margin, so its navtest score is taken once: job 602r26_navtest (`pilot_sft/heads/r26_pick.py navtest`) is queued after the filter check, about 21:20-21:40. Record: desktop `exp/heads/choices/r26_all_c6.json`.
