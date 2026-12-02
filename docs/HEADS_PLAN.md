@@ -487,6 +487,12 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - Of the 141,766 new scenes, 20.94% have a logged path under 0.8, and in 71.00% constant velocity scores over 0.8. Only 14.70% pass both, and 85.3% fail.
   - Of 10,000 navtrain scenes, 94.38% pass (4.61% and 1.04%). So navtrain was filtered this way, and R24's new scenes were not.
   - The R27 scenes are 101,466: navtrain's 80,626 and the 20,840 new scenes that pass. Seed 2 was queued at 21:27 (job 505xf2).
+- **Result, seed 2 (2026-12-02 02:13): it gains, so seeds 0 and 1 run** (queued 02:24 as 505xf0 and 505xf1, after R29). They show whether the recipe holds across seeds; they do not change R28's pick.
+  - Run `c-r152-l12-18-24-s2-rlfull6-xf`, 21:28-01:58, with 0 scorer errors. Its training reward rose from 0.927 to 0.937.
+  - **navdev:** its average of saves 8,000-10,000 scores **89.06** against its member's 88.58: **+0.47 (+0.03 to +1.33)**. Collision scenes fell from 2.15% to 1.88%, and scenes at 0 from 5.52% to 5.38%.
+  - **Its saves:** 87.84, 89.44, 88.18, 87.58, 88.66, 88.44, 88.48, 87.35, 88.58, 86.98, 87.85, 88.43, 87.48, 89.46, 88.13, 89.81, 87.78, 87.99, 87.69, 87.68.
+  - Unfiltered (R24), the new scenes cost −0.58. Filtered by navtest's own rule, they gain +0.47.
+  - **Reported only** (R28 decides now): R26's members plus this run score 89.47 as an ensemble, against 89.32.
 - **Amended 21:28 (6cd8c65), before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
 
 **R28. The final pick is one model** (committed 2026-12-02 00:35 in fd33d4f, before R27's result and before any R29 run). The researcher, about 00:30 Dec 2:

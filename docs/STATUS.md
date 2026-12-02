@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 00:44 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 02:25 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -31,6 +31,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **02:13 Dec 2: R27 seed 2 gains, and it has fewer collisions.** On navdev, collision scenes fell from 2.15% to 1.88%. PDMS is **89.06** against its member's 88.58: +0.47 (+0.03 to +1.33). It is the best single model so far. Seeds 0 and 1 are queued after R29 (505xf0, 505xf1) to check consistency. R30's student finishes about 02:40, then R29 runs.
 - **00:44 Dec 2 (the researcher: "Proceed autonomously"). Tonight's GPU queue:**
   1. R27 seed 2 (505xf2), to about 02:05.
   2. R30, distillation (504a, registered 00:44): R26's 7-model ensemble's paths on all 236,133 training rows, then seed 2's member trained 4 epochs on them, then navdev. About 02:05-03:15.
