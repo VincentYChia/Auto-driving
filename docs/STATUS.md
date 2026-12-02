@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 00:35 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 00:44 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -31,6 +31,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **00:44 Dec 2 (the researcher: "Proceed autonomously"). Tonight's GPU queue:**
+  1. R27 seed 2 (505xf2), to about 02:05.
+  2. R30, distillation (504a, registered 00:44): R26's 7-model ensemble's paths on all 236,133 training rows, then seed 2's member trained 4 epochs on them, then navdev. About 02:05-03:15.
+  3. R29, collision penalty (504nc2), about 03:15-08:00.
+  4. R28, the single-model pick: candidates are each run's average, seed 2's soup and R30's student. Then navtest once, about 08:30.
 - **00:35 Dec 2, the researcher: "the goal is a single consistent best model ... I personally care most about the collision score"; "the most usable product from this stage will be a single best model".**
   - **R28 and R29 registered at 00:35 (fd33d4f), before R27's result:**
     - R28: the final pick is one set of weights, either the best navdev single model or seed 2's weight soup. Candidates within 0.20 PDMS tie, and the fewest collision scenes wins. Then navtest once, with the collision rate reported first. R26's and R22's ensembles become references.
