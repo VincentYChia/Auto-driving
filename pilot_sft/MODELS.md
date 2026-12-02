@@ -249,6 +249,14 @@ Each run continues a C6 seed from its weight average over saves 13,000-15,000 fo
 | `c-r152-l12-18-24-rlfull6-scn` (seed 0) | 88.15, 86.20, 86.23, 86.86, 86.91, 85.91, 86.37, 88.09, 86.89, 88.29; **88.23**; +0.09 (−0.32 to +0.47) against 88.15 | 2.2 | rl_5000 `a1242206b747127b`, avg `ce1dc650386a81ac` | yes | yes |
 | `c-r152-l12-18-24-s1-rlfull6-scn` (seed 1) | 86.24, 86.35, 87.83, 86.22, 87.22, 87.13, 87.04, 87.58, 87.53, 87.47; **87.99**; −0.02 (−1.62 to +1.07) against 88.01 | 2.2 | rl_5000 `1872aadc8de1071c`, avg `d3181650d8a09def` | yes | yes |
 
+### R24's run: RL on more scenes (2026-12-01)
+
+Seed 2 continues from its R22 member (`c-r152-l12-18-24-s2-rlfull6` avg_13000_15000) for 10,000 updates under RL6 as the seed ran it, on 222,392 RL scenes: navtrain's 80,626 and 141,766 more v1-hard training scenes with a new NAVSIM metric cache (`docs/HEADS_PLAN.md` R24). The folder holds `rl_500`-`rl_10000`, `avg_8000_10000.pt` (its R25 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
+
+| Run | navdev: saves 500-10,000; average 8,000-10,000; minus its member (drive interval) | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-rlfull6-xs` (seed 2) | 88.91, 86.00, 88.98, 87.00, 87.47, 87.62, 87.77, 86.23, 87.43, 86.84, 86.32, 87.73, 88.27, 88.01, 87.75, 87.35, 87.95, 87.78, 86.75, 86.64; **88.00**; −0.58 (−1.39 to +0.61) against 88.58 | 3.7 | rl_10000 `8f4224187a52b857`, avg `e6ea2ddc37722e25` | yes | copying (20:37) |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).

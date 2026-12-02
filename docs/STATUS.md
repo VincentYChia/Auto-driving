@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 15:27 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 20:40 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -25,6 +25,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **20:26 Dec 1: R24 does not gain.** Seed 2 on 222,392 RL scenes scores 88.00 on navdev, against its member's 88.58: −0.58 (−1.39 to +0.61). By R24's stop rule seeds 0 and 1 do not run. R25 keeps R22's pick (90.89 stays the headline; no new navtest score).
+  - Reported only: the ensemble with this run in place of seed 2's member scores 89.19 navdev (R22's pick 89.08).
+  - **Registered 20:38 (1d4a10d), before their results:**
+    - R26: the ensemble of all 7 C6 candidates (each seed's members averaged first). It replaces the pick only if it beats 89.08 by more than 0.10, then navtest once.
+    - R27: R24 again for seed 2, but only on new scenes that pass navtest's own filter (logged path PDMS ≥ 0.8, constant velocity ≤ 0.8). It runs only if at least 10% of the new scenes fail that filter.
+  - **Now:** the filter check runs on the desktop CPU (job 601filter_extra, ~30 min). The run is being copied to Anvil (MODELS row added).
 - **12:10 Dec 1, the researcher: update the reports, then "continue pushing the RL. See if we can't get it as high as possible".**
   - **Reports updated (local, `navsim_demo_renders/`, PDFs printed):** the plain 2-page report now leads with 90.9 and discloses how its design was chosen; the technical report has a new page 4 (section 5: the work after the study, Figure 7, Tables 7-8, R24).
   - **Diagnostic 12:20-12:28 (desktop, `exp/heads/diag_train_1201`):** C6 seed 2's deterministic path scores 95.91 on 4,000 of its own 80,626 RL scenes (0.60% at 0) against 88.58 on navdev, and both curves are flat after about 10,000 updates. RL has used up its scenes.
