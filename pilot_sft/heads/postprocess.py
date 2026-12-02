@@ -15,6 +15,7 @@ The path is 8 waypoints (x forward, y left, metres, ego frame at 0.5-s steps). F
     python pilot_sft/heads/postprocess.py maneuvers  # straight / lane change / turn: what each variant does to them
     python pilot_sft/heads/postprocess.py pick       # R32's rule on navdev
     python pilot_sft/heads/postprocess.py navtest    # once, for the pick
+    python pilot_sft/heads/postprocess.py write-navtest  # every variant's navtest paths, for scoring on Anvil
 """
 from __future__ import annotations
 
@@ -227,7 +228,7 @@ def choose(res: dict) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("sweep", "maneuvers", "pick", "navtest"))
+    p.add_argument("cmd", choices=("sweep", "maneuvers", "pick", "navtest", "write-navtest"))
     a = p.parse_args()
     import driver
     heads = driver.P["heads"]
@@ -235,6 +236,14 @@ def main() -> None:
         sweep()
     elif a.cmd == "maneuvers":
         maneuvers()
+    elif a.cmd == "write-navtest":  # the researcher, 2026-12-02: score every variant on navtest (Anvil)
+        import shutil
+        rows, v0 = _paths("navtest", heads), _speeds("navtest")
+        for kind, f in VARIANTS:
+            write_variant(kind, f, rows, v0, os.path.join(heads, DIR, "navtest_all", name(kind, f)))
+        shutil.copy(os.path.join(os.path.dirname(driver.P["cache"]), "drives_navtest.json"),
+                    os.path.join(heads, DIR, "navtest_all", "drives_navtest.json"))
+        print(f"{len(VARIANTS)} variants written to {os.path.join(heads, DIR, 'navtest_all')}")
     elif a.cmd == "pick":
         out = os.path.join(heads, "choices", "r32_postprocess_pick.json")
         if os.path.exists(out):
