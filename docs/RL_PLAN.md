@@ -156,6 +156,12 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **B0, the control (2026-12-02 11:47-14:03; measured 14:19, `b_eval.py`):** R27's recipe continued from the single
+  model for 5,000 updates, the average of saves 3,000-5,000. **It got worse, by getting faster:** navdev 88.83 against
+  the soup's 89.46, collision scenes 18 against 14 on navdev and **58 against 43 on navdev_all**. Driven at 85% speed
+  it returns to the soup's calibrated level (navdev 89.64, 6 collision scenes; navdev_all 29 against 27). More
+  practice on memorized scenes mostly adds speed, which is §2's diagnosis. Speeds 92/88/85%: navdev 89.69/89.67/89.64,
+  collision scenes on navdev_all 39/34/29.
 - **A2, safe paths in the model's own samples (2026-12-02 11:43-11:47, navdev, `sample_safety.py`):** 8 sampled
   paths per scene from the single model. Of its 14 collision scenes only **3 have at least one collision-free
   sample**; on average 7.7 of 8 samples collide there, and best-of-8 still collides in 11. Over all scenes 2.19% of
