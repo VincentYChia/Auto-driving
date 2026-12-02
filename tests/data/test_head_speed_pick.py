@@ -65,3 +65,17 @@ def test_r31_distillation_teaches_the_slowed_paths_from_the_soup():
     body = distill.speed_job_body(0.85)
     assert "--init $H/c-r152-l12-18-24-s2-soup/soup.pt --targets $D/teacher_paths.npy --epochs 4" in body
     assert "distill.py speed-teacher --speed 0.85" in body and "--out $H/c-r152-l12-18-24-s2-soup-s085" in body
+
+
+def test_b_eval_writes_slowed_paths_next_to_the_originals(tmp_path):
+    """RL_PLAN step B's measure: a run's navdev paths at speed f go to single_s<f> beside single/."""
+    import json as js
+    import b_eval
+
+    src = tmp_path / "steps2" / "single"
+    src.mkdir(parents=True)
+    (src / "shard_000_of_001.jsonl").write_text(js.dumps({"token": "t", "waypoints": [[2.0 * (i + 1), 0.0] for i in range(8)]}) + "\n")
+    dst = b_eval.slowed_folder(str(src), 0.85)
+    assert dst.endswith("single_s085")
+    row = js.loads(open(dst + "/shard_000_of_001.jsonl").read())
+    assert row["token"] == "t" and row["waypoints"][0] == [1.7, 0.0] and row["waypoints"][-1] == [13.6, 0.0]
