@@ -168,3 +168,4 @@ first.
     navtest keeps 99.86% of its scenes under that filter, so navdev is the PDMS proxy, as R31 registered.
 - **R31's pick (09:57, by rule):** speed **85%**: navdev PDMS 89.61 (≥ 89.46) with 7 collision scenes; navdev_all 27
   collision scenes, the fewest. Record: desktop `heads/choices/r31_speed_pick.json`.
+- **R31 on navtest (scored once, 10:02):** collision scenes **1.00%** (121 of 12,146) against the single model's 1.79%: -0.80 pp (-1.05 to -0.59). PDMS **90.67** (89.58 to 91.88), -0.27 against the single model (-0.67 to 0.14). Record: `docs/navsim_eval/results/heads_r31_speed_pick_2026-12-02.json`.

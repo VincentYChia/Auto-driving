@@ -1,0 +1,150 @@
+{
+ "rule": "docs/RL_PLAN.md R31",
+ "candidates": [
+  {
+   "speed": 1.0,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.46,
+    "collision_scenes": 14,
+    "collision_pct": 1.88
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 88.14,
+    "collision_scenes": 43,
+    "collision_pct": 2.16
+   }
+  },
+  {
+   "speed": 0.97,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.41,
+    "collision_scenes": 14,
+    "collision_pct": 1.88
+   },
+   "navdev_all": null
+  },
+  {
+   "speed": 0.94,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.91,
+    "collision_scenes": 12,
+    "collision_pct": 1.62
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 88.09,
+    "collision_scenes": 40,
+    "collision_pct": 2.01
+   }
+  },
+  {
+   "speed": 0.92,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 90.01,
+    "collision_scenes": 10,
+    "collision_pct": 1.35
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 87.94,
+    "collision_scenes": 36,
+    "collision_pct": 1.81
+   }
+  },
+  {
+   "speed": 0.9,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.76,
+    "collision_scenes": 10,
+    "collision_pct": 1.35
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 87.68,
+    "collision_scenes": 36,
+    "collision_pct": 1.81
+   }
+  },
+  {
+   "speed": 0.88,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.63,
+    "collision_scenes": 7,
+    "collision_pct": 0.94
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 87.57,
+    "collision_scenes": 32,
+    "collision_pct": 1.61
+   }
+  },
+  {
+   "speed": 0.85,
+   "navdev": {
+    "scenes": 743,
+    "pdms": 89.61,
+    "collision_scenes": 7,
+    "collision_pct": 0.94
+   },
+   "navdev_all": {
+    "scenes": 1990,
+    "pdms": 87.5,
+    "collision_scenes": 27,
+    "collision_pct": 1.36
+   }
+  }
+ ],
+ "pick": {
+  "speed": 0.85,
+  "navdev": {
+   "scenes": 743,
+   "pdms": 89.61,
+   "collision_scenes": 7,
+   "collision_pct": 0.94
+  },
+  "navdev_all": {
+   "scenes": 1990,
+   "pdms": 87.5,
+   "collision_scenes": 27,
+   "collision_pct": 1.36
+  }
+ },
+ "decided": "2026-12-02 09:57:44",
+ "navtest": {
+  "pdms": 90.67,
+  "collision_pct": 1.0,
+  "collision_scenes": 121,
+  "zero_pct": 2.26
+ },
+ "navtest_interval": [
+  89.5757,
+  91.8835
+ ],
+ "navtest_minus_reference": {
+  "R28's single model (90.94; 1.79%)": {
+   "pdms": {
+    "diff": -0.27,
+    "drive_interval": [
+     -0.6677,
+     0.1368
+    ]
+   },
+   "collision_pp": {
+    "diff": -0.8,
+    "drive_interval": [
+     -1.0507,
+     -0.5854
+    ]
+   }
+  }
+ },
+ "navtest_scored": "2026-12-02 10:01:48"
+}

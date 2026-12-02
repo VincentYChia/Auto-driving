@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 09:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 10:02 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -13,7 +13,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 1 12:13). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
-## Headline (Dec 2 07:11): the single model, collision scenes 1.79% and PDMS 90.94 on navtest
+## Headline (Dec 2 10:02): the single model driven 15% slower (R31), collision scenes 1.00% and PDMS 90.67 on navtest
+- **What it is:** R28's single model with a fixed output step: its path keeps its shape and is driven at 85% of its speed (each waypoint at 85% of its arc length). Picked on navdev by R31's rule (`docs/RL_PLAN.md`), registered before any navdev_all or navtest score of a slowed path; navtest scored once.
+- **Collisions first:** 1.00% of navtest scenes (121), -0.80 pp against the single model (-1.05 to -0.59).
+- **PDMS: 90.67** (89.58 to 91.88), -0.27 against the single model (-0.67 to 0.14).
+- **Next:** distil the slower paths into the weights so it is one network again; the collision-aware RL of step B.
+
+## Earlier headline (Dec 2 07:11): the single model, collision scenes 1.79% and PDMS 90.94 on navtest
 - **The product, one model:** R28's pick is seed 2's soup, the uniform weight average of five seed-2 runs that share one ancestor (`heads/c-r152-l12-18-24-s2-soup/soup.pt`). It was picked on navdev (89.46, 1.88% collision scenes) and scored on navtest once.
 - **Collisions first:** **1.79%** of navtest scenes, level with every earlier system: R26's ensemble 1.87%, A4 1.77%, H1 1.66%. All paired intervals include 0. Collisions have not moved since H1, and R29's collision penalty did not move them either.
 - **PDMS: 90.94** (90.00 to 92.02). That is level with the 7-model ensemble (−0.08, −0.30 to +0.13), +2.11 over A4 and +5.34 over H1. Sub-scores: no collision 98.10, drivable 98.05, direction 97.43, TTC 94.29, progress 87.38, comfort 99.99.
