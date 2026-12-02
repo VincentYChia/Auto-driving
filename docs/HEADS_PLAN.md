@@ -464,7 +464,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - **Reported only:** the 3-seed ensemble with this run in place of seed 2's member scores 89.19, against R22's pick at 89.08.
 - **R25's outcome (20:26):** seed 2's best candidate is still its plain average (88.58), so the pick is R22's ensemble again, and no new navtest score is taken.
 
-**R26. The ensemble of every C6 candidate** (committed 2026-12-01 20:40, before its navdev score). It is post hoc: R24's reported ensemble prompted it, which scored 89.19 with the weaker R24 run in place of seed 2's member, against 89.08.
+**R26. The ensemble of every C6 candidate** (committed 2026-12-01 20:38 in 1d4a10d, before its navdev score). It is post hoc: R24's reported ensemble prompted it, which scored 89.19 with the weaker R24 run in place of seed 2's member, against 89.08.
 - **Members:** every C6 RL run trained to its end, each its weight average over its last 5 saves (7 in all):
   - seed 0: plain 13,000-15,000 and R23 3,000-5,000;
   - seed 1: plain 13,000-15,000 and R23 3,000-5,000;
@@ -474,7 +474,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Pick:** R26's ensemble replaces R25's pick (R22's ensemble, navdev 89.08) only if its navdev single path is higher by more than 0.10.
 - **Then navtest once,** only if it wins. The report lists every final pick in order, R22's 90.89 first.
 
-**R27. RL on more scenes, with navtest's own scene filter** (committed 2026-12-01 20:40, before the filter's result). It is post hoc: R24's result prompted it.
+**R27. RL on more scenes, with navtest's own scene filter** (committed 2026-12-01 20:38 in 1d4a10d, before the filter's result). It is post hoc: R24's result prompted it.
 - **Why.** navtest keeps a scene only if constant velocity scores PDMS ≤ 0.8 (not near-trivial) and the human path ≥ 0.8 (not a noisy label). navdev uses the same filter (`navsim_eval/navdev_split.py`), and it kept 743 of 1,990 dev-v2 scenes. R24's new scenes were never filtered this way, so noisy ones (the logged path scores under 0.8) reward the wrong behaviour, and the BC term pulls toward a path the scorer fails.
 - **Filter run** (`exp/heads/rl_more/filter_scores.jsonl`, CPU only): the PDMS of the logged path and of a constant-velocity path (current speed, straight ahead) on every new RL scene and on 10,000 navtrain scenes for reference.
 - **Run, only if at least 10% of the new scenes fail the filter:** R24's seed 2 run again, from the same member and with the same settings, on navtrain's scenes plus the new scenes that pass the filter. The run is named `c-r152-l12-18-24-s2-rlfull6-xf`.
