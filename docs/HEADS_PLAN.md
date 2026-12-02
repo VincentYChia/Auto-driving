@@ -503,6 +503,17 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **This rule decides**, in place of R27's amended ensemble pick (21:28). R26's ensemble stays the best reported ensemble.
 - **Disclosure:** as R22's and R26's. Code: `pilot_sft/heads/single_pick.py` (status, soup, pick, navtest).
 
+**R30. One model trained to copy R26's ensemble (distillation)** (committed 2026-12-02 before any of its runs; see the commit time). The researcher agreed at about 00:40: "compressing the 7-model ensemble into one model" fits the single-model product.
+- **Why.** R26's 7-model ensemble beats the best single model by about 0.7 on navdev (89.32 against 88.58). Distillation can carry much of that into one set of weights.
+- **Teacher:** R26's members' deterministic 2-step paths on all 236,133 stored training rows, averaged as in R26 (each seed's members first, then the seeds). They are computed in one pass over the features (`pilot_sft/heads/distill.py teacher`).
+- **Student:** seed 2's R22 member, trained on the teacher's paths with its own supervised loss (`train_head.py --init --targets`):
+  - 4 epochs, batch 256, lr 2e-5 (200 warm-up steps, then cosine to 0), weight decay 0.01, seed 0;
+  - no RL after it in this rule;
+  - run `c-r152-l12-18-24-s2-distill`, job 504a, after R27's seed 2 and before R29.
+- **Candidate:** its last epoch (epoch 4). That is the end of the schedule, so no epoch is chosen.
+- **Measure (reported):** navdev PDMS and collision share, against its start (88.58) and R26's ensemble (89.32).
+- **R28 amended with it** (before any R28 result): R30's student is an R28 candidate. The cut-off stays R29's navdev scores, and R30 runs before R29.
+
 **R29. A collision penalty in the RL reward** (committed with R28, before any of its runs).
 - **Why.** Collisions are the researcher's first concern. PDMS scores a collision 0, the same as leaving the road, so within a group RL does not rank a collision below the other failures.
 - **Run:** R27's seed-2 run with one change. Each candidate's reward is PDMS − 0.5 × (1 − the no-at-fault-collision sub-score), so a collision scores −0.5.

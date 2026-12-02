@@ -11,6 +11,8 @@ best model ... I personally care most about the collision score compared to any 
   15,000 updates), and R23's, R24's, R27's and R29's runs (suffixes ``-scn``, ``-xs``, ``-xf``, ``-nc``);
 - the seed-2 soup: the uniform weight average of seed 2's plain average (saves 13,000-15,000) and of every finished seed-2
   run that starts from it. All of them descend from that one save, so their average is one model.
+- R30's distilled student (amended 2026-12-02 before any R28 result): one path generator trained on R26's ensemble's
+  paths, at its last epoch.
 Ensembles of separately trained models are not candidates (R22's and R26's stay as references).
 **Measure:** navdev single path at 2 steps: PDMS, and the share of scenes with an at-fault collision (sub-score 0).
 **Pick:** the highest PDMS; every candidate within ``TIE`` of it ties, and among those the fewest collision scenes wins,
@@ -37,6 +39,7 @@ import final_pick as fp  # noqa: E402
 BASES = {0: "c-r152-l12-18-24-rlfull6", 1: "c-r152-l12-18-24-s1-rlfull6", 2: "c-r152-l12-18-24-s2-rlfull6"}
 SUFFIXES = ("", "-scn", "-xs", "-xf", "-nc", "-scn-xf", "-scn-nc")  # plain, R23, R24, R27, R29 (seed 0 continues -scn)
 SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"
+DISTILL_RUN, DISTILL_W = "c-r152-l12-18-24-s2-distill", "epoch_4"  # R30's student, its last epoch (R28 as amended)
 SOUP_START = ("c-r152-l12-18-24-s2-rlfull6", "avg_13000_15000")
 TIE = 0.20  # points of navdev PDMS
 OUT = "r28_single_pick.json"
@@ -109,15 +112,23 @@ def soup_candidate() -> dict:
 
 def predict(c: dict, split: str) -> str:
     """The candidate's single-path folder on ``split``, predicted first if missing (GPU)."""
-    if c["run"] != SOUP_RUN:
+    if c["run"] not in (SOUP_RUN, DISTILL_RUN):
         return fp.predict(c, split)
     f = fp.folder(c, split)
     if not os.path.exists(os.path.join(f, "shard_000_of_001.jsonl")):
         cache = os.path.join(driver.P["cache"], "dev" if split == "navdev" else split)
         subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "predict_head.py"),
-                        "--run", fp.H(SOUP_RUN), "--weights", SOUP_W, "--split", split, "--cache", cache,
+                        "--run", fp.H(c["run"]), "--weights", c["weights"], "--split", split, "--cache", cache,
                         "--steps", str(fp.STEPS), "--k", "0"], check=True, stdout=subprocess.DEVNULL)
     return f
+
+
+def distill_candidate() -> Optional[dict]:
+    """R30's student once its last epoch exists; its RL updates are its start's (seed 2's member, 15,000)."""
+    if not os.path.exists(fp.H(DISTILL_RUN, f"{DISTILL_W}.pt")):
+        return None
+    return {"run": DISTILL_RUN, "weights": DISTILL_W, "seed": 2, "name": f"seed 2 distilled student {DISTILL_RUN}",
+            "rl_updates": 15000}
 
 
 def make_soup() -> dict:
@@ -132,6 +143,8 @@ def make_soup() -> dict:
 def table() -> List[dict]:
     rows = []
     cands = run_candidates() + ([soup_candidate()] if os.path.exists(fp.H(SOUP_RUN, f"{SOUP_W}.pt")) else [])
+    if distill_candidate() is not None:
+        cands.append(distill_candidate())
     for c in cands:
         f = fp.folder(c)
         m = measure(f, "navdev") if os.path.exists(os.path.join(f, "shard_000_of_001.jsonl")) else None

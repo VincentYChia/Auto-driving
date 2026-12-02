@@ -163,3 +163,50 @@ def test_r28_soup_is_the_uniform_average_of_checkpoints(tmp_path):
     w = torch.load(out, weights_only=False)
     assert torch.allclose(w["model"]["w"], torch.full((2,), 3.0)) and int(w["model"]["step"]) == 2
     assert w["epoch"] == "soup" and w["averaged"] == files and w["config"] == {"kind": "flow"}
+
+
+def test_r30_train_head_init_and_targets_and_teacher(tmp_path):
+    """R30: train_head.py --init starts from a save (its config) and --targets trains on given paths; distill's teacher
+    averages members per seed, then seeds, over one pass of the features."""
+    import subprocess
+    import torch
+    import features
+    import distill
+    from predict_head import load_head
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from test_head_train import make_split, run
+
+    cache = tmp_path / "cache"
+    make_split(cache / "train", 12)
+    make_split(cache / "dev", 4, seed=1, prefix="d")
+    a = tmp_path / "a"
+    run("train_head.py", "--cache", str(cache), "--kind", "flow", "--out", str(a), "--epochs", "1", "--batch", "4",
+        "--width", "32", "--depth", "1", "--heads", "2", "--workers", "1")
+    tgt = np.zeros((12, 8, 2), dtype=np.float32)
+    np.save(tmp_path / "t.npy", tgt)
+    b = tmp_path / "b"
+    run("train_head.py", "--cache", str(cache), "--kind", "masked", "--out", str(b), "--epochs", "1", "--batch", "4",
+        "--init", str(a / "epoch_1.pt"), "--targets", str(tmp_path / "t.npy"), "--lr", "1e-5", "--warmup", "1",
+        "--workers", "1")
+    rj = json.loads((b / "run.json").read_text())
+    assert rj["init"].endswith("epoch_1.pt") and rj["targets"].endswith("t.npy")
+    assert rj["config"]["kind"] == "flow" and rj["config"]["width"] == 32  # the start's architecture, not the flags
+    np.save(tmp_path / "bad.npy", np.zeros((5, 8, 2), dtype=np.float32))
+    r = subprocess.run([sys.executable, str(HEADS / "train_head.py"), "--cache", str(cache), "--kind", "flow", "--out",
+                        str(tmp_path / "c"), "--epochs", "1", "--init", str(a / "epoch_1.pt"), "--targets",
+                        str(tmp_path / "bad.npy")], capture_output=True, text=True, timeout=600)
+    assert r.returncode != 0 and "--targets has shape" in (r.stdout + r.stderr)
+    h = load_head(str(a / "epoch_1.pt"), "cpu")
+    store = features.Store(str(cache / "train"), [12, 24])
+    one = distill.teacher_paths(store, {0: [h]}, "cpu", batch=5)
+    two = distill.teacher_paths(store, {0: [h, h], 1: [h]}, "cpu", batch=5)
+    assert one.shape == (12, 8, 2) and np.allclose(one, two, atol=1e-5)
+    t = store.batch(list(range(12)))
+    with torch.no_grad():
+        ref = h.generate(torch.from_numpy(t["feats"].view(np.int16)).view(torch.bfloat16), torch.from_numpy(t["mask"]),
+                         torch.from_numpy(t["ego"]), k=1, steps=2, temperature=0.0,
+                         generator=torch.Generator().manual_seed(0))[0][:, 0].float().numpy()
+    assert np.allclose(one, ref, atol=1e-4)
+    body = distill.job_body()
+    assert "--init $H/c-r152-l12-18-24-s2-rlfull6/avg_13000_15000.pt --targets $D/teacher_paths.npy --epochs 4" in body
+    assert "--lr 2e-05" in body and "--weights epoch_4 --split navdev" in body

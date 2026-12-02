@@ -4,6 +4,9 @@
     python pilot_sft/heads/train_head.py --cache <cache> --kind masked --soft-sigma 1 --l1-weight 1 --offset ...
     python pilot_sft/heads/train_head.py --cache <cache> --kind anchor --steps 2 --out ...
 
+R30 (distillation): ``--init <save.pt>`` starts from existing weights (their config and statistics), and
+``--targets <paths.npy>`` trains on a teacher's paths instead of the logged ones.
+
 ``<cache>`` holds ``train/`` and ``dev/`` splits. Every epoch writes ``epoch_<k>.pt`` (weights, config and the
 target statistics: everything prediction needs) and ``checkpoint.pt`` (also the optimizer, for ``--resume``);
 nothing is deleted, and the last epoch is copied to ``final.pt``. ``log.jsonl`` has the loss every 50 steps and,
@@ -134,14 +137,28 @@ def main() -> None:
                    help="phase 6 cross-fitting: train only on the rows of this half of the training drives "
                         "(drive_map.drive_halves, seed 0); the target statistics come from that half too")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--init", default=None,
+                   help="R30: start from these weights (a .pt save); its config and target statistics replace the "
+                        "architecture flags")
+    p.add_argument("--targets", default=None,
+                   help="R30: a .npy of paths [train rows, 8, 2] in the train split's row order, trained on instead of "
+                        "the logged paths (dev is still judged against the logged paths)")
     args = p.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
     os.makedirs(args.out, exist_ok=True)
     layers = [int(x) for x in args.layers.split(",")] if args.layers else None
+    init = torch.load(args.init, map_location="cpu", weights_only=False) if args.init else None
+    if init is not None and layers is None:
+        layers = list(init["config"]["layers"])
     train = features.Store(os.path.join(args.cache, "train"), layers)
     dev = features.Store(os.path.join(args.cache, "dev"), layers)
+    if args.targets:  # R30: the teacher's paths replace the logged ones for training
+        tgt = np.load(args.targets).astype(np.float32)
+        if tgt.shape != (train.rows, 8, 2):
+            raise SystemExit(f"--targets has shape {tgt.shape}, the train split needs ({train.rows}, 8, 2)")
+        train.target_xy = tgt
     default_steps = {"masked": 4, "ddim": 5, "flow": 2, "anchor": 2, "regression": 1}[args.kind]
     cfg = hm.HeadConfig(kind=args.kind, layers=train.layers, d_in=train.width, width=args.width, depth=args.depth,
                         heads=args.heads, max_tokens=max(train.tokens, dev.tokens), bin_m=args.bin_m,
@@ -149,6 +166,8 @@ def main() -> None:
                         offset=args.offset, flow_sigma=args.flow_sigma, anchors=args.anchors, anchor_trunc=args.anchor_trunc, target=args.target, schedule=args.schedule,
                         time_sampling=args.time_sampling,
                         steps=args.steps or default_steps)
+    if init is not None:  # R30: the start's own architecture and settings
+        cfg = hm.HeadConfig(**{k: (tuple(v) if k in ("x_range", "y_range") else v) for k, v in init["config"].items()})
     ckpt_path = os.path.join(args.out, "checkpoint.pt")
     resume = torch.load(ckpt_path, map_location="cpu", weights_only=False) if args.resume and os.path.exists(ckpt_path) else None
     rows = list(range(train.rows))[: args.limit]
@@ -160,14 +179,17 @@ def main() -> None:
                      "drives": sum(1 for h in halves.values() if h == args.drive_half), "drives_all": len(halves)}
         print(f"drive half {args.drive_half}: {len(rows)} rows from {half_info['drives']} of {len(halves)} drives",
               flush=True)
-    stats = resume["stats"] if resume else target_stats(train, cfg, args.seed,
-                                                        rows if args.drive_half is not None else None)
+    stats = resume["stats"] if resume else (init["stats"] if init is not None else
+                                            target_stats(train, cfg, args.seed, rows if args.drive_half is not None else None))
     if cfg.kind == "masked":
         xy = train.target_xy
         clipped = int(((xy[..., 0] < cfg.x_range[0]) | (xy[..., 0] > cfg.x_range[1]) |
                        (xy[..., 1] < cfg.y_range[0]) | (xy[..., 1] > cfg.y_range[1])).any(-1).sum())
         print(f"{clipped} of {len(xy)} training paths leave the grid and are clipped", flush=True)
     head = hm.Head(cfg, stats).to(device)
+    if init is not None and not resume:
+        head.load_state_dict(init["model"])
+        print(f"started from {args.init}", flush=True)
     n_params = sum(p.numel() for p in head.parameters())
     steps_per_epoch = math.ceil(len(rows) / args.batch)
     total = steps_per_epoch * args.epochs if args.max_steps is None else args.max_steps
@@ -187,6 +209,7 @@ def main() -> None:
     except OSError:
         commit = None
     run = {"args": vars(args), "config": cfg.to_dict(), "params": n_params, "commit": commit,
+           "init": args.init, "targets": args.targets,
            "cache": {"train": train.config, "dev": {k: dev.config.get(k) for k in ("rows", "source", "tokens")}},
            "train_rows": len(rows), "drive_half": half_info, "steps_per_epoch": steps_per_epoch,
            "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu"}
