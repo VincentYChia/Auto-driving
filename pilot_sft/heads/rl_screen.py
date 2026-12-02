@@ -433,7 +433,8 @@ C_UPDATES, C_EVERY = 3000, 500  # docs/RL_PLAN.md step C
 def step_c_job(arm: str, updates: int = C_UPDATES, smoke: bool = False) -> tuple:
     """docs/RL_PLAN.md step C: (job name, run, body) for RL on the whole fast model with step B's recipe ``arm``
     (b0/b1/b2), from the 0.8B pilot (H1's adapter, read from the stored features' record) and R28's soup. Its final
-    save is scored: navdev features from the trained pilot (``cache_features.py --extra-adapter``), then paths.
+    save gets navdev and navtest features from the trained pilot (``cache_features.py --extra-adapter``), then
+    paths; the NAVSIM test on Anvil is the official measure.
     ``smoke``: 3 updates of 4 scenes from 64, no scoring (memory and speed)."""
     extra, server_extra, _ = B_ARMS[arm]
     bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], MORE[0][1], "run.json"))["bc"]["weight"])
@@ -461,6 +462,11 @@ pkill -f "pdm_server.py serve --cache $NC"
   --adapter $ADAPTER --extra-adapter $OUT/lora_rl_{updates} --view $DEVVIEW --split dev --out $OUT/feat_dev_rl_{updates} --layers 12,18,24
 [ -f $OUT/navdev_rl_{updates}/timing.json ] || taskset -c 16-31 $PY pilot_sft/heads/predict_head.py --run $OUT --weights rl_{updates} \\
   --split navdev --cache $OUT/feat_dev_rl_{updates} --steps 2 --k 0
+NTIN=$($PY -c "import json,sys; d=json.load(open(sys.argv[1])); s=d.get('settings', d); print(s['source'].split()[1])" $C/navtest/cache.json)
+[ -f $OUT/feat_navtest_rl_{updates}/cache.json ] || taskset -c 16-31 $PY pilot_sft/heads/cache_features.py --model Qwen/Qwen3.5-0.8B \\
+  --adapter $ADAPTER --extra-adapter $OUT/lora_rl_{updates} --navtest $NTIN --out $OUT/feat_navtest_rl_{updates} --layers 12,18,24
+[ -f $OUT/navtest_rl_{updates}/timing.json ] || taskset -c 16-31 $PY pilot_sft/heads/predict_head.py --run $OUT --weights rl_{updates} \\
+  --split navtest --cache $OUT/feat_navtest_rl_{updates} --steps 2 --k 0
 """
     name = ("0_" if smoke else "") + f"506c{arm[1:]}_{run}"
     return name, run, body

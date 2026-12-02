@@ -115,6 +115,11 @@ the one model by distilling the slower paths into the weights, checked on navdev
   ones (hidden states 12/18/24 from the image start). Run `c-r152-l12-18-24-s2-soup-c<arm>`, saves every 500 with the
   LoRA; the final save gets navdev features from the trained pilot (`cache_features.py --extra-adapter`), paths
   and `b_eval.py`. The control is the same arm's writer-only run (B) at the same update count.
+- **The full run (queued 18:53 behind B2):** arm b0 (B0's recipe; the NAVSIM test favoured it over B1, section 4),
+  3,000 updates, GPU job `506c0_c-r152-l12-18-24-s2-soup-c0`. Its final save gets navdev and navtest features from the
+  trained pilot and paths; the NAVSIM test (Anvil) compares it, at full speed and at 94/90% speed, with B0 at 3,000
+  updates and the same speeds (the writer-only control). Smoke test passed 16:25: 10.8M LoRA parameters, peak GPU
+  3.3 GB at 4 scenes, about 1 s per update.
 - **Smoke test first:** `0_506c0_...-c0-smoke` (3 updates of 4 scenes, no scoring) runs after B1 to measure memory
   and time per update before the full run is queued.
 - **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no

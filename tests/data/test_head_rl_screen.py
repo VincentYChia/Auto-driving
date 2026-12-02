@@ -329,6 +329,8 @@ def test_step_c_runs_the_whole_model_with_step_bs_recipe(queue_dirs):
     assert "rl_whole.py --adapter $ADAPTER" in body and "--writer-run $H/c-r152-l12-18-24-s2-soup --writer-weights soup" in body
     assert "--adv safety --replay-frac 0.25" in body and "--updates 3000 --save-every 500" in body and "--bc-weight 12" in body
     assert "--extra-adapter $OUT/lora_rl_3000" in body and "--weights rl_3000" in body
+    assert "--navtest $NTIN --out $OUT/feat_navtest_rl_3000" in body
+    assert "--split navtest --cache $OUT/feat_navtest_rl_3000" in body
     sname, srun, sbody = rl_screen.step_c_job("b0", smoke=True)
     assert sname.startswith("0_506c0_") and srun.endswith("-c0-smoke")
     assert "--updates 3 --scenes-per-update 4 --limit 64" in sbody and "cache_features.py" not in sbody
