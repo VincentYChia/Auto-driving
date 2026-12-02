@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 10:04 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 10:16 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -43,6 +43,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **10:16 Dec 2, queued after R27's seed-0 run (505xf0, update 6,785 of 10,000, ends about 11:45):** `0_a2_sample_safety` (RL_PLAN A2: 8 sampled paths per navdev scene from the single model; are there safe samples on its collision scenes?), then `506b0_c-r152-l12-18-24-s2-soup-b0` (step B's control: R27's recipe from the single model, 5,000 updates, about 2.5 h).
 - **10:04 Dec 2, desktop queue:** R27's seed-0 run (505xf0) is at update 6,340 of 10,000 (reward 0.925, 0 scorer errors), ending about 11:45. Seed 1 (505xf1) is parked (`~/queue/parked/`, resumable) until after step B of `docs/RL_PLAN.md`, which takes the GPU next.
 - **09:49 Dec 2: the RL plan is written (`docs/RL_PLAN.md`), after a literature pass and three measurements.**
   - **Where the points go (navtest, the single model, per-scene file):** collisions 1.83, time to collision 1.56, off-road 1.92, progress 3.70 of the 9.06 lost. Since H1, RL cut off-road (5.67) and progress (5.39) losses; collisions (1.69) and TTC (1.60) have not moved.
