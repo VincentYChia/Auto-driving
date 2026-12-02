@@ -277,8 +277,8 @@ Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236
 
 | Run | What | navdev (collision scenes) | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
-| `c-r152-l12-18-24-s2-rlfull6-nc` | R29: R27's run with a collision penalty 0.5 in the reward; `avg_8000_10000.pt` its candidate | 88.86 (2.02%) | 3.7 | rl_10000 `346b7df299e98a14`, avg `d4d447c47ad65948` | yes | copying (07:15) |
-| `c-r152-l12-18-24-s2-soup` | **R28's pick, the single model:** `soup.pt`, the uniform weight average of seed 2's plain, R23, R24, R27 and R29 averages (`soup.json` lists them) | 89.46 (1.88%); navtest 90.94 (1.79%) | 0.16 | soup `87847cec4f1166bc` | yes | copying (07:15) |
+| `c-r152-l12-18-24-s2-rlfull6-nc` | R29: R27's run with a collision penalty 0.5 in the reward; `avg_8000_10000.pt` its candidate | 88.86 (2.02%) | 3.7 | rl_10000 `346b7df299e98a14`, avg `d4d447c47ad65948` | yes | yes |
+| `c-r152-l12-18-24-s2-soup` | **R28's pick, the single model:** `soup.pt`, the uniform weight average of seed 2's plain, R23, R24, R27 and R29 averages (`soup.json` lists them) | 89.46 (1.88%); navtest 90.94 (1.79%) | 0.16 | soup `87847cec4f1166bc` | yes | yes |
 
 ### Selectors
 
