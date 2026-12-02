@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 07:14 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 07:46 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **07:46 Dec 2: both final reports updated to the single model** (local `navsim_demo_renders/`, PDFs printed). The plain report has 2 pages and the technical one 4.
+  - The headline is still 90.9, now from one model. Collisions (1.8% of scenes) are in the score tile, and they are the first next step.
+  - The technical report's page 4 adds R24-R30 and Table 9 (the single-model pick).
 - **07:11 Dec 2: R28 done** (see the headline). R29 (the collision penalty) lowered neither collisions nor PDMS on navdev (+0.13 pp collisions, −0.19 PDMS against R27). R27's seeds 0 and 1 now run for consistency: 505xf0 from 07:11, then 505xf1, ending about 16:30.
 - **03:43 Dec 2: R28's pick is queued to run by itself right after R29** (job `0_r28_single_pick`, ahead of R27's seeds 0 and 1). It makes the seed-2 soup, scores every candidate on navdev, picks by R28's rule and scores the pick on navtest once. Expected about 07:20-07:45.
 - **02:43 Dec 2: R30's distilled student is one model that keeps the 7-model ensemble's PDMS.** On navdev it scores **89.27**, against the ensemble's 89.32 (−0.06) and its start's 88.58 (+0.68). Its collision scenes are 2.29%, the ensemble's rate, while R27 seed 2 has 1.88%. R29 (collision penalty) runs 02:36 to about 07:15. R28 picks after it.
