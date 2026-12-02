@@ -519,6 +519,13 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Candidate:** its last epoch (epoch 4). That is the end of the schedule, so no epoch is chosen.
 - **Measure (reported):** navdev PDMS and collision share, against its start (88.58) and R26's ensemble (89.32).
 - **R28 amended with it** (before any R28 result): R30's student is an R28 candidate. The cut-off stays R29's navdev scores, and R30 runs before R29.
+- **Result (2026-12-02 02:43): one model keeps the ensemble's PDMS, but not R27's lower collision rate.**
+  - The teacher's paths cover all 236,133 rows. They end 2.46 m from the logged paths on average.
+  - The student trained 01:58-02:36, about 7 minutes per epoch. Its dev ADE against the logged paths went 1.85, 1.74, 1.73 and 1.73 m over the 4 epochs.
+  - **navdev:** epoch 4 scores **89.27**, with 2.29% collision scenes and 5.38% scenes at 0.
+    - Against its start (88.58, 2.15% collisions): +0.68 (−0.01 to +1.99).
+    - Against R27 seed 2 (89.06, 1.88%): +0.21 (−0.75 to +1.55).
+    - Against the teacher, R26's ensemble (89.32, 2.29%): −0.06 (−0.59 to +0.83).
 
 **R29. A collision penalty in the RL reward** (committed with R28, before any of its runs).
 - **Why.** Collisions are the researcher's first concern. PDMS scores a collision 0, the same as leaving the road, so within a group RL does not rank a collision below the other failures.

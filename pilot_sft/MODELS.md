@@ -263,7 +263,15 @@ Each run continues a C6 seed from its R22 member for 10,000 updates under RL6 as
 
 | Run | navdev: average 8,000-10,000; minus its member (drive interval); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
-| `c-r152-l12-18-24-s2-rlfull6-xf` (seed 2) | **89.06**; +0.47 (+0.03 to +1.33) against 88.58; 1.88% (member 2.15%) | 3.7 | rl_10000 `ed00615532ad51f0`, avg `b7cd7823c7445262` | yes | copying (02:26) |
+| `c-r152-l12-18-24-s2-rlfull6-xf` (seed 2) | **89.06**; +0.47 (+0.03 to +1.33) against 88.58; 1.88% (member 2.15%) | 3.7 | rl_10000 `ed00615532ad51f0`, avg `b7cd7823c7445262` | yes | yes |
+
+### R30's student: R26's ensemble distilled into one path generator (2026-12-02)
+
+Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236,133 training rows (`docs/HEADS_PLAN.md` R30; teacher paths in `heads/distill/teacher_paths.npy`, sha256 in `teacher.json`). The folder holds `epoch_1`-`epoch_4`, `final.pt` (= epoch 4, its R28 candidate) and `checkpoint.pt`.
+
+| Run | navdev (epoch 4); minus its start, minus the teacher (drive intervals); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-distill` (seed 2) | **89.27**; +0.68 (−0.01 to +1.99) against 88.58; −0.06 (−0.59 to +0.83) against the ensemble's 89.32; 2.29% | 1.3 | epoch_4 `514a0b472f41a0b5` | yes | copying (02:45) |
 
 ### Selectors
 
