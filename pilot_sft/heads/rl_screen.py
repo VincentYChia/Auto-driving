@@ -427,10 +427,56 @@ def step_b(arms) -> None:
         driver.queue_job(f"506{arm}_{SOUP_RUN}-{arm}", what, body)
 
 
+C_UPDATES, C_EVERY = 3000, 500  # docs/RL_PLAN.md step C
+
+
+def step_c_job(arm: str, updates: int = C_UPDATES, smoke: bool = False) -> tuple:
+    """docs/RL_PLAN.md step C: (job name, run, body) for RL on the whole fast model with step B's recipe ``arm``
+    (b0/b1/b2), from the 0.8B pilot (H1's adapter, read from the stored features' record) and R28's soup. Its final
+    save is scored: navdev features from the trained pilot (``cache_features.py --extra-adapter``), then paths.
+    ``smoke``: 3 updates of 4 scenes from 64, no scoring (memory and speed)."""
+    extra, server_extra, _ = B_ARMS[arm]
+    bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], MORE[0][1], "run.json"))["bc"]["weight"])
+    run = f"{SOUP_RUN}-c{arm[1:]}" + ("-smoke" if smoke else "")
+    nc = ",".join(f"$HOME/navsim_workspace/exp/{c}" for c in MORE_CACHES)
+    srv = f"{server_extra} " if server_extra else ""
+    size = "--updates 3 --scenes-per-update 4 --limit 64 --save-every 3" if smoke else f"--updates {updates} --save-every {C_EVERY}"
+    body = f"""H=$HOME/navsim_workspace/exp/heads; NC={nc}; OUT=$H/{run}
+export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
+export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
+mkdir -p $OUT
+ADAPTER=$($PY -c "import json,sys; d=json.load(open(sys.argv[1])); s=d.get('settings', d); print(s['adapter'])" $C/train/cache.json)
+PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 {srv}> $OUT/server.log 2>&1 < /dev/null &
+for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
+taskset -c 16-31 $PY pilot_sft/heads/rl_whole.py --adapter $ADAPTER --view $HOME/navsim_workspace/training_data/pilot_v1/{MORE_VIEW} \\
+  --only-tokens {filtered_tokens_path()} --writer-run $H/{SOUP_RUN} --writer-weights {SOUP_W} --out $OUT \\
+  --bc-weight {bc_seed:.6g} --seed 2 {size} {extra} --resume
+rc=$?
+pkill -f "pdm_server.py serve --cache $NC"
+[ $rc -eq 0 ] || exit $rc
+"""
+    if not smoke:
+        body += f"""DEVVIEW=$($PY -c "import json,sys; d=json.load(open(sys.argv[1])); s=d.get('settings', d); print(s['source'].split()[1])" $C/dev/cache.json)
+[ -f $OUT/feat_dev_rl_{updates}/cache.json ] || taskset -c 16-31 $PY pilot_sft/heads/cache_features.py --model Qwen/Qwen3.5-0.8B \\
+  --adapter $ADAPTER --extra-adapter $OUT/lora_rl_{updates} --view $DEVVIEW --split dev --out $OUT/feat_dev_rl_{updates} --layers 12,18,24
+[ -f $OUT/navdev_rl_{updates}/timing.json ] || taskset -c 16-31 $PY pilot_sft/heads/predict_head.py --run $OUT --weights rl_{updates} \\
+  --split navdev --cache $OUT/feat_dev_rl_{updates} --steps 2 --k 0
+"""
+    name = ("0_" if smoke else "") + f"506c{arm[1:]}_{run}"
+    return name, run, body
+
+
+def step_c(arm: str, smoke: bool = False) -> None:
+    name, run, body = step_c_job(arm, smoke=smoke)
+    what = (f"RL_PLAN step C ({'smoke: 3 updates' if smoke else f'{C_UPDATES:,} updates'}): the 0.8B pilot (new LoRA) and the "
+            f"path generator together, step B's recipe {arm}, from {SOUP_RUN}")
+    driver.queue_job(name[2:] if name.startswith("0_") else name, what, body, first=smoke)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
-                                    "more", "filtered-tokens", "filtered", "collision", "step-b"))
+                                    "more", "filtered-tokens", "filtered", "collision", "step-b", "step-c", "step-c-smoke"))
     p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
     p.add_argument("--arms", default="b0", help="step-b: comma-separated arms of docs/RL_PLAN.md step B")
     p.add_argument("--run")
@@ -459,6 +505,9 @@ def main() -> None:
         collision([int(x) for x in a.seeds.split(",")])
     elif a.cmd == "step-b":
         step_b(a.arms.split(","))
+    elif a.cmd in ("step-c", "step-c-smoke"):
+        for arm in a.arms.split(","):
+            step_c(arm, smoke=a.cmd == "step-c-smoke")
     else:
         analyse()
 

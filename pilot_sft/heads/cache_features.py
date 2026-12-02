@@ -94,6 +94,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--model", required=True)
     parser.add_argument("--adapter", required=True, help="the frozen pilot's adapter (H1: <run>/adapter)")
+    parser.add_argument("--extra-adapter", default=None,
+                        help="RL_PLAN step C: a LoRA trained on top of the merged pilot (rl_whole.py lora_rl_<u>), "
+                             "merged in after it")
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--view", help="pilot_v1 view folder (with --split)")
     src.add_argument("--navtest", help="navtest_inputs.json (paths rewritten for this machine)")
@@ -134,11 +137,15 @@ def main() -> None:
 
     device = "cuda"
     model = AutoModelForImageTextToText.from_pretrained(args.model, dtype=torch.bfloat16)
-    model = PeftModel.from_pretrained(model, args.adapter).merge_and_unload().to(device).eval()
+    model = PeftModel.from_pretrained(model, args.adapter).merge_and_unload()
+    if args.extra_adapter:  # RL_PLAN step C: the whole-model RL's LoRA, on top of the merged pilot
+        model = PeftModel.from_pretrained(model, args.extra_adapter).merge_and_unload()
+    model = model.to(device).eval()
     backbone = model.model  # vision tower + language model, without the LM head (no logits over the vocabulary)
     width = model.config.get_text_config().hidden_size
 
     settings = {"model": args.model, "adapter": os.path.abspath(args.adapter), "source": source,
+                "extra_adapter": os.path.abspath(args.extra_adapter) if args.extra_adapter else None,
                 "prompt_version": version, "visual_tokens": n_visual, "prefix_tokens_dropped": starts[0],
                 "hidden_states_index": "0 = embeddings, k = output of decoder layer k",
                 "padding": "right", "image_width_px": pilot_view.WIDTH}

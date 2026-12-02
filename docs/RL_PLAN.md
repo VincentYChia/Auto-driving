@@ -110,6 +110,13 @@ the one model by distilling the slower paths into the weights, checked on navdev
   collision scenes are lower by 25% with PDMS not lower. Otherwise it stops, and the result is recorded.
 - **Expectation (literature):** NC +0.3 (median from NC ≥ 98 starts; WAM-Diff +1.1). Why it may add little here: the
   2B pilot gave no gain over the 0.8B, and the RL scenes are ones the pilot already learned.
+- **Code (14:18):** `rl_whole.py` (tested parts: the RL scenes, the live features' layout) and `rl_screen.py step-c` / `step-c-smoke`. The pilot: H1's adapter merged, then a new LoRA (rank 16, alpha 32) on every language-model
+  linear layer, vision frozen, gradient checkpointing; its features are recomputed each update exactly as the stored
+  ones (hidden states 12/18/24 from the image start). Run `c-r152-l12-18-24-s2-soup-c<arm>`, saves every 500 with the
+  LoRA; the final save gets navdev features from the trained pilot (`cache_features.py --extra-adapter`), paths
+  and `b_eval.py`. The control is the same arm's writer-only run (B) at the same update count.
+- **Smoke test first:** `0_506c0_...-c0-smoke` (3 updates of 4 scenes, no scoring) runs after B1 to measure memory
+  and time per update before the full run is queued.
 - **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no
   likelihood, an SFT-like loss that reaches the LoRA directly; untested at 2 steps).
 

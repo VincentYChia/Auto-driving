@@ -314,3 +314,24 @@ def test_step_b_arms_pass_their_trainer_and_server_flags(queue_dirs):
     assert "--port 47411 > $OUT/server.log" in b0 and "--adv safety" not in b0
     assert "--adv safety --replay-frac 0.25 --seed 2" in b1 and "--ttc2" not in b1
     assert "--port 47411 --ttc2 2 > $OUT/server.log" in b2 and "--margin-lambda 0.5 --margin-target 0.5" in b2
+
+
+def test_step_c_runs_the_whole_model_with_step_bs_recipe(queue_dirs):
+    """docs/RL_PLAN.md step C: rl_whole.py from R28's soup and H1's adapter, then navdev from the trained pilot."""
+    d = queue_dirs / "heads" / rl_screen.MORE_DIR
+    d.mkdir(parents=True)
+    (d / "rl_tokens_filtered.txt").write_text("a\n")
+    for seed, run, _ in rl_screen.MORE:
+        (queue_dirs / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (queue_dirs / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    name, run, body = rl_screen.step_c_job("b1")
+    assert name == "506c1_c-r152-l12-18-24-s2-soup-c1" and run == "c-r152-l12-18-24-s2-soup-c1"
+    assert "rl_whole.py --adapter $ADAPTER" in body and "--writer-run $H/c-r152-l12-18-24-s2-soup --writer-weights soup" in body
+    assert "--adv safety --replay-frac 0.25" in body and "--updates 3000 --save-every 500" in body and "--bc-weight 12" in body
+    assert "--extra-adapter $OUT/lora_rl_3000" in body and "--weights rl_3000" in body
+    sname, srun, sbody = rl_screen.step_c_job("b0", smoke=True)
+    assert sname.startswith("0_506c0_") and srun.endswith("-c0-smoke")
+    assert "--updates 3 --scenes-per-update 4 --limit 64" in sbody and "cache_features.py" not in sbody
+    rl_screen.step_c("b0", smoke=True)
+    jobs = sorted(j.name for j in (queue_dirs / "q" / "pending").iterdir())
+    assert jobs == ["0_506c0_c-r152-l12-18-24-s2-soup-c0-smoke.sh"]
