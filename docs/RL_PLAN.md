@@ -67,7 +67,7 @@ One GPU job at a time on the desktop. Each step answers one question and has its
 
 ### Step A. Diagnostics (Dec 2, CPU and one short GPU job)
 - **A1. Caution curve** (done, see §4): the single model's navdev paths driven slower along the same shape (speed ×
-  0.97, 0.94, 0.90), re-scored. Question: does uniform caution remove the collisions, and at what cost in progress?
+  0.97, 0.94, 0.92, 0.90, 0.88, 0.85), re-scored on navdev and navdev_all. Question: does uniform caution remove the collisions, and at what cost in progress?
 - **A2. Are safe paths in the policy's own samples?** 8 samples per navdev scene from the single model at its RL
   sampling setting; on the scenes where its deterministic path collides, how many have at least one safe sample. If
   most do, RL can shift probability toward them; if few do, the fix needs information, not reward.
