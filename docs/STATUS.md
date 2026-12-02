@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 16:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 17:20 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -47,6 +47,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **17:20 Dec 2:** B1's quick check: at full speed 8 collision scenes on navdev (soup 14) and 29 on navdev_all (43), PDMS level (89.53). B0's and B1's NAVSIM-test paths are predicted on the desktop's CPU (queue2), then scored on Anvil at 100/97/94/90% speed. B2 at update 1,642 (0 scorer errors).
 - **16:53 Dec 2:** R32 complete on the quick check and the NAVSIM test (see the headline). The step C smoke test passed (3 updates: 10.8M LoRA parameters, peak GPU 3.3 GB, about 1 s per update at 4 scenes). B1 finished; its quick check runs (`b_eval.py`). B2 runs on the GPU since 16:25.
 - **16:21 Dec 2:** R32's quick check is 27 of 30 variants in, and its checks pass: unchanged = the single model (navdev 89.46, 14 collision scenes; navdev_all 43), 85% speed = R31 (89.61, 7; 27), progress falls steadily with speed. Forward-only shrinking collapses (85%: navdev 80.97) and acceleration-only at 75% leads so far (navdev 89.58, 8 collision scenes; navdev_all 88.76 with 24, against 88.14 with 43 unchanged). The NAVSIM-test jobs on Anvil (time limit cut to 30 min for backfill) are estimated to start 17:13. B1 at update 4,890 of 5,000.
 - **15:51 Dec 2:** R32's NAVSIM-test jobs moved from `shared` (6,847 jobs waiting, 1 idle node) to `wide` (22 waiting, 4 idle): 22528672-22528674, 128 cores each. A new monitor (cron 68f3bd06, :13 and :43) checks the queues, analyzes every result for mistakes before it is reported (the unchanged variant must reproduce 90.94 and 218 collision scenes), and moves the experiments on; the overnight monitor 0438dd04 is cancelled.

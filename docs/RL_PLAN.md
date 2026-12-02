@@ -178,6 +178,11 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **B1, safety-first credit and failure replay (2026-12-02 14:03-16:2x; quick check 17:0x):** the average of saves
+  3,000-5,000 at full speed: navdev 89.53 with 8 collision scenes (soup 89.46 with 14; B0 88.83 with 18); navdev_all 29
+  collision scenes (43; 58), PDMS 87.95 (88.14). Slowing it further only costs PDMS (92%: 88.97; 88%: 88.50). So the
+  credit change itself taught caution, on the quick check. The NAVSIM test decides: B0's and B1's navtest paths are
+  being predicted on the desktop's CPU (queue2, 17:20), then scored on Anvil at 100/97/94/90% speed.
 - **R32 on the NAVSIM test (all 30 variants, Anvil, jobs 22528672-74, 16:33-16:53; `docs/navsim_eval/results/heads_r32_navtest_all_2026-12-02.json`).** Checks pass: unchanged = the single model (90.94, 218 collision scenes, as on the desktop), 85% = R31 (90.67, 121), progress falls steadily with speed (87.38 → 81.03), forward-only off-road rises as the maneuver split predicts. Paired with the unchanged model, drive intervals:
 
   | Speed along the same curve | PDMS | change | collision scenes | change (pp) |
