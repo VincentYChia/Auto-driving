@@ -140,6 +140,15 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **A2, safe paths in the model's own samples (2026-12-02 11:43-11:47, navdev, `sample_safety.py`):** 8 sampled
+  paths per scene from the single model. Of its 14 collision scenes only **3 have at least one collision-free
+  sample**; on average 7.7 of 8 samples collide there, and best-of-8 still collides in 11. Over all scenes 2.19% of
+  samples collide. **The model is consistently wrong in these scenes:** sampling rarely finds a safe path, so reward
+  and credit changes have little to push toward there. This points to information (step D) and to the speed level
+  (A1), more than to RL credit alone. On the training scenes only 0.39% of B0's sampled paths fail a gate.
+- **B2's gate (2026-12-02 11:44 and 12:13):** the 1-s replica of NAVSIM's TTC check first differed from NAVSIM on 21
+  of 743 navdev scenes (it followed a later NAVSIM that stops at 4 s minus the horizon); after the fix (7b623c6) it
+  matched on all 743, and B2 was queued.
 - **A1, the caution curve (Dec 2 09:42-09:50, navdev, desktop `exp/heads/diag_caution_1202`; analysis only).** The
   single model's paths driven slower along the same shape (each waypoint moved to the same fraction of its arc length),
   scored by NAVSIM v1.1 (V). Lost points by cause:
