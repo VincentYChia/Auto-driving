@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 20:39 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 20:59 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -25,6 +25,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **20:57 Dec 1: R26 wins on navdev.** The ensemble of all 7 C6 candidates (each seed's members averaged first) scores **89.32** against R22's pick at 89.08: +0.24 (−0.34 to +1.02). That is above R26's +0.10 margin, so its navtest score is taken once: job 602r26_navtest (`pilot_sft/heads/r26_pick.py navtest`) is queued after the filter check, about 21:20-21:40. Record: desktop `exp/heads/choices/r26_all_c6.json`.
 - **20:26 Dec 1: R24 does not gain.** Seed 2 on 222,392 RL scenes scores 88.00 on navdev, against its member's 88.58: −0.58 (−1.39 to +0.61). By R24's stop rule seeds 0 and 1 do not run. R25 keeps R22's pick (90.89 stays the headline; no new navtest score).
   - Reported only: the ensemble with this run in place of seed 2's member scores 89.19 navdev (R22's pick 89.08).
   - **Registered 20:38 (1d4a10d), before their results:**
