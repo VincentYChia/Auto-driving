@@ -9,6 +9,8 @@ save at 5,000 updates, judged on navdev only.
     python pilot_sft/heads/rl_screen.py followup     # R23: the informative scenes alone on each seed, seed 2 first
     python pilot_sft/heads/rl_screen.py more-tokens  # R24: RL scenes with a metric cache (navtrain + v1-hard extra)
     python pilot_sft/heads/rl_screen.py more --seeds 2   # R24: RL6 on all of them from the R22 member
+    python pilot_sft/heads/rl_screen.py filtered-tokens  # R27: R24's scenes minus new ones failing navtest's filter
+    python pilot_sft/heads/rl_screen.py filtered --seeds 2   # R27: R24's run on those scenes
 
 **Factors** (level -1 is RL6 as C6 ran it, +1 the change):
 - ``lr``: 1e-5 or 3e-5.
@@ -250,6 +252,48 @@ def more(seeds) -> None:
         driver.queue_job(f"504xs{seed}_{run}{XS}", what, body)
 
 
+XF = "-xf"  # R27's run of a seed: "<R22 member run>-xf"
+FILTER_SCORES = "filter_scores.jsonl"  # in MORE_DIR: the logged path's and constant velocity's PDMS per new RL scene
+
+
+def filtered_tokens_path() -> str:
+    return os.path.join(driver.P["heads"], MORE_DIR, "rl_tokens_filtered.txt")
+
+
+def write_filtered_tokens() -> dict:
+    """R27's RL scenes: R24's scenes without the new (non-navtrain) ones that fail navtest's filter, i.e. every navtrain
+    RL scene and the new scenes where the logged path scores PDMS >= 0.8 and constant velocity <= 0.8."""
+    rl = set(open(more_tokens_path(), encoding="utf-8").read().split())
+    with open(os.path.join(driver.P["heads"], MORE_DIR, FILTER_SCORES), encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    new = {r["token"]: r for r in rows if not r["navtrain"]}
+    fail = {t for t, r in new.items() if not (r["human"] >= 0.8 and r["cv"] <= 0.8)}
+    keep = sorted(rl - fail)
+    out = filtered_tokens_path()
+    with open(out + ".part", "w", encoding="utf-8") as f:
+        f.write("".join(t + "\n" for t in keep))
+    os.replace(out + ".part", out)
+    rec = {"r24_scenes": len(rl), "new_scored": len(new), "new_failing": len(fail), "rl_scenes": len(keep),
+           "new_kept": len(new) - len(fail), "file": out}
+    driver.write_json(os.path.join(driver.P["heads"], MORE_DIR, "rl_tokens_filtered.json"), rec)
+    print(json.dumps(rec))
+    return rec
+
+
+def filtered(seeds) -> None:
+    """R27: R24's runs again, on navtrain's scenes and the new scenes that pass navtest's filter (seed 2 first)."""
+    if not os.path.exists(filtered_tokens_path()):
+        raise SystemExit("no filtered token file: run rl_screen.py filtered-tokens first")
+    for seed, run, weights in [m for m in MORE if m[0] in seeds]:
+        bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], run, "run.json"))["bc"]["weight"])
+        lv = levels((-1, -1, -1, -1), bc_seed)
+        what = (f"R27 seed {seed}: C6 from {run} {weights} (R22 member), {MORE_UPDATES:,} updates on navtrain's scenes "
+                f"and the new scenes passing navtest's filter (lr {lv['lr']:g}, bc {lv['bc']:g}, sde_a {lv['sde_a']:g})")
+        body = rl_job(f"{run}{XF}", run, weights, MORE_UPDATES, lv, (MORE_UPDATES - EVERY * 4, MORE_UPDATES), seed,
+                      view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path())
+        driver.queue_job(f"505xf{seed}_{run}{XF}", what, body)
+
+
 def queue() -> None:
     if not os.path.exists(skip_path()):
         raise SystemExit("run 'prepare' first")
@@ -337,7 +381,7 @@ def analyse() -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
-                                    "more"))
+                                    "more", "filtered-tokens", "filtered"))
     p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
@@ -357,6 +401,10 @@ def main() -> None:
         write_more_tokens()
     elif a.cmd == "more":
         more([int(x) for x in a.seeds.split(",")])
+    elif a.cmd == "filtered-tokens":
+        write_filtered_tokens()
+    elif a.cmd == "filtered":
+        filtered([int(x) for x in a.seeds.split(",")])
     else:
         analyse()
 

@@ -227,3 +227,28 @@ def test_more_tokens_and_more_queue_seed_2_on_all_cached_scenes(queue_dirs):
     assert names == ["504xs0", "504xs1", "504xs2"]
     s0 = next((queue_dirs / "q" / "pending").glob("504xs0_*")).read_text()
     assert "--run $H/c-r152-l12-18-24-rlfull6-scn --weights avg_3000_5000" in s0 and "--bc-weight 10 " in s0
+
+
+def test_filtered_tokens_drop_only_new_scenes_failing_navtests_filter(queue_dirs):
+    """R27: navtrain's RL scenes stay; a new scene stays only if the logged path scores >= 0.8 and constant velocity <= 0.8."""
+    d = queue_dirs / "heads" / rl_screen.MORE_DIR
+    d.mkdir(parents=True)
+    (d / "rl_tokens.txt").write_text("n1\nn2\na\nb\nc\nd\n")
+    rows = [{"token": "n1", "navtrain": True, "human": 0.5, "cv": 0.9},  # navtrain: kept whatever its scores
+            {"token": "a", "navtrain": False, "human": 0.9, "cv": 0.5},  # passes
+            {"token": "b", "navtrain": False, "human": 0.7, "cv": 0.5},  # noisy label
+            {"token": "c", "navtrain": False, "human": 0.95, "cv": 0.85},  # near-trivial
+            {"token": "d", "navtrain": False, "human": 0.8, "cv": 0.8}]  # on both bounds: passes
+    (d / rl_screen.FILTER_SCORES).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rec = rl_screen.write_filtered_tokens()
+    assert open(rl_screen.filtered_tokens_path()).read().split() == ["a", "d", "n1", "n2"]
+    assert rec["new_failing"] == 2 and rec["rl_scenes"] == 4 and rec["new_kept"] == 2
+    for seed, run, _ in rl_screen.MORE:
+        (queue_dirs / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (queue_dirs / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    rl_screen.filtered([2])
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name for j in jobs] == ["505xf2_c-r152-l12-18-24-s2-rlfull6-xf.sh"]
+    text = jobs[0].read_text()
+    assert f"--only-tokens {rl_screen.filtered_tokens_path()} --steps 2" in text and "OUT=$H/c-r152-l12-18-24-s2-rlfull6-xf" in text
+    assert "--weights avg_13000_15000" in text and "--updates 10000" in text and "--bc-weight 12 " in text
