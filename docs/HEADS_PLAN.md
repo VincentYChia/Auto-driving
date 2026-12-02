@@ -457,6 +457,28 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Measure.** Each run's weight average over its last 5 saves (8,000-10,000), navdev single path at 2 steps, paired against its R22 member with drive intervals. Then the 3-seed path ensemble against R22's pick (89.08).
 - **Stop rule.** If seed 2's average is less than +0.3 above its member (88.58), seeds 0 and 1 do not run, and R24 ends.
 - **Cost** [D]: 10,000 updates at the measured 1.65 s are about 4.6 GPU hours per seed, 13.8 for all three. The cache build is CPU only; navtrain's took 1 h 16 min on one 128-CPU node.
+- **Result (2026-12-01 20:26): seed 2 does not gain, so seeds 0 and 1 do not run, and R24 ends.**
+  - **Data:** NAVSIM cached 141,766 of the 155,507 new scenes (part a 71,721, part b 70,045), so the RL used 222,392 scenes. Run `c-r152-l12-18-24-s2-rlfull6-xs`, 15:26-19:57: 0 scorer errors, and the training reward rose from 0.886 to 0.905.
+  - **navdev:** its average of saves 8,000-10,000 scores **88.00**, against 88.58 for its member. That is −0.58 (−1.39 to +0.61). Scenes at 0 rose from 5.52% to 6.33%.
+  - **Its saves:** 88.91, 86.00, 88.98, 87.00, 87.47, 87.62, 87.77, 86.23, 87.43, 86.84, 86.32, 87.73, 88.27, 88.01, 87.75, 87.35, 87.95, 87.78, 86.75, 86.64.
+  - **Reported only:** the 3-seed ensemble with this run in place of seed 2's member scores 89.19, against R22's pick at 89.08.
+- **R25's outcome (20:26):** seed 2's best candidate is still its plain average (88.58), so the pick is R22's ensemble again, and no new navtest score is taken.
+
+**R26. The ensemble of every C6 candidate** (committed 2026-12-01 20:40, before its navdev score). It is post hoc: R24's reported ensemble prompted it, which scored 89.19 with the weaker R24 run in place of seed 2's member, against 89.08.
+- **Members:** every C6 RL run trained to its end, each its weight average over its last 5 saves (7 in all):
+  - seed 0: plain 13,000-15,000 and R23 3,000-5,000;
+  - seed 1: plain 13,000-15,000 and R23 3,000-5,000;
+  - seed 2: plain 13,000-15,000, R23 3,000-5,000 and R24 8,000-10,000.
+  - Nothing else selects them.
+- **Weights:** each seed's members are averaged first (the per-scene mean of their waypoints), then the three seeds' means, so each seed weighs the same.
+- **Pick:** R26's ensemble replaces R25's pick (R22's ensemble, navdev 89.08) only if its navdev single path is higher by more than 0.10.
+- **Then navtest once,** only if it wins. The report lists every final pick in order, R22's 90.89 first.
+
+**R27. RL on more scenes, with navtest's own scene filter** (committed 2026-12-01 20:40, before the filter's result). It is post hoc: R24's result prompted it.
+- **Why.** navtest keeps a scene only if constant velocity scores PDMS ≤ 0.8 (not near-trivial) and the human path ≥ 0.8 (not a noisy label). navdev uses the same filter (`navsim_eval/navdev_split.py`), and it kept 743 of 1,990 dev-v2 scenes. R24's new scenes were never filtered this way, so noisy ones (the logged path scores under 0.8) reward the wrong behaviour, and the BC term pulls toward a path the scorer fails.
+- **Filter run** (`exp/heads/rl_more/filter_scores.jsonl`, CPU only): the PDMS of the logged path and of a constant-velocity path (current speed, straight ahead) on every new RL scene and on 10,000 navtrain scenes for reference.
+- **Run, only if at least 10% of the new scenes fail the filter:** R24's seed 2 run again, from the same member and with the same settings, on navtrain's scenes plus the new scenes that pass the filter. The run is named `c-r152-l12-18-24-s2-rlfull6-xf`.
+- **Measure and stop rule:** as R24. Seeds 0 and 1 run only if seed 2's average gains at least +0.3 over its member (88.58). Its runs join R25's candidates, with R25's pick rule.
 
 **R25. The final pick after R24** (committed with R24, before any of its runs). R22's rule, with R24's runs added.
 - **Candidates:** R22's candidates and each R24 run's weight average over its last 5 saves.
