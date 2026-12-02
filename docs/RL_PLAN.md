@@ -151,6 +151,28 @@ It is post hoc: A1's navdev curve prompted it.
   navdev_all collision scenes are at most 30 (the output step's 27 + 3). Then it is the product, one network: its
   navtest is scored once and reported; no choice depends on that score.
 
+**Parked 15:38 (the researcher: "I think we shouldn't bake the 85% speed into the model. I would rather a post
+processing"):** the distillation job is in `~/queue/parked/`, not run. Speed changes stay a fixed step after the network.
+
+### R32. The post-processing study (registered 2026-12-02 15:38, before any of its results)
+The researcher's three questions: which speed reduction is best; what it does to turns and lane changes; and whether
+to change only the forward motion, the whole path, or the speed in other ways. `postprocess.py`, CPU only:
+- **Families** on the single model's navdev paths (x forward, y left, ego frame):
+  - `speed f` (R31's step): the same curve driven slower, each waypoint at the fraction f of its distance along the
+    path; f = 1.00, 0.99, ..., 0.84, 0.82, 0.80 (19 values).
+  - `forward f`: x × f, y unchanged, so lane changes keep their full sideways move (sharper); f = 0.95, 0.90, 0.85, 0.80.
+  - `whole f`: x × f and y × f, the whole path shrunk toward the car; f = 0.95, 0.90, 0.85.
+  - `accel k`: keep the current speed and every braking; only the planned speed-up beyond the current speed is
+    scaled by k; k = 0.75, 0.50, 0.25, 0.
+- **Measures:** navdev PDMS, collision and off-road scenes, progress, TTC; navdev_all collision scenes. Then
+  `maneuvers`: navdev_all split by the model's own path (straight, lane change or curve, turn of 30 degrees or more),
+  each variant's change in score, progress, off-road and collision scenes, and the share of the sideways move reached
+  at 4 s.
+- **Pick (collisions first, then score):** among the variants with at most R31's 27 navdev_all collision scenes, the
+  highest navdev PDMS; within 0.20 of it, the fewest navdev_all collision scenes, then the smaller change. **Then
+  navtest once**, paired with the single model. 30 variants on navdev make the winner's navdev score optimistic;
+  navtest is the honest number.
+
 ### Step E. Pick and test
 The single model with the most score at the fewest collisions on navdev (R28's tie rule); navtest once, collisions
 first.
