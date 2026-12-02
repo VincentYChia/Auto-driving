@@ -135,6 +135,15 @@ It is post hoc: A1's navdev curve prompted it.
   model is checked on navdev before it replaces the step.
 - **Disclosure:** chosen after seeing A1's navdev curve; no slowed path has a navtest score.
 
+### R31's distillation: the speed step trained into the weights (registered 2026-12-02 13:15, before its run)
+- **Teacher:** the single model's deterministic 2-step path on every stored training row (236,133), driven at 85%
+  speed along the same shape. **Student:** starts from the same soup, R30's settings (4 epochs, batch 256, lr 2e-5,
+  200 warm-up steps, seed 0); run `c-r152-l12-18-24-s2-soup-s085`, GPU job `506b1z_r31_distill_...` after B1 and
+  before B2 (`distill.py queue-speed --speed 0.85`).
+- **It replaces the output step** if its navdev PDMS is at least 89.41 (the output step's 89.61 − 0.2) and its
+  navdev_all collision scenes are at most 30 (the output step's 27 + 3). Then it is the product, one network: its
+  navtest is scored once and reported; no choice depends on that score.
+
 ### Step E. Pick and test
 The single model with the most score at the fewest collisions on navdev (R28's tie rule); navtest once, collisions
 first.

@@ -52,3 +52,16 @@ def test_choose_can_keep_full_speed():
     rows = [{"speed": 1.0, "navdev": {"pdms": 89.46}, "navdev_all": {"collision_scenes": 5}},
             {"speed": 0.9, "navdev": {"pdms": 89.70}, "navdev_all": {"collision_scenes": 6}}]
     assert spk.choose(rows, 89.46)["speed"] == 1.0
+
+
+def test_r31_distillation_teaches_the_slowed_paths_from_the_soup():
+    """R31's distillation: the teacher is the soup's paths at speed f; the student starts from the soup."""
+    import numpy as np
+    import distill
+
+    assert distill.speed_names(0.85) == ("distill_s085", "c-r152-l12-18-24-s2-soup-s085")
+    paths = np.array([[[2.0 * (i + 1), 0.0] for i in range(8)]], dtype=np.float32)
+    assert np.allclose(distill.slow_all(paths, 0.85)[0, :, 0], [1.7 * (i + 1) for i in range(8)], atol=1e-3)
+    body = distill.speed_job_body(0.85)
+    assert "--init $H/c-r152-l12-18-24-s2-soup/soup.pt --targets $D/teacher_paths.npy --epochs 4" in body
+    assert "distill.py speed-teacher --speed 0.85" in body and "--out $H/c-r152-l12-18-24-s2-soup-s085" in body
