@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 15:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 15:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -43,6 +43,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **15:48 Dec 2, the researcher: the NAVSIM test on Anvil is the gold standard; the 743 scenes are a quick check.** Every R32 variant (30) goes to the full NAVSIM test on Anvil: jobs 22528622-22528624 (cis220051, shared, 64 cores, 10 variants each; paths copied from the desktop 15:48). Then `navtest_summary.py`: each variant paired with the unchanged model (speed100 = R28), drive-level intervals, and the 2-fold drive cross-validation of the choosing rules. Recorded in `docs/RESEARCH_DIRECTION.md`.
 - **15:44 Dec 2:** B0 is on Anvil too (SHA-256 match; MODELS.md). R32's sweep runs on the CPU queue (6 of 60 scorings), its pick and one navtest score are chained after it (`r32_z_pick_navtest`); about 16:35.
 - **15:39 Dec 2, the researcher: keep the speed change as post-processing, and test it properly.** R31's distillation is parked (`~/queue/parked/`). R32 (`docs/RL_PLAN.md`) is queued on the CPU queue: 30 variants of the single model's path (speed along the same curve at 1.00-0.80, forward-only, whole path, acceleration-only) on navdev and navdev_all, then a split by maneuver (straight, lane change or curve, turn). Pick: the best navdev score at R31's collision level or fewer, then navtest once. GPU: B1 (update 3,570), then the step C smoke test, then B2.
 - **14:44 Dec 2, B0's result: more of the current RL makes the model worse, by making it faster.** 5,000 more updates from the single model: navdev 88.83 (soup 89.46); collision scenes 18 (14) on navdev and 58 (43) on navdev_all. At 85% speed it is back at the soup's calibrated level (89.64, 6; navdev_all 29). B1 at update 1,494 (0 scorer errors). The step C smoke test (3 updates of the whole model) is queued first after B1.
