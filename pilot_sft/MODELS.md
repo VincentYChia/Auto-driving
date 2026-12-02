@@ -271,7 +271,7 @@ Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236
 
 | Run | navdev (epoch 4); minus its start, minus the teacher (drive intervals); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
-| `c-r152-l12-18-24-s2-distill` (seed 2) | **89.27**; +0.68 (−0.01 to +1.99) against 88.58; −0.06 (−0.59 to +0.83) against the ensemble's 89.32; 2.29% | 1.3 | epoch_4 `514a0b472f41a0b5` | yes | copying (02:45) |
+| `c-r152-l12-18-24-s2-distill` (seed 2) | **89.27**; +0.68 (−0.01 to +1.99) against 88.58; −0.06 (−0.59 to +0.83) against the ensemble's 89.32; 2.29% | 1.3 | epoch_4 `514a0b472f41a0b5` | yes | yes |
 
 ### Selectors
 
