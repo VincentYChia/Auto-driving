@@ -27,6 +27,8 @@
   - ``--sde-a``: C's Flow-GRPO noise level a (the model's default is 0.7), for sampling and the log-probability.
   - ``--bc-weight``: the BC term's weight, given instead of measured (a screen keeps its start run's weight).
   - ``--skip-tokens``: a file of RL-scene tokens to leave out (R21: scenes where every candidate already scores 1).
+- R29's option (off by default): ``--nc-penalty x``: each candidate's reward is PDMS - x (1 - no_at_fault_collisions),
+  so an at-fault collision (PDMS 0) scores -x, below every other failure. The log's ``reward`` stays the plain PDMS.
 - ``--weights`` may be an RL save (``rl_<u>``), so a run can start from another run's save.
 
 **Outputs:**
@@ -94,6 +96,16 @@ def advantages(r: torch.Tensor, kind: str) -> torch.Tensor:
     if kind == "dr":
         return torch.where(std > 0, centred, torch.zeros_like(r))
     return torch.where(std > 0, centred / (std + 1e-4), torch.zeros_like(r))
+
+
+def shaped_reward(pdms: torch.Tensor, res, nc_penalty: float, device: str) -> torch.Tensor:
+    """R29: PDMS minus ``nc_penalty`` x (1 - no_at_fault_collisions) per candidate, so an at-fault collision ranks below
+    every other failure in its group. A scorer error has no sub-scores and gets no extra penalty."""
+    if nc_penalty <= 0:
+        return pdms
+    nc = torch.tensor([[float(c.get("no_at_fault_collisions", 1.0)) for c in per] for per in res], dtype=torch.float32,
+                      device=device)
+    return pdms - nc_penalty * (1.0 - nc)
 
 
 def grad_norm(params) -> float:
@@ -167,6 +179,8 @@ def main() -> None:
     p.add_argument("--bc-weight", type=float, default=0.0,
                    help="R21: the BC term's weight, given instead of measured by --bc-balance; 0 = not given")
     p.add_argument("--skip-tokens", default=None, help="R21: a file of RL-scene tokens to leave out")
+    p.add_argument("--nc-penalty", type=float, default=0.0,
+                   help="R29: reward = PDMS - this x (1 - no_at_fault_collisions) per candidate; 0 = PDMS alone")
     p.add_argument("--warmup", type=int, default=50)
     p.add_argument("--save-every", type=int, default=250)
     p.add_argument("--seed", type=int, default=0, help="the RL seed: sampling noise (the scene order is always seed 0)")
@@ -249,7 +263,8 @@ def main() -> None:
         paths = xy.float().cpu().numpy().round(3)
         res = client.score([(t, paths[i].tolist()) for i, t in enumerate(tokens)])
         t2 = time.time()
-        r = torch.tensor([[c["score"] for c in per] for per in res], dtype=torch.float32, device=device)
+        pdms = torch.tensor([[c["score"] for c in per] for per in res], dtype=torch.float32, device=device)
+        r = shaped_reward(pdms, res, args.nc_penalty, device)
         errors = sum(1 for per in res for c in per if "error" in c)
         std = r.std(1, keepdim=True)
         adv = advantages(r, args.adv)
@@ -268,7 +283,8 @@ def main() -> None:
         opt.step()
         sched.step()
         t3 = time.time()
-        rec = {"update": u + 1, "reward": round(float(r.mean()), 4), "best_of_g": round(float(r.max(1).values.mean()), 4),
+        rec = {"update": u + 1, "reward": round(float(pdms.mean()), 4), "best_of_g": round(float(pdms.max(1).values.mean()), 4),
+               **({"reward_shaped": round(float(r.mean()), 4)} if args.nc_penalty > 0 else {}),
                "equal_reward_groups": round(float((std.squeeze(1) == 0).float().mean()), 3), "scorer_errors": errors,
                "loss": round(float(loss), 5), "kl": round(float(kl.float().mean()), 5), "grad_norm": round(float(gn), 3),
                **({"bc": round(float(bc), 5)} if bc is not None else {}),

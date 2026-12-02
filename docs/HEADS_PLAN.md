@@ -489,6 +489,28 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - The R27 scenes are 101,466: navtrain's 80,626 and the 20,840 new scenes that pass. Seed 2 was queued at 21:27 (job 505xf2).
 - **Amended 21:28 (6cd8c65), before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
 
+**R28. The final pick is one model** (committed 2026-12-02, see the commit time; before R27's result and before any R29 run). The researcher, about 00:35-00:50 Dec 2:
+> "the goal is a single consistent best model ... I personally care most about the collision score compared to any other score"
+> "I don't mind how you score during the work or if you batch train and test. But the most usable product from this stage will be a single best model"
+- **The product is one set of weights.** Ensembles of separately trained models (R22, R26) stay as references and working tools; they are not the product.
+- **Candidates:**
+  - every C6 RL run trained to its end, as its weight average over its last 5 saves: the plain runs at 15,000 updates and the runs of R23 (`-scn`), R24 (`-xs`), R27 (`-xf`) and R29 (`-nc`);
+  - the seed-2 soup: the uniform weight average of seed 2's plain average (saves 13,000-15,000) and of every finished seed-2 run that starts from it. All of these descend from that one save, so the soup is one model.
+- **Measure:** navdev single path at 2 steps, both the PDMS and the share of scenes with an at-fault collision.
+- **Pick:** the highest PDMS. Every candidate within 0.20 of it ties, and among those the fewest collision scenes wins, then fewer RL updates.
+- **Then navtest once** for the pick. The report gives its collision rate first, then PDMS. R26's and R22's ensembles, A4 and H1 are the references.
+- **Cut-off:** when R29's seed-2 run has its navdev scores (about 07:00 Dec 2). If R27's stop rule calls for seeds 0 and 1, they run after that to show whether the recipe holds across seeds; they do not change this pick.
+- **This rule decides**, in place of R27's amended ensemble pick (21:28). R26's ensemble stays the best reported ensemble.
+- **Disclosure:** as R22's and R26's. Code: `pilot_sft/heads/single_pick.py` (status, soup, pick, navtest).
+
+**R29. A collision penalty in the RL reward** (committed with R28, before any of its runs).
+- **Why.** Collisions are the researcher's first concern. PDMS scores a collision 0, the same as leaving the road, so within a group RL does not rank a collision below the other failures.
+- **Run:** R27's seed-2 run with one change. Each candidate's reward is PDMS − 0.5 × (1 − the no-at-fault-collision sub-score), so a collision scores −0.5.
+  - Everything else matches R27: the start (seed 2's member), the scenes (R27's 101,466), the settings and the length (10,000 updates).
+  - Run `c-r152-l12-18-24-s2-rlfull6-nc`, job 504nc2. It runs right after R27's seed 2 and before any R27 seeds 0 and 1. Option: `rl_head.py --nc-penalty`.
+- **Measure:** its average of saves 8,000-10,000 against R27's, paired on navdev: the collision-scene share and PDMS, with drive intervals.
+- It is an R28 candidate.
+
 **R25. The final pick after R24** (committed with R24, before any of its runs). R22's rule, with R24's runs added.
 - **Candidates:** R22's candidates and each R24 run's weight average over its last 5 saves.
 - **Ensemble:** each seed's highest-navdev candidate, a tie going to fewer RL updates.

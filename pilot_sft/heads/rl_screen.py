@@ -11,6 +11,7 @@ save at 5,000 updates, judged on navdev only.
     python pilot_sft/heads/rl_screen.py more --seeds 2   # R24: RL6 on all of them from the R22 member
     python pilot_sft/heads/rl_screen.py filtered-tokens  # R27: R24's scenes minus new ones failing navtest's filter
     python pilot_sft/heads/rl_screen.py filtered --seeds 2   # R27: R24's run on those scenes
+    python pilot_sft/heads/rl_screen.py collision --seeds 2  # R29: R27's run with a collision penalty in the reward
 
 **Factors** (level -1 is RL6 as C6 ran it, +1 the change):
 - ``lr``: 1e-5 or 3e-5.
@@ -102,7 +103,7 @@ def prepare() -> None:
 
 
 def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: dict, avg, rl_seed: int = 0,
-           view: str = "v1-nt-p12", caches=("metric_cache_navtrain_v1",), only: str = "") -> str:
+           view: str = "v1-nt-p12", caches=("metric_cache_navtrain_v1",), only: str = "", extra: str = "") -> str:
     """One GPU job: RL6 with the levels ``lv`` from ``start_run``/``start_weights`` into ``out_run``, then the weight
     average of saves avg[0]..avg[1] and navdev paths for every save and the average. R24: the RL scenes are the
     ``view``'s training rows (only the tokens in the file ``only``, if given), scored with every cache in ``caches``."""
@@ -119,7 +120,7 @@ for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
 taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{start_run} --weights {start_weights} --out $OUT \\
   --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/{view} {restrict}--steps {STEPS} --scale {SCALE:g} \\
   --lr {lv['lr']:g} --kl-beta 0 --g 8 --scenes-per-update 32 --adv dr --bc-weight {lv['bc']:.6g} --lp-sd-floor 0.1 \\
-  --sde-a {lv['sde_a']:g} {skip} --seed {rl_seed} --updates {updates} --save-every {EVERY} --resume
+  --sde-a {lv['sde_a']:g} {skip} {extra} --seed {rl_seed} --updates {updates} --save-every {EVERY} --resume
 rc=$?
 pkill -f "pdm_server.py serve --cache $NC"
 [ $rc -eq 0 ] || exit $rc
@@ -294,6 +295,25 @@ def filtered(seeds) -> None:
         driver.queue_job(f"505xf{seed}_{run}{XF}", what, body)
 
 
+NC = "-nc"  # R29's run of a seed: "<R22 member run>-nc"
+NC_PENALTY = 0.5  # R29: an at-fault collision scores -0.5 instead of 0
+
+
+def collision(seeds) -> None:
+    """R29: R27's run with a collision penalty in the reward (PDMS - 0.5 x (1 - no_at_fault_collisions)): the same start,
+    scenes and settings, so the pair isolates the reward change."""
+    if not os.path.exists(filtered_tokens_path()):
+        raise SystemExit("no filtered token file: run rl_screen.py filtered-tokens first")
+    for seed, run, weights in [m for m in MORE if m[0] in seeds]:
+        bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], run, "run.json"))["bc"]["weight"])
+        lv = levels((-1, -1, -1, -1), bc_seed)
+        what = (f"R29 seed {seed}: R27's run with a collision penalty {NC_PENALTY:g} in the reward, from {run} {weights}, "
+                f"{MORE_UPDATES:,} updates")
+        body = rl_job(f"{run}{NC}", run, weights, MORE_UPDATES, lv, (MORE_UPDATES - EVERY * 4, MORE_UPDATES), seed,
+                      view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path(), extra=f"--nc-penalty {NC_PENALTY:g}")
+        driver.queue_job(f"504nc{seed}_{run}{NC}", what, body)
+
+
 def queue() -> None:
     if not os.path.exists(skip_path()):
         raise SystemExit("run 'prepare' first")
@@ -381,7 +401,7 @@ def analyse() -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
-                                    "more", "filtered-tokens", "filtered"))
+                                    "more", "filtered-tokens", "filtered", "collision"))
     p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
@@ -405,6 +425,8 @@ def main() -> None:
         write_filtered_tokens()
     elif a.cmd == "filtered":
         filtered([int(x) for x in a.seeds.split(",")])
+    elif a.cmd == "collision":
+        collision([int(x) for x in a.seeds.split(",")])
     else:
         analyse()
 

@@ -252,3 +252,31 @@ def test_filtered_tokens_drop_only_new_scenes_failing_navtests_filter(queue_dirs
     text = jobs[0].read_text()
     assert f"--only-tokens {rl_screen.filtered_tokens_path()} --steps 2" in text and "OUT=$H/c-r152-l12-18-24-s2-rlfull6-xf" in text
     assert "--weights avg_13000_15000" in text and "--updates 10000" in text and "--bc-weight 12 " in text
+
+
+def test_collision_penalty_ranks_a_collision_below_other_failures():
+    """R29: reward = PDMS - 0.5 x (1 - no_at_fault_collisions); a scorer error gets no extra penalty."""
+    import torch
+    import rl_head
+
+    res = [[{"score": 0.0, "no_at_fault_collisions": 0.0}, {"score": 0.0, "no_at_fault_collisions": 1.0},
+            {"score": 0.9, "no_at_fault_collisions": 1.0}, {"score": 0.0, "error": "x"}]]
+    pdms = torch.tensor([[c["score"] for c in per] for per in res])
+    r = rl_head.shaped_reward(pdms, res, 0.5, "cpu")
+    assert torch.allclose(r, torch.tensor([[-0.5, 0.0, 0.9, 0.0]]))
+    assert torch.equal(rl_head.shaped_reward(pdms, res, 0.0, "cpu"), pdms)
+
+
+def test_collision_queues_r27s_run_with_the_penalty(queue_dirs):
+    d = queue_dirs / "heads" / rl_screen.MORE_DIR
+    d.mkdir(parents=True)
+    (d / "rl_tokens_filtered.txt").write_text("a\n")
+    for seed, run, _ in rl_screen.MORE:
+        (queue_dirs / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (queue_dirs / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    rl_screen.collision([2])
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name for j in jobs] == ["504nc2_c-r152-l12-18-24-s2-rlfull6-nc.sh"]
+    text = jobs[0].read_text()
+    assert "--nc-penalty 0.5" in text and f"--only-tokens {rl_screen.filtered_tokens_path()}" in text
+    assert "--weights avg_13000_15000" in text and "--updates 10000" in text and "OUT=$H/c-r152-l12-18-24-s2-rlfull6-nc" in text

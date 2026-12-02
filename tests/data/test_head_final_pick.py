@@ -136,3 +136,30 @@ def test_r26_navtest_refuses_without_a_navdev_win_or_twice(tmp_path, monkeypatch
     out.write_text(json.dumps({"wins": True, "navtest": 90.0}))
     with pytest.raises(SystemExit):
         r26_pick.navtest()
+
+
+def test_r28_choose_takes_fewest_collisions_among_near_ties():
+    """R28: highest navdev PDMS, but candidates within 0.20 tie and the fewest collision scenes wins."""
+    import single_pick as sp
+
+    rows = [{"name": "a", "rl_updates": 15000, "navdev": {"pdms": 88.58, "collision_pct": 2.0}},
+            {"name": "b", "rl_updates": 25000, "navdev": {"pdms": 88.40, "collision_pct": 1.5}},
+            {"name": "c", "rl_updates": 20000, "navdev": {"pdms": 88.30, "collision_pct": 0.5}}]
+    assert sp.choose(rows)["name"] == "b"  # c is 0.28 below the top: not a tie
+    rows[1]["navdev"]["collision_pct"] = 2.0
+    assert sp.choose(rows)["name"] == "a"  # equal collisions: fewer RL updates
+
+
+def test_r28_soup_is_the_uniform_average_of_checkpoints(tmp_path):
+    import torch
+    import single_pick as sp
+
+    files = []
+    for i, v in enumerate((1.0, 2.0, 6.0)):
+        f = tmp_path / f"m{i}.pt"
+        torch.save({"config": {"kind": "flow"}, "stats": {}, "model": {"w": torch.full((2,), v), "step": torch.tensor(i)}}, f)
+        files.append(str(f))
+    out = sp.average_files(files, str(tmp_path / "soup" / "soup.pt"))
+    w = torch.load(out, weights_only=False)
+    assert torch.allclose(w["model"]["w"], torch.full((2,), 3.0)) and int(w["model"]["step"]) == 2
+    assert w["epoch"] == "soup" and w["averaged"] == files and w["config"] == {"kind": "flow"}
