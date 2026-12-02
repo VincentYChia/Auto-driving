@@ -152,4 +152,19 @@ first.
   - **Caution alone does not remove them all:** 7 of 14 remain even at 85%, and progress pays for every step.
   - So two things to fix: the speed level (cheap: calibrate it, or teach margins), and the remaining collisions
     (selective caution or information). navdev has only 14 collision scenes, so the 2,000-scene navdev_all set is scored
-    too (below).
+    too:
+
+  | Speed | navdev_all PDMS | Collision scenes (of 1,990) | Off-road scenes |
+  |---|---|---|---|
+  | 100% | 88.14 | 43 (2.16%) | 83 |
+  | 94% | 88.09 | 40 | 74 |
+  | 92% | 87.94 | 36 | 73 |
+  | 90% | 87.68 | 36 | 72 |
+  | 88% | 87.57 | 32 | 70 |
+  | 85% | 87.50 | **27 (1.36%)** | 67 |
+
+  - Collisions fall steadily with speed (−37% at 85%). PDMS falls on navdev_all but rises on navdev: the 1,247 extra
+    scenes are mostly ones navtest's filter removes (near-trivial or noisy), where slowing only costs progress.
+    navtest keeps 99.86% of its scenes under that filter, so navdev is the PDMS proxy, as R31 registered.
+- **R31's pick (09:57, by rule):** speed **85%**: navdev PDMS 89.61 (≥ 89.46) with 7 collision scenes; navdev_all 27
+  collision scenes, the fewest. Record: desktop `heads/choices/r31_speed_pick.json`.
