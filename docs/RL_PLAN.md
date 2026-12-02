@@ -178,6 +178,38 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **R32 on the NAVSIM test (all 30 variants, Anvil, jobs 22528672-74, 16:33-16:53; `docs/navsim_eval/results/heads_r32_navtest_all_2026-12-02.json`).** Checks pass: unchanged = the single model (90.94, 218 collision scenes, as on the desktop), 85% = R31 (90.67, 121), progress falls steadily with speed (87.38 → 81.03), forward-only off-road rises as the maneuver split predicts. Paired with the unchanged model, drive intervals:
+
+  | Speed along the same curve | PDMS | change | collision scenes | change (pp) |
+  |---|---|---|---|---|
+  | 100% (unchanged) | 90.94 | | 218 (1.79%) | |
+  | 98% | 91.13 | +0.18 (+0.07 to +0.33) | 194 | −0.20 |
+  | 96% | 91.20 | +0.26 (+0.10 to +0.43) | 174 | −0.36 |
+  | **94%** | **91.25** | **+0.31 (+0.09 to +0.54)** | 156 (1.28%) | −0.51 (−0.63 to −0.40) |
+  | 92% | 91.18 | +0.24 (−0.03 to +0.51) | 146 | −0.59 |
+  | **90%** | **91.16** | +0.22 (−0.08 to +0.52) | **134 (1.10%)** | −0.69 (−0.90 to −0.53) |
+  | 89% | 91.07 | +0.12 (−0.20 to +0.45) | 127 (1.05%) | −0.75 |
+  | 85% (R31) | 90.67 | −0.27 (−0.67 to +0.14) | 121 (1.00%) | −0.80 |
+  | 80% | 90.03 | −0.91 | 99 (0.82%) | −0.98 |
+
+  - **A mild speed cut raises the score and cuts collisions together**; the score peaks near 94% and stays above the
+    unchanged model down to about 88%, while collisions keep falling.
+  - **Forward-only fails** (85%: 84.61, off-road 830 scenes): keeping the sideways move makes turns too sharp.
+    **Whole path** is worse than the speed cut at the same factor (85%: 89.59). **Acceleration-only** helps a little at
+    75% (196 collisions, −0.51 PDMS) and harms below it (0%: 386 collisions): a car that never speeds up gets stuck.
+  - **The quick check misled here:** it ranked acceleration-only 75% first (navdev 8 collision scenes, navdev_all 24);
+    the NAVSIM test ranks it below every speed cut from 98% to 85%. Its paths were checked by hand: every current
+    speed found (12,146 of 12,146), never faster than the original, the scored file equal to a fresh transform.
+  - **Honest estimates (choosing on the NAVSIM test makes the chosen score optimistic; 2-fold drive cross-validation):**
+    the highest-PDMS rule picks 94% on all of navtest; chosen on one half and measured on the other it gains +0.13 and
+    +0.38 PDMS with 61 vs 92 and 101 vs 126 collision scenes. The fewest-collisions rule (PDMS at least the unchanged
+    model's) picks 89% on all; on the halves it picks 84% (−0.79 PDMS, 50 vs 92 collisions) and 91% (+0.45, 85 vs 126):
+    the collision cut is robust, the score change is not.
+- **R32's quick-check pick (acceleration-only 75%) on the desktop's NAVSIM test:** 90.43, collisions 1.61% (196),
+  as on Anvil.
+- **R32's maneuver split (quick check, navdev_all):** the share of the sideways move reached by 4 s is 0.77 for the 85%
+  speed cut, exactly 1.0 for forward-only and exactly 0.85 for the whole path at 85%. Forward-only at 85% adds 24
+  off-road scenes in lane changes and curves and 25 in turns; the speed cut at 85% removes 11 in lane changes and curves.
 - **B0, the control (2026-12-02 11:47-14:03; measured 14:19, `b_eval.py`):** R27's recipe continued from the single
   model for 5,000 updates, the average of saves 3,000-5,000. **It got worse, by getting faster:** navdev 88.83 against
   the soup's 89.46, collision scenes 18 against 14 on navdev and **58 against 43 on navdev_all**. Driven at 85% speed
