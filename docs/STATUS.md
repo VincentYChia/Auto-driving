@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 08:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 08:56 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **08:56 Dec 2: the next stage is agreed: RL on the whole fast model** (the 0.8B reader and the path generator together), then the slow loop.
+  - All RL so far trained only the 41M path generator on the frozen 0.8B. The researcher expected RL on the 0.8B ("You should have been doing RL on 0.8B already").
+  - Next on my side: rewrite both final reports around the single model and this stage, then build the end-to-end RL trainer.
 - **08:49 Dec 2: re-planning check, the researcher's question** ("if it truly updates every 1/2 seconds ... it could brake no?").
   - Method: for the single model's 14 navdev collision scenes, I scored its fresh plans from later frames of the same recorded drive, 0.5-3 s on (25 frames already had features and NAVSIM caches). Desktop `exp/heads/collisions/replan_soup.json`.
   - **In 9 of 14 scenes every re-plan is collision-free.** In the other 5, some re-plans still collide, and again late in the new plan (2.6-3.8 s). In one of those 5 the human's recorded path also fails at the later frames.
