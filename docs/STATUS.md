@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 11:13 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 11:46 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -43,6 +43,8 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **11:44 Dec 2:** R27's seed-0 run (505xf0) finished its 10,000 updates; its navdev score comes next tick. A2 (`0_a2_sample_safety`) runs on the GPU, then B0 and B1.
+  - **B2's gate held it back:** the 1-s replica of NAVSIM's TTC check differed from NAVSIM's own sub-score on 21 of 743 navdev scenes, so B2 was not queued. Cause: the replica followed a later NAVSIM that checks only up to 4 s minus the horizon; v1.1 checks every step of the 4-s plan (read in v1.1's source on Anvil). Fixed in 7b623c6; the check runs again before B2 can be queued.
 - **11:13 Dec 2: step B's arm B1 queued** (`506b1_c-r152-l12-18-24-s2-soup-b1`: safety-first credit and failure replay, 5,000 updates from the single model) behind A2 and B0; the desktop runs 13828cb. R27's seed-0 run is at update 8,917 of 10,000 (reward 0.928, 0 scorer errors).
 - **10:16 Dec 2, queued after R27's seed-0 run (505xf0, update 6,785 of 10,000, ends about 11:45):** `0_a2_sample_safety` (RL_PLAN A2: 8 sampled paths per navdev scene from the single model; are there safe samples on its collision scenes?), then `506b0_c-r152-l12-18-24-s2-soup-b0` (step B's control: R27's recipe from the single model, 5,000 updates, about 2.5 h).
 - **10:04 Dec 2, desktop queue:** R27's seed-0 run (505xf0) is at update 6,340 of 10,000 (reward 0.925, 0 scorer errors), ending about 11:45. Seed 1 (505xf1) is parked (`~/queue/parked/`, resumable) until after step B of `docs/RL_PLAN.md`, which takes the GPU next.
