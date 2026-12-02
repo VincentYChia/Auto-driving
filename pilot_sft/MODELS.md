@@ -264,6 +264,7 @@ Each run continues a C6 seed from its R22 member for 10,000 updates under RL6 as
 | Run | navdev: average 8,000-10,000; minus its member (drive interval); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-rlfull6-xf` (seed 2) | **89.06**; +0.47 (+0.03 to +1.33) against 88.58; 1.88% (member 2.15%) | 3.7 | rl_10000 `ed00615532ad51f0`, avg `b7cd7823c7445262` | yes | yes |
+| `c-r152-l12-18-24-rlfull6-scn-xf` (seed 0) | **88.58**; +0.34 (−0.55 to +1.23) against 88.23; 2.29% (member 2.56%) | 3.7 | rl_10000 `3435ecd48d5d5277`, avg `d8303ba0664a0b92` | yes | yes |
 
 ### R30's student: R26's ensemble distilled into one path generator (2026-12-02)
 
