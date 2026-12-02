@@ -1,5 +1,7 @@
 # Path-generator study: plan to Mon 2026-11-30, with the reasoning behind each step
 
+**From 2026-12-02, the next stage (RL for the highest score, collisions first) is planned in `docs/RL_PLAN.md`; its rules continue the numbering from R31.**
+
 Revision 2 (2026-11-19 21:10), after the researcher's review, **approved 2026-11-19 ~21:00** with two clarifications. They take precedence over anything below. Revision 1 is in git history.
 
 **Clarification 1, equal tuning until a clear winner:** "Equal tuning means they should just both proceed till a clear winner is shown."

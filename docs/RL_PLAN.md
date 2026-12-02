@@ -1,0 +1,136 @@
+# RL plan: the highest score, collisions first (from 2026-12-02)
+
+**The researcher, 2026-12-02 ~09:25:** "You may continue with the RL plan. ... Same goal, increase the score as much as
+you can. Avoiding collisions on the actual Navsim is a priority. Plan this out, research if you need, be inspired by
+other works and RL/LLM principles." Earlier the same morning: "Try not to spend overly long on the RL for the 0.8B
+model. I am curious if it helps."
+
+- **Product:** one set of weights (R28's rule). Choices on navdev; navtest once per pick, collisions reported first.
+- **Architecture:** inputs → 0.8B pilot → path generator → one path, with RL on the NAVSIM score; no K plans or
+  selector (researcher, 2026-12-02; `docs/RESEARCH_DIRECTION.md`).
+- **Evidence:** three literature notes of 2026-12-02 in `docs/research/heads/notes/` (copies of the outer
+  `research_notes/RL whole model and collisions/`): `collision_results_of_rl.md` (33 NAVSIM papers),
+  `information_for_collisions.md`, `rl_llm_principles.md`. Tags: V verified in the source, R self-reported or snippet,
+  D derived.
+
+## 1. Where the points go
+
+The single model (R28) on navtest, from NAVSIM's per-scene file (V). Each scene's loss is split exactly: a scene at 0
+loses everything to its cause; otherwise TTC, progress and comfort lose their weighted share.
+
+| Lost points | Single model (90.94) | H1, text output (85.61) |
+|---|---|---|
+| Collisions (scene at 0, plus 0.04 from half-scored static-object hits) | **1.83** | 1.69 |
+| Time to collision under 1 s | **1.56** | 1.60 |
+| Off the drivable area (scene at 0) | 1.92 | 5.67 |
+| Progress | 3.70 | 5.39 |
+| Comfort | 0.00 | 0.00 |
+| **Total** | **9.06** | 14.39 |
+
+- **Getting too close to other road users costs 3.4 points, and RL has not touched it since H1.** It cut off-road and
+  progress losses instead. The logged human driver loses only progress (5.44).
+- **Correction:** NAVSIM v1.1's PDMS has no driving-direction term. score = NC × DAC × (5 TTC + 5 EP + 2 C) / 12 is
+  exact on all 12,146 rows; with DDC as a factor it is off by up to 1.0, and 162 of the 187 DDC = 0 scenes score above
+  0 (V). Earlier write-ups that listed DDC as a gate were wrong; the reports are corrected.
+- **Rivals:** the RL-trained single-sample models at 90–92 PDMS have a median NC of 98.6; ours, 98.10, is
+  second-lowest. One NC point is about 121 scenes, worth about +0.9 PDMS (collision note, D).
+
+## 2. Why RL has not moved collisions
+
+**Measured** (desktop `exp/heads/diag_train_1201`, RL logs of seed 2's runs):
+- On 4,000 of its own RL scenes the generator's deterministic path collides in **0.54%** of scenes before RL and
+  **0.15%** after (NC 99.46 → 99.85). On navdev it is 1.9–2.2%, on navtest 1.8%.
+- During RL, 1.6% of sampled paths collide at the start and 0.9–1.0% at the end. Groups whose 8 rewards are all equal
+  (no gradient) rise from 23% to 38–41%.
+- Every RL scene was in supervised training (v1-hard). The model has seen how each one ends, so on these scenes it
+  rarely meets a collision it could learn from; RL raised its progress there (EP 82.6 → 92.2) where it knows speed is
+  safe. On new scenes the same habits close on the car ahead, whose speed one image cannot show.
+
+**Why a fixed collision penalty could not work (R29):** with group-centred advantages a penalty changes the gradient
+only in mixed groups, where some of the 8 paths collide and some do not; in all-or-none groups it is a constant that
+centring removes. At about 1% colliding samples few groups are mixed, and those are collisions on memorized scenes,
+not the held-out kind (principles note, D).
+
+**The literature agrees** (collision note):
+- RL on a head with the VLM frozen moves NC by −0.2 to +0.4 (median −0.05, 6 papers). No paper shows a scalar
+  collision penalty helping.
+- What helped, each +0.3 to +1.1 NC: credit assignment (DiffusionDriveV2: colliding samples get advantage −1, the rest
+  clamped at ≥ 0; AMPT: feasibility first), safety preference pairs (DriveDPO), a clearance reward (DIVER), a guided
+  sample in all-fail groups (ELF-VLA), hard-case focus (R2SE), RL on the whole VLM (median +0.3 from NC ≥ 98; WAM-Diff,
+  single frame, +1.1).
+- The largest gains come from information: one past frame 1 s back, NC 96.6 → 98.3 and TTC 91.2 → 94.2 (DriveVLA-W0,
+  from a model without ego history, so less for us); the true goal as an oracle, NC 98.4 → 99.8 (GoalFlow).
+
+## 3. Steps
+
+One GPU job at a time on the desktop. Each step answers one question and has its rule written before its runs.
+
+### Step A. Diagnostics (Dec 2, CPU and one short GPU job)
+- **A1. Caution curve** (done, see §4): the single model's navdev paths driven slower along the same shape (speed ×
+  0.97, 0.94, 0.90), re-scored. Question: does uniform caution remove the collisions, and at what cost in progress?
+- **A2. Are safe paths in the policy's own samples?** 8 samples per navdev scene from the single model at its RL
+  sampling setting; on the scenes where its deterministic path collides, how many have at least one safe sample. If
+  most do, RL can shift probability toward them; if few do, the fix needs information, not reward.
+- **A3. The human's margin.** How often the logged human path fails a 2-s time-to-collision check on the RL scenes,
+  to set the margin reward of B2 so that it never asks for more caution than people show.
+
+### Step B. Collision-aware RL on the path generator (cheap; overnight Dec 2–3)
+Writer-only RL from the single model's weights (soup), 5,000 updates per arm (about 2.5 h each), Dr. GRPO + BC as now.
+Every arm, and the soup itself, is also scored at the speeds of A1 (see §4): a slower setting that wins becomes part of
+the one model by distilling the slower paths into the weights, checked on navdev before it counts.
+- **B0, control:** the current recipe, continued.
+- **B1, safety-first credit** (DiffusionDriveV2, AMPT): a sample that collides or leaves the road gets advantage −1;
+  the other samples' advantages are clamped at ≥ 0. Plus dynamic sampling (RIPT-VLA, Curious-VLA): scenes whose 8
+  rewards are all equal are dropped and the batch refilled, and scenes where any sample failed are revisited.
+- **B2, margin reward** (DIVER, SafeAlign-VLA, Safe RLHF): reward = PDMS − λ × [the plan fails a 2-s time-to-collision
+  check that the human path passes on that scene]. λ is a Lagrange multiplier, not a fixed weight: it rises while the
+  sampled violation rate is above half the starting rate and falls below it. Dense: it applies on every scene with a
+  vehicle ahead, memorized or not. Same dynamic sampling as B1.
+- **Measure:** collision scenes on navdev_all (2,000 scenes, more power) and navdev; PDMS on navdev; TTC; EP.
+- **Rule (registered with the code, before any run):** an arm is adopted if its navdev_all collision scenes are lower
+  than B0's by 25% or more and its navdev PDMS is at least B0's − 0.2; among adopted arms, the fewer collisions win.
+  Otherwise B0's recipe stays.
+
+### Step C. RL on the whole fast model (bounded: build 1 day, run 1 night)
+- **What:** the 0.8B pilot and the path generator trained together. LoRA rank 16 on every linear layer of the language
+  model (attention and MLP), the vision tower frozen; learning rates 3e-5 for the LoRA and 1e-5 for the generator; the
+  BC term kept as the anchor; KL to H1 logged on held-out scenes. Features are computed on the fly with gradients, so
+  no feature cache is needed. Expected about 3 s per update on the 4090 (D).
+- **Recipe:** Step B's winner (or B0), 3,000 updates from the soup and H1.
+- **Control:** the writer-only run of the same recipe and length.
+- **Rule:** kept only if navdev PDMS is at least the control's + 0.3 with the drive interval above 0, or its
+  collision scenes are lower by 25% with PDMS not lower. Otherwise it stops, and the result is recorded.
+- **Expectation (literature):** NC +0.3 (median from NC ≥ 98 starts; WAM-Diff +1.1). Why it may add little here: the
+  2B pilot gave no gain over the 0.8B, and the RL scenes are ones the pilot already learned.
+- **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no
+  likelihood, an SFT-like loss that reaches the LoRA directly; untested at 2 steps).
+
+### Step D. Information for collisions (needs the researcher's sign-off: new inputs or labels)
+- **D1. An oracle-advice test.** The path generator gets the true gap to the vehicle ahead and its speed, from the
+  logs, as extra conditioning; BC + short RL on the cached features, about one day. If navdev collisions fall sharply,
+  advice is worth building (the slow loop); if not, advice is not the fix. It also says which advice matters.
+- **D2. One past camera frame, 1 s back,** as a second image for the 0.8B (with past-pose dropout against copying its
+  own motion). DriveVLA-W0: +1.7 NC from a model without ego history. Costs a pilot retrain and a new feature cache
+  (about 2 days).
+
+### Step E. Pick and test
+The single model with the most score at the fewest collisions on navdev (R28's tie rule); navtest once, collisions
+first.
+
+## 4. Results
+- **A1, the caution curve (Dec 2 09:42-09:50, navdev, desktop `exp/heads/diag_caution_1202`; analysis only).** The
+  single model's paths driven slower along the same shape (each waypoint moved to the same fraction of its arc length),
+  scored by NAVSIM v1.1 (V). Lost points by cause:
+
+  | Speed | PDMS | Collision scenes | Collisions | Off-road | TTC | Progress |
+  |---|---|---|---|---|---|---|
+  | 100% (the model) | 89.46 | 14 (1.88%) | 1.88 | 3.10 | 1.26 | 4.23 |
+  | 97% | 89.41 | 14 | 1.88 | 2.83 | 1.09 | 4.72 |
+  | 94% | **89.91** | 12 | 1.62 | 2.29 | 0.87 | 5.25 |
+  | 90% | 89.76 | 10 | 1.35 | 2.15 | 0.70 | 5.98 |
+
+  - **The model is too fast for scenes it has not seen.** Driving 6% slower raises navdev PDMS by 0.45, and every safety
+    loss falls (collisions, off-road, TTC) while progress loses 1.0. This is what RL on memorized scenes predicts (§2).
+  - **Caution alone is not enough:** at 90% speed 10 of the 14 collisions remain.
+  - So two things to fix: the speed level (cheap: calibrate, or teach margins), and the remaining collisions (selective
+    caution or information).

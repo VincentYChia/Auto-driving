@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 09:30 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 09:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:49 Dec 2: the RL plan is written (`docs/RL_PLAN.md`), after a literature pass and three measurements.**
+  - **Where the points go (navtest, the single model, per-scene file):** collisions 1.83, time to collision 1.56, off-road 1.92, progress 3.70 of the 9.06 lost. Since H1, RL cut off-road (5.67) and progress (5.39) losses; collisions (1.69) and TTC (1.60) have not moved.
+  - **Correction:** NAVSIM v1.1's PDMS has no driving-direction term (exact on all 12,146 rows without it). Both reports are corrected.
+  - **The RL scenes are memorized:** on 4,000 of them the generator collides in 0.54% of scenes before RL and 0.15% after, against 1.9% held out; 1% of sampled paths collide during RL and ~40% of groups give no gradient.
+  - **The model is too fast for new scenes:** navdev paths driven 6% slower score 89.91 against 89.46, with fewer collisions, off-road and TTC losses; at 90% speed 10 of 14 collisions remain. More speeds and the 2,000-scene navdev_all set are being scored.
+  - **Literature** (`docs/research/heads/notes/`, three notes): head-only RL leaves NC flat (median −0.05, 6 papers); collision-aware credit, safety pairs and clearance rewards give +0.3 to +0.9 NC; whole-model RL median +0.3 from NC ≥ 98; one past frame +1.7 NC (from a model without ego history).
+  - **Plan:** A diagnostics → B collision-aware RL on the generator (control, safety-first credit, margin reward with a Lagrange multiplier; dynamic sampling; speed calibration) → C RL on the whole fast model, bounded → D information (oracle advice test, a past frame; need your sign-off) → E pick, navtest once.
 - **09:30 Dec 2: the architecture loses K plans and the selector (researcher); the RL plan is next.**
   - The researcher: remove "the K plans and Selector from the architecture diagrams" going forward; same goal, the highest score; "Avoiding collisions on the actual Navsim is a priority"; plan the RL with research. Recorded in `docs/RESEARCH_DIRECTION.md` (decision log).
   - **Reports:** the plain report is now a 3-page live report built around the planned system (Figure 1, parts A-H, each section refers to them; Table 3 = what is left, in order). The technical report's Figure 6 and Table 3 match it. Both local (`navsim_demo_renders/`), PDFs printed.
@@ -834,6 +841,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
       - `pilot_sft/heads/confirmatory.py` runs them once every input exists. 2 new tests.
 
 ## Waiting on the researcher
+- **New (09:49 Dec 2): sign-off for step D of `docs/RL_PLAN.md`, the information levers for collisions.** Both add something the model has never had, so they are your call:
+  - **D1, an oracle-advice test:** give the path generator the true gap to the vehicle ahead and its speed from the logs (a new data feature), to measure how many collisions good advice could remove before we build the slow loop. About one day.
+  - **D2, one past camera frame (1 s back)** as a second image for the 0.8B, with past-pose dropout. The best published collision gain (+1.7 NC), but a pilot retrain and a new feature cache: about two days.
+  - Steps A-C (diagnostics, collision-aware RL, a bounded whole-model RL test) need nothing new and go ahead.
 - **New (22:49 Nov 27; registered as R20 at 23:01), optional: seeds 1 and 2 of A4 and C6.** On navtest C6 scores 0.67 above contender A4, the final system (+0.08 to +1.25), but each is one seed. In phase 4, A's three RL4 seeds spread over 1.78 points on navtest (87.27 to 89.05), and its three RL6 seeds over 0.68 (88.24 to 88.92) [V]. Seed noise alone could produce a gap that size.
   - **The plan (R20 in `docs/HEADS_PLAN.md`, written before any of its runs):** seeds 1 and 2 of each contender's whole pipeline, as phase 4 seeded its runs. Each seed trains the tuned configuration with seed s, then runs the full RL stage with RL seed s from seed 0's starting epoch. Each seed is chosen on navdev and scored once on navtest. C6 - A4 is computed with R5's bootstrap over drives and seeds.
     - A3's two training seeds are already queued (R17), so only C needs two new training runs.
