@@ -280,3 +280,21 @@ def test_collision_queues_r27s_run_with_the_penalty(queue_dirs):
     text = jobs[0].read_text()
     assert "--nc-penalty 0.5" in text and f"--only-tokens {rl_screen.filtered_tokens_path()}" in text
     assert "--weights avg_13000_15000" in text and "--updates 10000" in text and "OUT=$H/c-r152-l12-18-24-s2-rlfull6-nc" in text
+
+
+def test_step_b_control_continues_r27s_recipe_from_the_single_model(queue_dirs):
+    """docs/RL_PLAN.md step B, arm b0: R27's scenes and seed 2's BC weight, from R28's soup, 5,000 updates."""
+    d = queue_dirs / "heads" / rl_screen.MORE_DIR
+    d.mkdir(parents=True)
+    (d / "rl_tokens_filtered.txt").write_text("a\n")
+    for seed, run, _ in rl_screen.MORE:
+        (queue_dirs / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (queue_dirs / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    rl_screen.step_b(["b0"])
+    jobs = sorted((queue_dirs / "q" / "pending").iterdir())
+    assert [j.name for j in jobs] == ["506b0_c-r152-l12-18-24-s2-soup-b0.sh"]
+    text = jobs[0].read_text()
+    assert "--run $H/c-r152-l12-18-24-s2-soup --weights soup" in text and "OUT=$H/c-r152-l12-18-24-s2-soup-b0" in text
+    assert "--updates 5000" in text and "--bc-weight 12 " in text and "--seed 2" in text
+    assert f"--only-tokens {rl_screen.filtered_tokens_path()} --steps 2" in text
+    assert "--lo 3000 --hi 5000" in text

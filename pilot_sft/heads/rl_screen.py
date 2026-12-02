@@ -398,11 +398,33 @@ def analyse() -> dict:
     return res
 
 
+SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"  # R28's single model (docs/RL_PLAN.md step B starts here)
+B_UPDATES = 5000
+B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, what it tests)
+    "b0": ("", "control: R27's recipe continued"),
+}
+
+
+def step_b(arms) -> None:
+    """docs/RL_PLAN.md step B: writer-only RL from R28's single model (the seed-2 soup) on R27's scenes (navtrain plus
+    the new scenes passing navtest's filter), seed 2's BC weight, 5,000 updates, the average of the last 5 saves."""
+    bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], MORE[0][1], "run.json"))["bc"]["weight"])
+    lv = levels((-1, -1, -1, -1), bc_seed)
+    for arm in arms:
+        extra, about = B_ARMS[arm]
+        what = (f"RL_PLAN step B arm {arm} ({about}): C6 from {SOUP_RUN} {SOUP_W}, {B_UPDATES:,} updates on R27's scenes "
+                f"(lr {lv['lr']:g}, bc {lv['bc']:g}, sde_a {lv['sde_a']:g})")
+        body = rl_job(f"{SOUP_RUN}-{arm}", SOUP_RUN, SOUP_W, B_UPDATES, lv, (B_UPDATES - EVERY * 4, B_UPDATES), 2,
+                      view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path(), extra=extra)
+        driver.queue_job(f"506{arm}_{SOUP_RUN}-{arm}", what, body)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
-                                    "more", "filtered-tokens", "filtered", "collision"))
+                                    "more", "filtered-tokens", "filtered", "collision", "step-b"))
     p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
+    p.add_argument("--arms", default="b0", help="step-b: comma-separated arms of docs/RL_PLAN.md step B")
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
     p.add_argument("--hi", type=int)
@@ -427,6 +449,8 @@ def main() -> None:
         filtered([int(x) for x in a.seeds.split(",")])
     elif a.cmd == "collision":
         collision([int(x) for x in a.seeds.split(",")])
+    elif a.cmd == "step-b":
+        step_b(a.arms.split(","))
     else:
         analyse()
 
