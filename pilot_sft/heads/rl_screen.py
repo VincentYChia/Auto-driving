@@ -103,7 +103,8 @@ def prepare() -> None:
 
 
 def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: dict, avg, rl_seed: int = 0,
-           view: str = "v1-nt-p12", caches=("metric_cache_navtrain_v1",), only: str = "", extra: str = "") -> str:
+           view: str = "v1-nt-p12", caches=("metric_cache_navtrain_v1",), only: str = "", extra: str = "",
+           server_extra: str = "") -> str:
     """One GPU job: RL6 with the levels ``lv`` from ``start_run``/``start_weights`` into ``out_run``, then the weight
     average of saves avg[0]..avg[1] and navdev paths for every save and the average. R24: the RL scenes are the
     ``view``'s training rows (only the tokens in the file ``only``, if given), scored with every cache in ``caches``."""
@@ -111,11 +112,12 @@ def rl_job(out_run: str, start_run: str, start_weights: str, updates: int, lv: d
     restrict = f"--only-tokens {only} " if only else ""
     nc = ",".join(f"$HOME/navsim_workspace/exp/{c}" for c in caches)
     ws = " ".join([f"rl_{u}" for u in range(EVERY, updates + 1, EVERY)] + [f"avg_{avg[0]}_{avg[1]}"])
+    server_extra = f"{server_extra} " if server_extra else ""
     return f"""H=$HOME/navsim_workspace/exp/heads; NC={nc}; OUT=$H/{out_run}
 export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
 export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
 mkdir -p $OUT
-PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 > $OUT/server.log 2>&1 < /dev/null &
+PYTHONPATH=$HOME/Auto-driving setsid nohup taskset -c 16-31 nice -n 5 ~/miniforge3/envs/navsim/bin/python pilot_sft/heads/pdm_server.py serve --cache $NC --workers 12 --port 47411 {server_extra}> $OUT/server.log 2>&1 < /dev/null &
 for i in $(seq 120); do grep -q serving $OUT/server.log && break; sleep 5; done
 taskset -c 16-31 $PY pilot_sft/heads/rl_head.py --run $H/{start_run} --weights {start_weights} --out $OUT \\
   --rl-scenes $HOME/navsim_workspace/training_data/pilot_v1/{view} {restrict}--steps {STEPS} --scale {SCALE:g} \\
@@ -400,10 +402,13 @@ def analyse() -> dict:
 
 SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"  # R28's single model (docs/RL_PLAN.md step B starts here)
 B_UPDATES = 5000
-B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, what it tests)
-    "b0": ("", "control: R27's recipe continued"),
-    "b1": ("--adv safety --replay-frac 0.25", "safety-first credit (a gate failure gets -1, the rest clamped at >= 0) "
-                                             "and a quarter of each update from scenes with a failure"),
+B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, extra pdm_server.py flags, what it tests)
+    "b0": ("", "", "control: R27's recipe continued"),
+    "b1": ("--adv safety --replay-frac 0.25", "", "safety-first credit (a gate failure gets -1, the rest clamped at "
+           ">= 0) and a quarter of each update from scenes with a failure"),
+    "b2": ("--adv safety --replay-frac 0.25 --margin-lambda 0.5 --margin-target 0.5 --margin-lr 0.02", "--ttc2 2",
+           "B1 plus a 2-s margin penalty where the logged path keeps that margin, its weight a Lagrange multiplier "
+           "aiming at half the starting violation rate"),
 }
 
 
@@ -413,11 +418,12 @@ def step_b(arms) -> None:
     bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], MORE[0][1], "run.json"))["bc"]["weight"])
     lv = levels((-1, -1, -1, -1), bc_seed)
     for arm in arms:
-        extra, about = B_ARMS[arm]
+        extra, server_extra, about = B_ARMS[arm]
         what = (f"RL_PLAN step B arm {arm} ({about}): C6 from {SOUP_RUN} {SOUP_W}, {B_UPDATES:,} updates on R27's scenes "
                 f"(lr {lv['lr']:g}, bc {lv['bc']:g}, sde_a {lv['sde_a']:g})")
         body = rl_job(f"{SOUP_RUN}-{arm}", SOUP_RUN, SOUP_W, B_UPDATES, lv, (B_UPDATES - EVERY * 4, B_UPDATES), 2,
-                      view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path(), extra=extra)
+                      view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path(), extra=extra,
+                      server_extra=server_extra)
         driver.queue_job(f"506{arm}_{SOUP_RUN}-{arm}", what, body)
 
 

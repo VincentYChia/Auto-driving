@@ -85,10 +85,15 @@ the one model by distilling the slower paths into the weights, checked on navdev
   a buffer of scenes where any sample failed a gate in earlier updates. Exact settings: B0's, plus
   `--adv safety --replay-frac 0.25` (`rl_head.py`, tested; GPU job `506b1_c-r152-l12-18-24-s2-soup-b1`, after B0).
   Every run now also logs the share of mixed and all-collide groups.
-- **B2, margin reward** (DIVER, SafeAlign-VLA, Safe RLHF): reward = PDMS − λ × [the plan fails a 2-s time-to-collision
-  check that the human path passes on that scene]. λ is a Lagrange multiplier, not a fixed weight: it rises while the
-  sampled violation rate is above half the starting rate and falls below it. Dense: it applies on every scene with a
-  vehicle ahead, memorized or not. Same dynamic sampling as B1.
+- **B2, margin reward** (DIVER, SafeAlign-VLA, Safe RLHF): B1 plus a penalty λ × [the path fails a 2-s
+  time-to-collision check that the logged human path passes on that scene]. The check is NAVSIM v1.1's own TTC test
+  with the ego projected 2 s ahead instead of 1 s (`pdm_server.py serve --ttc2 2`, `ttc_ok`); the logged path is
+  scored as a ninth candidate. λ is a Lagrange multiplier, not a fixed weight: it starts at 0.5, and after 50 updates
+  ln λ moves by 0.02 × the relative excess of the moving violation rate over half the first 50 updates' rate (at
+  most 1 per update, λ in [0.01, 2]). Dense: it applies wherever a vehicle is close ahead, memorized scene or not.
+  Exact settings: B1's plus `--margin-lambda 0.5 --margin-target 0.5 --margin-lr 0.02`, server `--ttc2 2` (tested;
+  GPU job `506b2_c-r152-l12-18-24-s2-soup-b2`). **Queued only after** `pdm_server.py check` shows that the replica
+  at 1 s equals NAVSIM's own TTC sub-score on every checked navdev scene.
 - **Measure:** collision scenes on navdev_all (2,000 scenes, more power) and navdev; PDMS on navdev; TTC; EP.
 - **Rule (registered with the code, before any run):** an arm is adopted if its navdev_all collision scenes are lower
   than B0's by 25% or more and its navdev PDMS is at least B0's − 0.2; among adopted arms, the fewer collisions win.

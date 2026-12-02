@@ -298,3 +298,19 @@ def test_step_b_control_continues_r27s_recipe_from_the_single_model(queue_dirs):
     assert "--updates 5000" in text and "--bc-weight 12 " in text and "--seed 2" in text
     assert f"--only-tokens {rl_screen.filtered_tokens_path()} --steps 2" in text
     assert "--lo 3000 --hi 5000" in text
+
+
+def test_step_b_arms_pass_their_trainer_and_server_flags(queue_dirs):
+    """B1: safety-first credit and replay; B2: plus the margin penalty, with the server computing the 2-s check."""
+    d = queue_dirs / "heads" / rl_screen.MORE_DIR
+    d.mkdir(parents=True)
+    (d / "rl_tokens_filtered.txt").write_text("a\n")
+    for seed, run, _ in rl_screen.MORE:
+        (queue_dirs / "heads" / run).mkdir(parents=True, exist_ok=True)
+        (queue_dirs / "heads" / run / "run.json").write_text(json.dumps({"bc": {"weight": 10.0 + seed}}))
+    rl_screen.step_b(["b0", "b1", "b2"])
+    jobs = {j.name: j.read_text() for j in (queue_dirs / "q" / "pending").iterdir()}
+    b0, b1, b2 = (jobs[f"506{a}_c-r152-l12-18-24-s2-soup-{a}.sh"] for a in ("b0", "b1", "b2"))
+    assert "--port 47411 > $OUT/server.log" in b0 and "--adv safety" not in b0
+    assert "--adv safety --replay-frac 0.25 --seed 2" in b1 and "--ttc2" not in b1
+    assert "--port 47411 --ttc2 2 > $OUT/server.log" in b2 and "--margin-lambda 0.5 --margin-target 0.5" in b2

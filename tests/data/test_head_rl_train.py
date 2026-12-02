@@ -36,6 +36,9 @@ def fake_server(port, stop, fail_first=False):
             if fail_first:  # RL_PLAN B1: the first candidate of every scene collides
                 for per in res:
                     per[0].update(score=0.0, no_at_fault_collisions=0.0)
+                for per in res:  # RL_PLAN B2: the first candidate also fails the 2-s check; the others pass
+                    for j, c in enumerate(per):
+                        c["ttc_2s"] = 0.0 if j == 0 else 1.0
             conn.send({"results": res, "seconds": 0.0})
         conn.close()
 
@@ -49,6 +52,8 @@ def fake_server(port, stop, fail_first=False):
     ("flow", [], ["--adv", "dr", "--lp-sd-floor", "0.1"]),  # phase 4's RL4 on C
     ("ddim", [], ["--adv", "dr", "--bc-balance", "1", "--lp-sd-floor", "0.1"]),  # RL6 on a continuous method
     ("flow", [], ["--adv", "safety", "--replay-frac", "0.5", "--bc-weight", "1", "--lp-sd-floor", "0.1"]),  # RL_PLAN B1
+    ("flow", [], ["--adv", "safety", "--replay-frac", "0.5", "--margin-lambda", "0.5", "--bc-weight", "1",
+                  "--lp-sd-floor", "0.1"]),  # RL_PLAN B2
 ])
 def test_rl_updates_and_checkpoints(tmp_path, kind, extra, rl_extra):
     cache = tmp_path / "cache"
@@ -81,6 +86,9 @@ def test_rl_updates_and_checkpoints(tmp_path, kind, extra, rl_extra):
         assert all(r["gate_failure_samples"] > 0 and r["mixed_collision_groups"] == 1.0 for r in log)
         assert log[0]["replayed_scenes"] == 0 and all(r["replayed_scenes"] == 2 for r in log[1:])
         assert log[-1]["replay_buffer"] > 0
+    if "--margin-lambda" in rl_extra:  # RL_PLAN B2: candidate 0 of 3 violates where the logged path keeps its margin
+        assert all(abs(r["margin_violation"] - 1 / 3) < 1e-3 and r["human_ttc2_fail"] == 0.0 for r in log)
+        assert all(r["margin_lambda"] == 0.5 and r["margin_target"] == 0.0 for r in log)  # fixed for 50 updates
     if "--bc-balance" in rl_extra:  # R13: the BC weight was measured at the start, and every update has the BC term
         assert meta["bc"]["weight"] > 0 and len(meta["bc"]["rl_grad_norms"]) == 4 and all(r["bc"] > 0 for r in log)
         assert meta["args"]["adv"] == "dr"
@@ -128,3 +136,19 @@ def test_gate_failures_are_collisions_or_off_road():
             {"no_at_fault_collisions": 1.0, "drivable_area_compliance": 1.0},
             {"score": 0.0, "error": "x"}]]
     assert rl_head.gate_failures(res, "cpu").tolist() == [[True, True, False, False]]
+
+
+def test_margin_violations_count_only_where_the_logged_path_keeps_its_margin():
+    """RL_PLAN B2: a candidate violates when it fails the 2-s check and the logged path passes it."""
+    import rl_head
+    res = [[{"ttc_2s": 0.0}, {"ttc_2s": 1.0}, {"score": 0.0, "error": "x"}], [{"ttc_2s": 0.0}, {"ttc_2s": 0.0}, {"ttc_2s": 1.0}]]
+    human = [{"ttc_2s": 1.0}, {"ttc_2s": 0.0}]
+    assert rl_head.margin_violations(res, human, "cpu").tolist() == [[1.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+
+
+def test_lambda_rises_above_target_falls_below_and_stays_in_bounds():
+    import rl_head
+    assert rl_head.update_lambda(0.5, 0.2, 0.1, 0.02) > 0.5
+    assert rl_head.update_lambda(0.5, 0.05, 0.1, 0.02) < 0.5
+    assert rl_head.update_lambda(0.5, 0.2, 0.0, 0.02) == 0.5  # no target yet
+    assert rl_head.update_lambda(1.99, 10.0, 0.01, 1.0) == 2.0 and rl_head.update_lambda(0.011, 0.0, 1.0, 1.0) == 0.01

@@ -35,6 +35,11 @@
     AMPT). A group where every candidate fails still pushes them all down.
   - ``--replay-frac f``: that fraction of each update's scenes is drawn from the scenes where any candidate failed
     a gate in earlier updates (a buffer of ``--replay-size``), so rare failures come back (hard-case replay).
+- docs/RL_PLAN.md step B, arm B2 (off by default): ``--margin-lambda l0`` scores each scene's logged path as a
+  ninth candidate (the server must run with ``--ttc2``) and subtracts lambda x [a candidate fails the 2-s
+  time-to-collision check that the logged path passes] from its reward. lambda starts at l0 and moves like a
+  Lagrange multiplier (Safe RLHF): ln lambda changes by ``--margin-lr`` x the relative excess of the moving
+  violation rate over its target, ``--margin-target`` x the rate of the first 50 updates; it stays in [0.01, 2].
 - ``--weights`` may be an RL save (``rl_<u>``), so a run can start from another run's save.
 
 **Outputs:**
@@ -51,6 +56,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import math
 import os
 import random
 import sys
@@ -115,6 +121,25 @@ def gate_failures(res, device: str) -> torch.Tensor:
     return torch.tensor([[float(c.get("no_at_fault_collisions", 1.0)) < 1.0
                           or float(c.get("drivable_area_compliance", 1.0)) == 0.0 for c in per] for per in res],
                         dtype=torch.bool, device=device)
+
+
+def margin_violations(res, human, device: str) -> torch.Tensor:
+    """RL_PLAN B2: [B, G] 1.0 where a candidate fails the 2-s time-to-collision check (``ttc_2s`` = 0) on a scene
+    whose logged path passes it. A missing field (no --ttc2, a scorer error) counts as no violation."""
+    rows = []
+    for per, h in zip(res, human):
+        human_ok = float(h.get("ttc_2s", 0.0)) == 1.0
+        rows.append([1.0 if human_ok and float(c.get("ttc_2s", 1.0)) == 0.0 else 0.0 for c in per])
+    return torch.tensor(rows, dtype=torch.float32, device=device)
+
+
+def update_lambda(lam: float, rate: float, target: float, lr: float, lo: float = 0.01, hi: float = 2.0) -> float:
+    """RL_PLAN B2: ln lambda moves by lr x (rate - target) / target, at most 1 per update, and lambda stays in
+    [lo, hi]; no target, no change."""
+    if target <= 0:
+        return lam
+    step = max(-1.0, min(1.0, lr * (rate - target) / target))
+    return float(min(hi, max(lo, lam * math.exp(step))))
 
 
 def shaped_reward(pdms: torch.Tensor, res, nc_penalty: float, device: str) -> torch.Tensor:
@@ -192,6 +217,11 @@ def main() -> None:
     p.add_argument("--replay-frac", type=float, default=0.0,
                    help="RL_PLAN B1: share of each update's scenes drawn from scenes where a candidate failed a gate")
     p.add_argument("--replay-size", type=int, default=4096, help="RL_PLAN B1: the failure buffer's length")
+    p.add_argument("--margin-lambda", type=float, default=0.0,
+                   help="RL_PLAN B2: start weight of the 2-s margin penalty; 0 = off (needs pdm_server --ttc2)")
+    p.add_argument("--margin-target", type=float, default=0.5,
+                   help="RL_PLAN B2: the violation-rate target as a fraction of the first 50 updates' rate")
+    p.add_argument("--margin-lr", type=float, default=0.02, help="RL_PLAN B2: the multiplier's step")
     p.add_argument("--bc-balance", type=float, default=0.0,
                    help="R13: add the supervised loss on the logged paths, weighted so its gradient norm is this "
                         "multiple of the RL term's at the start; 0 = none")
@@ -241,6 +271,7 @@ def main() -> None:
     gen = torch.Generator(device=device).manual_seed(1000 + args.seed)
     u0, bc_w = 0, 0.0
     replay = collections.deque(maxlen=args.replay_size)  # RL_PLAN B1: row indices of scenes with a gate failure
+    lam, margin_rates, margin_ema, margin_target = args.margin_lambda, [], None, 0.0  # RL_PLAN B2
     ck = os.path.join(args.out, "checkpoint.pt")
     if args.resume and os.path.exists(ck):
         c = torch.load(ck, map_location="cpu", weights_only=False)
@@ -250,6 +281,9 @@ def main() -> None:
         gen.set_state(c["generator"])
         u0, bc_w = c["update"], c.get("bc_weight", 0.0)
         replay.extend(c.get("replay", []))
+        m = c.get("margin", {})
+        lam, margin_ema, margin_target = m.get("lambda", lam), m.get("ema"), m.get("target", 0.0)
+        margin_rates = m.get("first_rates", [])
         print(f"resumed at update {u0}", flush=True)
     run = {"args": vars(args), "start": {"run": args.run, "weights": args.weights, "dev": src.get("dev")},
            "config": head.cfg.to_dict(), "rl_scenes": len(rows), "skipped_scenes": len(skip or ()),
@@ -290,10 +324,27 @@ def main() -> None:
             xy, trace = head.rl_sample(b["feats"], b["mask"], b["ego"], args.g, args.steps, args.scale, gen)
         t1 = time.time()
         paths = xy.float().cpu().numpy().round(3)
-        res = client.score([(t, paths[i].tolist()) for i, t in enumerate(tokens)])
+        if args.margin_lambda > 0:  # RL_PLAN B2: the logged path is scored as a ninth candidate
+            logged = b["xy"].float().cpu().numpy().round(3)
+            res = client.score([(t, paths[i].tolist() + [logged[i].tolist()]) for i, t in enumerate(tokens)])
+            human = [per[-1] for per in res]
+            res = [per[:-1] for per in res]
+        else:
+            res = client.score([(t, paths[i].tolist()) for i, t in enumerate(tokens)])
         t2 = time.time()
         pdms = torch.tensor([[c["score"] for c in per] for per in res], dtype=torch.float32, device=device)
         r = shaped_reward(pdms, res, args.nc_penalty, device)
+        if args.margin_lambda > 0:  # RL_PLAN B2: the margin penalty and its multiplier
+            viol = margin_violations(res, human, device)
+            rate = float(viol.mean())
+            r = r - lam * viol
+            margin_ema = rate if margin_ema is None else 0.98 * margin_ema + 0.02 * rate
+            if len(margin_rates) < 50:
+                margin_rates.append(rate)
+                if len(margin_rates) == 50:
+                    margin_target = args.margin_target * float(np.mean(margin_rates))
+            else:
+                lam = update_lambda(lam, margin_ema, margin_target, args.margin_lr)
         errors = sum(1 for per in res for c in per if "error" in c)
         std = r.std(1, keepdim=True)
         fail = gate_failures(res, device)
@@ -324,6 +375,10 @@ def main() -> None:
                "mixed_collision_groups": round(float(((n_coll > 0) & (n_coll < args.g)).float().mean()), 3),
                "all_collide_groups": round(float((n_coll == args.g).float().mean()), 3),
                **({"replayed_scenes": n_rep, "replay_buffer": len(replay)} if args.replay_frac > 0 else {}),
+               **({"margin_violation": round(rate, 4), "margin_ema": round(margin_ema, 4), "margin_lambda": round(lam, 4),
+                   "margin_target": round(margin_target, 4),
+                   "human_ttc2_fail": round(float(np.mean([float(h.get("ttc_2s", 0.0)) == 0.0 for h in human])), 3)}
+                  if args.margin_lambda > 0 else {}),
                "loss": round(float(loss), 5), "kl": round(float(kl.float().mean()), 5), "grad_norm": round(float(gn), 3),
                **({"bc": round(float(bc), 5)} if bc is not None else {}),
                "lr": sched.get_last_lr()[0],
@@ -337,7 +392,8 @@ def main() -> None:
         if (u + 1) % args.save_every == 0 or u + 1 == args.updates:
             save(os.path.join(args.out, f"rl_{u + 1}.pt"), {**weights, "model": head.state_dict(), "epoch": f"rl_{u + 1}"})
             save(ck, {"model": head.state_dict(), "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
-                      "generator": gen.get_state(), "update": u + 1, "bc_weight": bc_w, "replay": list(replay)})
+                      "generator": gen.get_state(), "update": u + 1, "bc_weight": bc_w, "replay": list(replay),
+                      "margin": {"lambda": lam, "ema": margin_ema, "target": margin_target, "first_rates": margin_rates}})
     client.close()
     run["finished_updates"] = args.updates
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
