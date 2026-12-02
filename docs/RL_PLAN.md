@@ -113,6 +113,20 @@ the one model by distilling the slower paths into the weights, checked on navdev
   own motion). DriveVLA-W0: +1.7 NC from a model without ego history. Costs a pilot retrain and a new feature cache
   (about 2 days).
 
+### R31. A speed-calibrated single model (registered 2026-12-02 09:53, before any navdev_all score of a slowed path and before any navtest score of one)
+It is post hoc: A1's navdev curve prompted it.
+- **Candidates:** the single model (R28's soup, 2-step deterministic path) driven at speed f ∈ {1.00, 0.97, 0.94,
+  0.92, 0.90, 0.88, 0.85}: each waypoint moves to the fraction f of its arc length, so the path keeps its shape.
+- **Pick (collisions first, no score lost):** among the speeds whose navdev PDMS is at least the model's own (89.46),
+  the fewest collision scenes on navdev_all (2,000 scenes, more power than navdev's 14 collision scenes); a tie goes to
+  the higher navdev PDMS.
+- **Then navtest once** for the pick: collision scenes first, then PDMS, each paired with R28's single model (drive
+  intervals).
+- **What it is:** one model plus a fixed output step (a time scaling of its path, no extra network or information).
+  If it is kept, the step is distilled into the generator's weights (BC on its own slowed paths) and the distilled
+  model is checked on navdev before it replaces the step.
+- **Disclosure:** chosen after seeing A1's navdev curve; no slowed path has a navtest score.
+
 ### Step E. Pick and test
 The single model with the most score at the fewest collisions on navdev (R28's tie rule); navtest once, collisions
 first.
@@ -122,15 +136,20 @@ first.
   single model's paths driven slower along the same shape (each waypoint moved to the same fraction of its arc length),
   scored by NAVSIM v1.1 (V). Lost points by cause:
 
-  | Speed | PDMS | Collision scenes | Collisions | Off-road | TTC | Progress |
-  |---|---|---|---|---|---|---|
-  | 100% (the model) | 89.46 | 14 (1.88%) | 1.88 | 3.10 | 1.26 | 4.23 |
-  | 97% | 89.41 | 14 | 1.88 | 2.83 | 1.09 | 4.72 |
-  | 94% | **89.91** | 12 | 1.62 | 2.29 | 0.87 | 5.25 |
-  | 90% | 89.76 | 10 | 1.35 | 2.15 | 0.70 | 5.98 |
+  | Speed | PDMS | Collision scenes | Off-road scenes | Lost: collisions | off-road | TTC | progress |
+  |---|---|---|---|---|---|---|---|
+  | 100% (the model) | 89.46 | 14 (1.88%) | 23 | 1.92 | 3.10 | 1.26 | 4.23 |
+  | 97% | 89.41 | 14 | 21 | 1.92 | 2.83 | 1.09 | 4.72 |
+  | 94% | 89.91 | 12 | 17 | 1.65 | 2.29 | 0.87 | 5.25 |
+  | 92% | **90.01** | 10 | 16 | 1.39 | 2.15 | 0.81 | 5.61 |
+  | 90% | 89.76 | 10 | 16 | 1.39 | 2.15 | 0.70 | 5.98 |
+  | 88% | 89.63 | **7** | 15 | 0.98 | 2.02 | 0.98 | 6.36 |
+  | 85% | 89.61 | 7 | 12 | 0.94 | 1.62 | 0.84 | 6.99 |
 
-  - **The model is too fast for scenes it has not seen.** Driving 6% slower raises navdev PDMS by 0.45, and every safety
-    loss falls (collisions, off-road, TTC) while progress loses 1.0. This is what RL on memorized scenes predicts (§2).
-  - **Caution alone is not enough:** at 90% speed 10 of the 14 collisions remain.
-  - So two things to fix: the speed level (cheap: calibrate, or teach margins), and the remaining collisions (selective
-    caution or information).
+  - **The model is too fast for scenes it has not seen.** Driving 8% slower raises navdev PDMS by 0.55; driving 12%
+    slower halves the collision scenes (14 → 7) and still scores 0.17 above the model. Off-road scenes fall too (23 →
+    15). This is what RL on memorized scenes predicts (§2).
+  - **Caution alone does not remove them all:** 7 of 14 remain even at 85%, and progress pays for every step.
+  - So two things to fix: the speed level (cheap: calibrate it, or teach margins), and the remaining collisions
+    (selective caution or information). navdev has only 14 collision scenes, so the 2,000-scene navdev_all set is scored
+    too (below).
