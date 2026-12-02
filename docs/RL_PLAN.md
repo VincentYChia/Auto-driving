@@ -113,7 +113,7 @@ the one model by distilling the slower paths into the weights, checked on navdev
   own motion). DriveVLA-W0: +1.7 NC from a model without ego history. Costs a pilot retrain and a new feature cache
   (about 2 days).
 
-### R31. A speed-calibrated single model (registered 2026-12-02 09:53, before any navdev_all score of a slowed path and before any navtest score of one)
+### R31. A speed-calibrated single model (registered 2026-12-02 09:52 in 5495d10, before any navdev_all score of a slowed path and before any navtest score of one)
 It is post hoc: A1's navdev curve prompted it.
 - **Candidates:** the single model (R28's soup, 2-step deterministic path) driven at speed f ∈ {1.00, 0.97, 0.94,
   0.92, 0.90, 0.88, 0.85}: each waypoint moves to the fraction f of its arc length, so the path keeps its shape.
