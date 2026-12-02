@@ -489,7 +489,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - The R27 scenes are 101,466: navtrain's 80,626 and the 20,840 new scenes that pass. Seed 2 was queued at 21:27 (job 505xf2).
 - **Amended 21:28 (6cd8c65), before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
 
-**R28. The final pick is one model** (committed 2026-12-02, see the commit time; before R27's result and before any R29 run). The researcher, about 00:35-00:50 Dec 2:
+**R28. The final pick is one model** (committed 2026-12-02 00:35 in fd33d4f, before R27's result and before any R29 run). The researcher, about 00:30 Dec 2:
 > "the goal is a single consistent best model ... I personally care most about the collision score compared to any other score"
 > "I don't mind how you score during the work or if you batch train and test. But the most usable product from this stage will be a single best model"
 - **The product is one set of weights.** Ensembles of separately trained models (R22, R26) stay as references and working tools; they are not the product.
