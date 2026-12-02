@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 07:46 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 08:14 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **08:14 Dec 2: collision study, first look** (navdev only; existing score files; no new compute). **Collisions are systematic, not random.**
+  - The single model collides in 14 of 743 navdev scenes, and every one of them also collides in at least 5 of the other 7 models (seeds 0-2, R27, R29, R30's student and H1's text model). Only 26 scenes collide for any model.
+  - In 6 of the 14 the ego starts from a standstill or a crawl (0-1.1 m/s, commands left, right or straight). The other 8 are straight driving at 6-11 m/s.
+  - H1's text model collides in 4 of the 14, and in 10 scenes overall.
+  - **Next:** for these scenes, find what the ego hits, and that object's speed and timing, from the metric cache. A first hypothesis: one camera frame shows no other road user's motion. That would need the researcher's sign-off for any input change.
+  - R27 seed 0 (505xf0) is at update 2,327 with 0 errors; it ends about 11:45, then seed 1 runs to about 16:30.
 - **07:46 Dec 2: both final reports updated to the single model** (local `navsim_demo_renders/`, PDFs printed). The plain report has 2 pages and the technical one 4.
   - The headline is still 90.9, now from one model. Collisions (1.8% of scenes) are in the score tile, and they are the first next step.
   - The technical report's page 4 adds R24-R30 and Table 9 (the single-model pick).
