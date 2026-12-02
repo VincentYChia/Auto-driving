@@ -109,3 +109,30 @@ def test_write_mean_averages_waypoints_per_scene(tmp_path):
     rows = [json.loads(l) for l in (Path(out) / "shard_000_of_001.jsonl").read_text().splitlines()]
     assert [r["token"] for r in rows] == ["t1"]  # only scenes every member has
     assert np.allclose(rows[0]["waypoints"], [[1.0, 1.0]] * 8)
+
+
+def test_r26_two_level_mean_weighs_each_seed_equally():
+    """R26: each seed's members are averaged first, then the seeds, so a seed with 3 members weighs as one with 1."""
+    import r26_pick
+
+    a = {"t": np.zeros((8, 2)), "u": np.zeros((8, 2))}
+    b = {"t": np.full((8, 2), 3.0)}
+    c = {"t": np.full((8, 2), 6.0), "u": np.ones((8, 2))}
+    got = r26_pick.two_level_mean({0: [a, b, b], 1: [c]})
+    assert list(got) == ["t"]  # only scenes every member has
+    assert np.allclose(got["t"], (2.0 + 6.0) / 2)  # seed 0's mean is 2, seed 1's is 6
+    assert r26_pick.member("run", "avg_8000_10000") == {"run": "run", "weights": "avg_8000_10000", "lo": 8000, "hi": 10000}
+
+
+def test_r26_navtest_refuses_without_a_navdev_win_or_twice(tmp_path, monkeypatch):
+    import r26_pick
+
+    monkeypatch.setitem(driver.P, "heads", str(tmp_path))
+    (tmp_path / "choices").mkdir()
+    out = tmp_path / "choices" / r26_pick.OUT
+    out.write_text(json.dumps({"wins": False}))
+    with pytest.raises(SystemExit):
+        r26_pick.navtest()
+    out.write_text(json.dumps({"wins": True, "navtest": 90.0}))
+    with pytest.raises(SystemExit):
+        r26_pick.navtest()
