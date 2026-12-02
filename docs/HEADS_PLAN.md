@@ -508,6 +508,10 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Cut-off:** when R29's seed-2 run has its navdev scores (about 07:00 Dec 2). If R27's stop rule calls for seeds 0 and 1, they run after that to show whether the recipe holds across seeds; they do not change this pick.
 - **This rule decides**, in place of R27's amended ensemble pick (21:28). R26's ensemble stays the best reported ensemble.
 - **Disclosure:** as R22's and R26's. Code: `pilot_sft/heads/single_pick.py` (status, soup, pick, navtest).
+- **Result (2026-12-02, picked 07:07-07:11 on navdev, navtest once at 07:11): the seed-2 soup.** It is the uniform weight average of seed 2's plain, R23, R24, R27 and R29 averages, one model. Record: `docs/navsim_eval/results/heads_r28_single_pick_2026-12-02.json`.
+  - **navdev:** 89.46 with 1.88% collision scenes, the highest PDMS and the lowest collision share (tied with R27 at 1.88%). Next were R30's student (89.27, 2.29%) and R27 (89.06, 1.88%).
+  - **navtest, collisions first:** **1.79%** collision scenes. That is level with R26's ensemble (−0.07 pp, −0.25 to +0.09), A4 (+0.02, −0.23 to +0.28) and H1 (+0.13, −0.24 to +0.49). Collisions have stayed at 1.7-1.9% through every step since H1.
+  - **navtest PDMS: 90.94** (90.00 to 92.02), with 3.71% of scenes at 0. That is level with R26's 7-model ensemble (−0.08, −0.30 to +0.13), +2.11 (+1.35 to +2.82) over A4 and +5.34 (+4.50 to +6.19) over H1.
 
 **R30. One model trained to copy R26's ensemble (distillation)** (committed 2026-12-02 00:44 in f116d2e, before any of its runs). The researcher agreed at about 00:40: "compressing the 7-model ensemble into one model" fits the single-model product.
 - **Why.** R26's 7-model ensemble beats the best single model by about 0.7 on navdev (89.32 against 88.58). Distillation can carry much of that into one set of weights.
@@ -534,6 +538,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - Run `c-r152-l12-18-24-s2-rlfull6-nc`, job 504nc2. It runs right after R27's seed 2 and before any R27 seeds 0 and 1. Option: `rl_head.py --nc-penalty`.
 - **Measure:** its average of saves 8,000-10,000 against R27's, paired on navdev: the collision-scene share and PDMS, with drive intervals.
 - It is an R28 candidate.
+- **Result (2026-12-02 07:07, navdev): the penalty does not lower collisions.** The average of saves 8,000-10,000 scores 88.86, with 2.02% collision scenes. Against R27 (89.06, 1.88%), that is −0.19 PDMS (−0.60 to +0.28) and +0.13 pp collision scenes (0.00 to +0.45). In training, its no-collision sub-score matched R27's (0.991-0.992).
 
 **R25. The final pick after R24** (committed with R24, before any of its runs). R22's rule, with R24's runs added.
 - **Candidates:** R22's candidates and each R24 run's weight average over its last 5 saves.

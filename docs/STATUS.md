@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 03:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 07:14 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -13,7 +13,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 1 12:13). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
-## Headline (Dec 1 21:20): 91.03 on navtest (R26, the second final pick; R22's 90.89 was scored first)
+## Headline (Dec 2 07:11): the single model, collision scenes 1.79% and PDMS 90.94 on navtest
+- **The product, one model:** R28's pick is seed 2's soup, the uniform weight average of five seed-2 runs that share one ancestor (`heads/c-r152-l12-18-24-s2-soup/soup.pt`). It was picked on navdev (89.46, 1.88% collision scenes) and scored on navtest once.
+- **Collisions first:** **1.79%** of navtest scenes, level with every earlier system: R26's ensemble 1.87%, A4 1.77%, H1 1.66%. All paired intervals include 0. Collisions have not moved since H1, and R29's collision penalty did not move them either.
+- **PDMS: 90.94** (90.00 to 92.02). That is level with the 7-model ensemble (−0.08, −0.30 to +0.13), +2.11 over A4 and +5.34 over H1. Sub-scores: no collision 98.10, drivable 98.05, direction 97.43, TTC 94.29, progress 87.38, comfort 99.99.
+- Record: `docs/navsim_eval/results/heads_r28_single_pick_2026-12-02.json`. Disclosure: R22's, and R28 came after the ensembles' navtest scores were known.
+
+## Earlier headline (Dec 1 21:20): 91.03 on navtest (R26's 7-model ensemble; now a reference)
 - **The pick:** R26's ensemble of all 7 C6 candidates, decided on navdev (89.32 against 89.08) and scored on navtest once: **91.03** (90.11 to 92.08). Each seed's members are averaged per scene first, then the three seeds.
 - **Paired on navtest:** +0.13 (+0.01 to +0.25) over R22's pick, +5.42 (+4.57 to +6.26) over H1, +2.19 (+1.40 to +2.95) over A4, +1.53 (+0.96 to +2.07) over C6 seed 0's R16 save, and +0.60 (+0.34 to +0.84) over C6 seed 2's rl_13500 (post hoc).
 - **Where the points go:** 3.68% of scenes score 0: collisions 1.87%, off road 1.84%. Progress averages 87.54.
@@ -31,6 +37,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **07:11 Dec 2: R28 done** (see the headline). R29 (the collision penalty) lowered neither collisions nor PDMS on navdev (+0.13 pp collisions, −0.19 PDMS against R27). R27's seeds 0 and 1 now run for consistency: 505xf0 from 07:11, then 505xf1, ending about 16:30.
 - **03:43 Dec 2: R28's pick is queued to run by itself right after R29** (job `0_r28_single_pick`, ahead of R27's seeds 0 and 1). It makes the seed-2 soup, scores every candidate on navdev, picks by R28's rule and scores the pick on navtest once. Expected about 07:20-07:45.
 - **02:43 Dec 2: R30's distilled student is one model that keeps the 7-model ensemble's PDMS.** On navdev it scores **89.27**, against the ensemble's 89.32 (−0.06) and its start's 88.58 (+0.68). Its collision scenes are 2.29%, the ensemble's rate, while R27 seed 2 has 1.88%. R29 (collision penalty) runs 02:36 to about 07:15. R28 picks after it.
 - **02:13 Dec 2: R27 seed 2 gains, and it has fewer collisions.** On navdev, collision scenes fell from 2.15% to 1.88%. PDMS is **89.06** against its member's 88.58: +0.47 (+0.03 to +1.33). It is the best single model so far. Seeds 0 and 1 are queued after R29 (505xf0, 505xf1) to check consistency. R30's student finishes about 02:40, then R29 runs.

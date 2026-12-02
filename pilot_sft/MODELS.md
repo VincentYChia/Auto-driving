@@ -273,6 +273,13 @@ Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236
 |---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-distill` (seed 2) | **89.27**; +0.68 (−0.01 to +1.99) against 88.58; −0.06 (−0.59 to +0.83) against the ensemble's 89.32; 2.29% | 1.3 | epoch_4 `514a0b472f41a0b5` | yes | yes |
 
+### R29's run and R28's soup: the single model (2026-12-02)
+
+| Run | What | navdev (collision scenes) | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-rlfull6-nc` | R29: R27's run with a collision penalty 0.5 in the reward; `avg_8000_10000.pt` its candidate | 88.86 (2.02%) | 3.7 | rl_10000 `346b7df299e98a14`, avg `d4d447c47ad65948` | yes | copying (07:15) |
+| `c-r152-l12-18-24-s2-soup` | **R28's pick, the single model:** `soup.pt`, the uniform weight average of seed 2's plain, R23, R24, R27 and R29 averages (`soup.json` lists them) | 89.46 (1.88%); navtest 90.94 (1.79%) | 0.16 | soup `87847cec4f1166bc` | yes | copying (07:15) |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).
