@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 08:56 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 09:05 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:05 Dec 2: both final reports rewritten from scratch** (local `navsim_demo_renders/`, PDFs printed).
+  - **Plain, 2 pages:** one model at 90.9; "where it still collides" (Figure 5); next, the whole model practises, then the slow loop's advice.
+  - **Technical, 4 pages:** page 3, from the study to one model (Tables 7-9, every RL run after the study); page 4, context, the collision study (Figure 8), the architecture and the order of work, with RL on the whole fast model next.
 - **08:56 Dec 2: the next stage is agreed: RL on the whole fast model** (the 0.8B reader and the path generator together), then the slow loop.
   - All RL so far trained only the 41M path generator on the frozen 0.8B. The researcher expected RL on the 0.8B ("You should have been doing RL on 0.8B already").
   - Next on my side: rewrite both final reports around the single model and this stage, then build the end-to-end RL trainer.
