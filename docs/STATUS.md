@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 02:44 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 03:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -31,6 +31,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **03:43 Dec 2: R28's pick is queued to run by itself right after R29** (job `0_r28_single_pick`, ahead of R27's seeds 0 and 1). It makes the seed-2 soup, scores every candidate on navdev, picks by R28's rule and scores the pick on navtest once. Expected about 07:20-07:45.
 - **02:43 Dec 2: R30's distilled student is one model that keeps the 7-model ensemble's PDMS.** On navdev it scores **89.27**, against the ensemble's 89.32 (−0.06) and its start's 88.58 (+0.68). Its collision scenes are 2.29%, the ensemble's rate, while R27 seed 2 has 1.88%. R29 (collision penalty) runs 02:36 to about 07:15. R28 picks after it.
 - **02:13 Dec 2: R27 seed 2 gains, and it has fewer collisions.** On navdev, collision scenes fell from 2.15% to 1.88%. PDMS is **89.06** against its member's 88.58: +0.47 (+0.03 to +1.33). It is the best single model so far. Seeds 0 and 1 are queued after R29 (505xf0, 505xf1) to check consistency. R30's student finishes about 02:40, then R29 runs.
 - **00:44 Dec 2 (the researcher: "Proceed autonomously"). Tonight's GPU queue:**
