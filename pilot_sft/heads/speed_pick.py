@@ -84,9 +84,11 @@ def main() -> None:
         if os.path.exists(out):
             raise SystemExit(f"R31 already picked: {out}")
         rows = [{"speed": f, "navdev": measure("navdev", f), "navdev_all": measure("navdev_all", f)} for f in SPEEDS]
-        if any(r["navdev"] is None or r["navdev_all"] is None for r in rows):
-            raise SystemExit("a speed is not scored on navdev and navdev_all yet")
+        if any(r["navdev"] is None for r in rows):
+            raise SystemExit("a speed is not scored on navdev yet")
         base = next(r for r in rows if r["speed"] == 1.0)["navdev"]["pdms"]
+        if any(r["navdev_all"] is None for r in rows if r["navdev"]["pdms"] >= base):
+            raise SystemExit("an eligible speed is not scored on navdev_all yet")
         pick = choose(rows, base)
         driver.write_json(out, {"rule": "docs/RL_PLAN.md R31", "candidates": rows, "pick": pick,
                                 "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
