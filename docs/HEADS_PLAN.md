@@ -503,7 +503,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **This rule decides**, in place of R27's amended ensemble pick (21:28). R26's ensemble stays the best reported ensemble.
 - **Disclosure:** as R22's and R26's. Code: `pilot_sft/heads/single_pick.py` (status, soup, pick, navtest).
 
-**R30. One model trained to copy R26's ensemble (distillation)** (committed 2026-12-02 before any of its runs; see the commit time). The researcher agreed at about 00:40: "compressing the 7-model ensemble into one model" fits the single-model product.
+**R30. One model trained to copy R26's ensemble (distillation)** (committed 2026-12-02 00:44 in f116d2e, before any of its runs). The researcher agreed at about 00:40: "compressing the 7-model ensemble into one model" fits the single-model product.
 - **Why.** R26's 7-model ensemble beats the best single model by about 0.7 on navdev (89.32 against 88.58). Distillation can carry much of that into one set of weights.
 - **Teacher:** R26's members' deterministic 2-step paths on all 236,133 stored training rows, averaged as in R26 (each seed's members first, then the seeds). They are computed in one pass over the features (`pilot_sft/heads/distill.py teacher`).
 - **Student:** seed 2's R22 member, trained on the teacher's paths with its own supervised loss (`train_head.py --init --targets`):
