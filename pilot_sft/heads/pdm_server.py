@@ -90,8 +90,10 @@ def metric_cache(token: str):
 
 def ttc_ok(scorer, proposal_idx: int, horizon: float) -> bool:
     """NAVSIM v1.1's time-to-collision check (``PDMScorer._calculate_ttc``) for one scored proposal, with the ego
-    projected at constant velocity up to ``horizon`` seconds ahead (every 0.3 s) instead of 1 s. It reads the scorer's
-    state after ``pdm_score`` and changes nothing; horizon 1.0 reproduces the scorer's own check (``check``)."""
+    projected at constant velocity up to ``horizon`` seconds ahead (every 0.3 s) instead of 1 s. Like v1.1 it checks
+    every step of the 4-s plan; a projection past the observed horizon (about 5 s) is skipped, which never happens
+    at 1 s. It reads the scorer's state after ``pdm_score`` and changes nothing; horizon 1.0 reproduces the
+    scorer's own check (``check``)."""
     import copy
 
     from nuplan.common.actor_state.state_representation import StateSE2
@@ -109,10 +111,12 @@ def ttc_ok(scorer, proposal_idx: int, horizon: float) -> bool:
     speeds = np.hypot(states[:, StateIndex.VELOCITY_X], states[:, StateIndex.VELOCITY_Y])
     dxy = np.stack([np.cos(states[:, StateIndex.HEADING]) * speeds, np.sin(states[:, StateIndex.HEADING]) * speeds], axis=-1)
     dt = scorer.proposal_sampling.interval_length
-    n_eval = scorer.proposal_sampling.num_poses - int(max(future_time_idcs))
-    for time_idx in range(n_eval + 1):
+    n_obs = len(scorer._observation._global_to_local_idcs)
+    for time_idx in range(scorer.proposal_sampling.num_poses + 1):
         for future_time_idx in future_time_idcs:
             current = time_idx + int(future_time_idx)
+            if current >= n_obs:
+                continue
             poly = creation.polygons(coords[time_idx] + dxy[time_idx] * (float(future_time_idx) * dt))
             hits = scorer._observation[current].query(np.array([poly]), predicate="intersects")
             for geometry_idx in hits[1]:
