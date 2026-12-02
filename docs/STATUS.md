@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 13:13 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 13:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -43,6 +43,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **13:43 Dec 2:** R31's distillation queued (`506b1z_r31_distill_c-r152-l12-18-24-s2-soup-s085`: the single model's paths at 85% speed trained into its weights), after B1 and before B2. B0 at update 4,301 of 5,000 (0 scorer errors), ending about 14:10. Queue: B0 → B1 → R31's distillation → B2.
 - **13:14 Dec 2:** R27's seed-0 run is on Anvil too (copied 12:44; SHA-256 of rl_10000 and its average match; MODELS.md row). B0 is at update 3,196 of 5,000 (reward 0.940, 0 scorer errors; 1.95% of sampled paths fail a gate, 9.4% of groups mix colliding and safe paths), ending about 14:10; then B1 and B2.
 - **12:15 Dec 2:**
   - **R27 seed 0 (consistency):** navdev 88.58 against its member's 88.23, +0.34 (−0.55 to +1.23); collision scenes 2.29% against 2.56%. The same direction as seed 2 (+0.47).
