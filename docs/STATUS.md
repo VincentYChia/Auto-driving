@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 14:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 15:39 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -43,6 +43,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **15:39 Dec 2, the researcher: keep the speed change as post-processing, and test it properly.** R31's distillation is parked (`~/queue/parked/`). R32 (`docs/RL_PLAN.md`) is queued on the CPU queue: 30 variants of the single model's path (speed along the same curve at 1.00-0.80, forward-only, whole path, acceleration-only) on navdev and navdev_all, then a split by maneuver (straight, lane change or curve, turn). Pick: the best navdev score at R31's collision level or fewer, then navtest once. GPU: B1 (update 3,570), then the step C smoke test, then B2.
 - **14:44 Dec 2, B0's result: more of the current RL makes the model worse, by making it faster.** 5,000 more updates from the single model: navdev 88.83 (soup 89.46); collision scenes 18 (14) on navdev and 58 (43) on navdev_all. At 85% speed it is back at the soup's calibrated level (89.64, 6; navdev_all 29). B1 at update 1,494 (0 scorer errors). The step C smoke test (3 updates of the whole model) is queued first after B1.
 - **14:14 Dec 2:** step B's control B0 finished (14:03, 5,000 updates, rc 0); B1 runs since 14:03 (about 2.5 h). B0's measure runs on the CPU (`b_eval.py`: navdev PDMS, navdev_all collision scenes, and the same paths at 92/88/85% speed). Queue after B1: R31's distillation, then B2.
 - **13:43 Dec 2:** R31's distillation queued (`506b1z_r31_distill_c-r152-l12-18-24-s2-soup-s085`: the single model's paths at 85% speed trained into its weights), after B1 and before B2. B0 at update 4,301 of 5,000 (0 scorer errors), ending about 14:10. Queue: B0 → B1 → R31's distillation → B2.
