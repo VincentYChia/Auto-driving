@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 18:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 18:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -47,6 +47,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **18:52 Dec 2, B0 and B1 on the NAVSIM test:** B0 (the current RL continued) at 94% speed scores **91.43** (+0.48, +0.25 to +0.72) with 156 collision scenes; at 90% **91.28** with 136 (1.12%). B1 (safety-first credit) cuts collisions by itself (159 at full speed) but scores 90.72; at equal collisions the speed cut keeps more score. The quick check had called B0 worse: on the NAVSIM test it is level with the single model. Step C will use B0's recipe.
 - **18:19 Dec 2:** B0's and B1's NAVSIM-test paths (12,146 each, predicted on the desktop's CPU 17:21-17:52) at 100/97/94/90% speed are on Anvil; job 22530990 (wide, 8 sets) scores them. B2 at update 3,215 of 5,000.
 - **17:20 Dec 2:** B1's quick check: at full speed 8 collision scenes on navdev (soup 14) and 29 on navdev_all (43), PDMS level (89.53). B0's and B1's NAVSIM-test paths are predicted on the desktop's CPU (queue2), then scored on Anvil at 100/97/94/90% speed. B2 at update 1,642 (0 scorer errors).
 - **16:53 Dec 2:** R32 complete on the quick check and the NAVSIM test (see the headline). The step C smoke test passed (3 updates: 10.8M LoRA parameters, peak GPU 3.3 GB, about 1 s per update at 4 scenes). B1 finished; its quick check runs (`b_eval.py`). B2 runs on the GPU since 16:25.

@@ -178,6 +178,26 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **B0 and B1 on the NAVSIM test (Anvil job 22530990, 18:35-18:51; `docs/navsim_eval/results/heads_rlb_b0_b1_navtest_2026-12-02.json`).** Paired with the unchanged single model (90.94,
+  218 collision scenes); the single model's own rows reproduce:
+
+  | Run at speed | PDMS | change | collision scenes | progress |
+  |---|---|---|---|---|
+  | B0 100% | 90.98 | +0.04 (−0.32 to +0.38) | 220 (1.81%) | 87.80 |
+  | B0 97% | 91.31 | +0.37 (+0.13 to +0.59) | 182 | 87.40 |
+  | **B0 94%** | **91.43** | **+0.48 (+0.25 to +0.72)** | 156 (1.28%) | 86.74 |
+  | **B0 90%** | 91.28 | +0.33 (+0.05 to +0.63) | **136 (1.12%)** | 85.51 |
+  | B1 100% | 90.72 | −0.22 (−0.51 to +0.05) | 159 (1.31%) | 84.54 |
+  | B1 97% | 90.72 | −0.23 | 136 | 83.75 |
+  | B1 94% | 90.53 | −0.41 | 116 (0.96%) | 82.79 |
+  | B1 90% | 90.11 | −0.83 | 102 (0.84%) | 81.33 |
+
+  - **The quick check misled about B0:** it showed B0 worse (navdev 88.83 vs 89.46; navdev_all 58 vs 43 collision
+    scenes); on the NAVSIM test B0 equals the single model at full speed and beats it slightly once slowed.
+  - **B1 learned caution** (27% fewer collisions at full speed, progress 84.5 against 87.4), but the plain speed cut
+    buys the same collision cut for less: B1 at 100% has 159 collision scenes and 90.72 PDMS; B0 at 94% has 156 and
+    91.43. Step B's quick-check rule would adopt B1; by the NAVSIM test (the official measure since 15:45), **B0's
+    recipe plus the speed cut is better**, and step C uses B0's recipe.
 - **B1, safety-first credit and failure replay (2026-12-02 14:03-16:2x; quick check 17:0x):** the average of saves
   3,000-5,000 at full speed: navdev 89.53 with 8 collision scenes (soup 89.46 with 14; B0 88.83 with 18); navdev_all 29
   collision scenes (43; 58), PDMS 87.95 (88.14). Slowing it further only costs PDMS (92%: 88.97; 88%: 88.50). So the
