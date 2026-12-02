@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 08:45 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 08:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **08:49 Dec 2: re-planning check, the researcher's question** ("if it truly updates every 1/2 seconds ... it could brake no?").
+  - Method: for the single model's 14 navdev collision scenes, I scored its fresh plans from later frames of the same recorded drive, 0.5-3 s on (25 frames already had features and NAVSIM caches). Desktop `exp/heads/collisions/replan_soup.json`.
+  - **In 9 of 14 scenes every re-plan is collision-free.** In the other 5, some re-plans still collide, and again late in the new plan (2.6-3.8 s). In one of those 5 the human's recorded path also fails at the later frames.
+  - Every collision in every plan lies at least 2.6 s ahead, so the first second of each plan is safe. That fits braking in time under re-planning.
+  - **Limit:** the later frames come from the human's drive (the car is where the human was). The benchmark's own way to test re-planning is NAVSIM v2's two-stage pseudo-simulation (navhard).
 - **08:45 Dec 2: collision study result (navdev, the single model's 14 collision scenes; `pilot_sft/heads/collision_study.py`, desktop `exp/heads/collisions/navdev_soup.json`).**
   - Every collision is with a vehicle, late in the 4-s plan (2.8-3.9 s). The logged human path never collides in these scenes.
   - 6 of 14: the ego pulls away from a standstill or a crawl (0-1.1 m/s, reaching 3.3-5.7 m/s) into a slow vehicle ahead (1-4 m/s).
