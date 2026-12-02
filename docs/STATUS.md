@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 09:05 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 09:30 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -37,6 +37,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:30 Dec 2: the architecture loses K plans and the selector (researcher); the RL plan is next.**
+  - The researcher: remove "the K plans and Selector from the architecture diagrams" going forward; same goal, the highest score; "Avoiding collisions on the actual Navsim is a priority"; plan the RL with research. Recorded in `docs/RESEARCH_DIRECTION.md` (decision log).
+  - **Reports:** the plain report is now a 3-page live report built around the planned system (Figure 1, parts A-H, each section refers to them; Table 3 = what is left, in order). The technical report's Figure 6 and Table 3 match it. Both local (`navsim_demo_renders/`), PDFs printed.
+  - **Now:** a literature pass on collision-focused RL, RL/LLM training principles and what information fixes car-following collisions; then `docs/RL_PLAN.md` with stop rules, before any new run.
 - **09:05 Dec 2: both final reports rewritten from scratch** (local `navsim_demo_renders/`, PDFs printed).
   - **Plain, 2 pages:** one model at 90.9; "where it still collides" (Figure 5); next, the whole model practises, then the slow loop's advice.
   - **Technical, 4 pages:** page 3, from the study to one model (Tables 7-9, every RL run after the study); page 4, context, the collision study (Figure 8), the architecture and the order of work, with RL on the whole fast model next.
