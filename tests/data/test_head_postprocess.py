@@ -62,3 +62,8 @@ def test_r32_picks_the_best_navdev_score_that_keeps_r31s_collision_level():
     res["accel050"] = row(90.20, 26)
     assert pp.choose(res) == "accel050"  # 0.40 above every other variant that keeps the collision level
     assert len({pp.name(k, f) for k, f in pp.VARIANTS}) == len(pp.VARIANTS) == 30
+
+
+def test_parse_reads_a_variant_name():
+    assert pp.parse("speed094") == ("speed", 0.94) and pp.parse("accel000") == ("accel", 0.0)
+    assert all(pp.parse(pp.name(k, f)) == (k, f) for k, f in pp.VARIANTS)

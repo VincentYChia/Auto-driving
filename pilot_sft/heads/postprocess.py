@@ -16,6 +16,8 @@ The path is 8 waypoints (x forward, y left, metres, ego frame at 0.5-s steps). F
     python pilot_sft/heads/postprocess.py pick       # R32's rule on navdev
     python pilot_sft/heads/postprocess.py navtest    # once, for the pick
     python pilot_sft/heads/postprocess.py write-navtest  # every variant's navtest paths, for scoring on Anvil
+    python pilot_sft/heads/postprocess.py run-variants --run <run> --weights <w> --variants speed100,speed094
+        # another run's navtest paths with chosen variants, in heads/post_1202/runs/<run>_<w>/<variant>/
 """
 from __future__ import annotations
 
@@ -217,6 +219,26 @@ def maneuvers() -> dict:
     return out
 
 
+def parse(n: str):
+    """'speed094' -> ('speed', 0.94)."""
+    return n.rstrip("0123456789"), int(n[-3:]) / 100
+
+
+def run_variants(run: str, weights: str, variants: List[str]) -> str:
+    """A run's navtest paths (``predict_head.py --split navtest``) with each variant, for the NAVSIM test."""
+    import driver
+    heads = driver.P["heads"]
+    src = os.path.join(heads, run, f"navtest_{weights}", "steps2", "single", "shard_000_of_001.jsonl")
+    with open(src, encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    v0 = _speeds("navtest")
+    out = os.path.join(heads, DIR, "runs", f"{run}_{weights}")
+    for n in variants:
+        kind, f_ = parse(n)
+        write_variant(kind, f_, rows, v0, os.path.join(out, n))
+    return out
+
+
 def choose(res: dict) -> str:
     """R32: among the variants with at most R31's navdev_all collision scenes, the highest navdev PDMS; within 0.20 of
     it, the fewest navdev_all collision scenes, then the smaller change (the higher factor)."""
@@ -228,7 +250,10 @@ def choose(res: dict) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("sweep", "maneuvers", "pick", "navtest", "write-navtest"))
+    p.add_argument("cmd", choices=("sweep", "maneuvers", "pick", "navtest", "write-navtest", "run-variants"))
+    p.add_argument("--run")
+    p.add_argument("--weights", default="avg_3000_5000")
+    p.add_argument("--variants", default="speed100,speed094,speed090")
     a = p.parse_args()
     import driver
     heads = driver.P["heads"]
@@ -236,6 +261,8 @@ def main() -> None:
         sweep()
     elif a.cmd == "maneuvers":
         maneuvers()
+    elif a.cmd == "run-variants":
+        print(run_variants(a.run, a.weights, a.variants.split(",")))
     elif a.cmd == "write-navtest":  # the researcher, 2026-12-02: score every variant on navtest (Anvil)
         import shutil
         rows, v0 = _paths("navtest", heads), _speeds("navtest")
