@@ -402,6 +402,8 @@ SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"  # R28's single model (doc
 B_UPDATES = 5000
 B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, what it tests)
     "b0": ("", "control: R27's recipe continued"),
+    "b1": ("--adv safety --replay-frac 0.25", "safety-first credit (a gate failure gets -1, the rest clamped at >= 0) "
+                                             "and a quarter of each update from scenes with a failure"),
 }
 
 

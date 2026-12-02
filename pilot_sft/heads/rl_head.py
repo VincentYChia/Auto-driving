@@ -29,6 +29,12 @@
   - ``--skip-tokens``: a file of RL-scene tokens to leave out (R21: scenes where every candidate already scores 1).
 - R29's option (off by default): ``--nc-penalty x``: each candidate's reward is PDMS - x (1 - no_at_fault_collisions),
   so an at-fault collision (PDMS 0) scores -x, below every other failure. The log's ``reward`` stays the plain PDMS.
+- docs/RL_PLAN.md step B, arm B1 (off by default):
+  - ``--adv safety``: a candidate that fails a gate (any at-fault collision, NC < 1, or off the drivable area,
+    DAC = 0) gets advantage -1; the others keep their Dr. GRPO advantage clamped at >= 0 (DiffusionDriveV2,
+    AMPT). A group where every candidate fails still pushes them all down.
+  - ``--replay-frac f``: that fraction of each update's scenes is drawn from the scenes where any candidate failed
+    a gate in earlier updates (a buffer of ``--replay-size``), so rare failures come back (hard-case replay).
 - ``--weights`` may be an RL save (``rl_<u>``), so a run can start from another run's save.
 
 **Outputs:**
@@ -43,6 +49,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import os
 import random
@@ -88,14 +95,26 @@ def save(path: str, obj) -> None:
     os.replace(path + ".part", path)
 
 
-def advantages(r: torch.Tensor, kind: str) -> torch.Tensor:
+def advantages(r: torch.Tensor, kind: str, infeasible: torch.Tensor = None) -> torch.Tensor:
     """Group-relative advantages [B, G] from rewards [B, G]. 'grpo' (as registered): (r - mean) / (SD + 1e-4);
-    'dr' (R13, Dr. GRPO): r - mean. A group whose rewards are all equal gives zeros either way."""
+    'dr' (R13, Dr. GRPO): r - mean. A group whose rewards are all equal gives zeros either way.
+    'safety' (RL_PLAN B1): -1 for every ``infeasible`` candidate, the Dr. GRPO advantage clamped at >= 0 otherwise."""
     std = r.std(1, keepdim=True)
     centred = r - r.mean(1, keepdim=True)
+    if kind == "safety":
+        a = torch.where(std > 0, centred, torch.zeros_like(r)).clamp(min=0.0)
+        return torch.where(infeasible, torch.full_like(r, -1.0), a)
     if kind == "dr":
         return torch.where(std > 0, centred, torch.zeros_like(r))
     return torch.where(std > 0, centred / (std + 1e-4), torch.zeros_like(r))
+
+
+def gate_failures(res, device: str) -> torch.Tensor:
+    """[B, G] True where a candidate fails a PDMS gate: an at-fault collision (NC < 1) or off the drivable area
+    (DAC = 0). A scorer error has no sub-scores and counts as no failure."""
+    return torch.tensor([[float(c.get("no_at_fault_collisions", 1.0)) < 1.0
+                          or float(c.get("drivable_area_compliance", 1.0)) == 0.0 for c in per] for per in res],
+                        dtype=torch.bool, device=device)
 
 
 def shaped_reward(pdms: torch.Tensor, res, nc_penalty: float, device: str) -> torch.Tensor:
@@ -167,8 +186,12 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=1e-5)
     p.add_argument("--kl-beta", type=float, default=0.0,
                    help="weight of the exact KL to the frozen starting policy along each sampled path (R12); 0 = none")
-    p.add_argument("--adv", choices=("grpo", "dr"), default="grpo",
-                   help="grpo: (r - mean) / (SD + 1e-4), as registered; dr: r - mean (R13, Dr. GRPO)")
+    p.add_argument("--adv", choices=("grpo", "dr", "safety"), default="grpo",
+                   help="grpo: (r - mean) / (SD + 1e-4), as registered; dr: r - mean (R13, Dr. GRPO); safety: -1 "
+                        "for a gate failure, the dr advantage clamped at >= 0 otherwise (RL_PLAN B1)")
+    p.add_argument("--replay-frac", type=float, default=0.0,
+                   help="RL_PLAN B1: share of each update's scenes drawn from scenes where a candidate failed a gate")
+    p.add_argument("--replay-size", type=int, default=4096, help="RL_PLAN B1: the failure buffer's length")
     p.add_argument("--bc-balance", type=float, default=0.0,
                    help="R13: add the supervised loss on the logged paths, weighted so its gradient norm is this "
                         "multiple of the RL term's at the start; 0 = none")
@@ -217,6 +240,7 @@ def main() -> None:
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / args.warmup))
     gen = torch.Generator(device=device).manual_seed(1000 + args.seed)
     u0, bc_w = 0, 0.0
+    replay = collections.deque(maxlen=args.replay_size)  # RL_PLAN B1: row indices of scenes with a gate failure
     ck = os.path.join(args.out, "checkpoint.pt")
     if args.resume and os.path.exists(ck):
         c = torch.load(ck, map_location="cpu", weights_only=False)
@@ -225,6 +249,7 @@ def main() -> None:
         sched.load_state_dict(c["scheduler"])
         gen.set_state(c["generator"])
         u0, bc_w = c["update"], c.get("bc_weight", 0.0)
+        replay.extend(c.get("replay", []))
         print(f"resumed at update {u0}", flush=True)
     run = {"args": vars(args), "start": {"run": args.run, "weights": args.weights, "dev": src.get("dev")},
            "config": head.cfg.to_dict(), "rl_scenes": len(rows), "skipped_scenes": len(skip or ()),
@@ -254,7 +279,11 @@ def main() -> None:
     weights = {k: src[k] for k in ("config", "stats")}
     for u in range(u0, args.updates):
         t0 = time.time()
-        idx = order[u * args.scenes_per_update : (u + 1) * args.scenes_per_update]
+        idx = list(order[u * args.scenes_per_update : (u + 1) * args.scenes_per_update])
+        n_rep = int(round(args.replay_frac * args.scenes_per_update)) if replay else 0
+        if n_rep:  # RL_PLAN B1: revisit scenes where a candidate failed a gate
+            rr = random.Random(7919 * (args.seed + 1) + u)
+            idx = idx[: args.scenes_per_update - n_rep] + [replay[rr.randrange(len(replay))] for _ in range(n_rep)]
         b = to_torch(store.batch(idx), device)
         tokens = [store.ids[i].rsplit("/", 1)[-1] for i in idx]
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
@@ -267,7 +296,12 @@ def main() -> None:
         r = shaped_reward(pdms, res, args.nc_penalty, device)
         errors = sum(1 for per in res for c in per if "error" in c)
         std = r.std(1, keepdim=True)
-        adv = advantages(r, args.adv)
+        fail = gate_failures(res, device)
+        n_coll = torch.tensor([[float(c.get("no_at_fault_collisions", 1.0)) < 1.0 for c in per] for per in res],
+                              dtype=torch.float32, device=device).sum(1)
+        if args.replay_frac > 0:
+            replay.extend(idx[i] for i in range(len(idx)) if bool(fail[i].any()))
+        adv = advantages(r, args.adv, fail)
         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
             if ref is not None:
                 lp, kl = head.rl_logprob(b["feats"], b["mask"], b["ego"], trace, ref, lp_floor=args.lp_sd_floor)
@@ -286,6 +320,10 @@ def main() -> None:
         rec = {"update": u + 1, "reward": round(float(pdms.mean()), 4), "best_of_g": round(float(pdms.max(1).values.mean()), 4),
                **({"reward_shaped": round(float(r.mean()), 4)} if args.nc_penalty > 0 else {}),
                "equal_reward_groups": round(float((std.squeeze(1) == 0).float().mean()), 3), "scorer_errors": errors,
+               "gate_failure_samples": round(float(fail.float().mean()), 4),
+               "mixed_collision_groups": round(float(((n_coll > 0) & (n_coll < args.g)).float().mean()), 3),
+               "all_collide_groups": round(float((n_coll == args.g).float().mean()), 3),
+               **({"replayed_scenes": n_rep, "replay_buffer": len(replay)} if args.replay_frac > 0 else {}),
                "loss": round(float(loss), 5), "kl": round(float(kl.float().mean()), 5), "grad_norm": round(float(gn), 3),
                **({"bc": round(float(bc), 5)} if bc is not None else {}),
                "lr": sched.get_last_lr()[0],
@@ -299,7 +337,7 @@ def main() -> None:
         if (u + 1) % args.save_every == 0 or u + 1 == args.updates:
             save(os.path.join(args.out, f"rl_{u + 1}.pt"), {**weights, "model": head.state_dict(), "epoch": f"rl_{u + 1}"})
             save(ck, {"model": head.state_dict(), "optimizer": opt.state_dict(), "scheduler": sched.state_dict(),
-                      "generator": gen.get_state(), "update": u + 1, "bc_weight": bc_w})
+                      "generator": gen.get_state(), "update": u + 1, "bc_weight": bc_w, "replay": list(replay)})
     client.close()
     run["finished_updates"] = args.updates
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
