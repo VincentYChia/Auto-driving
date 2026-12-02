@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-01 20:59 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-01 21:29 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -13,7 +13,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 1 12:13). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
-## Headline (Dec 1 01:35): 90.89 on navtest, chosen cleanly and scored once
+## Headline (Dec 1 21:20): 91.03 on navtest (R26, the second final pick; R22's 90.89 was scored first)
+- **The pick:** R26's ensemble of all 7 C6 candidates, decided on navdev (89.32 against 89.08) and scored on navtest once: **91.03** (90.11 to 92.08). Each seed's members are averaged per scene first, then the three seeds.
+- **Paired on navtest:** +0.13 (+0.01 to +0.25) over R22's pick, +5.42 (+4.57 to +6.26) over H1, +2.19 (+1.40 to +2.95) over A4, +1.53 (+0.96 to +2.07) over C6 seed 0's R16 save, and +0.60 (+0.34 to +0.84) over C6 seed 2's rl_13500 (post hoc).
+- **Where the points go:** 3.68% of scenes score 0: collisions 1.87%, off road 1.84%. Progress averages 87.54.
+- **Disclosure:** R22's disclosure, and R26 was registered after R22's navtest score and R24's navdev results were known. Record: `docs/navsim_eval/results/heads_r26_final_pick_2026-12-01.json`.
+
+## Earlier headline (Dec 1 01:35): 90.89 on navtest, chosen cleanly and scored once
 - **The pick:** R22's registered rule picked on navdev at 01:19 (89.08). Its navtest score is **90.89** (drive interval 89.93 to 91.99), from NAVSIM v1.1's scorer on all 12,146 scenes, scored once at 01:35.
 - **What it is:** a path ensemble of three flow-matching path generators (C6), one per training seed, each the weight average of its last five RL saves, on H1's frozen 0.8B features. Each scene's path is the mean of the three generators' waypoints.
 - **Against the references on navtest** (paired by scene, drive intervals; reported only):
@@ -25,6 +31,8 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:27 Dec 1: R27 runs** (job 505xf2, about 21:28 to 02:00): seed 2 from its member on 101,466 scenes, navtrain's plus the 20,840 new scenes that pass navtest's filter. The filter check found that 85.3% of R24's new scenes fail it: in 71% constant velocity scores over 0.8 (near-trivial), and in 21% the logged path scores under 0.8 (noisy labels). Of navtrain, 94.4% passes. That explains R24. R27's runs can only join R26's ensemble, which they must beat by more than 0.10 on navdev.
+- **21:20 Dec 1: R26's navtest, once: 91.03** (see the headline).
 - **20:57 Dec 1: R26 wins on navdev.** The ensemble of all 7 C6 candidates (each seed's members averaged first) scores **89.32** against R22's pick at 89.08: +0.24 (−0.34 to +1.02). That is above R26's +0.10 margin, so its navtest score is taken once: job 602r26_navtest (`pilot_sft/heads/r26_pick.py navtest`) is queued after the filter check, about 21:20-21:40. Record: desktop `exp/heads/choices/r26_all_c6.json`.
 - **20:26 Dec 1: R24 does not gain.** Seed 2 on 222,392 RL scenes scores 88.00 on navdev, against its member's 88.58: −0.58 (−1.39 to +0.61). By R24's stop rule seeds 0 and 1 do not run. R25 keeps R22's pick (90.89 stays the headline; no new navtest score).
   - Reported only: the ensemble with this run in place of seed 2's member scores 89.19 navdev (R22's pick 89.08).

@@ -487,7 +487,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - Of the 141,766 new scenes, 20.94% have a logged path under 0.8, and in 71.00% constant velocity scores over 0.8. Only 14.70% pass both, and 85.3% fail.
   - Of 10,000 navtrain scenes, 94.38% pass (4.61% and 1.04%). So navtrain was filtered this way, and R24's new scenes were not.
   - The R27 scenes are 101,466: navtrain's 80,626 and the 20,840 new scenes that pass. Seed 2 was queued at 21:27 (job 505xf2).
-- **Amended 21:29, before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
+- **Amended 21:28 (6cd8c65), before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
 
 **R25. The final pick after R24** (committed with R24, before any of its runs). R22's rule, with R24's runs added.
 - **Candidates:** R22's candidates and each R24 run's weight average over its last 5 saves.

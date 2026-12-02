@@ -1,0 +1,31 @@
+{
+ "rule": "docs/HEADS_PLAN.md R26 (registered 2026-12-01 20:38 in 1d4a10d, before its navdev score; post hoc: R24's reported ensemble prompted it)",
+ "decided": "2026-12-01 20:57 (navdev only): 89.32 against R22's pick 89.08, +0.24 (-0.34 to +1.02); wins by more than the 0.10 margin",
+ "navtest_scored": "2026-12-01 21:20, once, NAVSIM v1.1 run_pdm_score on all 12,146 navtest scenes (desktop scorer, matched to Anvil's)",
+ "pick": {
+  "what": "path ensemble of every C6 candidate (flow matching, RL6): each run's weight average over its last 5 saves; per scene, each seed's members' waypoints are averaged first, then the three seeds' means",
+  "members": {
+   "seed 0": ["c-r152-l12-18-24-rlfull6 avg_13000_15000 (navdev 88.15)", "c-r152-l12-18-24-rlfull6-scn avg_3000_5000 (88.23)"],
+   "seed 1": ["c-r152-l12-18-24-s1-rlfull6 avg_13000_15000 (88.01)", "c-r152-l12-18-24-s1-rlfull6-scn avg_3000_5000 (87.99)"],
+   "seed 2": ["c-r152-l12-18-24-s2-rlfull6 avg_13000_15000 (88.58)", "c-r152-l12-18-24-s2-rlfull6-scn avg_3000_5000 (88.42)", "c-r152-l12-18-24-s2-rlfull6-xs avg_8000_10000 (88.00)"]
+  },
+  "navdev": 89.32,
+  "navtest": 91.03,
+  "navtest_drive_interval": [90.11, 92.08]
+ },
+ "navtest_breakdown": {
+  "zero_score_scenes_pct": 3.68,
+  "zero_by_cause_pct": {"no_at_fault_collisions": 1.87, "drivable_area_compliance": 1.84, "driving_direction_compliance": 1.46},
+  "subscores": {"no_at_fault_collisions": 98.08, "drivable_area_compliance": 98.16, "driving_direction_compliance": 97.57, "time_to_collision_within_bound": 94.14, "ego_progress": 87.54, "comfort": 100.0}
+ },
+ "navtest_pick_minus_reference_reported_only": {
+  "R22's pick, the first final pick (90.89)": {"diff": 0.13, "drive_interval": [0.01, 0.25]},
+  "H1 text output (85.61)": {"diff": 5.42, "drive_interval": [4.57, 6.26]},
+  "A4, the study's final system by R16 (88.83)": {"diff": 2.19, "drive_interval": [1.40, 2.95]},
+  "C6 seed 0 at its R16 save (89.50)": {"diff": 1.53, "drive_interval": [0.96, 2.07]},
+  "C6 seed 2 rl_13500, R20, post hoc (90.43)": {"diff": 0.60, "drive_interval": [0.34, 0.84]}
+ },
+ "order_of_final_picks": ["R22 (navdev 89.08): navtest 90.89, scored 2026-12-01 01:35", "R26 (navdev 89.32): navtest 91.03, scored 2026-12-01 21:20"],
+ "disclosure": "R22's disclosure holds: the method (C6) and the long RL were chosen after R20's navtest results, where seed 2's save at 13,500 updates scored 90.43. R26 was registered after R22's navtest score (90.89) was known and after R24's navdev results; it was decided on navdev only and scored on navtest once. It is the second final pick scored on navtest.",
+ "files": "desktop ~/navsim_workspace/exp/heads/choices/r26_all_c6.json; paths in heads/ensembles/r26_all_c6_e3eaf4352c/{navdev,navtest}; code pilot_sft/heads/r26_pick.py"
+}
