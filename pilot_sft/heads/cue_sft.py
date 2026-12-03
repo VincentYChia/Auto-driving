@@ -41,6 +41,41 @@ import rl_head  # noqa: E402
 import train_lora  # noqa: E402
 
 LAYERS = (12, 18, 24)
+EXTRA = "_extra_view"  # marks a sample taken from --extra-view: its image is in that view's archive
+
+
+def two_view_encoder(encoder_cls, processor_dir: str, view: str, extra_view: str):
+    """``cache_features.Encoder`` that reads the image of a sample marked ``EXTRA`` from ``extra_view``."""
+    from view_images import ViewImages
+
+    class TwoViews(encoder_cls):
+        def image(self, it, images):
+            if it.get(EXTRA):
+                if not hasattr(self.local, "extra_images"):
+                    self.local.extra_images = ViewImages(extra_view)
+                return self.local.extra_images.open(it["image"]).convert("RGB")
+            return super().image(it, images)
+
+    return TwoViews(processor_dir, view)
+
+
+def extra_cue_items(view: str, extra_view: str, annotations: list, have: dict) -> dict:
+    """The samples of ``extra_view``'s training split that an annotation names and ``have`` lacks, marked ``EXTRA``;
+    the two views must use the same prompt."""
+    def prompt_version(v):
+        with open(os.path.join(v, "view.json"), encoding="utf-8") as f:
+            return json.load(f).get("prompt_version")
+    if prompt_version(view) != prompt_version(extra_view):
+        raise SystemExit(f"{extra_view} has prompt {prompt_version(extra_view)}, {view} has {prompt_version(view)}")
+    wanted = {f"openscene/{a['log']}/{a['token']}" for a in annotations if a["split"] == "train"} - set(have)
+    out = {}
+    with open(os.path.join(extra_view, "train.jsonl"), encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                it = json.loads(line)
+                if it["id"] in wanted:
+                    out[it["id"]] = {**it, EXTRA: True}
+    return out
 
 
 def read_cues(path: str) -> list:
@@ -111,12 +146,14 @@ def main() -> None:
     rng = random.Random(args.seed)
     train_items = train_lora.read_jsonl(os.path.join(args.view, "train.jsonl"))
     by_id = {it["id"]: it for it in train_items}
-    if args.extra_view:
-        for it in train_lora.read_jsonl(os.path.join(args.extra_view, "train.jsonl")):
-            by_id.setdefault(it["id"], it)
     dev_by_id = {it["id"]: it for it in train_lora.read_jsonl(os.path.join(args.view, "dev.jsonl"))}
     ann = read_cues(args.cues)
+    extra = extra_cue_items(args.view, args.extra_view, ann, by_id) if args.extra_view else {}
+    by_id.update(extra)
     cue_train = cue_items(by_id, ann, "train")
+    missing = sum(a["split"] == "train" for a in ann) - len(cue_train)
+    if missing:
+        print(f"warning: {missing} training annotations name scenes in neither view", flush=True)
     cue_dev = cue_items(dev_by_id, ann, "dev")
     cue_tokens = {a["token"] for a in ann}
     regular = [it for it in rng.sample(train_items, min(len(train_items), args.regular + len(cue_tokens)))
@@ -126,7 +163,7 @@ def main() -> None:
     if args.limit_updates_smoke:
         args.updates, cue_dev, args.probe_every, args.save_every = 3, cue_dev[:8], 3, 3
 
-    encoder = Encoder(args.adapter, args.view)
+    encoder = two_view_encoder(Encoder, args.adapter, args.view, args.extra_view) if extra else Encoder(args.adapter, args.view)
     processor, _ = encoder.tools()
     vision_start = processor.tokenizer.convert_tokens_to_ids("<|vision_start|>")
     model = AutoModelForImageTextToText.from_pretrained(args.model, dtype=torch.bfloat16)
@@ -149,7 +186,8 @@ def main() -> None:
     opt = torch.optim.AdamW([{"params": lora_params, "lr": args.lr_lora}, {"params": head.parameters(), "lr": args.lr_writer}],
                             betas=(0.9, 0.95), weight_decay=0.0)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / args.warmup))
-    run = {"args": vars(args), "cue_train_scenes": len(cue_train), "cue_dev_scenes": len(cue_dev),
+    run = {"args": vars(args), "cue_train_scenes": len(cue_train), "cue_train_from_extra_view": len(extra),
+           "cue_dev_scenes": len(cue_dev),
            "regular_pool": len(regular), "lora_targets": len(targets),
            "lora_parameters": int(sum(q.numel() for q in lora_params)),
            "writer_start": {"run": args.writer_run, "weights": args.writer_weights},
