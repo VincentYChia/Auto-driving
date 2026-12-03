@@ -163,20 +163,26 @@ def cmd_select(a) -> None:
     print(len(rows), "scenes ->", out / a.scenes_file)
 
 
-CANDIDATE_QUOTA = {"O": 120, "U": 30, "G": 50}  # v0.3: plans farther / shorter than the human by > 3 m, random
-OVER_M, PER_LOG_CAP = 3.0, 3
+CANDIDATE_QUOTA = {"O": 120, "U": 30, "G": 50}  # v0.3: plans far farther / shorter than the human, random
+PER_LOG_CAP = 3
 
 
 def cmd_select_candidates(a) -> None:
-    """v0.3: the scenes of ``cue_candidates.py``'s file. O = the default system plans more than ``OVER_M`` farther
-    at 4 s than the human drove, U = more than ``OVER_M`` shorter, G = random among the rest; at most ``PER_LOG_CAP``
-    per log in O and U, drawn at random (not the extremes), then shuffled together."""
+    """v0.3: the scenes of ``cue_candidates.py``'s file whose frames are in the logs. O = the default system plans
+    more than ``--over-m`` farther at 4 s than the human drove (at full speed it plans 2.6 m farther on average, so
+    the bar sits near the top 6%), U = more than ``--under-m`` shorter, G = random among the rest; at most
+    ``PER_LOG_CAP`` per log in O and U, drawn at random (not the extremes), then shuffled together."""
     rng = random.Random(a.seed)
     with open(a.candidates) as f:
         rows = [json.loads(l) for l in f if l.strip()]
+    by_log = defaultdict(list)
+    for r in rows:
+        by_log[r["log"]].append(r["token"])
+    have = frames_for(by_log, a.logs)
+    rows = [r for r in rows if r["token"] in have]
     rng.shuffle(rows)
-    pools = {"O": [r for r in rows if r["over_plan_m"] > OVER_M], "U": [r for r in rows if r["over_plan_m"] < -OVER_M]}
-    pools["G"] = [r for r in rows if abs(r["over_plan_m"]) <= OVER_M]
+    pools = {"O": [r for r in rows if r["over_plan_m"] > a.over_m], "U": [r for r in rows if r["over_plan_m"] < -a.under_m]}
+    pools["G"] = [r for r in rows if -a.under_m <= r["over_plan_m"] <= a.over_m]
     print({k: len(v) for k, v in pools.items()}, "candidates", flush=True)
     chosen = []
     for s, n in CANDIDATE_QUOTA.items():
@@ -281,6 +287,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=("select", "select-candidates", "sheets"))
     p.add_argument("--candidates", default=None, help="select-candidates: cue_candidates.py's output (v0.3)")
+    p.add_argument("--over-m", type=float, default=8.0, help="select-candidates: stratum O's bar (m farther at 4 s)")
+    p.add_argument("--under-m", type=float, default=4.0, help="select-candidates: stratum U's bar (m shorter at 4 s)")
     p.add_argument("--train-view")
     p.add_argument("--dev-view")
     p.add_argument("--logs", required=True)
