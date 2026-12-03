@@ -20,18 +20,18 @@ might be slightly troublesome, in general terms. So a cue line:
 
 Format, one line: `Instructor: <cue>; <cue>.` or `Instructor: nothing notable.`
 
-## Vocabulary v0
+## Vocabulary (v0, with the v0.1 additions)
 Preferred phrases (small variations are fine when a scene needs them; new phrases are noted in the annotation's
 `notes` and added here in the next version):
 
 | Topic | Phrases |
 |---|---|
-| Car ahead | car ahead stopped · car ahead braking · slow car ahead · car close ahead · queue ahead · car ahead pulling away |
+| Car ahead | car ahead stopped · car ahead braking · slow car ahead · car close ahead · queue ahead · car ahead pulling away · *v0.1:* truck ahead stopped · bus ahead stopped · slow bus ahead |
 | Crossing and turning traffic | car crossing ahead · car turning in ahead · oncoming car turning |
-| Beside us | car on left · car on right · car merging from left · car merging from right |
+| Beside us | car on left · car on right · car merging from left · car merging from right · *v0.1:* truck on left · truck on right · bus on left · stopped bus on right · stopped truck on right |
 | Bikes and pedestrians | pedestrian ahead · pedestrian on left · pedestrian on right · pedestrian crossing · bike ahead · bike on left · bike on right |
 | Road and signals | red light ahead · light turning · intersection ahead · crosswalk ahead · upcoming left turn · upcoming right turn · parked cars on right · narrow road · construction ahead · stop sign ahead · speed bump ahead · parked cars on left |
-| Emergency vehicles | fire truck ahead · fire truck on left |
+| Emergency vehicles | fire truck ahead · fire truck on left · *v0.1:* ambulance ahead |
 
 ## How the scenes are annotated
 - **Sheets:** each scene is shown as the front camera at the moment of planning (large), the front camera 1 s earlier
@@ -59,18 +59,31 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 - **Road:** "narrow road" or "parked cars on right" only when they visibly tighten our lane.
 - **Order and length:** most collision-relevant first; at most three; "nothing notable" when nothing applies.
 - **Uncertain scenes:** the cue says only what is clear; doubts go in `notes`.
+- **Vehicle words (added in v0.1):** "car" stands for any vehicle. "Truck" or "bus" is named only when the vehicle is
+  large and its size matters: it blocks the view ahead ("bus ahead stopped") or takes extra width beside us ("truck on
+  right"). Emergency vehicles are always named. A motorcycle is a "bike" (the logs label it as a bicycle).
 
 ## Files
 - `scenes_v0.jsonl`: the chosen scenes (token, log, split, stratum, seed), written before annotation.
 - `annotations_v0.jsonl`: one line per scene: `token`, `log`, `split`, `cue` (the line), `notes`, `annotator`,
   `version`, `time`.
+- `scenes_v0_1.jsonl`, `annotations_v0_1.jsonl`: the same for v0.1 (scene names U001-U200).
 - The sheets (camera images) stay on Anvil and this PC; they are never committed (nuPlan images).
 
 ## Versions
 - **v0 (2026-12-03, 10:45-10:53):** first hand pass by this session: 300 scenes (200 from the v1-hard training view, 100 from dev-v2), 50 sheets of 6, every scene seen and annotated once. New phrases added during v0: stop sign ahead, speed bump ahead, fire truck ahead, fire truck on left (listed above).
+- **v0.1 (2026-12-03, 11:17-11:31):** 200 more training scenes that the default system has **not** memorized: drawn from the v1-full-thin training view minus every log of the v1-hard view the 0.8B was trained on (`cue_sheets.py select --train-view v1-full-thin-p12 --exclude-view v1-hard-p12 --prefix U --seed 1`). Why: the 0.8B fits its v1-hard training scenes almost exactly, so on those scenes a cue has nothing left to fix and teaches little (`docs/CONTEXT_PLAN.md` section 4). Same guide, same annotator, 34 sheets of 6. New phrases: the truck and bus variants and ambulance ahead (marked *v0.1* above), with the vehicle-word rule.
 
 ## v0 in numbers
 - **Scenes** (`scenes_v0.jsonl`, chosen by `pilot_sft/heads/cue_sheets.py select`, seed 0): training 200 = stopped car ahead while we are slow 40, stopped car ahead while we move 15, braking or slower car ahead 30, close car or cut-in 20, bike or pedestrian 30, car alongside 15, random 50 (candidates: 5,664 scenes from 400 random training logs); dev-v2 100 = all 35 collision scenes of the default system at 90% speed, 40 by the same strata, 25 random.
 - **Cues** (`annotations_v0.jsonl`): 31 phrases; most used: car ahead stopped 49, pedestrian on right 46, upcoming left turn 39, queue ahead 38, slow car ahead 33, nothing notable 33, upcoming right turn 33, pedestrian crossing 30, crosswalk ahead 26, car crossing ahead 24, intersection ahead 21, car on left 20, car close ahead 19, car on right 16.
-- **Against the selection flags** (checked after annotating; the flags never wrote a cue): a matching cue in 42 of 50 scenes flagged "stopped car ahead" while we were slow, 34 of 40 bike-or-pedestrian scenes, 25 of 40 braking-or-slower scenes, but only 9 of 20 "stopped car ahead" while we moved, 12 of 25 close-or-cut-in and 10 of 20 car-alongside scenes: the rules flag cars that a calm instructor does not mention (parked cars inside the 40 m corridor, a car at a distant signal, a car alongside in its own lane). 54 of 70 random scenes and 31 of 35 dev collision scenes got at least one cue.
+- **Against the selection flags** (checked after annotating; the flags never wrote a cue): a matching cue in 41 of 50 scenes flagged "stopped car ahead" while we were slow, 34 of 40 bike-or-pedestrian scenes, 25 of 40 braking-or-slower scenes, but only 7 of 20 "stopped car ahead" while we moved, 13 of 25 close-or-cut-in and 10 of 20 car-alongside scenes: the rules flag cars that a calm instructor does not mention (parked cars inside the 40 m corridor, a car at a distant signal, a car alongside in its own lane). 54 of 70 random scenes and 31 of 35 dev collision scenes got at least one cue. (Recounted at v0.1 with the written match below; the first count, 42/9/25/12/34/10, used an unrecorded looser match.)
+- **Match used for the flag check:** stopped car ahead = car ahead stopped, queue ahead, car close ahead, car ahead pulling away, truck/bus ahead stopped; braking or slower = car ahead braking, slow car/bus ahead, car close ahead, queue ahead, car/truck/bus ahead stopped; close or cut-in = car close ahead, merging, car turning in ahead, car crossing ahead; bike or pedestrian = any bike or pedestrian phrase; alongside = car/truck/bus on left/right, stopped bus/truck on right, merging.
 - **Limits of v0:** one annotator, no second pass; distances and speeds partly read from the top-down sketch; traffic light colours are often too small to read and were then written as "intersection ahead"; a few dev scenes have no frame from 1 s earlier in the archive.
+
+## v0.1 in numbers
+- **Scenes** (`scenes_v0_1.jsonl`, seed 1, all training, 146 logs, none in the v1-hard view): stopped car ahead while we are slow 40, stopped car ahead while we move 15, braking or slower car ahead 30, close car or cut-in 20, bike or pedestrian 30, car alongside 15, random 50. Candidates available per stratum: 797 / 74 / 111 / 59 / 724 / 1,488 / 2,431.
+- **Cues** (`annotations_v0_1.jsonl`): 35 phrases besides "nothing notable"; 26 scenes "nothing notable", 78 one cue, 77 two, 19 three. Most used: pedestrian on right 45, car ahead stopped 27, queue ahead 24, upcoming left turn 20, parked cars on right 17, crosswalk ahead 16, pedestrian crossing 14, car on left 13, car on right 13, intersection ahead 13.
+- **Against the selection flags** (same match as v0): 38 of 40 stopped-while-slow, 27 of 30 bike-or-pedestrian, 8 of 15 stopped-while-moving, 7 of 15 alongside, 6 of 20 close-or-cut-in, 7 of 30 braking-or-slower; 37 of 50 random scenes got a cue. The braking-or-slower flag agrees much less than in v0: in these scenes it mostly picks a car in another lane or one far ahead at a light.
+- **Scenes of note:** many hotel driveways (Las Vegas porte-cochères) with people, taxis and open doors, where the useful cue is "pedestrian ahead" or "car crossing ahead" rather than a lane rule; three pairs of near-repeats from one log each (U082 and U106, U107 and U143, U139 and U165) kept as drawn, annotated alike.
+- **Limits:** as v0; in addition, the sheets' top-down sketch was the only source for road users outside the front camera (a cyclist beside us, U163), so those cues rest on the logs' boxes, not the image.
