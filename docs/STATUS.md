@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 15:57 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 15:58 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -62,7 +62,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - **15:57 Dec 3, the context study's iteration 3 is closed: on the full navtest the cue branch is no better than slowing the default down** (`docs/CONTEXT_PLAN.md` section 4):
   - The default alone on navtest: 94% 91.43 PDMS / 156 collision scenes, **90% 91.28 / 136 (the default system)**, 85% 90.93 / 118, 80% 90.26 / 104.
   - The best governor (final branch, the line "car ahead stopped" for every scene, speed-only, 90%): 90.45 / 98. Against the default at 80%: +0.19 PDMS (-0.04 to +0.40) and 6 fewer collision scenes (-0.18 to +0.07 pp), a tie: the same price per collision as plain slowing. Every branch version scores below the default at 90%.
-  - What was learned: the hand cues taught the branch to slow down, not to read the line's content; its slow-down looked targeted on dev-v2 (35 collision scenes) but not on navtest. Nothing changes in the default system. Scored on the desktop, whose navtest scores match Anvil's exactly (the default re-scored: 91.28 / 136); the Anvil copy was cancelled.
+  - What was learned: the hand cues taught the branch to slow down, not to read the line's content; its slow-down looked targeted on dev-v2 (35 collision scenes) but not on navtest. Nothing changes in the default system. Scored on the desktop, whose navtest scores match Anvil's exactly (the default re-scored: 91.28 / 136); because reported numbers and decisions go by Anvil (your rule of Dec 2), the five sets the conclusion rests on (the best governor, the speed-only and as-produced branch, the default at 85% and 80%) are queued there as job 22545541 (shared, cis220051).
   - **Needs your direction:** what next for the context stage (see the report in CONTEXT_PLAN section 4: options are lines that carry information the features do not, far more annotated scenes, or a different use of the reasoner), and the v0.3 traffic-control question.
 - **15:26 Dec 3, NAVSIM test (full navtest, desktop; the default re-scored to Anvil's exact 91.28 / 136): the cue branch does not beat the default** (`docs/CONTEXT_PLAN.md` section 4):
   - Simulated lines, as produced, at 90%: 88.12 PDMS (-3.16) with 194 collision scenes (+58) and nearly twice the off-road scenes: the branch's change of the path's shape hurts on navtest.
