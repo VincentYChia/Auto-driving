@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 21:57 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 22:50 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **22:50 Dec 2, the next stage (`docs/CONTEXT_PLAN.md`):** quantization benchmark (int8, int4, FP8, NF4 on the 0.8B; NAVSIM test and batch-1 timing; bf16 runs about 14 plans/s on the 4090) and the context study (simulated reasoner cues from the recordings, zero-shot into the default system, 7 conditions on dev-v2) are queued on the desktop GPU (607q, 607r); scoring on the CPU queue. Cues for all 12,146 navtest scenes are ready for any strong candidate. Step C's NAVSIM test: Anvil job 22533582; the strict acceleration-only rescore: 22533056.
 - **21:44 Dec 2:** step C's control (B0's save at update 3,000) on the NAVSIM test: 94% speed 91.29 with 170 collision scenes (B0's average of saves: 91.43, 156). R32's 30 path files re-checked: 29 exact; the acceleration-only family let a slow-starting plan catch up faster than the current speed, so its strict per-step version is being scored (Anvil job 22532883). Step C ends training about 22:06.
 - **21:19 Dec 2:** step C at update 2,151 of 3,000 (3.3 s per update, 0 scorer errors; training ends about 22:06, then its navdev and NAVSIM-test paths). A CPU job waits for those paths and writes their speed variants. The control's NAVSIM-test job 22532486 is still waiting on Anvil's wide partition (Slurm's estimate 22:42; submitted 20:49).
 - **20:50 Dec 2:** step C at update 1,603 of 3,000 (3.4 s per update, 0 scorer errors; ends about 22:10, then its navdev and NAVSIM-test paths). Its control, B0's save at update 3,000, has its NAVSIM-test paths (desktop CPU 20:25-20:34) on Anvil; job 22532486 (wide) scores them at 100/94/90% speed.
