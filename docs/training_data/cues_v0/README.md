@@ -28,7 +28,7 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 |---|---|
 | Car ahead | car ahead stopped · car ahead braking · slow car ahead · car close ahead · queue ahead · car ahead pulling away · *v0.1:* truck ahead stopped · bus ahead stopped · slow bus ahead |
 | Crossing and turning traffic | car crossing ahead · car turning in ahead · oncoming car turning |
-| Beside us | car on left · car on right · car merging from left · car merging from right · *v0.1:* truck on left · truck on right · bus on left · stopped bus on right · stopped truck on right |
+| Beside us | car on left · car on right · car merging from left · car merging from right · *v0.1:* truck on left · truck on right · bus on left · stopped bus on right · stopped truck on right · *v0.2:* bus on right |
 | Bikes and pedestrians | pedestrian ahead · pedestrian on left · pedestrian on right · pedestrian crossing · bike ahead · bike on left · bike on right |
 | Road and signals | red light ahead · light turning · intersection ahead · crosswalk ahead · upcoming left turn · upcoming right turn · parked cars on right · narrow road · construction ahead · stop sign ahead · speed bump ahead · parked cars on left |
 | Emergency vehicles | fire truck ahead · fire truck on left · *v0.1:* ambulance ahead |
@@ -68,11 +68,13 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 - `annotations_v0.jsonl`: one line per scene: `token`, `log`, `split`, `cue` (the line), `notes`, `annotator`,
   `version`, `time`.
 - `scenes_v0_1.jsonl`, `annotations_v0_1.jsonl`: the same for v0.1 (scene names U001-U200).
+- `scenes_v0_2.jsonl`, `annotations_v0_2.jsonl`: the same for v0.2 (scene names V001-V200).
 - The sheets (camera images) stay on Anvil and this PC; they are never committed (nuPlan images).
 
 ## Versions
 - **v0 (2026-12-03, 10:45-10:53):** first hand pass by this session: 300 scenes (200 from the v1-hard training view, 100 from dev-v2), 50 sheets of 6, every scene seen and annotated once. New phrases added during v0: stop sign ahead, speed bump ahead, fire truck ahead, fire truck on left (listed above).
 - **v0.1 (2026-12-03, 11:17-11:31):** 200 more training scenes that the default system has **not** memorized: drawn from the v1-full-thin training view minus every log of the v1-hard view the 0.8B was trained on (`cue_sheets.py select --train-view v1-full-thin-p12 --exclude-view v1-hard-p12 --prefix U --seed 1`). Why: the 0.8B fits its v1-hard training scenes almost exactly, so on those scenes a cue has nothing left to fix and teaches little (`docs/CONTEXT_PLAN.md` section 4). Same guide, same annotator, 34 sheets of 6. New phrases: the truck and bus variants and ambulance ahead (marked *v0.1* above), with the vehicle-word rule.
+- **v0.2 (2026-12-03, 11:42-11:54):** 200 more unseen training scenes, from 400 logs that neither v0 nor v0.1 used (`cue_sheets.py select ... --exclude-logs-of scenes_v0.jsonl,scenes_v0_1.jsonl --prefix V --seed 2`; 316 logs excluded), so no near-repeats across versions. Same guide and annotator. New phrase: bus on right. People walking behind a railing or bollards set back from the road are not mentioned (as in v0.1).
 
 ## v0 in numbers
 - **Scenes** (`scenes_v0.jsonl`, chosen by `pilot_sft/heads/cue_sheets.py select`, seed 0): training 200 = stopped car ahead while we are slow 40, stopped car ahead while we move 15, braking or slower car ahead 30, close car or cut-in 20, bike or pedestrian 30, car alongside 15, random 50 (candidates: 5,664 scenes from 400 random training logs); dev-v2 100 = all 35 collision scenes of the default system at 90% speed, 40 by the same strata, 25 random.
@@ -87,3 +89,9 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 - **Against the selection flags** (same match as v0): 38 of 40 stopped-while-slow, 27 of 30 bike-or-pedestrian, 8 of 15 stopped-while-moving, 7 of 15 alongside, 6 of 20 close-or-cut-in, 7 of 30 braking-or-slower; 37 of 50 random scenes got a cue. The braking-or-slower flag agrees much less than in v0: in these scenes it mostly picks a car in another lane or one far ahead at a light.
 - **Scenes of note:** many hotel driveways (Las Vegas porte-cochères) with people, taxis and open doors, where the useful cue is "pedestrian ahead" or "car crossing ahead" rather than a lane rule; three pairs of near-repeats from one log each (U082 and U106, U107 and U143, U139 and U165) kept as drawn, annotated alike.
 - **Limits:** as v0; in addition, the sheets' top-down sketch was the only source for road users outside the front camera (a cyclist beside us, U163), so those cues rest on the logs' boxes, not the image.
+
+## v0.2 in numbers
+- **Scenes** (`scenes_v0_2.jsonl`, seed 2, all training, 156 logs, none shared with v0 or v0.1 and none in the v1-hard view): the same strata and quotas as v0.1. Candidates available per stratum: 749 / 43 / 84 / 60 / 687 / 1,488 / 2,392. Several Las Vegas junctions recur from different logs (the corner by the Paris hotel, waiting to turn right past a crowd, appears about ten times), annotated alike.
+- **Cues** (`annotations_v0_2.jsonl`): 34 phrases besides "nothing notable"; 37 scenes "nothing notable", 87 one cue, 64 two, 12 three. Most used: pedestrian on right 29, upcoming left turn 22, car on right 22, car ahead stopped 22, queue ahead 17, upcoming right turn 17, pedestrian crossing 16, parked cars on right 12.
+- **Against the selection flags** (same match): 37 of 40 stopped-while-slow, 24 of 30 bike-or-pedestrian, 9 of 15 alongside, 10 of 20 close-or-cut-in, 6 of 30 braking-or-slower, 2 of 15 stopped-while-moving; 35 of 50 random scenes got a cue. As in v0.1, the braking-or-slower and stopped-while-moving flags mostly pick cars outside our lane or far ahead.
+- **All three versions together:** 600 training scenes (200 the default system trained on, 400 it never saw) and 100 dev-v2 scenes.
