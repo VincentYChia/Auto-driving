@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 01:11 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 10:34 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **10:34 Dec 3, the researcher's decisions:** the default speed step is 90% (B0: 91.28 PDMS, 136 collision scenes, 1.12% on the NAVSIM test). Training data may change, iteratively and documented: instructor cues v0 are hand-annotated by this session (about 200 training scenes and about 100 dev-v2 scenes), not generated automatically (`docs/training_data/README.md` D12).
 - **01:11 Dec 3, the quantization benchmark (`docs/QUANT_BENCH.md`):** on the NAVSIM test at 94% speed, int8 and FP8 keep the default system's score and collisions (91.37 / 154 and 91.43 / 155 against bf16's 91.43 / 156); int4 keeps PDMS (91.41) but adds off-road scenes (214 against 193); NF4 adds collision scenes (174, +0.15 pp, +0.04 to +0.26; 91.27). Time per plan at batch 1 on the 4090: bf16 69.9 ms (14.3 plans/s) is the fastest; the quantized versions are slower without compiled kernels and use 1.25-1.48 GB instead of 1.98.
 - **00:12 Dec 3:** a cue-conditioned speed step (slow more where the instructor would speak; 2-fold drive CV on the existing navtest scores) is weak and inconsistent: at best 10 fewer collision scenes on one held-out half at level PDMS, none on the other. The context study's next step needs training (the researcher's call). The quantized paths' NAVSIM test: Anvil job 22534430.
 - **00:11 Dec 3, the context study (zero-shot):** the default system ignores the simulated instructor's cues: every condition is within ±0.1 PDMS and ±1 collision scene of its control on dev-v2 (`docs/CONTEXT_PLAN.md`, Results). No strong candidate, so no NAVSIM test. The pathway needs training (post-training the 0.8B with cue data), which waits for the researcher. Step C's quick check agrees with its NAVSIM test (navdev_all collision scenes at full speed 56 against its control's 47). The quantized paths' NAVSIM test: Anvil job 22534430 (pending).

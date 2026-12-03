@@ -95,6 +95,7 @@ Worth keeping from the prototype (tested, and likely to carry into v1):
 | D9 | Reasoning labels | Teacher model; hindsight (sees the future) vs causal prompting; review protocol; budget | **Decide from the P5 pilot**, not upfront. Include ReCogDrive's released navtrain QA as a comparison arm (`DATASETS.md` §1g) |
 | D10 | Licences / terms | OpenScene / nuPlan dataset terms; teacher model output terms | **Verify before generating or sharing derived data.** First pass in `DATASETS.md` §3; the full licence texts are not yet read |
 | D11 | Versioning | Release policy | Semantic versions, immutable releases; experiments log the dataset version |
+| D12 | Instructor cues (context for the 0.8B) | Automated from the logs (rules) or a large vision model, vs hand annotation | **Hand annotation first, iteratively, with documentation [agreed 2026-12-03]:** "feel free to change the training data. It is important however to do so iteratively with good documentation. This should not yet be fully automated data annotation yet, to do so we will probably use a larger model vision model honestly. But for now just annotate a couple hundred or so yourself and we will use that." Cues v0: about 200 training scenes and about 100 dev-v2 scenes for measuring, hand-written by the session in the reasoner's style; guide, versions and files in `docs/training_data/cues_v0/` |
 
 ## 6. What I need from you
 1. **Process:** agree or change the principles (§2) and the phases (§4).
