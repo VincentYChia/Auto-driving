@@ -183,6 +183,21 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **Step C's control, B0's save at update 3,000 (one save, not the average), on the NAVSIM test (Anvil job 22532486,
+  21:32-21:38):** at full speed 90.98 (+0.03) with 228 collision scenes; at 94% **91.29** (+0.35, +0.10 to +0.62) with
+  170 (1.40%); at 90% 91.11 (+0.17) with 148. Against B0's average of saves 3,000-5,000 at 94% (91.43, 156): −0.13
+  (−0.28 to +0.02) and +0.12 pp collisions (0.00 to +0.25), so averaging saves helps a little. Step C's final save
+  (update 3,000, one save) is compared with this control.
+- **R32's 30 navtest path files re-checked against their definitions (21:44, every scene, `pilot_sft/heads/check_r32_geometry.py`):**
+  29 of 30 are exact to the files' 3-decimal rounding (speed: on the original path at f times each waypoint's
+  distance; forward: x × f, y kept; whole: x and y × f). **The acceleration-only family is defined by distance:** at
+  each waypoint the car is never farther along than at its current speed, but a plan that starts slower than the
+  current speed can catch up with a step faster than it (accel000: 3,013 scenes, up to 0.93 m per 0.5 s; in 2,094
+  the plan is first below and then above the current-speed line). That is not "never faster than the current
+  speed". The per-step version, `accel_steps` (kind `accelv`, tested), never exceeds the current speed in any step
+  (checked: worst 1 mm, never ahead of the original); accelv075/050/025/000 are written on Anvil and scored by job
+  22532883 (debug). It is slower than `accel`, so it cannot rescue the family; it replaces the record's numbers for
+  this family when it lands.
 - **Where the remaining collisions are (NAVSIM test, 21:23; `pilot_sft/heads/speed_rule_cv.py`, record
   `docs/navsim_eval/results/heads_speed_rule_cv_2026-12-02.json`):** collision scenes by the car's current speed.
   | Current speed | Scenes | Single model 100% | Single model 94% | B0 94% |
