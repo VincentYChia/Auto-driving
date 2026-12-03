@@ -83,3 +83,17 @@ def test_r32_picks_the_best_navdev_score_that_keeps_r31s_collision_level():
 def test_parse_reads_a_variant_name():
     assert pp.parse("speed094") == ("speed", 0.94) and pp.parse("accel000") == ("accel", 0.0)
     assert all(pp.parse(pp.name(k, f)) == (k, f) for k, f in pp.VARIANTS)
+
+
+def test_retime_keeps_the_base_shape_and_only_slows():
+    base = [[2.0 * i, 0.5 * i] for i in range(1, 9)]  # a straight diagonal, about 2.06 m per step
+    slower = [[1.0 * i, 0.0] for i in range(1, 9)]  # 1 m per step, another shape
+    out = pp.retime(base, slower)
+    seg = math.hypot(2.0, 0.5)
+    for i, (x, y) in enumerate(out, start=1):
+        assert abs(y - 0.25 * x) < 1e-3  # on the base's line
+        assert abs(math.hypot(x, y) - min(1.0 * i, seg * i)) < 1e-2  # the slower distance
+    faster = [[3.0 * i, 0.0] for i in range(1, 9)]
+    assert pp.retime(base, faster) == [[round(v, 3) for v in p] for p in base]  # never ahead of the base
+    free = pp.retime(base, faster, slow_only=False)
+    assert free[0][0] > base[0][0] and free[-1] == [round(v, 3) for v in base[-1]]  # ahead, clamped at the base's end

@@ -70,6 +70,21 @@ def speed(wps, f: float):
     return [[round(v, 3) for v in _at(pts, cum, f * cum[i])] for i in range(1, len(pts))]
 
 
+def retime(base, target, slow_only: bool = True):
+    """``base``'s path travelled at ``target``'s distance profile: waypoint i is the point of ``base`` at the arc
+    length ``target`` has covered by waypoint i (clamped to ``base``'s end), and with ``slow_only`` never beyond the
+    arc length ``base`` itself covers by then. The shape stays ``base``'s; only how far along it the car is changes
+    (CONTEXT_PLAN section 4: the cue branch's speed-only variant, where the line can only slow the default down)."""
+    pb = [(0.0, 0.0)] + [(float(p[0]), float(p[1])) for p in base]
+    pt = [(0.0, 0.0)] + [(float(p[0]), float(p[1])) for p in target]
+    cb, ct = _arc(pb), _arc(pt)
+    out = []
+    for i in range(1, len(pb)):
+        s = min(ct[i], cb[i]) if slow_only else ct[i]
+        out.append([round(v, 3) for v in _at(pb, cb, s)])
+    return out
+
+
 def forward(wps, f: float):
     return [[round(float(p[0]) * f, 3), round(float(p[1]), 3)] for p in wps]
 

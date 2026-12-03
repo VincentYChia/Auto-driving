@@ -78,6 +78,26 @@ def score_sim(out: str, view: str) -> dict:
     return res
 
 
+def build_speed_only(out: str) -> str:
+    """``<out>/speedonly``: the same folders with every with-line path replaced by the no-line path travelled at the
+    with-line distance, never ahead (``postprocess.retime``); the no-line folders and the lines copied (CPU)."""
+    import shutil
+
+    import postprocess as pp
+
+    dst = os.path.join(out, "speedonly")
+    for with_name, without_name in (("cue", "nocue"), ("sim", "simnocue")):
+        src_w, src_n = os.path.join(out, with_name), os.path.join(out, without_name)
+        if not os.path.isdir(src_w):
+            continue
+        w, n = read_paths(src_w), read_paths(src_n)
+        write_paths(os.path.join(dst, with_name), list(w), {t: pp.retime(n[t], w[t]) for t in w})
+        write_paths(os.path.join(dst, without_name), list(n), n)
+    if os.path.exists(os.path.join(out, "sim_lines.json")):
+        shutil.copy(os.path.join(out, "sim_lines.json"), os.path.join(dst, "sim_lines.json"))
+    return dst
+
+
 def load_branch(path: str, head, device: str) -> cb.CueBranch:
     w = torch.load(path, map_location="cpu", weights_only=False)
     branch = cb.CueBranch(head.cfg, w["blocks"], n_layers=len(w["cue_layers"]))
@@ -111,10 +131,17 @@ def main() -> None:
     p.add_argument("--steps", type=int, default=2)
     p.add_argument("--sim-cues", default=None, help="the context study's simulated cues for dev-v2 (cues_navdev_all.json)")
     p.add_argument("--score-sim", action="store_true", help="CPU: score <out>/sim against <out>/simnocue")
+    p.add_argument("--speed-only", action="store_true",
+                   help="CPU: write <out>/speedonly (the no-line paths at the with-line distance, never ahead)")
+    p.add_argument("--shuffle-seed", type=int, default=None,
+                   help="the control: every line given to another scene (one seeded permutation per set)")
     p.add_argument("--out", required=True)
     args = p.parse_args()
     if args.score_sim:
         print(json.dumps(score_sim(args.out, args.view)), flush=True)
+        return
+    if args.speed_only:
+        print(build_speed_only(args.out), flush=True)
         return
 
     from cache_features import Encoder
@@ -130,6 +157,17 @@ def main() -> None:
         with open(args.sim_cues, encoding="utf-8") as f:
             table = json.load(f)["cues"]
         sim = {it["id"]: sim_line(table.get(it["id"].rsplit("/", 1)[-1])) for it in dev_items}
+    sim_true = dict(sim)  # sim_lines.json keeps each scene's own line, so subsets match the unshuffled run
+    if args.shuffle_seed is not None:  # the control: the same lines, each on another scene
+        import random
+
+        rng = random.Random(args.shuffle_seed)
+        texts = [c for _, c in pairs]
+        rng.shuffle(texts)
+        pairs = [(it, c) for (it, _), c in zip(pairs, texts)]
+        keys, vals = list(sim), list(sim.values())
+        rng.shuffle(vals)
+        sim = dict(zip(keys, vals))
     lm, backbone = cbt.load_lm(args.model, args.adapter, device)
     encoder = Encoder(args.adapter, args.view)
     processor, _ = encoder.tools()
@@ -172,7 +210,10 @@ def main() -> None:
         write_paths(os.path.join(args.out, "sim"), order_sim, sw)
         write_paths(os.path.join(args.out, "simnocue"), order_sim, sn)
         with open(os.path.join(args.out, "sim_lines.json"), "w", encoding="utf-8") as f:
-            json.dump({i.rsplit("/", 1)[-1]: c for i, c in sim.items()}, f)
+            json.dump({i.rsplit("/", 1)[-1]: c for i, c in sim_true.items()}, f)
+        if args.shuffle_seed is not None:
+            with open(os.path.join(args.out, "sim_lines_given.json"), "w", encoding="utf-8") as f:
+                json.dump({i.rsplit("/", 1)[-1]: c for i, c in sim.items()}, f)
     default = read_paths(args.default)
     order = list(default)
     missing = [t for t in with_line if t not in default]

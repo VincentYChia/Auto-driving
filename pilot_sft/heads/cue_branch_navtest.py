@@ -7,7 +7,8 @@ default system with the instructor-cue branch reading the context study's simula
 
 Streams the 12,146 scenes in chunks (one prefill each, as ``cache_features.py --navtest``): ``<out>/sim`` and
 ``<out>/simnocue`` (``steps2/single/shard_000_of_001.jsonl``) hold every scene's path with and without its simulated
-line (``cue_branch_eval.sim_line``), from the same prefill. The simulated lines know the logged road users at t <= 0
+line (``cue_branch_eval.sim_line``), from the same prefill; ``<out>/simspeed`` the speed-only variant (the no-line path
+at the with-line distance, never ahead: ``postprocess.retime``). The simulated lines know the logged road users at t <= 0
 perfectly and say nothing about the road or the route: a test bed for whether reading such lines helps, not a reasoner.
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ import cue_branch as cb  # noqa: E402
 import cue_branch_eval as cbe  # noqa: E402
 import cue_branch_train as cbt  # noqa: E402
 import features  # noqa: E402
+import postprocess as pp  # noqa: E402
 import predict_navsim  # noqa: E402
 
 
@@ -70,7 +72,7 @@ def main() -> None:
     head = load_head(os.path.join(args.writer_run, f"{args.writer_weights}.pt"), device)
     branch = cbe.load_branch(args.branch, head, device)
     outs = {}
-    for name in ("sim", "simnocue"):
+    for name in ("sim", "simnocue", "simspeed"):
         d = os.path.join(args.out, name, "steps2", "single")
         os.makedirs(d, exist_ok=True)
         outs[name] = open(os.path.join(d, "shard_000_of_001.jsonl"), "w", encoding="utf-8")
@@ -90,6 +92,8 @@ def main() -> None:
             for i, r in enumerate(sub):
                 outs["sim"].write(json.dumps({"token": r["token"], "waypoints": pc[i].round(decimals=3).tolist()}) + "\n")
                 outs["simnocue"].write(json.dumps({"token": r["token"], "waypoints": pn[i].round(decimals=3).tolist()}) + "\n")
+                speed_only = pp.retime(pn[i].round(decimals=3).tolist(), pc[i].round(decimals=3).tolist())
+                outs["simspeed"].write(json.dumps({"token": r["token"], "waypoints": speed_only}) + "\n")
                 moved.append(float((pc[i] - pn[i]).norm(dim=-1).max()))
         print(f"{min(k + args.chunk, len(items))}/{len(items)}", flush=True)
     for f in outs.values():
