@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 12:44 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 13:06 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **13:06 Dec 3, iteration 3: the frozen-system cue branch reads the line, and on the hand-cued dev scenes it removes half the collisions** (`docs/CONTEXT_PLAN.md` section 4):
+  - *Hand lines, 100 annotated dev-v2 scenes, 90% speed (the registered rule): passes.* 18 collision scenes with the line against 35 without, PDMS 72.4 against 60.1 (+12.3, +2.3 to +23.6). Of the default's 35 dev collision scenes, 17 no longer collide; on the other 65 scenes the line costs about 1.2 PDMS. Without a line nothing changes (by construction; confirmed).
+  - *Simulated log-based lines, all 1,990 dev-v2 scenes: not a strong candidate at 90%.* Collision scenes 34 (best branch) or 22 (final branch) against 35, but PDMS -0.8 / -0.5: the branch also adds 16-22 off-road scenes, and its extra slowing on top of the 90% step costs progress. At full speed the final branch with simulated lines (87.92 PDMS, 25 collision scenes) is level with the default at 90% (87.88, 35): targeted caution in place of the blanket step, a post-hoc observation.
+  - *Running now (registered 13:00):* a shuffled-line control (is it the line's content?), a speed-only variant (the default's own path, only slowed where the line says; it cannot add off-road scenes), and the NAVSIM test of both branches with simulated lines on navtest (labelled as a test bed: those lines know the logged road users perfectly).
+  - *Cues v0.3 sheets ready:* 200 unseen training scenes chosen where the default system's plan disagrees most with the human driver (120 where it plans over 8 m farther at 4 s).
 - **12:44 Dec 3, cue iteration 2 fails like iteration 1; iteration 3's cue branch reads the line** (`docs/CONTEXT_PLAN.md` section 4):
   - *Iteration 2* (v0 + 400 unseen cue scenes, the 0.8B and writer retrained): no use of the line (dev cue gain -0.00024; the unseen scenes were memorized instead), at 90% +0.90 PDMS on the annotated dev scenes with 17 collision scenes either way, and without lines navdev 86.82 against the default's 89.92 (paths 1.4 m shorter). No NAVSIM test.
   - *Iteration 3* (frozen default system plus the cue branch; its GPU job ran 12:38-12:43, training itself about 2 minutes): the first sign that a line is read. On held-out unseen training scenes the writer's loss is about 20% lower with the line (0.0076 against 0.0098; best at update 500), and on the 100 annotated dev scenes it is lower at most probes. With the line the branch moves the planned waypoints by 1.8 m on average. Its dev-v2 PDMS (hand lines on 100 scenes; simulated lines on all 1,990) is being scored now; that decides the rule and a NAVSIM test.
