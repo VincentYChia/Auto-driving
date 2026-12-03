@@ -28,10 +28,11 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 |---|---|
 | Car ahead | car ahead stopped · car ahead braking · slow car ahead · car close ahead · queue ahead · car ahead pulling away · *v0.1:* truck ahead stopped · bus ahead stopped · slow bus ahead |
 | Crossing and turning traffic | car crossing ahead · car turning in ahead · oncoming car turning |
-| Beside us | car on left · car on right · car merging from left · car merging from right · *v0.1:* truck on left · truck on right · bus on left · stopped bus on right · stopped truck on right · *v0.2:* bus on right |
+| Beside us | car on left · car on right · car merging from left · car merging from right · *v0.1:* truck on left · truck on right · bus on left · stopped bus on right · stopped truck on right · *v0.2:* bus on right · *v0.3:* truck ahead · oncoming traffic |
 | Bikes and pedestrians | pedestrian ahead · pedestrian on left · pedestrian on right · pedestrian crossing · bike ahead · bike on left · bike on right |
 | Road and signals | red light ahead · light turning · intersection ahead · crosswalk ahead · upcoming left turn · upcoming right turn · parked cars on right · narrow road · construction ahead · stop sign ahead · speed bump ahead · parked cars on left |
-| Emergency vehicles | fire truck ahead · fire truck on left · *v0.1:* ambulance ahead |
+| Emergency vehicles | fire truck ahead · fire truck on left · *v0.1:* ambulance ahead · *v0.3:* ambulance on left |
+| *v0.3:* Rail | railroad crossing ahead |
 
 ## How the scenes are annotated
 - **Sheets:** each scene is shown as the front camera at the moment of planning (large), the front camera 1 s earlier
@@ -69,6 +70,7 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
   `version`, `time`.
 - `scenes_v0_1.jsonl`, `annotations_v0_1.jsonl`: the same for v0.1 (scene names U001-U200).
 - `scenes_v0_2.jsonl`, `annotations_v0_2.jsonl`: the same for v0.2 (scene names V001-V200).
+- `scenes_v0_3.jsonl`, `annotations_v0_3.jsonl`: the same for v0.3 (scene names W001-W200; the scene list also records `over_plan_m`, the default system's planned minus the human's driven distance at 4 s, which the annotator did not see).
 - The sheets (camera images) stay on Anvil and this PC; they are never committed (nuPlan images).
 
 ## Versions
@@ -95,3 +97,9 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 - **Cues** (`annotations_v0_2.jsonl`): 34 phrases besides "nothing notable"; 37 scenes "nothing notable", 87 one cue, 64 two, 12 three. Most used: pedestrian on right 29, upcoming left turn 22, car on right 22, car ahead stopped 22, queue ahead 17, upcoming right turn 17, pedestrian crossing 16, parked cars on right 12.
 - **Against the selection flags** (same match): 37 of 40 stopped-while-slow, 24 of 30 bike-or-pedestrian, 9 of 15 alongside, 10 of 20 close-or-cut-in, 6 of 30 braking-or-slower, 2 of 15 stopped-while-moving; 35 of 50 random scenes got a cue. As in v0.1, the braking-or-slower and stopped-while-moving flags mostly pick cars outside our lane or far ahead.
 - **All three versions together:** 600 training scenes (200 the default system trained on, 400 it never saw) and 100 dev-v2 scenes.
+
+## v0.3: scenes where the default system disagrees with the human driver (2026-12-03, 13:07-13:17)
+- **Why a new way of choosing:** iteration 3 (`docs/CONTEXT_PLAN.md` section 4) showed that a cue branch on the frozen default system learns from lines where the line explains how the human drove differently from the default. So v0.3 picks unseen training scenes by that difference, not by log-based flags.
+- **How (`pilot_sft/heads/cue_candidates.py`, then `cue_sheets.py select-candidates`):** the default system's path (full speed, deterministic, 2 steps) on 5,985 unseen training scenes from 400 fresh logs (none in v1-hard, none used by v0-v0.2); 5,423 have the frames the sheets need. At full speed the default plans 2.6 m farther at 4 s than the human drove on average (27.6 against 25.0 m; median +2.7 m, 95th percentile +8.8 m), so the first bar of 3 m picked half the scenes and was raised: O = plans more than 8 m farther (424 candidates, 120 drawn, at most 3 per log), U = more than 4 m shorter (256, 30 drawn), G = random among the rest (50). 139 logs. The annotator saw the usual sheets, not the strata or the distances.
+- **Cues:** 33 phrases besides "nothing notable"; 36 scenes "nothing notable", 74 one cue, 68 two, 22 three. Most used: crosswalk ahead 46, pedestrian on right 34, upcoming left turn 27, intersection ahead 19, red light ahead 14, car on right 13, car on left 12, car crossing ahead 11. New phrases: truck ahead, oncoming traffic, railroad crossing ahead, ambulance on left.
+- **Finding: where the default plans far beyond the human, the reason is mostly a traffic control.** In stratum O, 57 of 120 lines name a crossing, red light, stop sign, junction or railroad crossing, only 8 a stopped or slow road user, and 19 say "nothing notable" (the human was simply slower). NAVSIM v1's score has no traffic-light or stop-sign term, so a model that learns from these lines to slow for traffic controls will lose progress there without a score credit, while a real car must stop. **Open decision for the researcher** before v0.3 trains anything: keep these lines (behave like the human), or leave the traffic-control phrases out of training for the NAVSIM work.
