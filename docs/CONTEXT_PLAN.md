@@ -58,3 +58,20 @@ cues (likely needed, since H1 never saw them).
 Automatic cues (a reasoner over the last few seconds of video, checked against the recordings); post-training the
 default 0.8B and writer with cue data (cue dropout so it drives without them), building on their weights; the
 complete assembly and the full NAVSIM test, as often as a strong candidate appears.
+
+## Results
+- **Context study, zero-shot (2026-12-02 23:12-23:44, desktop; `heads/context_1202/context_eval.json`; scored 00:10 Dec 3):** the default system ignores the cues. At 94% speed (navdev PDMS with navdev collision scenes; navdev_all collision scenes):
+
+  | Condition | navdev | navdev_all collisions | Against its control (paired by scene) |
+  |---|---|---|---|
+  | P0 no cue (recomputed default) | 89.75 (12) | 40 | — |
+  | P1 "Instructor: nothing notable." in the system text | 89.81 (13) | 42 | vs P0: +0.04 PDMS, +2 collision scenes |
+  | P2 car-ahead cues | 89.75 (13) | 42 | vs P1: −0.04, 0 (no scene changes) |
+  | P3 + bikes and pedestrians | 89.75 (13) | 41 | vs P1: +0.01, −1 |
+  | P4 all cues | 89.81 (13) | 42 | vs P1: +0.01, 0 |
+  | S1 the control line at the end of the user text | 89.81 (13) | 42 | vs P0: +0.02, +2 |
+  | S4 all cues at the end of the user text | 89.88 (13) | 43 | vs S1: −0.09, +1 |
+
+  - **No strong candidate** (the registered rule): every content effect is within ±0.1 PDMS and ±1 collision scene.
+  - **Reproduction check:** P0 at full speed scores navdev 88.77 against 88.83 with the stored features, so the ~6% feature difference of the recomputation (another batch layout and kernel path) does not change the result.
+  - **Reading:** as expected for an untrained pathway. H1 was fine-tuned on one fixed prompt and the path writer on its hidden states; neither has ever had a reason to use an instructor line. A zero-shot null does not show the cues are useless; it shows the default system cannot read them without training (CONTEXT_PLAN section 3: post-training with cue data). The cue vocabulary covers about two thirds of B0's 156 navtest collision scenes at 94% speed (car close ahead: 8.2% of those scenes collide; cutting in 3.5%; braking 2.2%; bikes and pedestrians 2.2%; no cue 0.9%).
