@@ -1,0 +1,464 @@
+{
+ "what": "Quantization benchmark of the default system (CONTEXT_PLAN section 1): the 0.8B pilot H1's language-model linear layers quantized after merging (quant.py), the path writer B0 (avg_3000_5000) unchanged, 2 flow steps; NAVSIM test (navtest, 12,146 scenes, v1.1 scorer, Anvil job 22534430) at 100/94/90% speed paired by scene with bf16 (rlb-b0-speedNNN), 95% drive-bootstrap intervals; time per plan at batch 1 on the desktop's RTX 4090, eager PyTorch, 200 plans after 20 warm-up (fast_loop_timing.py)",
+ "date": "2026-12-03 01:10 EST",
+ "settings": {
+  "int8": "torchao Int8WeightOnlyConfig",
+  "int4": "torchao Int4WeightOnlyConfig(group_size=128, int4_packing_format=tile_packed_to_4d)",
+  "fp8": "torchao Float8DynamicActivationFloat8WeightConfig",
+  "nf4": "bitsandbytes Linear4bit nf4, bf16 compute"
+ },
+ "timing": {
+  "none": {
+   "processor": {
+    "median_ms": 3.57,
+    "p95_ms": 3.72
+   },
+   "prefill": {
+    "median_ms": 45.88,
+    "p95_ms": 46.28
+   },
+   "writer": {
+    "median_ms": 20.49,
+    "p95_ms": 20.66
+   },
+   "total": {
+    "median_ms": 69.87,
+    "p95_ms": 70.47
+   },
+   "plans_per_s_steady": 14.3,
+   "plans_per_s_p95": 14.2,
+   "peak_gpu_gb": 1.98,
+   "settings": {
+    "quant": "none",
+    "n": 200,
+    "warmup": 20,
+    "steps": 2,
+    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "eager": true
+   }
+  },
+  "int8": {
+   "processor": {
+    "median_ms": 3.52,
+    "p95_ms": 3.56
+   },
+   "prefill": {
+    "median_ms": 56.21,
+    "p95_ms": 56.43
+   },
+   "writer": {
+    "median_ms": 20.56,
+    "p95_ms": 20.72
+   },
+   "total": {
+    "median_ms": 80.2,
+    "p95_ms": 80.62
+   },
+   "plans_per_s_steady": 12.5,
+   "plans_per_s_p95": 12.4,
+   "peak_gpu_gb": 1.48,
+   "settings": {
+    "quant": "int8",
+    "n": 200,
+    "warmup": 20,
+    "steps": 2,
+    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "eager": true
+   }
+  },
+  "int4": {
+   "processor": {
+    "median_ms": 3.55,
+    "p95_ms": 3.6
+   },
+   "prefill": {
+    "median_ms": 53.92,
+    "p95_ms": 54.1
+   },
+   "writer": {
+    "median_ms": 20.82,
+    "p95_ms": 20.94
+   },
+   "total": {
+    "median_ms": 78.2,
+    "p95_ms": 78.57
+   },
+   "plans_per_s_steady": 12.8,
+   "plans_per_s_p95": 12.7,
+   "peak_gpu_gb": 1.25,
+   "settings": {
+    "quant": "int4",
+    "n": 200,
+    "warmup": 20,
+    "steps": 2,
+    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "eager": true
+   }
+  },
+  "fp8": {
+   "processor": {
+    "median_ms": 3.56,
+    "p95_ms": 3.6
+   },
+   "prefill": {
+    "median_ms": 118.39,
+    "p95_ms": 118.85
+   },
+   "writer": {
+    "median_ms": 20.7,
+    "p95_ms": 20.83
+   },
+   "total": {
+    "median_ms": 142.48,
+    "p95_ms": 143.15
+   },
+   "plans_per_s_steady": 7.0,
+   "plans_per_s_p95": 7.0,
+   "peak_gpu_gb": 1.48,
+   "settings": {
+    "quant": "fp8",
+    "n": 200,
+    "warmup": 20,
+    "steps": 2,
+    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "eager": true
+   }
+  },
+  "nf4": {
+   "processor": {
+    "median_ms": 6.1,
+    "p95_ms": 38.25
+   },
+   "prefill": {
+    "median_ms": 65.62,
+    "p95_ms": 116.61
+   },
+   "writer": {
+    "median_ms": 21.09,
+    "p95_ms": 37.63
+   },
+   "total": {
+    "median_ms": 124.8,
+    "p95_ms": 172.6
+   },
+   "plans_per_s_steady": 8.0,
+   "plans_per_s_p95": 5.8,
+   "peak_gpu_gb": 1.24,
+   "settings": {
+    "quant": "nf4",
+    "n": 200,
+    "warmup": 20,
+    "steps": 2,
+    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "eager": true
+   }
+  }
+ },
+ "navtest": {
+  "speed100": {
+   "rlb-b0-speed100": {
+    "pdms": 90.98,
+    "collision_scenes": 220,
+    "collision_pct": 1.81,
+    "off_road_scenes": 240,
+    "progress": 87.8,
+    "ttc": 94.02,
+    "pdms_minus_ref": null,
+    "collision_pp_minus_ref": null
+   },
+   "quant-int8-speed100": {
+    "pdms": 91.0,
+    "collision_scenes": 217,
+    "collision_pct": 1.79,
+    "off_road_scenes": 240,
+    "progress": 87.83,
+    "ttc": 94.04,
+    "pdms_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.065,
+      0.102
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.02,
+     "interval": [
+      -0.088,
+      0.039
+     ]
+    }
+   },
+   "quant-int4-speed100": {
+    "pdms": 90.93,
+    "collision_scenes": 221,
+    "collision_pct": 1.82,
+    "off_road_scenes": 262,
+    "progress": 87.88,
+    "ttc": 94.01,
+    "pdms_minus_ref": {
+     "diff": -0.06,
+     "interval": [
+      -0.293,
+      0.152
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.01,
+     "interval": [
+      -0.141,
+      0.149
+     ]
+    }
+   },
+   "quant-fp8-speed100": {
+    "pdms": 91.01,
+    "collision_scenes": 219,
+    "collision_pct": 1.8,
+    "off_road_scenes": 240,
+    "progress": 87.81,
+    "ttc": 94.07,
+    "pdms_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.077,
+      0.137
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.01,
+     "interval": [
+      -0.079,
+      0.059
+     ]
+    }
+   },
+   "quant-nf4-speed100": {
+    "pdms": 90.87,
+    "collision_scenes": 238,
+    "collision_pct": 1.96,
+    "off_road_scenes": 239,
+    "progress": 87.84,
+    "ttc": 93.69,
+    "pdms_minus_ref": {
+     "diff": -0.11,
+     "interval": [
+      -0.299,
+      0.089
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.15,
+     "interval": [
+      0.024,
+      0.279
+     ]
+    }
+   }
+  },
+  "speed094": {
+   "rlb-b0-speed094": {
+    "pdms": 91.43,
+    "collision_scenes": 156,
+    "collision_pct": 1.28,
+    "off_road_scenes": 193,
+    "progress": 86.74,
+    "ttc": 95.43,
+    "pdms_minus_ref": null,
+    "collision_pp_minus_ref": null
+   },
+   "quant-int8-speed094": {
+    "pdms": 91.37,
+    "collision_scenes": 154,
+    "collision_pct": 1.27,
+    "off_road_scenes": 201,
+    "progress": 86.69,
+    "ttc": 95.42,
+    "pdms_minus_ref": {
+     "diff": -0.06,
+     "interval": [
+      -0.129,
+      0.006
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.02,
+     "interval": [
+      -0.056,
+      0.023
+     ]
+    }
+   },
+   "quant-int4-speed094": {
+    "pdms": 91.41,
+    "collision_scenes": 162,
+    "collision_pct": 1.33,
+    "off_road_scenes": 214,
+    "progress": 86.8,
+    "ttc": 95.51,
+    "pdms_minus_ref": {
+     "diff": -0.02,
+     "interval": [
+      -0.201,
+      0.133
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.05,
+     "interval": [
+      -0.042,
+      0.15
+     ]
+    }
+   },
+   "quant-fp8-speed094": {
+    "pdms": 91.43,
+    "collision_scenes": 155,
+    "collision_pct": 1.28,
+    "off_road_scenes": 192,
+    "progress": 86.76,
+    "ttc": 95.41,
+    "pdms_minus_ref": {
+     "diff": 0.01,
+     "interval": [
+      -0.1,
+      0.103
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.01,
+     "interval": [
+      -0.038,
+      0.018
+     ]
+    }
+   },
+   "quant-nf4-speed094": {
+    "pdms": 91.27,
+    "collision_scenes": 174,
+    "collision_pct": 1.43,
+    "off_road_scenes": 196,
+    "progress": 86.73,
+    "ttc": 95.15,
+    "pdms_minus_ref": {
+     "diff": -0.15,
+     "interval": [
+      -0.296,
+      -0.003
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.15,
+     "interval": [
+      0.042,
+      0.262
+     ]
+    }
+   }
+  },
+  "speed090": {
+   "rlb-b0-speed090": {
+    "pdms": 91.28,
+    "collision_scenes": 136,
+    "collision_pct": 1.12,
+    "off_road_scenes": 174,
+    "progress": 85.51,
+    "ttc": 96.04,
+    "pdms_minus_ref": null,
+    "collision_pp_minus_ref": null
+   },
+   "quant-int8-speed090": {
+    "pdms": 91.27,
+    "collision_scenes": 139,
+    "collision_pct": 1.14,
+    "off_road_scenes": 175,
+    "progress": 85.48,
+    "ttc": 96.07,
+    "pdms_minus_ref": {
+     "diff": -0.01,
+     "interval": [
+      -0.061,
+      0.039
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.015,
+      0.069
+     ]
+    }
+   },
+   "quant-int4-speed090": {
+    "pdms": 91.31,
+    "collision_scenes": 137,
+    "collision_pct": 1.13,
+    "off_road_scenes": 186,
+    "progress": 85.68,
+    "ttc": 96.03,
+    "pdms_minus_ref": {
+     "diff": 0.03,
+     "interval": [
+      -0.123,
+      0.167
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.01,
+     "interval": [
+      -0.086,
+      0.096
+     ]
+    }
+   },
+   "quant-fp8-speed090": {
+    "pdms": 91.29,
+    "collision_scenes": 138,
+    "collision_pct": 1.14,
+    "off_road_scenes": 172,
+    "progress": 85.5,
+    "ttc": 96.02,
+    "pdms_minus_ref": {
+     "diff": 0.01,
+     "interval": [
+      -0.075,
+      0.076
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.022,
+      0.056
+     ]
+    }
+   },
+   "quant-nf4-speed090": {
+    "pdms": 91.18,
+    "collision_scenes": 143,
+    "collision_pct": 1.18,
+    "off_road_scenes": 180,
+    "progress": 85.54,
+    "ttc": 95.86,
+    "pdms_minus_ref": {
+     "diff": -0.1,
+     "interval": [
+      -0.247,
+      0.063
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.06,
+     "interval": [
+      -0.01,
+      0.128
+     ]
+    }
+   }
+  }
+ }
+}
