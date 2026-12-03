@@ -93,7 +93,24 @@ def accel(wps, k: float, v0: float, dt_s: float = 0.5):
     return out
 
 
+def accel_steps(wps, k: float, v0: float, dt_s: float = 0.5):
+    """Per step: the plan's speed v over each 0.5-s step is kept where v <= v0 and becomes v0 + k (v - v0) above it,
+    along the same path. Unlike ``accel`` (distance-based), a plan that starts slower than v0 and then speeds up never
+    catches up faster than v0 (2026-12-02 check: ``accel`` with k = 0 had a step faster than v0 in 3,013 of 12,146
+    navtest scenes, by up to 0.93 m per step)."""
+    pts = [(0.0, 0.0)] + [(float(p[0]), float(p[1])) for p in wps]
+    cum = _arc(pts)
+    out, s = [], 0.0
+    for i in range(1, len(pts)):
+        v = (cum[i] - cum[i - 1]) / dt_s
+        s += (v if v <= v0 else v0 + k * (v - v0)) * dt_s
+        out.append([round(c, 3) for c in _at(pts, cum, s)])
+    return out
+
+
 def apply(kind: str, f: float, wps, v0: Optional[float] = None):
+    if kind == "accelv":
+        return accel_steps(wps, f, v0 if v0 is not None else 0.0)
     if kind == "speed":
         return speed(wps, f)
     if kind == "forward":

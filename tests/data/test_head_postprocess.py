@@ -46,6 +46,22 @@ def test_accel_keeps_braking_and_current_speed_and_scales_only_the_speed_up():
     assert pp.accel(speeding, 1.0, v0=1.0)[-1][0] == pytest.approx(speeding[-1][0])
 
 
+def test_accel_steps_never_faster_than_the_current_speed_in_any_step():
+    import math
+    # starts slower than v0 = 3 m/s, then speeds up past it: accel (distance) catches up faster than v0, accel_steps not
+    plan = [[x, 0.0] for x in (1.0, 2.0, 3.5, 5.5, 8.0, 11.0, 14.5, 18.5)]
+    steps = lambda w: [math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5 for a, b in zip([[0.0, 0.0]] + w, w)]
+    assert max(steps(pp.accel(plan, 0.0, v0=3.0))) > 3.0 + 1e-6
+    out = pp.accel_steps(plan, 0.0, v0=3.0)
+    assert max(steps(out)) <= 3.0 + 2e-3
+    assert out[:3] == [[1.0, 0.0], [2.0, 0.0], [3.5, 0.0]]  # slower steps unchanged
+    assert pp.accel_steps(plan, 1.0, v0=3.0) == plan
+    half = pp.accel_steps(plan, 0.5, v0=3.0)
+    assert half[-1][0] == pytest.approx(3.5 + sum(3.0 + 0.5 * (v - 3.0) for v in steps(plan)[3:]) * 0.5, abs=1e-3)
+    assert pp.parse("accelv025") == ("accelv", 0.25)
+    assert pp.apply("accelv", 0.0, plan, 3.0) == out
+
+
 def test_maneuver_labels_from_the_models_own_path():
     assert pp.maneuver(STRAIGHT) == "straight"
     assert pp.maneuver(LANE) == "lane change or curve"
