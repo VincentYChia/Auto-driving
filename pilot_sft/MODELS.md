@@ -291,6 +291,14 @@ Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/RL_PLAN.m
 | `c-r152-l12-18-24-s2-soup-b1` | B1, safety-first credit and failure replay | 89.53 (8); 29 | 2.2 | rl_5000 `e782e424232b8649`, avg `5bb0699d4609521d` | yes | yes |
 | `c-r152-l12-18-24-s2-soup-b2` | B2, B1 plus the 2-s margin penalty (Lagrange weight) | 89.37 (8); 32 | 2.2 | rl_5000 `4a88263072bb6903`, avg `a7c4422b66dc9661` | yes | yes |
 
+### RL_PLAN step C: RL on the whole fast model (2026-12-02)
+
+The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and the path generator, trained together for 3,000 updates from R28's soup (`docs/RL_PLAN.md` step C); `rl_3000.pt` (the generator) with `lora_rl_3000/` (the pilot's LoRA) is its final save. Copied to Anvil without its feature folders (they are recomputed from the LoRA); 25 weight files checked by SHA-256 (2026-12-02 23:12).
+
+| Run | What | NAVSIM test (collision scenes) | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-soup-c0` | C: B0's recipe on the whole fast model; saves every 500 updates (generator `rl_<u>.pt` + LoRA `lora_rl_<u>/`) | 90.65 (264) at full speed; 91.16 (200) at 94% | 1.8 | rl_3000 `2a15483707ec584a`, lora_rl_3000 `e02861eed5bdd181`, checkpoint `19dd6f6e58894c47` | yes | yes |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).

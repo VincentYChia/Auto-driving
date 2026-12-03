@@ -183,6 +183,18 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **Step C, RL on the whole fast model, on the NAVSIM test (Anvil job 22533582, 23:04-23:10; its paths were predicted
+  with features from its own trained pilot):** at full speed **90.65 PDMS with 264 collision scenes (2.17%)**; at 94%
+  91.16 with 200; at 90% 91.22 with 165. Paired with its control (B0's save at update 3,000; drive intervals):
+  −0.33 (−0.71 to −0.02) and +0.30 pp collisions (+0.09 to +0.52) at full speed, −0.14 (−0.36 to +0.07) and +0.25 pp
+  (+0.14 to +0.36) at 94%, +0.11 (−0.12 to +0.33) and +0.14 pp (+0.03 to +0.25) at 90%. Against B0's average at 94%:
+  −0.27 (−0.54 to −0.02), +0.36 pp. Sub-scores at full speed, C against its control: progress 88.17 / 87.38, TTC
+  93.23 / 94.25, off-road scenes 273 / 223. Run copied to Anvil (SHA-256 of 25 weight files match); `pilot_sft/MODELS.md`.
+- **The strict acceleration-only variants (`accel_steps`, Anvil job 22533056, 23:01-23:09):** 75% 90.43 with 196
+  collision scenes, 50% 88.88 with 212, 25% 86.40 with 291, 0% 83.46 with 422 (the distance-based version: 90.43 /
+  196, 88.88 / 215, 86.37 / 293, 83.71 / 386). The definition matters only at 0%, where the strict version is worse;
+  the family stays below the plain speed cut at every setting. Record: `~/xv/accelv_navtest_summary.json` on Anvil,
+  `docs/navsim_eval/results/heads_accelv_navtest_2026-12-02.json`.
 - **Step C's control, B0's save at update 3,000 (one save, not the average), on the NAVSIM test (Anvil job 22532486,
   21:32-21:38):** at full speed 90.98 (+0.03) with 228 collision scenes; at 94% **91.29** (+0.35, +0.10 to +0.62) with
   170 (1.40%); at 90% 91.11 (+0.17) with 148. Against B0's average of saves 3,000-5,000 at 94% (91.43, 156): −0.13
@@ -195,9 +207,8 @@ first.
   current speed can catch up with a step faster than it (accel000: 3,013 scenes, up to 0.93 m per 0.5 s; in 2,094
   the plan is first below and then above the current-speed line). That is not "never faster than the current
   speed". The per-step version, `accel_steps` (kind `accelv`, tested), never exceeds the current speed in any step
-  (checked: worst 1 mm, never ahead of the original); accelv075/050/025/000 are written on Anvil and scored by job
-  22532883 (debug). It is slower than `accel`, so it cannot rescue the family; it replaces the record's numbers for
-  this family when it lands.
+  (checked: worst 1 mm, never ahead of the original); accelv075/050/025/000 were written on Anvil and scored by job
+  22533056 (wide; first submitted to debug as 22532883 and moved). Result in the entry above.
 - **Where the remaining collisions are (NAVSIM test, 21:23; `pilot_sft/heads/speed_rule_cv.py`, record
   `docs/navsim_eval/results/heads_speed_rule_cv_2026-12-02.json`):** collision scenes by the car's current speed.
   | Current speed | Scenes | Single model 100% | Single model 94% | B0 94% |
@@ -373,7 +384,7 @@ so that the question "does RL on the 0.8B help?" has a measured answer.
 | B0's one save at update 3,000 (step C's control) | 90.98 / 228 | 91.29 / 170 | 91.11 / 148 |
 | B1: safety-first credit + failure replay | 90.72 / 159 | 90.53 / 116 | 90.11 / 102 |
 | B2: B1 + the 2-s margin reward | 90.96 / 141 | 90.51 / 120 | 90.19 / 104 |
-| C: the whole fast model (new LoRA on the 0.8B + the path writer), 3,000 updates | being scored | | |
+| C: the whole fast model (new LoRA on the 0.8B + the path writer), 3,000 updates | 90.65 / 264 | 91.16 / 200 | 91.22 / 165 |
 
 **Conclusions** (details in section 4):
 1. **The fixed speed step is the largest collision lever found:** 6% slower along the same path gives +0.31 PDMS
@@ -387,8 +398,12 @@ so that the question "does RL on the 0.8B help?" has a measured answer.
 4. **The remaining collisions are in slow traffic:** at 94% speed, 121 of 156 are below 6 m/s, mostly on straight paths
    (moving off, or creeping behind other cars), where one image cannot show whether the car ahead is moving. This points
    to information (D1 oracle advice, D2 one past frame) and the slow loop's advice, not to more RL.
-5. **RL on the whole fast model (step C):** trained (3,000 updates, 0 scorer errors); its NAVSIM test against its
-   control (B0 at update 3,000, the same scenes and reward) is added here when it lands.
+5. **RL on the whole fast model (step C) does not help: it adds collisions.** Against its control (B0's save at
+   update 3,000: the same scenes, reward and length, the 0.8B frozen), at full speed −0.33 PDMS (−0.71 to −0.02) and
+   +0.30 pp collision scenes (+0.09 to +0.52), 264 against 228; at 94% −0.14 and +0.25 pp; at 90% +0.11 and +0.14 pp.
+   It drives faster and less carefully (progress 88.17 against 87.38, TTC 93.23 against 94.25, off-road 273 against
+   223): with the 0.8B free to change, RL fits its memorized scenes more, which is section 2's diagnosis at a larger
+   scale. The researcher's expectation holds. B0 stays the default system's path writer.
 
 **Open for the researcher:** the product (the single model or B0; 94% speed for score, about 90% for fewer collisions);
 D1 and D2 sign-off. **Parked:** R27 seed 1 (`~/queue/parked`), R31's distillation (speed stays post-processing). Step D
