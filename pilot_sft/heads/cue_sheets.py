@@ -101,12 +101,20 @@ def cmd_select(a) -> None:
     if a.exclude_view:  # v0.1: scenes the default system never trained on (outside the 0.8B's training view)
         exclude = {it["id"] for it in view_items(a.exclude_view, "train")}
         print(len(exclude), "training ids excluded", flush=True)
+    skip_logs = set()
+    if a.exclude_logs_of:  # v0.2: no log that an earlier version already drew from
+        for fn in a.exclude_logs_of.split(","):
+            with open(fn) as f:
+                skip_logs |= {json.loads(l)["log"] for l in f if l.strip()}
+        print(len(skip_logs), "logs of earlier scene files excluded", flush=True)
     for split, view in (("train", a.train_view), ("dev", a.dev_view)):
         if not view:
             continue
         items = view_items(view, "train" if split == "train" else "dev")
         if split == "train" and exclude:
             items = [it for it in items if it["id"] not in exclude]
+        if split == "train" and skip_logs:
+            items = [it for it in items if it["id"].split("/")[1] not in skip_logs]
         if split == "train":  # candidates from a few hundred random logs (each log file is read once)
             per_log = defaultdict(list)
             for it in items:
@@ -242,7 +250,9 @@ def main() -> None:
     p.add_argument("--train-logs", type=int, default=400, help="random training logs to draw candidates from")
     p.add_argument("--per-log", type=int, default=15, help="candidates per log")
     p.add_argument("--exclude-view", default=None, help="skip training scenes in this view's train.jsonl (v0.1: unseen)")
-    p.add_argument("--prefix", default=None, help="scene-name prefix for the training split (v0: T; v0.1: U)")
+    p.add_argument("--exclude-logs-of", default=None,
+                   help="comma-separated scenes files whose logs are skipped for training (v0.2: none of v0's or v0.1's)")
+    p.add_argument("--prefix", default=None, help="scene-name prefix for the training split (v0: T; v0.1: U; v0.2: V)")
     p.add_argument("--scenes-file", default="scenes_v0.jsonl")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
