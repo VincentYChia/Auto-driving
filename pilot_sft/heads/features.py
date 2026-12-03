@@ -55,6 +55,16 @@ def parse_ego(prompt: str) -> List[float]:
     return [float(v) for v in ego.groups()] + [float(v) for p in poses for v in p] + onehot
 
 
+def from_image(h, row_start, t: int):
+    """``h`` [B, S, d] -> [B, t, d]: each row's tokens from its own image start. Equal starts give exactly the plain
+    slice ``h[:, start : start + t]``. Positions past a row's own tokens hold padding (or, where the index is clamped,
+    the batch's last position); the row's stored length masks them."""
+    import torch
+
+    idx = (row_start[:, None] + torch.arange(t, device=h.device)[None, :]).clamp(max=h.shape[1] - 1)
+    return h.gather(1, idx[..., None].expand(-1, -1, h.shape[-1]))
+
+
 def _read_jsonl(path: str) -> List[Dict[str, Any]]:
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
