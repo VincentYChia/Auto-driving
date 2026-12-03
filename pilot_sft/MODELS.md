@@ -305,7 +305,14 @@ The default system's 0.8B (H1 merged) with a new LoRA (rank 16, alpha 32, every 
 
 | Run | What | Result | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
-| `cue_v0_it1` | iteration 1: cues v0 (200 training scenes) at 25% of each 32-scene update, half without their line; 1,000 updates (11:14-11:48) | held-out dev cue gain -0.0001 at the end (-0.0001 to -0.0003 at every probe): no use of the cue | 0.8 | cue_1000 `156f7b264c6939a3`, lora_cue_1000 `6773666da638d2d7`; cue_250 `8b6f924cb823479c`, cue_500 `0307767792a7d5ea`, cue_750 `61332a4a9de464bd` (16 files matched 11:48) | yes | yes |
+| `cue_v0_it1` | iteration 1: cues v0 (200 training scenes) at 25% of each 32-scene update, half without their line; 1,000 updates (11:14-11:48) | held-out dev cue gain -0.0001 at the end (-0.0001 to -0.0003 at every probe): no use of the cue; without lines navdev -3.48 PDMS against the default (paths about 2 m shorter) | 0.8 | cue_1000 `156f7b264c6939a3`, lora_cue_1000 `6773666da638d2d7`; cue_250 `8b6f924cb823479c`, cue_500 `0307767792a7d5ea`, cue_750 `61332a4a9de464bd` (16 files matched 11:48) | yes | yes |
+| `cue_v0_it2` | iteration 2: as iteration 1 with cues v0 + v0.1 + v0.2 (600 training scenes, 400 unseen); 1,000 updates (11:58-12:31) | no use of the line (dev cue gain -0.00024 at the end); without lines navdev -3.10 PDMS at 90% (paths 1.4 m shorter) | 0.8 | cue_1000 `f6e36a328eda11e3`, lora_cue_1000 `147c8def6a33f7f2`; cue_250 `a1efd0dbd94a118d`, cue_500 `2889f4a484086ac3`, cue_750 `58cf678004030dc1` (16 files matched 12:45) | yes | yes |
+
+Iteration 3 trains only a cue branch on the frozen default system (`pilot_sft/heads/cue_branch.py`; 8,318,220 parameters; `branch_<u>.pt` every 250 updates and `branch_best.pt` at the best validation cue gain, update 500; the same weights as `branch_500.pt`, the files differ only in their recorded name). Load with `cue_branch_eval.load_branch(path, writer)` on B0's `avg_3000_5000`.
+
+| Run | What | Result | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `cue_branch_it3` | iteration 3: the branch on 502 training cue scenes (98 held out for validation), 1,500 updates; a 6-update smoke run in `smoke/` | validation cue gain +0.0024 at update 500 (writer loss 20% lower with the line); dev-v2 PDMS: CONTEXT_PLAN section 4 | 0.3 | branch_best `3e147479bfeb3e51`, branch_500 `7e0269e5c7109053`, branch_1500 `fd8c43ce07401a70`; branch_250 `7c4fa404e23bc5d8`, branch_750 `b025e6300304414e`, branch_1000 `276a227450d67cab`, branch_1250 `e71a946211731967` (10 files with the smoke run matched 12:45) | yes | yes |
 
 ### Selectors
 
