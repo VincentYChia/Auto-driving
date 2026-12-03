@@ -186,14 +186,24 @@ first.
 - **B2 on the NAVSIM test (Anvil job 22531841, 20:05-20:12; added to `docs/navsim_eval/results/heads_rlb_b0_b1_navtest_2026-12-02.json`):** at full speed **90.96 PDMS (+0.01, −0.38 to
   +0.43) with 141 collision scenes (1.16%, −0.63 pp)**, off-road 138 (237), progress 84.34. At 97/94/90% speed:
   90.83 with 132, 90.51 with 120, 90.19 with 104.
-  - **The margin reward cuts collisions by 35% without losing PDMS** (B1: 27% at −0.22). But the post-processing
-    speed cut does as well or better at equal collisions: the single model at 89% speed has 127 collision scenes and
-    91.07; B0 at 90% has 136 and 91.28. Learned caution (B1, B2) and the speed cut lie on about the same frontier from
-    100 to 140 collision scenes; B0 plus the speed cut is best above it.
+  - **The margin reward cuts collisions by 35% without losing PDMS** (B1: 27% at −0.22). B2 at full speed drives about
+    as slowly as the single model at 89–90% speed (progress 84.3 vs 84.6–85.0).
+  - **Matched comparison (20:25, paired, 95% drive-bootstrap intervals; the single model slowed until its collision
+    count matches):** learned caution loses to the speed cut at every matched point.
+    - B2 at 100%, 141 collision scenes, vs the single model at 91% (142): **−0.23** (−0.48 to +0.04).
+    - B2 at 97% (132) vs single at 90% (134): **−0.33** (−0.57 to −0.07). B2 at 94% (120) vs single at 86% (120):
+      **−0.33** (−0.61 to −0.05).
+    - B1 at 100% (159) vs single at 94% (156): **−0.53** (−0.77 to −0.34); B1 at 97% vs single at 90%: −0.44
+      (−0.66 to −0.26); B1 at 94% (116) vs single at 86% (120): −0.31 (−0.52 to −0.11).
+    - B0 vs the single model at the same speed (same collision counts): **+0.17** at 94% (−0.02 to +0.36), **+0.12**
+      at 90% (−0.07 to +0.30). Small and within noise.
+    - So the safety-shaped rewards (B1's gate penalty, B2's margin) taught the writer mostly to slow down, and a fixed
+      slow-down after the writer does that job better. Records: `~/xv/rlb_navtest_vs_post_1202-speed0{94,90,91,86}.json`
+      on Anvil; the rows above in `docs/navsim_eval/results/heads_rlb_matched_2026-12-02.json`.
   - **Best so far, one network plus a fixed speed step:** score-first, B0 at 94% speed (91.43, 1.28% collision
-    scenes); collisions-first with PDMS above the unchanged model, B0 at 90% (91.28, 1.12%) or the single model at 89%
-    (91.07, 1.05%). Chosen on the NAVSIM test among many candidates, so these are optimistic by a few tenths (the
-    cross-validated R32 estimate: +0.13 to +0.38).
+    scenes) or the single model at 94% (91.25, the same 156 collision scenes); collisions-first with PDMS above the
+    unchanged model, B0 at 90% (91.28, 1.12%) or the single model at 89% (91.07, 1.05%). Chosen on the NAVSIM test
+    among many candidates, so these are optimistic by a few tenths (the cross-validated R32 estimate: +0.13 to +0.38).
 - **B2, B1 plus the 2-s margin penalty (2026-12-02 16:25-19:17; quick check 19:4x):** λ rose to its cap (2.0) and the
   moving violation rate stayed above target (0.039 at the end; the target is half the first 50 updates' rate). At full
   speed: navdev 89.37 with 8 collision scenes, navdev_all 32, much like B1 (89.53, 8; 29). NAVSIM test: Anvil job

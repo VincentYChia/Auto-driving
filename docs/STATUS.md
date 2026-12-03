@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 20:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 20:24 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -47,7 +47,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
-- **20:20 Dec 2, B2 on the NAVSIM test:** at full speed 90.96 PDMS (+0.01) with 141 collision scenes (1.16%, −35%). Learned caution and the speed cut lie on about the same frontier; B0 plus the speed cut is best for PDMS (94%: 91.43, 1.28%; 90%: 91.28, 1.12%). Step C runs (ends about 22:20).
+- **20:20 Dec 2, B2 on the NAVSIM test:** at full speed 90.96 PDMS (+0.01) with 141 collision scenes (1.16%, −35%). Matched by collision count (paired, NAVSIM test), learned caution scores 0.2–0.5 below simply slowing the single model (B2 at 100% vs single at 91%: −0.23; B2 at 97% vs single at 90%: −0.33), so safety rewards mostly taught a slow-down. B0 beats the single model at the same speed by +0.12 to +0.17, within noise (94%: 91.43 vs 91.25). Step C (the whole fast model: new LoRA on the 0.8B plus the writer) is at update 1,130 of 3,000 (ends about 22:10, then its NAVSIM-test paths); B0's update-3,000 save is queued as its control.
 - **19:50 Dec 2:** B1 and B2 on Anvil too (SHA-256 match; MODELS.md). B2's quick check: like B1 (navdev 89.37, 8 collision scenes; navdev_all 32). Its NAVSIM test: Anvil job 22531841. Step C at update 527 of 3,000 (3.7 s per update, 0 scorer errors), ending about 22:20.
 - **19:20 Dec 2:** B2 (margin reward) finished 19:17; its λ ended at the cap (2.0) with the 2-s violation rate above target. Its quick check and NAVSIM-test paths run on the CPU queue, then Anvil. Step C (the whole fast model, B0's recipe) runs since 19:17 (about 4 s per update; ends about 22:40, then its navdev and navtest features and paths). B1 and B2 are being copied to Anvil.
 - **18:52 Dec 2, B0 and B1 on the NAVSIM test:** B0 (the current RL continued) at 94% speed scores **91.43** (+0.48, +0.25 to +0.72) with 156 collision scenes; at 90% **91.28** with 136 (1.12%). B1 (safety-first credit) cuts collisions by itself (159 at full speed) but scores 90.72; at equal collisions the speed cut keeps more score. The quick check had called B0 worse: on the NAVSIM test it is level with the single model. Step C will use B0's recipe.

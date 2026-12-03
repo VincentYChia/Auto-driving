@@ -1,0 +1,22 @@
+{
+  "what": "RL_PLAN step B on the NAVSIM test (navtest, 12,146 scenes, official v1.1 scorer on Anvil): each RL arm against the single model slowed to a matched collision count (or the same speed for B0). Paired per-scene PDMS differences, 95% drive-bootstrap intervals, from pilot_sft/heads/navtest_summary.py --ref <single model variant>.",
+  "date": "2026-12-02 20:25 EST",
+  "single_model": "c-r152-l12-18-24-s2-soup (R28's soup), post-processing family 'speed' from pilot_sft/heads/postprocess.py (post_1202-speedNNN)",
+  "arms": {
+    "b0": "c-r152-l12-18-24-s2-soup-b0, avg_3000_5000: plain RL reward",
+    "b1": "c-r152-l12-18-24-s2-soup-b1, avg_3000_5000: --adv safety --replay-frac 0.25",
+    "b2": "c-r152-l12-18-24-s2-soup-b2, avg_3000_5000: B1 plus the 2-s margin penalty (Lagrange)"
+  },
+  "sources_on_anvil": "~/xv/rlb_navtest_vs_post_1202-speed094.json, ~/xv/rlb_navtest_vs_post_1202-speed090.json, ~/xv/rlb_navtest_vs_post_1202-speed091.json, ~/xv/rlb_navtest_vs_post_1202-speed086.json",
+  "rows": [
+    {"set": "rlb-b0-speed094", "pdms": 91.43, "collision_scenes": 156, "ref": "post_1202-speed094", "ref_pdms": 91.25, "ref_collision_scenes": 156, "pdms_minus_ref": 0.17, "interval": [-0.023, 0.358], "collision_pp_minus_ref": 0.0, "collision_interval": [-0.091, 0.091]},
+    {"set": "rlb-b0-speed090", "pdms": 91.28, "collision_scenes": 136, "ref": "post_1202-speed090", "ref_pdms": 91.16, "ref_collision_scenes": 134, "pdms_minus_ref": 0.12, "interval": [-0.066, 0.298], "collision_pp_minus_ref": 0.02, "collision_interval": [-0.084, 0.126]},
+    {"set": "rlb-b1-speed100", "pdms": 90.72, "collision_scenes": 159, "ref": "post_1202-speed094", "ref_pdms": 91.25, "ref_collision_scenes": 156, "pdms_minus_ref": -0.53, "interval": [-0.766, -0.34], "collision_pp_minus_ref": 0.02, "collision_interval": [-0.139, 0.218]},
+    {"set": "rlb-b1-speed097", "pdms": 90.72, "collision_scenes": 136, "ref": "post_1202-speed090", "ref_pdms": 91.16, "ref_collision_scenes": 134, "pdms_minus_ref": -0.44, "interval": [-0.657, -0.256], "collision_pp_minus_ref": 0.02, "collision_interval": [-0.136, 0.194]},
+    {"set": "rlb-b1-speed094", "pdms": 90.53, "collision_scenes": 116, "ref": "post_1202-speed086", "ref_pdms": 90.84, "ref_collision_scenes": 120, "pdms_minus_ref": -0.31, "interval": [-0.516, -0.106], "collision_pp_minus_ref": -0.03, "collision_interval": [-0.144, 0.08]},
+    {"set": "rlb-b2-speed100", "pdms": 90.96, "collision_scenes": 141, "ref": "post_1202-speed091", "ref_pdms": 91.19, "ref_collision_scenes": 142, "pdms_minus_ref": -0.23, "interval": [-0.478, 0.036], "collision_pp_minus_ref": -0.01, "collision_interval": [-0.196, 0.19]},
+    {"set": "rlb-b2-speed097", "pdms": 90.83, "collision_scenes": 132, "ref": "post_1202-speed090", "ref_pdms": 91.16, "ref_collision_scenes": 134, "pdms_minus_ref": -0.33, "interval": [-0.574, -0.067], "collision_pp_minus_ref": -0.02, "collision_interval": [-0.18, 0.167]},
+    {"set": "rlb-b2-speed094", "pdms": 90.51, "collision_scenes": 120, "ref": "post_1202-speed086", "ref_pdms": 90.84, "ref_collision_scenes": 120, "pdms_minus_ref": -0.33, "interval": [-0.607, -0.05], "collision_pp_minus_ref": 0.0, "collision_interval": [-0.135, 0.132]}
+  ],
+  "reading": "Learned caution (B1, B2) scores 0.2-0.5 PDMS less than the fixed speed cut at matched collision counts; B0's gain over the single model at the same speed is +0.12 to +0.17, within noise."
+}
