@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 13:21 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 13:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **13:49 Dec 3, iteration 3's controls on dev-v2: the hand-line gain is mostly generic caution; the speed-only form looks promising** (`docs/CONTEXT_PLAN.md` section 4):
+  - *Shuffled lines* (every line given to another scene) help about as much as the real ones on the 100 hand-cued dev scenes (19 against 18 collision scenes): the branch mainly slows down whenever a line is present, "nothing notable" included. With simulated lines on all 1,990 scenes the final branch does use the content somewhat (22 collision scenes with real lines against 29 shuffled, at 90%). By the registered criterion the content does not matter.
+  - *Speed-only* (the default's own path, only slowed where the branch slows): no extra off-road scenes, and with simulated lines on all 1,990 scenes at 90% 18-20 collision scenes against 35 at PDMS +0.2/+0.35; at full speed 88.83-88.85 PDMS with 21-23 collision scenes against the default's 87.83 and 35. Whether that is content or generic slowing: diagnostic running (the shuffled control in speed-only form, and the default alone at 85% and 80% speed).
+  - *NAVSIM test:* Anvil's wide nodes are down and shared estimated tomorrow 16:00, so the 12 sets also wait in debug as two jobs (22543297, 22543298); whichever starts first scores them, the other copy is cancelled.
 - **13:21 Dec 3, iteration 3's NAVSIM test submitted (Anvil job 22543069, wide, pending):** both branches with the simulated lines on all 12,146 navtest scenes, as produced, without lines and speed-only, at 100% and 90% speed (12 sets). The simulated lines speak in 6,839 of 12,146 scenes. Still on the desktop CPU: the shuffled-line control and the speed-only variant on dev-v2.
 - **Cues v0.3 done (13:07-13:17):** 200 unseen training scenes where the default system plans far beyond the human driver. Finding: in 57 of the 120 scenes where it plans over 8 m farther, the human stopped for a traffic control (crossing, red light, stop sign); NAVSIM v1 does not score traffic controls, so training on those lines would cost progress without a score credit. **A decision for you before v0.3 trains anything:** keep those lines, or leave traffic-control phrases out for the NAVSIM work (`docs/training_data/cues_v0/README.md`, v0.3).
 - **13:06 Dec 3, iteration 3: the frozen-system cue branch reads the line, and on the hand-cued dev scenes it removes half the collisions** (`docs/CONTEXT_PLAN.md` section 4):
