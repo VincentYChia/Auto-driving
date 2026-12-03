@@ -4,14 +4,14 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 20:50 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 21:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
 **Goal to Mon 2026-11-30:** a controlled answer to which generation method the path generator should use (A, B, C or D) and how continuous its output should be. All on H1's same frozen features, the same training data and the same network body, measured by single-path PDMS and best-of-6 on the full navtest, before and after a matched RL stage. Then the best single-path PDMS from the chosen path generator after the full RL stage, with the selector, against H1's 85.6 today. Day-by-day plan: `pilot_sft/EXPERIMENTS.md`, "Compute plan to Monday 2026-11-30". Access from a new device: `docs/ACCESS.md`.
 
 ## Inbox
-- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 20:50). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
+- Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 2 20:24): RL step B on the NAVSIM test; the safety rewards mostly taught a slow-down
 - **Collisions first:** B2 (gate penalty plus the 2-s margin reward) at full speed has 141 collision scenes (1.16%, the single model 218) at 90.96 PDMS (the single model 90.94).
@@ -53,6 +53,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:19 Dec 2:** step C at update 2,151 of 3,000 (3.3 s per update, 0 scorer errors; training ends about 22:06, then its navdev and NAVSIM-test paths). A CPU job waits for those paths and writes their speed variants. The control's NAVSIM-test job 22532486 is still waiting on Anvil's wide partition (Slurm's estimate 22:42; submitted 20:49).
 - **20:50 Dec 2:** step C at update 1,603 of 3,000 (3.4 s per update, 0 scorer errors; ends about 22:10, then its navdev and NAVSIM-test paths). Its control, B0's save at update 3,000, has its NAVSIM-test paths (desktop CPU 20:25-20:34) on Anvil; job 22532486 (wide) scores them at 100/94/90% speed.
 - **20:20 Dec 2, B2 on the NAVSIM test:** at full speed 90.96 PDMS (+0.01) with 141 collision scenes (1.16%, −35%). Matched by collision count (paired, NAVSIM test), learned caution scores 0.2–0.5 below simply slowing the single model (B2 at 100% vs single at 91%: −0.23; B2 at 97% vs single at 90%: −0.33), so safety rewards mostly taught a slow-down. B0 beats the single model at the same speed by +0.12 to +0.17, within noise (94%: 91.43 vs 91.25). Step C (the whole fast model: new LoRA on the 0.8B plus the writer) is at update 1,130 of 3,000 (ends about 22:10, then its NAVSIM-test paths); B0's update-3,000 save is queued as its control.
 - **19:50 Dec 2:** B1 and B2 on Anvil too (SHA-256 match; MODELS.md). B2's quick check: like B1 (navdev 89.37, 8 collision scenes; navdev_all 32). Its NAVSIM test: Anvil job 22531841. Step C at update 527 of 3,000 (3.7 s per update, 0 scorer errors), ending about 22:20.
