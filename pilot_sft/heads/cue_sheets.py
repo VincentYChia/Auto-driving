@@ -163,6 +163,43 @@ def cmd_select(a) -> None:
     print(len(rows), "scenes ->", out / a.scenes_file)
 
 
+CANDIDATE_QUOTA = {"O": 120, "U": 30, "G": 50}  # v0.3: plans farther / shorter than the human by > 3 m, random
+OVER_M, PER_LOG_CAP = 3.0, 3
+
+
+def cmd_select_candidates(a) -> None:
+    """v0.3: the scenes of ``cue_candidates.py``'s file. O = the default system plans more than ``OVER_M`` farther
+    at 4 s than the human drove, U = more than ``OVER_M`` shorter, G = random among the rest; at most ``PER_LOG_CAP``
+    per log in O and U, drawn at random (not the extremes), then shuffled together."""
+    rng = random.Random(a.seed)
+    with open(a.candidates) as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    rng.shuffle(rows)
+    pools = {"O": [r for r in rows if r["over_plan_m"] > OVER_M], "U": [r for r in rows if r["over_plan_m"] < -OVER_M]}
+    pools["G"] = [r for r in rows if abs(r["over_plan_m"]) <= OVER_M]
+    print({k: len(v) for k, v in pools.items()}, "candidates", flush=True)
+    chosen = []
+    for s, n in CANDIDATE_QUOTA.items():
+        per = defaultdict(int)
+        for r in pools[s]:
+            if len([c for c in chosen if c["stratum"].startswith(s)]) >= n:
+                break
+            if s != "G" and per[r["log"]] >= PER_LOG_CAP:
+                continue
+            per[r["log"]] += 1
+            label = {"O": "O (plans farther than the human)", "U": "U (plans shorter than the human)", "G": "G (random)"}[s]
+            chosen.append({"token": r["token"], "log": r["log"], "image": r["image"], "stratum": label,
+                           "over_plan_m": r["over_plan_m"]})
+    rng.shuffle(chosen)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / a.scenes_file, "w") as f:
+        for i, x in enumerate(chosen):
+            f.write(json.dumps({**x, "split": "train", "scene": f"{a.prefix or 'W'}{i + 1:03d}", "view": a.train_view,
+                                "seed": a.seed}) + "\n")
+    print(len(chosen), "scenes ->", out / a.scenes_file)
+
+
 def bev(f, size: int = 252):
     from PIL import Image, ImageDraw
 
@@ -242,7 +279,8 @@ def cmd_sheets(a) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=("select", "sheets"))
+    p.add_argument("cmd", choices=("select", "select-candidates", "sheets"))
+    p.add_argument("--candidates", default=None, help="select-candidates: cue_candidates.py's output (v0.3)")
     p.add_argument("--train-view")
     p.add_argument("--dev-view")
     p.add_argument("--logs", required=True)
@@ -257,7 +295,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
     a = p.parse_args()
-    cmd_select(a) if a.cmd == "select" else cmd_sheets(a)
+    {"select": cmd_select, "select-candidates": cmd_select_candidates, "sheets": cmd_sheets}[a.cmd](a)
 
 
 if __name__ == "__main__":
