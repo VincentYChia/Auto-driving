@@ -112,6 +112,9 @@ def main() -> None:
                         help="docs/CONTEXT_PLAN.md: add the simulated reasoner's line to every sample")
     parser.add_argument("--cues", default=None, help="cue_gen.py output (needed unless --cue-set control)")
     parser.add_argument("--cue-place", default="system", choices=("system", "suffix"))
+    parser.add_argument("--cue-lines", default=None,
+                        help="hand-annotated cues (docs/training_data/cues_v0 annotations JSONL: token, cue): rows "
+                             "with a line get it, the rest get none")
     parser.add_argument("--quant", default="none", choices=quant.KINDS,
                         help="docs/CONTEXT_PLAN.md section 1: quantize the pilot's language model (evaluation only)")
     args = parser.parse_args()
@@ -139,6 +142,14 @@ def main() -> None:
                     "rows_with_a_cue": sum(1 for l in lines if l != none),
                     "rows_missing_from_cues": sum(1 for it in items if table and it["id"].rsplit("/", 1)[-1] not in table)}
         print(f"cues: {cue_info}", flush=True)
+    elif args.cue_lines:
+        with open(args.cue_lines, encoding="utf-8") as f:
+            table = {r["token"]: r["cue"] for r in (json.loads(l) for l in f if l.strip())}
+        hit = [it["id"].rsplit("/", 1)[-1] in table for it in items]
+        items = [cues_mod.apply_cue(it, table[it["id"].rsplit("/", 1)[-1]], args.cue_place) if h else it
+                 for it, h in zip(items, hit)]
+        cue_info = {"cue_lines": os.path.abspath(args.cue_lines), "cue_place": args.cue_place, "rows_with_a_cue": sum(hit)}
+        print(f"cues: {cue_info}", flush=True)
     encoder = Encoder(args.adapter, args.view)
     processor, _ = encoder.tools()
     tok = processor.tokenizer
@@ -153,7 +164,7 @@ def main() -> None:
     text_ids = tok(texts, add_special_tokens=False)["input_ids"]
     starts = [ids.index(vision_start) for ids in text_ids]
     expected = np.array([len(ids) - s + n_visual - 1 for ids, s in zip(text_ids, starts)], dtype=np.int64)
-    if len(set(starts)) != 1 and not (args.cue_set and args.cue_place == "system"):
+    if len(set(starts)) != 1 and not ((args.cue_set or args.cue_lines) and args.cue_place == "system"):
         raise SystemExit(f"the system prefix differs between samples: {sorted(set(starts))[:5]}")
     starts_arr = np.array(starts, dtype=np.int64)  # each row's image start (equal unless the cue is in the system text)
     tokens = int(expected.max())
