@@ -93,12 +93,20 @@ def scene_facts(frames) -> dict:
 
 
 def cmd_select(a) -> None:
-    rng = random.Random(0)
+    rng = random.Random(a.seed)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     rows = []
+    exclude = set()
+    if a.exclude_view:  # v0.1: scenes the default system never trained on (outside the 0.8B's training view)
+        exclude = {it["id"] for it in view_items(a.exclude_view, "train")}
+        print(len(exclude), "training ids excluded", flush=True)
     for split, view in (("train", a.train_view), ("dev", a.dev_view)):
+        if not view:
+            continue
         items = view_items(view, "train" if split == "train" else "dev")
+        if split == "train" and exclude:
+            items = [it for it in items if it["id"] not in exclude]
         if split == "train":  # candidates from a few hundred random logs (each log file is read once)
             per_log = defaultdict(list)
             for it in items:
@@ -139,12 +147,12 @@ def cmd_select(a) -> None:
             chosen += [{**x, "stratum": "G (random)"} for x in rng.sample(rest, max(0, DEV_TOTAL - len(chosen)))]
         rng.shuffle(chosen)
         for i, x in enumerate(chosen):
-            rows.append({**x, "split": split, "scene": f"{'T' if split == 'train' else 'D'}{i + 1:03d}",
-                         "view": view, "seed": 0})
-    with open(out / "scenes_v0.jsonl", "w") as f:
+            rows.append({**x, "split": split, "scene": f"{(a.prefix or 'T') if split == 'train' else 'D'}{i + 1:03d}",
+                         "view": view, "seed": a.seed})
+    with open(out / a.scenes_file, "w") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
-    print(len(rows), "scenes ->", out / "scenes_v0.jsonl")
+    print(len(rows), "scenes ->", out / a.scenes_file)
 
 
 def bev(f, size: int = 252):
@@ -190,7 +198,7 @@ def cmd_sheets(a) -> None:
     from view_images import ViewImages
 
     out = Path(a.out)
-    rows = [json.loads(l) for l in open(out / "scenes_v0.jsonl") if l.strip()]
+    rows = [json.loads(l) for l in open(out / a.scenes_file) if l.strip()]
     (out / "sheets").mkdir(exist_ok=True)
     readers, members = {}, {}
     by_log = defaultdict(list)
@@ -233,6 +241,10 @@ def main() -> None:
     p.add_argument("--dev-collisions", default=None)
     p.add_argument("--train-logs", type=int, default=400, help="random training logs to draw candidates from")
     p.add_argument("--per-log", type=int, default=15, help="candidates per log")
+    p.add_argument("--exclude-view", default=None, help="skip training scenes in this view's train.jsonl (v0.1: unseen)")
+    p.add_argument("--prefix", default=None, help="scene-name prefix for the training split (v0: T; v0.1: U)")
+    p.add_argument("--scenes-file", default="scenes_v0.jsonl")
+    p.add_argument("--seed", type=int, default=0)
     p.add_argument("--out", required=True)
     a = p.parse_args()
     cmd_select(a) if a.cmd == "select" else cmd_sheets(a)
