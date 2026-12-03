@@ -188,7 +188,7 @@ first.
   90.83 with 132, 90.51 with 120, 90.19 with 104.
   - **The margin reward cuts collisions by 35% without losing PDMS** (B1: 27% at −0.22). B2 at full speed drives about
     as slowly as the single model at 89–90% speed (progress 84.3 vs 84.6–85.0).
-  - **Matched comparison (20:25, paired, 95% drive-bootstrap intervals; the single model slowed until its collision
+  - **Matched comparison (20:24, paired, 95% drive-bootstrap intervals; the single model slowed until its collision
     count matches):** learned caution loses to the speed cut at every matched point.
     - B2 at 100%, 141 collision scenes, vs the single model at 91% (142): **−0.23** (−0.48 to +0.04).
     - B2 at 97% (132) vs single at 90% (134): **−0.33** (−0.57 to −0.07). B2 at 94% (120) vs single at 86% (120):

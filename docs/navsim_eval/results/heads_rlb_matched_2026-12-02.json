@@ -1,6 +1,6 @@
 {
   "what": "RL_PLAN step B on the NAVSIM test (navtest, 12,146 scenes, official v1.1 scorer on Anvil): each RL arm against the single model slowed to a matched collision count (or the same speed for B0). Paired per-scene PDMS differences, 95% drive-bootstrap intervals, from pilot_sft/heads/navtest_summary.py --ref <single model variant>.",
-  "date": "2026-12-02 20:25 EST",
+  "date": "2026-12-02 20:24 EST",
   "single_model": "c-r152-l12-18-24-s2-soup (R28's soup), post-processing family 'speed' from pilot_sft/heads/postprocess.py (post_1202-speedNNN)",
   "arms": {
     "b0": "c-r152-l12-18-24-s2-soup-b0, avg_3000_5000: plain RL reward",
