@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 14:36 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 15:26 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **15:26 Dec 3, NAVSIM test (full navtest, desktop; the default re-scored to Anvil's exact 91.28 / 136): the cue branch does not beat the default** (`docs/CONTEXT_PLAN.md` section 4):
+  - Simulated lines, as produced, at 90%: 88.12 PDMS (-3.16) with 194 collision scenes (+58) and nearly twice the off-road scenes: the branch's change of the path's shape hurts on navtest.
+  - Speed-only at 90%: 90.26 PDMS (-1.02, -1.26 to -0.78) with 111 collision scenes (-25); the final branch 90.47 (-0.81) with 122 (-14). Fewer collisions, paid for with progress.
+  - Dev-v2 had shown +0.2 to +0.35 PDMS with about half the collision scenes; that screen misled here. The fixed 90% step stays the default.
+  - Still running on the desktop: the constant-line governor sets, then the default at 85% and 80% speed on navtest (is the speed-only branch any better than plain slowing at the same collision count?).
 - **14:36 Dec 3, the branch works as a speed governor with one constant line (no reasoner); the NAVSIM test runs on the desktop** (`docs/CONTEXT_PLAN.md` section 4):
   - Dev-v2, all 1,990 scenes, speed-only: with "car ahead stopped" given to every scene, 88.13 PDMS and 19 collision scenes at 90% (final branch: 16), 88.93 / 23 at full speed (+1.37, +0.03 to +3.40, over the same paths without a line); the default alone 87.88 / 35 at 90%. It uses no privileged information, so it is a deployable candidate, not a test bed.
   - NAVSIM test: Anvil's queue put the start at tomorrow 03:05, so the full navtest is scored on the desktop, whose navtest cache scores exactly as Anvil's (docs/ACCESS.md). Running since 14:36: the default re-scored as a check (Anvil: 91.28 / 136), the 12 simulated-line sets, and three constant-line governors (post hoc choices, labelled); results expected about 16:00. The Anvil copy (shared 22543078, estimate 22:15) stays as a confirmation.
