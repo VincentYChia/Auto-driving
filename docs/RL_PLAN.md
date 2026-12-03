@@ -193,9 +193,10 @@ first.
   | 10 m/s and above | 968 | 11 (1.14%) | 7 (0.72%) | 8 |
   - The speed cut halves collisions at 6–10 m/s but barely moves them below 2 m/s. At 94%, 121 of the 156 collision
     scenes (78%) are below 6 m/s and 99 are on paths that go straight (command straight: 104 of 8,070 scenes; left
-    28 of 2,501; right 24 of 1,575). Most remaining collisions happen while moving off or creeping in slow traffic,
-    where one image cannot show whether the car ahead is moving: the case for D1 (the gap to and speed of the car
-    ahead, as oracle advice) and D2 (one past frame).
+    28 of 2,501; right 24 of 1,575). Most remaining collisions happen while moving off or creeping in slow traffic:
+    in the 46 below 2 m/s (median 0.95 m/s) the path plans a mean speed 2.4 times the current one (median 9.5 m in
+    4 s); in the 75 at 2–6 m/s it keeps the current speed (ratio 1.00). One image cannot show whether the car ahead
+    is moving: the case for D1 (the gap to and speed of the car ahead, as oracle advice) and D2 (one past frame).
 - **A speed step that depends on the scene (exploratory, 21:23; not adopted):** each scene takes one of the already
   scored speeds by one feature known at planning time (current speed, the path's mean speed minus the current
   speed, or the path's length): two speeds and a threshold, chosen on one half of navtest's drives and measured on
