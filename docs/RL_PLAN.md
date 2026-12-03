@@ -183,6 +183,10 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **B2, B1 plus the 2-s margin penalty (2026-12-02 16:25-19:17; quick check 19:4x):** λ rose to its cap (2.0) and the
+  moving violation rate stayed above target (0.039 at the end; the target is half the first 50 updates' rate). At full
+  speed: navdev 89.37 with 8 collision scenes, navdev_all 32, much like B1 (89.53, 8; 29). NAVSIM test: Anvil job
+  22531841 (100/97/94/90% speed).
 - **B0 and B1 on the NAVSIM test (Anvil job 22530990, 18:35-18:51; `docs/navsim_eval/results/heads_rlb_b0_b1_navtest_2026-12-02.json`).** Paired with the unchanged single model (90.94,
   218 collision scenes); the single model's own rows reproduce:
 

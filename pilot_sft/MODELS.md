@@ -288,6 +288,8 @@ Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/RL_PLAN.m
 | Run | Arm | navdev (collision scenes); navdev_all collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-soup-b0` | B0, the control (R27's recipe continued) | 88.83 (18); 58 | 2.2 | rl_5000 `c127c54a28ab5d1d`, avg `12b36f494196d88b` | yes | yes |
+| `c-r152-l12-18-24-s2-soup-b1` | B1, safety-first credit and failure replay | 89.53 (8); 29 | 2.2 | rl_5000 `e782e424232b8649`, avg `5bb0699d4609521d` | yes | yes |
+| `c-r152-l12-18-24-s2-soup-b2` | B2, B1 plus the 2-s margin penalty (Lagrange weight) | 89.37 (8); 32 | 2.2 | rl_5000 `4a88263072bb6903`, avg `a7c4422b66dc9661` | yes | yes |
 
 ### Selectors
 
