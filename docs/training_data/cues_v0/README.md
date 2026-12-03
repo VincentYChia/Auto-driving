@@ -30,7 +30,8 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 | Crossing and turning traffic | car crossing ahead · car turning in ahead · oncoming car turning |
 | Beside us | car on left · car on right · car merging from left · car merging from right |
 | Bikes and pedestrians | pedestrian ahead · pedestrian on left · pedestrian on right · pedestrian crossing · bike ahead · bike on left · bike on right |
-| Road and signals | red light ahead · light turning · intersection ahead · crosswalk ahead · upcoming left turn · upcoming right turn · parked cars on right · narrow road · construction ahead |
+| Road and signals | red light ahead · light turning · intersection ahead · crosswalk ahead · upcoming left turn · upcoming right turn · parked cars on right · narrow road · construction ahead · stop sign ahead · speed bump ahead · parked cars on left |
+| Emergency vehicles | fire truck ahead · fire truck on left |
 
 ## How the scenes are annotated
 - **Sheets:** each scene is shown as the front camera at the moment of planning (large), the front camera 1 s earlier
@@ -45,6 +46,20 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
   navtest, navhard or warmup) and about 100 dev-v2 scenes kept for measuring whether a model trained with cues reacts
   to them (never trained on).
 
+## Annotator's rules (v0, written before the first scene)
+- **Car ahead** (our lane, within about 40 m): mentioned only when it is stopped, braking, clearly slower than us, or
+  close for our speed. Two or more stopped or crawling cars in our lane: "queue ahead".
+- **Signals:** "red light ahead" only when the light facing us is clearly red; otherwise "intersection ahead" when
+  one is within about 40 m and relevant (we will cross or turn there).
+- **Pedestrians and bikes:** mentioned when within about 25 m and on or next to our path (crossing, at the kerb by our
+  lane, riding in or beside our lane); not people far off on a sidewalk.
+- **Beside us:** "car merging from ..." when a car alongside moves toward our lane; a car simply alongside is mentioned
+  only when it is close and we may change lanes or turn across it.
+- **Route:** "upcoming left/right turn" when the command is a turn and the turn is visible ahead.
+- **Road:** "narrow road" or "parked cars on right" only when they visibly tighten our lane.
+- **Order and length:** most collision-relevant first; at most three; "nothing notable" when nothing applies.
+- **Uncertain scenes:** the cue says only what is clear; doubts go in `notes`.
+
 ## Files
 - `scenes_v0.jsonl`: the chosen scenes (token, log, split, stratum, seed), written before annotation.
 - `annotations_v0.jsonl`: one line per scene: `token`, `log`, `split`, `cue` (the line), `notes`, `annotator`,
@@ -52,4 +67,10 @@ Preferred phrases (small variations are fine when a scene needs them; new phrase
 - The sheets (camera images) stay on Anvil and this PC; they are never committed (nuPlan images).
 
 ## Versions
-- **v0 (2026-12-03):** first hand pass, the vocabulary above.
+- **v0 (2026-12-03, 10:45-10:53):** first hand pass by this session: 300 scenes (200 from the v1-hard training view, 100 from dev-v2), 50 sheets of 6, every scene seen and annotated once. New phrases added during v0: stop sign ahead, speed bump ahead, fire truck ahead, fire truck on left (listed above).
+
+## v0 in numbers
+- **Scenes** (`scenes_v0.jsonl`, chosen by `pilot_sft/heads/cue_sheets.py select`, seed 0): training 200 = stopped car ahead while we are slow 40, stopped car ahead while we move 15, braking or slower car ahead 30, close car or cut-in 20, bike or pedestrian 30, car alongside 15, random 50 (candidates: 5,664 scenes from 400 random training logs); dev-v2 100 = all 35 collision scenes of the default system at 90% speed, 40 by the same strata, 25 random.
+- **Cues** (`annotations_v0.jsonl`): 31 phrases; most used: car ahead stopped 49, pedestrian on right 46, upcoming left turn 39, queue ahead 38, slow car ahead 33, nothing notable 33, upcoming right turn 33, pedestrian crossing 30, crosswalk ahead 26, car crossing ahead 24, intersection ahead 21, car on left 20, car close ahead 19, car on right 16.
+- **Against the selection flags** (checked after annotating; the flags never wrote a cue): a matching cue in 42 of 50 scenes flagged "stopped car ahead" while we were slow, 34 of 40 bike-or-pedestrian scenes, 25 of 40 braking-or-slower scenes, but only 9 of 20 "stopped car ahead" while we moved, 12 of 25 close-or-cut-in and 10 of 20 car-alongside scenes: the rules flag cars that a calm instructor does not mention (parked cars inside the 40 m corridor, a car at a distant signal, a car alongside in its own lane). 54 of 70 random scenes and 31 of 35 dev collision scenes got at least one cue.
+- **Limits of v0:** one annotator, no second pass; distances and speeds partly read from the top-down sketch; traffic light colours are often too small to read and were then written as "intersection ahead"; a few dev scenes have no frame from 1 s earlier in the archive.
