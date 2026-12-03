@@ -24,7 +24,7 @@ Five settings of the 0.8B (bf16 reference, FP8, int8 weight-only, 4-bit NF4, 4-b
 unchanged: NAVSIM test (PDMS and collision scenes at 100/94/90% speed), time per plan at batch 1 on the 4090 (median
 and p95; the highest steady plan rate), peak memory. Re-checked on the final system.
 
-## 2. The context study (registered 2026-12-02 ~22:45, before any result)
+## 2. The context study (registered 2026-12-02 22:34, before any result)
 **Simulated reasoner cues from the recordings.** At the moment of planning, from the scene's annotations at t ≤ 0
 only (the current frame and the one 0.5 s earlier; nothing from the future, no instructions), short cues in the
 reasoner's style:
