@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 13:06 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 13:21 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,8 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **13:21 Dec 3, iteration 3's NAVSIM test submitted (Anvil job 22543069, wide, pending):** both branches with the simulated lines on all 12,146 navtest scenes, as produced, without lines and speed-only, at 100% and 90% speed (12 sets). The simulated lines speak in 6,839 of 12,146 scenes. Still on the desktop CPU: the shuffled-line control and the speed-only variant on dev-v2.
+- **Cues v0.3 done (13:07-13:17):** 200 unseen training scenes where the default system plans far beyond the human driver. Finding: in 57 of the 120 scenes where it plans over 8 m farther, the human stopped for a traffic control (crossing, red light, stop sign); NAVSIM v1 does not score traffic controls, so training on those lines would cost progress without a score credit. **A decision for you before v0.3 trains anything:** keep those lines, or leave traffic-control phrases out for the NAVSIM work (`docs/training_data/cues_v0/README.md`, v0.3).
 - **13:06 Dec 3, iteration 3: the frozen-system cue branch reads the line, and on the hand-cued dev scenes it removes half the collisions** (`docs/CONTEXT_PLAN.md` section 4):
   - *Hand lines, 100 annotated dev-v2 scenes, 90% speed (the registered rule): passes.* 18 collision scenes with the line against 35 without, PDMS 72.4 against 60.1 (+12.3, +2.3 to +23.6). Of the default's 35 dev collision scenes, 17 no longer collide; on the other 65 scenes the line costs about 1.2 PDMS. Without a line nothing changes (by construction; confirmed).
   - *Simulated log-based lines, all 1,990 dev-v2 scenes: not a strong candidate at 90%.* Collision scenes 34 (best branch) or 22 (final branch) against 35, but PDMS -0.8 / -0.5: the branch also adds 16-22 off-road scenes, and its extra slowing on top of the 90% step costs progress. At full speed the final branch with simulated lines (87.92 PDMS, 25 collision scenes) is level with the default at 90% (87.88, 35): targeted caution in place of the blanket step, a post-hoc observation.
