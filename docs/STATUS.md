@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-02 21:44 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-02 21:57 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -12,6 +12,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
+
+## Headline (Dec 2 21:57): the RL push stops (the researcher's call); write-up, then the next stage
+- **The researcher, ~21:50:** "it seems unlikely RL on the 0.8B model will actually noticeably help. So write up reports and documentation. Then I want to discuss the next steps in more detail." No new RL runs.
+- **Collisions first, NAVSIM test:** the fixed speed step is the best lever: 6% slower, 156 collision scenes (1.28%, from 218) and 91.25 PDMS (from 90.94); B0 plus the same step, 91.43. Collision-aware RL taught slowing and lost to the fixed step by 0.2–0.5 at matched collisions. Summary table: `docs/RL_PLAN.md` section 5.
+- **Finishing:** step C (RL on the whole fast model) completes its 3,000 updates and is scored against its control; the strict acceleration-only variants are rescored (Anvil job 22533056). Both go into RL_PLAN and the reports.
+- **Waiting on the researcher:** the product (single model or B0; 94% or about 90% speed); D1/D2 sign-off; the next stage's details.
 
 ## Headline (Dec 2 20:24): RL step B on the NAVSIM test; the safety rewards mostly taught a slow-down
 - **Collisions first:** B2 (gate penalty plus the 2-s margin reward) at full speed has 141 collision scenes (1.16%, the single model 218) at 90.96 PDMS (the single model 90.94).

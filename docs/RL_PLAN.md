@@ -356,3 +356,40 @@ first.
 - **R31's pick (09:57, by rule):** speed **85%**: navdev PDMS 89.61 (≥ 89.46) with 7 collision scenes; navdev_all 27
   collision scenes, the fewest. Record: desktop `heads/choices/r31_speed_pick.json`.
 - **R31 on navtest (scored once, 10:02):** collision scenes **1.00%** (121 of 12,146) against the single model's 1.79%: -0.80 pp (-1.05 to -0.59). PDMS **90.67** (89.58 to 91.88), -0.27 against the single model (-0.67 to 0.14). Record: `docs/navsim_eval/results/heads_r31_speed_pick_2026-12-02.json`.
+
+## 5. Where RL stopped (2026-12-02 ~21:50, the researcher's call)
+
+**The researcher:** "Okay let's stop and recollect here it seems unlikely RL on the 0.8B model will actually noticeably
+help. So write up reports and documentation. Then I want to discuss the next steps in more detail." No further RL runs
+are queued. Step C's run, already at update 2,828 of 3,000 when this was said, finishes and is scored on the NAVSIM test
+so that the question "does RL on the 0.8B help?" has a measured answer.
+
+**What RL did, on the NAVSIM test** (navtest, 12,146 scenes, Anvil; PDMS / collision scenes):
+
+| One network | Full speed | 94% speed | 90% speed |
+|---|---|---|---|
+| Single model (R28's soup, no further RL) | 90.94 / 218 | 91.25 / 156 | 91.16 / 134 |
+| B0: plain RL, 5,000 more updates (path writer only), average of saves 3,000–5,000 | 90.98 / 220 | **91.43 / 156** | 91.28 / 136 |
+| B0's one save at update 3,000 (step C's control) | 90.98 / 228 | 91.29 / 170 | 91.11 / 148 |
+| B1: safety-first credit + failure replay | 90.72 / 159 | 90.53 / 116 | 90.11 / 102 |
+| B2: B1 + the 2-s margin reward | 90.96 / 141 | 90.51 / 120 | 90.19 / 104 |
+| C: the whole fast model (new LoRA on the 0.8B + the path writer), 3,000 updates | being scored | | |
+
+**Conclusions** (details in section 4):
+1. **The fixed speed step is the largest collision lever found:** 6% slower along the same path gives +0.31 PDMS
+   (+0.09 to +0.54) and 29% fewer collision scenes, with no training and one network. Forward-only, whole-path and
+   acceleration-only steps are all worse (R32).
+2. **More RL on the path writer adds little:** B0 against the single model at the same speed, +0.17 (−0.02 to +0.36) at
+   94% and +0.12 at 90%.
+3. **Collision-aware RL taught the writer to slow down,** and the fixed step does that better: at matched collision
+   counts it scores 0.2–0.5 more than B1 or B2. Reward and credit changes cannot supply what the inputs lack: on navdev
+   only 3 of the 14 collision scenes have a safe path among 8 samples (A2).
+4. **The remaining collisions are in slow traffic:** at 94% speed, 121 of 156 are below 6 m/s, mostly on straight paths
+   (moving off, or creeping behind other cars), where one image cannot show whether the car ahead is moving. This points
+   to information (D1 oracle advice, D2 one past frame) and the slow loop's advice, not to more RL.
+5. **RL on the whole fast model (step C):** trained (3,000 updates, 0 scorer errors); its NAVSIM test against its
+   control (B0 at update 3,000, the same scenes and reward) is added here when it lands.
+
+**Open for the researcher:** the product (the single model or B0; 94% speed for score, about 90% for fewer collisions);
+D1 and D2 sign-off. **Parked:** R27 seed 1 (`~/queue/parked`), R31's distillation (speed stays post-processing). Step D
+needs sign-off; step E is replaced by the product decision above.
