@@ -135,6 +135,8 @@ def main() -> None:
                    help="CPU: write <out>/speedonly (the no-line paths at the with-line distance, never ahead)")
     p.add_argument("--shuffle-seed", type=int, default=None,
                    help="the control: every line given to another scene (one seeded permutation per set)")
+    p.add_argument("--constant-line", default=None,
+                   help='the diagnostic: every scene gets this line in the simulated set (e.g. "Instructor: nothing notable.")')
     p.add_argument("--out", required=True)
     args = p.parse_args()
     if args.score_sim:
@@ -158,6 +160,8 @@ def main() -> None:
             table = json.load(f)["cues"]
         sim = {it["id"]: sim_line(table.get(it["id"].rsplit("/", 1)[-1])) for it in dev_items}
     sim_true = dict(sim)  # sim_lines.json keeps each scene's own line, so subsets match the unshuffled run
+    if args.constant_line is not None:  # the diagnostic: one line for every scene (no reasoner)
+        sim = {k: args.constant_line for k in sim}
     if args.shuffle_seed is not None:  # the control: the same lines, each on another scene
         import random
 
@@ -211,7 +215,7 @@ def main() -> None:
         write_paths(os.path.join(args.out, "simnocue"), order_sim, sn)
         with open(os.path.join(args.out, "sim_lines.json"), "w", encoding="utf-8") as f:
             json.dump({i.rsplit("/", 1)[-1]: c for i, c in sim_true.items()}, f)
-        if args.shuffle_seed is not None:
+        if args.shuffle_seed is not None or args.constant_line is not None:
             with open(os.path.join(args.out, "sim_lines_given.json"), "w", encoding="utf-8") as f:
                 json.dump({i.rsplit("/", 1)[-1]: c for i, c in sim.items()}, f)
     default = read_paths(args.default)

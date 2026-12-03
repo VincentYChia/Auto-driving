@@ -45,6 +45,7 @@ def main() -> None:
     p.add_argument("--steps", type=int, default=2)
     p.add_argument("--chunk", type=int, default=256)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--constant-line", default=None, help="every scene gets this line (the no-reasoner diagnostic)")
     p.add_argument("--out", required=True)
     args = p.parse_args()
 
@@ -63,6 +64,8 @@ def main() -> None:
     with open(args.sim_cues, encoding="utf-8") as f:
         table = json.load(f)["cues"]
     lines_of = {it["id"]: cbe.sim_line(table.get(it["id"].rsplit("/", 1)[-1])) for it in items}
+    if args.constant_line is not None:
+        lines_of = {k: args.constant_line for k in lines_of}
 
     lm, backbone = cbt.load_lm(args.model, args.adapter, device)
     encoder = Encoder(args.adapter, None)
