@@ -44,3 +44,18 @@ def test_from_image_equal_starts_is_the_plain_slice_and_rows_follow_their_own_st
     assert torch.equal(diff[0], h[0, 1:6]) and torch.equal(diff[1, :5], h[1, 4:9])
     clamp = from_image(h, torch.tensor([0, 8]), 4)
     assert torch.equal(clamp[1], torch.stack([h[1, 8], h[1, 9], h[1, 9], h[1, 9]]))  # past the end: the last position
+
+
+def test_context_eval_strong_candidate_rule():
+    import context_eval as ce
+
+    def cond(coll, pdms):
+        return {"speed_0.94": {"navdev": {"pdms": pdms}, "navdev_all": {"collision_scenes": coll}}}
+
+    res = {"p1": cond(40, 89.0), "p2": cond(32, 88.8), "p3": cond(41, 89.5), "p4": cond(40, 89.3), "s4": cond(33, 89.0)}
+    assert ce.strong(res, "p2")  # 20% fewer collision scenes, PDMS within 0.2
+    assert not ce.strong(res, "p3")  # +0.5 but more collision scenes than its control
+    assert not ce.strong(res, "s4")  # 17.5% fewer, PDMS level: neither branch (needs <= 32, or +0.3); control s1 absent anyway
+    assert ce.strong(res, "p4")  # +0.3 with no more collision scenes
+    assert not ce.strong(res, "p1")  # its control (p0) is missing
+    assert ce.CONTROL["s4"] == "s1" and ce.CONTROL["p4"] == "p1"

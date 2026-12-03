@@ -3,7 +3,8 @@
 Weight quantization of the merged pilot's language-model linear layers (the vision tower and the unused LM head stay
 bf16), applied after the adapters are merged:
 - ``int8``: torchao int8 weight-only;
-- ``int4``: torchao int4 weight-only, group size 128 (layers whose input width is not a multiple of 128 stay bf16);
+- ``int4``: torchao int4 weight-only, group size 128, tinygemm tile-packed layout (layers whose input width is not a
+  multiple of 128 stay bf16);
 - ``fp8``: torchao float8 dynamic activations and float8 weights (Ada and newer GPUs);
 - ``nf4``: bitsandbytes 4-bit NormalFloat, bf16 compute (applied on the CPU, quantized when moved to the GPU).
 ``none`` leaves the model as it is. Evaluation only: nothing is trained.
@@ -80,7 +81,9 @@ def quantize_on_device(backbone, kind: str) -> None:
     elif kind == "int4":
         from torchao.quantization import Int4WeightOnlyConfig as Config
 
-        cfg = Config(group_size=INT4_GROUP)
+        # the tinygemm tile-packed layout runs on torch's own int4 kernel (torchao 0.18's default "plain" layout
+        # needs the separate mslk library; checked on the desktop 2026-12-02)
+        cfg = Config(group_size=INT4_GROUP, int4_packing_format="tile_packed_to_4d")
     else:
         from torchao.quantization import Float8DynamicActivationFloat8WeightConfig as Config
 
