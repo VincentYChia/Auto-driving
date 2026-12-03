@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 11:37 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 12:02 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **12:02 Dec 3, cue post-training iteration 1 fails its registered rule; iteration 2 is training** (`docs/CONTEXT_PLAN.md` section 4):
+  - *The cue:* on the 100 annotated dev-v2 scenes at 90% speed, +0.58 PDMS (−0.02 to +2.09) and 19 collision scenes with the line against 20 without; the planned distance moves 0.02 m. Next to nothing.
+  - *Without cues the post-trained model is worse than the default system:* navdev 86.44 against 89.92 PDMS (−3.48, −5.35 to −0.88). It plans paths about 2 m shorter at 4 s (25.6 against 27.5 m, about 7% slower), so fewer collision scenes (22 against 35 on navdev_all) but less progress and more off-road scenes. Not a return to the pre-RL writer (the soup plans 27.4 m). No NAVSIM test.
+  - *Iteration 2* (registered 11:58, started 11:58, about 35 min): one change, the cue scenes: v0's 200 plus 400 the 0.8B never trained on (cues v0.1 and v0.2). It answers whether unseen cue scenes teach the line; it uses the same recipe, so the no-cue slow-down is expected again.
+  - *Next (to be registered):* a recipe that cannot change the no-cue driving, so that any effect is the cue's alone.
+- **11:54 Dec 3, instructor cues v0.2 done:** 200 more unseen training scenes from 400 logs no earlier version used (`docs/training_data/cues_v0/README.md`, "v0.2 in numbers"). All versions: 600 training scenes (400 unseen) and 100 dev-v2 scenes.
 - **11:37 Dec 3, cue post-training iteration 1 on the desktop GPU** (`docs/CONTEXT_PLAN.md` section 4, registered 11:12 before the run; started 11:14): a new LoRA on the default system's 0.8B plus its path writer, imitation loss, 200 cue scenes (v0 training) at 25% of each 32-scene update, half shown without their line. At update 600 of 1,000 the held-out measure shows no use of the cue: dev cue gain (writer loss without minus with the line, same noise, 100 annotated dev-v2 scenes) −0.0001 to −0.0003 at every probe; on the training cue scenes +0.00002 to +0.00008. Expected: those 200 scenes are ones the 0.8B fits almost exactly. Next on the same GPU job: dev-v2 paths with and without the lines, navtest paths without lines; then the registered rule.
 - **11:31 Dec 3, instructor cues v0.1 done:** 200 more hand-annotated training scenes that the default system never trained on (v1-full-thin minus every v1-hard log), the case where a cue can carry information the 0.8B has not memorized. Same guide; truck, bus and ambulance phrases added with a rule for when to name them. `docs/training_data/cues_v0/README.md`, "v0.1 in numbers". `cue_sft.py --extra-view` now loads those scenes' images (it found only their prompts before). Iteration 2 (v0 + v0.1) will be registered before it runs.
 - **10:53 Dec 3, instructor cues v0 done (`docs/training_data/cues_v0/`):** 300 hand-annotated scenes (200 training, 100 dev-v2 incl. all 35 dev collision scenes of the default system at 90%), 31 phrases, the annotator's rules and numbers documented. Next: post-training the default system with these cues (recipe proposed to the researcher).
