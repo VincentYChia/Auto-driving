@@ -13,8 +13,9 @@ own supervised loss on the logged path (imitation), with live features exactly a
   keep the default driving. AdamW (0.9, 0.95), 3e-5 for the LoRA and 1e-5 for the writer, ``--warmup`` steps, gradient
   clip 1.0, bf16.
 - **Probes** every ``--probe-every`` updates, no gradient: the writer's loss on the annotated scenes with and without
-  their line, with the same noise draws (paired). ``cue_gain`` = loss without - loss with: on the training cue scenes
-  it shows the pathway being learned; on the dev-v2 annotations (never trained on) it is the held-out measure.
+  their line, with the same noise draws (paired). ``cue_gain`` = loss without - loss with: on 32 training cue scenes
+  (from ``--extra-view`` when given: scenes the 0.8B never trained on) it shows the pathway being learned; on the
+  dev-v2 annotations (never trained on) it is the held-out measure.
 - **Saves** every ``--save-every``: the writer ``cue_<u>.pt`` (``predict_head.py --weights cue_<u>``) and the LoRA
   ``lora_cue_<u>/`` (``cache_features.py --extra-adapter``).
 """
@@ -78,9 +79,16 @@ def extra_cue_items(view: str, extra_view: str, annotations: list, have: dict) -
     return out
 
 
-def read_cues(path: str) -> list:
-    with open(path, encoding="utf-8") as f:
-        return [json.loads(l) for l in f if l.strip()]
+def read_cues(paths: str) -> list:
+    """The annotations of one or more files (comma-separated; a scene in several files: the last one wins)."""
+    by_scene = {}
+    for path in paths.split(","):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    a = json.loads(line)
+                    by_scene[(a["log"], a["token"], a["split"])] = a
+    return list(by_scene.values())
 
 
 def cue_items(view_items: dict, annotations: list, split: str) -> list:
@@ -114,7 +122,7 @@ def main() -> None:
     p.add_argument("--adapter", required=True)
     p.add_argument("--view", required=True, help="pilot_v1 view with train.jsonl and dev.jsonl")
     p.add_argument("--extra-view", default=None, help="a second view for training cue scenes outside --view")
-    p.add_argument("--cues", required=True, help="annotations JSONL (docs/training_data/cues_v0)")
+    p.add_argument("--cues", required=True, help="annotations JSONL, or several comma-separated (docs/training_data/cues_v0)")
     p.add_argument("--writer-run", required=True)
     p.add_argument("--writer-weights", default="avg_3000_5000")
     p.add_argument("--out", required=True)
@@ -219,7 +227,11 @@ def main() -> None:
         return {f"{tag}_loss_with_cue": round(sum(lw) / n, 5), f"{tag}_loss_without": round(sum(lo) / n, 5),
                 f"{tag}_cue_gain": round((sum(lo) - sum(lw)) / n, 5)}
 
-    probe_train = rng.sample(cue_train, min(32, len(cue_train)))
+    # The training-side probe: scenes from --extra-view when there are any (scenes the 0.8B never trained on, where a
+    # cue can lower the loss); otherwise any training cue scenes.
+    probe_pool = [x for x in cue_train if x[0].get(EXTRA)] or cue_train
+    probe_train = rng.sample(probe_pool, min(32, len(probe_pool)))
+    run["train_probe_from"] = "extra view (unseen)" if probe_pool is not cue_train else "all training cue scenes"
     head.eval()
     model.eval()
     rec = {"update": 0, **probe(cue_dev, "dev"), **probe(probe_train, "train")}
