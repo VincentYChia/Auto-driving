@@ -1,0 +1,340 @@
+{
+ "scenes": 12146,
+ "drives": 44,
+ "set_sizes": {
+  "lead": 3298,
+  "stopped_close": 2172,
+  "lead_vru": 4563,
+  "all": 6839
+ },
+ "cv": {
+  "lead": {
+   "pdms": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 094",
+     "rule_pick": "lead: in 080, out 094",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       91.61,
+       61
+      ],
+      "rule": [
+       91.39,
+       55
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 095",
+     "rule_pick": "lead: in 089, out 099",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.73,
+       101
+      ],
+      "rule": [
+       90.86,
+       94
+      ]
+     }
+    }
+   ],
+   "collisions": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 084",
+     "rule_pick": "lead: in 080, out 086",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       90.69,
+       50
+      ],
+      "rule": [
+       90.81,
+       49
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 091",
+     "rule_pick": "lead: in 084, out 092",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.8,
+       85
+      ],
+      "rule": [
+       90.81,
+       75
+      ]
+     }
+    }
+   ]
+  },
+  "stopped_close": {
+   "pdms": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 094",
+     "rule_pick": "stopped_close: in 092, out 094",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       91.61,
+       61
+      ],
+      "rule": [
+       91.6,
+       62
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 095",
+     "rule_pick": "stopped_close: in 089, out 099",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.73,
+       101
+      ],
+      "rule": [
+       90.59,
+       110
+      ]
+     }
+    }
+   ],
+   "collisions": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 084",
+     "rule_pick": "stopped_close: in 080, out 084",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       90.69,
+       50
+      ],
+      "rule": [
+       90.57,
+       50
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 091",
+     "rule_pick": "stopped_close: in 087, out 091",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.8,
+       85
+      ],
+      "rule": [
+       90.77,
+       80
+      ]
+     }
+    }
+   ]
+  },
+  "lead_vru": {
+   "pdms": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 094",
+     "rule_pick": "lead_vru: in 093, out 094",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       91.61,
+       61
+      ],
+      "rule": [
+       91.6,
+       61
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 095",
+     "rule_pick": "lead_vru: in 095, out 099",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.73,
+       101
+      ],
+      "rule": [
+       90.74,
+       107
+      ]
+     }
+    }
+   ],
+   "collisions": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 084",
+     "rule_pick": "lead_vru: in 080, out 086",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       90.69,
+       50
+      ],
+      "rule": [
+       90.7,
+       49
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 091",
+     "rule_pick": "lead_vru: in 087, out 091",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.8,
+       85
+      ],
+      "rule": [
+       90.78,
+       75
+      ]
+     }
+    }
+   ]
+  },
+  "all": {
+   "pdms": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 094",
+     "rule_pick": "all: in 092, out 094",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       91.61,
+       61
+      ],
+      "rule": [
+       91.59,
+       60
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 095",
+     "rule_pick": "all: in 095, out 099",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.73,
+       101
+      ],
+      "rule": [
+       90.71,
+       105
+      ]
+     }
+    }
+   ],
+   "collisions": [
+    {
+     "fit_half": 0,
+     "fixed_pick": "fixed 084",
+     "rule_pick": "all: in 080, out 086",
+     "held_out": {
+      "unchanged": [
+       91.48,
+       92
+      ],
+      "fixed": [
+       90.69,
+       50
+      ],
+      "rule": [
+       90.48,
+       50
+      ]
+     }
+    },
+    {
+     "fit_half": 1,
+     "fixed_pick": "fixed 091",
+     "rule_pick": "all: in 089, out 091",
+     "held_out": {
+      "unchanged": [
+       90.35,
+       126
+      ],
+      "fixed": [
+       90.8,
+       85
+      ],
+      "rule": [
+       90.81,
+       76
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
