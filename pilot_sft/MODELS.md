@@ -299,6 +299,14 @@ The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-mo
 |---|---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-soup-c0` | C: B0's recipe on the whole fast model; saves every 500 updates (generator `rl_<u>.pt` + LoRA `lora_rl_<u>/`) | 90.65 (264) at full speed; 91.16 (200) at 94% | 1.8 | rl_3000 `2a15483707ec584a`, lora_rl_3000 `e02861eed5bdd181`, checkpoint `19dd6f6e58894c47` | yes | yes |
 
+### CONTEXT_PLAN section 4: post-training with hand-annotated instructor cues (2026-12-03)
+
+The default system's 0.8B (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and B0's path writer (`avg_3000_5000`), trained together on imitation with instructor cue lines in the system text (`pilot_sft/heads/cue_sft.py`; `docs/CONTEXT_PLAN.md` section 4). Saves every 250 updates: the writer `cue_<u>.pt` and the LoRA `lora_cue_<u>/`. Copied to Anvil without the evaluation folder; all weight files checked by SHA-256.
+
+| Run | What | Result | GB | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `cue_v0_it1` | iteration 1: cues v0 (200 training scenes) at 25% of each 32-scene update, half without their line; 1,000 updates (11:14-11:48) | held-out dev cue gain -0.0001 at the end (-0.0001 to -0.0003 at every probe): no use of the cue | 0.8 | cue_1000 `156f7b264c6939a3`, lora_cue_1000 `6773666da638d2d7`; cue_250 `8b6f924cb823479c`, cue_500 `0307767792a7d5ea`, cue_750 `61332a4a9de464bd` (16 files matched 11:48) | yes | yes |
+
 ### Selectors
 
 A selector run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl`, `choice.json` (the epoch and own-pick margin chosen on the 10 held-out training drives, R14) and `navdev/` (its selected paths and R14's measures). Each is trained on its chain's out-of-fold candidates for the RL scenes (70,889 scenes, 7 candidates each; 9,737 scenes of 10 drives held out). The SHA-256 is of the chosen epoch's weights; all 21 `.pt` files match on both machines (checked 2026-11-24 04:59).
