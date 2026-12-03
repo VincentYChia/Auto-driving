@@ -183,6 +183,29 @@ The single model with the most score at the fewest collisions on navdev (R28's t
 first.
 
 ## 4. Results
+- **Where the remaining collisions are (NAVSIM test, 21:23; `pilot_sft/heads/speed_rule_cv.py`, record
+  `docs/navsim_eval/results/heads_speed_rule_cv_2026-12-02.json`):** collision scenes by the car's current speed.
+  | Current speed | Scenes | Single model 100% | Single model 94% | B0 94% |
+  |---|---|---|---|---|
+  | below 2 m/s | 2,539 | 54 (2.13%) | 46 (1.81%) | 45 |
+  | 2–6 m/s | 4,754 | 96 (2.02%) | 75 (1.58%) | 72 |
+  | 6–10 m/s | 3,885 | 57 (1.47%) | 28 (0.72%) | 31 |
+  | 10 m/s and above | 968 | 11 (1.14%) | 7 (0.72%) | 8 |
+  - The speed cut halves collisions at 6–10 m/s but barely moves them below 2 m/s. At 94%, 121 of the 156 collision
+    scenes (78%) are below 6 m/s and 99 are on paths that go straight (command straight: 104 of 8,070 scenes; left
+    28 of 2,501; right 24 of 1,575). Most remaining collisions happen while moving off or creeping in slow traffic,
+    where one image cannot show whether the car ahead is moving: the case for D1 (the gap to and speed of the car
+    ahead, as oracle advice) and D2 (one past frame).
+- **A speed step that depends on the scene (exploratory, 21:23; not adopted):** each scene takes one of the already
+  scored speeds by one feature known at planning time (current speed, the path's mean speed minus the current
+  speed, or the path's length): two speeds and a threshold, chosen on one half of navtest's drives and measured on
+  the other (R32's folds; the fixed-speed baseline reproduces R32's held-out +0.13/+0.38). Nothing is rescored: each
+  scene's PDMS depends only on its own path.
+  - Score-first, against the fixed speed on the held-out halves: single model +0.20 and +0.14, B0 +0.14 and −0.07,
+    with as many or more collision scenes (single model, half 0: 70 vs 61). The chosen rule slows paths that do not
+    speed up (to 90–91%) and leaves speeding-up paths alone.
+  - Collisions-first: no gain (single model −0.22 and −0.07; B0 +0.07 and −0.01).
+  - The fixed speed stays: it is simpler, and the scene rule cuts no collisions.
 - **B2 on the NAVSIM test (Anvil job 22531841, 20:05-20:12; added to `docs/navsim_eval/results/heads_rlb_b0_b1_navtest_2026-12-02.json`):** at full speed **90.96 PDMS (+0.01, −0.38 to
   +0.43) with 141 collision scenes (1.16%, −0.63 pp)**, off-road 138 (237), progress 84.34. At 97/94/90% speed:
   90.83 with 132, 90.51 with 120, 90.19 with 104.
