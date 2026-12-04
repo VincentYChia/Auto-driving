@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 12:30 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 12:45 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **12:45 Dec 4, iteration 20 done: fails on navtest (91.11 PDMS, 111 collision scenes, against guard A's 91.64, 98).** The learned filter makes the lidar movers 71% precise on navdev_all (from 19%). But the overlap guard fed by them holds back 595 navtest plans, and its mistakes add collisions. Only near-perfect road users make that guard pay. **The deployable best stays the default system + lidar guard A (91.64, 98).** Nothing is running; the open calls are above.
 - **12:30 Dec 4, iteration 20 running (registered 12:29, under your 09:05 grant; it trains a small model):** a learned filter (gradient-boosted trees on CPU, trained on 3,000 training-log scenes, labels from their recordings; never dev or navtest) keeps only the lidar movers likely to be real, so the overlap guard can be fed without the recordings. Picked on navdev_all; navtest once only if it passes (Anvil job 22556406).
 - **12:27 Dec 4, iteration 19 done:** the guard's spacing (standstill gap 1-2 m, tau 0.3-0.8 s) makes no difference. The navdev_all pick scores 91.63 / 97 on navtest against guard A's 91.64 / 98, so guard A stays. The guard's settings are now settled; what remains needs your calls (above). Nothing is running.
 - **12:21 Dec 4, iteration 18 done: the second guard cannot be fed from lidar clusters.** A stricter tracker is precise where it tracks (median velocity error 0.19 m/s), but it finds too few of the moving road users, at about 50% precision. The overlap guard on it gives nothing on navdev_all (89.09, 25). With the recordings' road users the same guard removes a third of the remaining dev collisions at no cost (iteration 16), so the gain is real but needs a learned lidar detector and tracker (multi-day). **Where things stand:** the deployable best is the default system + the lidar car-ahead guard, 91.64 PDMS with 98 collision scenes (default 91.43, 156). **Your calls:** (1) adopt it (adds lidar); (2) a learned lidar detector/tracker for the second guard; (3) score-first speed (97-100% with the guard); (4) v0.3 traffic-control lines. Nothing is running.

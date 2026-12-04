@@ -521,3 +521,9 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Threshold:** the lowest score that keeps precision at least 80% on the validation logs.
 - **Use:** iteration 17's tracker (moving clusters only), keeping only candidates the filter accepts, then the overlap guard after iteration 14's guard.
 - **Measures:** movers' precision and recall on navdev_all (as iteration 18). Then iteration 17's rule on navdev_all: fewer than 25 collision scenes, PDMS no more than 0.1 below 89.14. Navtest once only if it passes.
+- **Result (2026-12-04 12:45; Anvil job 22556406; record `docs/navsim_eval/results/context_it20_mover_filter_2026-12-04.json`): fails on navtest; guard A stays.**
+  - **The filter:** trained on 39,187 candidates from the training logs (28% real). At the threshold it is 80.2% precise with 86% recall on the validation logs. On navdev_all its movers are 70.8% precise (iteration 17: 19%), with median velocity error 0.27 m/s.
+  - **navdev_all:** 89.07 PDMS with 23 collision scenes against guard A's 89.14 with 25. That passed the step-on rule by 2 scenes, so it went to navtest.
+  - **navtest:** **91.11 PDMS with 111 collision scenes** against guard A's 91.64 with 98 (-0.53, -0.70 to -0.39; 13 more collision scenes) and the default's 91.43 with 156. It held back 595 plans.
+  - The plans it holds back for wrongly predicted movers make collisions of their own, and the narrow dev pass was noise.
+  - With 70-80% precise movers, the overlap guard costs more than it saves. Only near-perfect road users (the recordings, iteration 16) make it pay. The overlap-guard route is closed for geometric and lightly learned trackers.
