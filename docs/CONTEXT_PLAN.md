@@ -495,3 +495,8 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - Geometric clusters merge neighbours and change shape between frames, so matching them over time stays unreliable.
   - **The gain is real:** with the recordings' road users, the overlap guard removes 8 of iteration 14's 25 navdev_all collision scenes at no cost (iteration 16).
   - **For the researcher:** delivering it needs a learned lidar detector and tracker, trained on the trainval logs' boxes and never on navtest. That is a multi-day project.
+
+### Iteration 19: the guard's spacing (registered 2026-12-04 12:22, before its runs)
+- **Why:** iteration 14's guard holds the plan back at the obstacle's rear minus 4.0 m (our front), a standstill gap of 2.0 m, and tau = 0.5 s of the obstacle's speed. Gap and tau were fixed by reasoning in iteration 5. Its remaining cost is progress (navtest 86.30 against the default's 86.74).
+- **Grid (navdev_all, guard A's lidar tracks, 94%):** gap 1.0 or 2.0 m, times tau 0.3, 0.5 or 0.8 s (6 variants, one of them guard A itself).
+- **Pick:** the highest navdev_all PDMS with no more collision scenes than guard A (25). If guard A is picked, nothing changes. Otherwise the pick is scored on navtest once, against the default and guard A (91.64, 98).

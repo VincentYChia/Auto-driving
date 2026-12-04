@@ -351,6 +351,9 @@ def cmd_states(a) -> None:
 
 
 def cmd_guard(a) -> None:
+    global GAP_M
+    if a.gap is not None:  # iteration 19: the standstill gap
+        GAP_M = a.gap
     with open(a.leads, encoding="utf-8") as f:
         leads = json.load(f)["scenes"]
     os.makedirs(a.out, exist_ok=True)
@@ -391,6 +394,7 @@ def main() -> None:
     p.add_argument("--paths")
     p.add_argument("--leads")
     p.add_argument("--tau", type=float, default=1.0)
+    p.add_argument("--gap", type=float, default=None, help="guard: the standstill gap in m (default GAP_M, 2.0)")
     p.add_argument("--mode", choices=("track", "zero", "const"), default="track")
     p.add_argument("--noise-pos", type=float, default=0.0)
     p.add_argument("--noise-speed", type=float, default=0.0)
