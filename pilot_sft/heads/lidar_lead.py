@@ -490,10 +490,61 @@ def track_clusters_v2(frames_clusters, st: dict = V2) -> list:
     return out
 
 
+FEATURES = ("x", "y", "abs_y", "dist", "L", "W", "H", "n", "big", "speed", "resid", "step_ab", "dL_ab", "dW_ab",
+            "dL_bc", "dW_bc", "n_b", "n_c")
+
+
+def mover_candidates(frames_clusters) -> list:
+    """Iteration 20: iteration 17's association (moving clusters only), with each candidate's features for the filter:
+    [(features list in FEATURES order, user row)]."""
+    c0 = frames_clusters[0]
+    c1 = frames_clusters[1] if len(frames_clusters) > 1 and frames_clusters[1] is not None else []
+    c2 = frames_clusters[2] if len(frames_clusters) > 2 and frames_clusters[2] is not None else []
+    out = []
+    t3 = np.array([0.0, -0.5, -1.0])
+    for a in c0:
+        best = None
+        for b in c1:
+            if math.hypot(a["x"] - b["x"], a["y"] - b["y"]) > GATE_M:
+                continue
+            px, py = 2 * b["x"] - a["x"], 2 * b["y"] - a["y"]
+            near = [c for c in c2 if math.hypot(px - c["x"], py - c["y"]) <= CONS_M]
+            if not near:
+                continue
+            c = min(near, key=lambda q: math.hypot(px - q["x"], py - q["y"]))
+            e = math.hypot(px - c["x"], py - c["y"])
+            if best is None or e < best[0]:
+                best = (e, b, c)
+        if best is None:
+            continue
+        e, b, c = best
+        vx = float(np.polyfit(t3, [a["x"], b["x"], c["x"]], 1)[0])
+        vy = float(np.polyfit(t3, [a["y"], b["y"], c["y"]], 1)[0])
+        sp = math.hypot(vx, vy)
+        if sp < MOVING_MPS:
+            continue
+        if a["big"]:
+            length, width = max(CAR_L, a["L"], a["W"]), CAR_W
+        else:
+            length, width = max(MIN_SIZE, a["L"]), max(MIN_SIZE, a["W"])
+        row = [round(a["x"], 2), round(a["y"], 2), round(length, 2), round(width, 2), round(vx, 2), round(vy, 2),
+               "vehicle" if a["big"] else "pedestrian"]
+        f = [a["x"], a["y"], abs(a["y"]), math.hypot(a["x"], a["y"]), a["L"], a["W"], a.get("H", 0.0), a.get("n", 0),
+             float(a["big"]), sp, e, math.hypot(a["x"] - b["x"], a["y"] - b["y"]), abs(a["L"] - b["L"]), abs(a["W"] - b["W"]),
+             abs(b["L"] - c["L"]), abs(b["W"] - c["W"]), b.get("n", 0), c.get("n", 0)]
+        out.append((f, row))
+    return out
+
+
 def _users_log(job):
     import narr_lidar_objects as lo
 
-    log, toks, logs, sensor, moving_only, version, v2 = job
+    log, toks, logs, sensor, moving_only, version, v2, mover_model = job
+    model = None
+    if mover_model:
+        import joblib
+
+        model = joblib.load(mover_model)
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     cache, out = {}, {}
@@ -509,12 +560,22 @@ def _users_log(job):
             for c in cache[j]:
                 x, y = to_current(np.array([[c["box"][0], c["box"][1], 0.0]]), pose)[0, :2]
                 cl.append({"x": float(x), "y": float(y), "L": c["box"][3], "W": c["box"][4], "H": c["box"][5],
-                           "big": max(c["box"][3], c["box"][4]) >= lo.BIG})
+                           "n": c["n"], "big": max(c["box"][3], c["box"][4]) >= lo.BIG})
             fc.append(cl)
         if not fc or fc[0] is None:
             out[t] = []
         else:
-            out[t] = track_clusters_v2(fc, v2) if version == 2 else track_clusters(fc, moving_only)
+            if version == 3:  # iteration 20: candidates with features (no filter: data for training)
+                out[t] = [[f, row] for f, row in mover_candidates(fc)]
+            elif model is not None:  # iteration 20: the learned filter on iteration 17's movers
+                cands = mover_candidates(fc)
+                if cands:
+                    pr = model["model"].predict_proba(np.array([f for f, _ in cands]))[:, 1]
+                    out[t] = [row for (f, row), q in zip(cands, pr) if q >= model["threshold"]]
+                else:
+                    out[t] = []
+            else:
+                out[t] = track_clusters_v2(fc, v2) if version == 2 else track_clusters(fc, moving_only)
     return out
 
 
@@ -529,7 +590,7 @@ def cmd_users(a) -> None:
         v2[k] = float(v)
     users = {}
     with ProcessPoolExecutor(a.workers) as ex:
-        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only, a.tracker, v2) for log, toks in sorted(by_log.items())]):
+        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only, a.tracker, v2, a.mover_model) for log, toks in sorted(by_log.items())]):
             users.update(part)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
@@ -537,7 +598,7 @@ def cmd_users(a) -> None:
                                 "v2": v2 if a.tracker == 2 else None}, "scenes": users}, f)
     n = [len(v) for v in users.values()]
     print(json.dumps({"scenes": len(users), "users_per_scene": round(float(np.mean(n)), 2) if n else 0,
-                      "moving": sum(1 for v in users.values() for u in v if u[4] or u[5]),
+                      "moving": sum(1 for v in users.values() for u in v if a.tracker == 3 or u[4] or u[5]),
                       "seconds": round(time.time() - t0, 1)}))
 
 
@@ -570,10 +631,49 @@ def cmd_eval_users(a) -> None:
             json.dump(out, f, indent=1)
 
 
+def cmd_train_mover(a) -> None:
+    """Iteration 20: label the candidates against the recordings' movers, train the filter on the training logs, pick the
+    threshold for 80% precision on the validation logs."""
+    import joblib
+    from sklearn.ensemble import HistGradientBoostingClassifier
+
+    cand = json.load(open(a.users, encoding="utf-8"))["scenes"]
+    rec = json.load(open(a.truth, encoding="utf-8"))["scenes"]
+    val_logs = set(json.load(open(a.val_logs, encoding="utf-8")))
+    log_of = json.load(open(a.log_map, encoding="utf-8"))
+    X, y, val = [], [], []
+    for t, cs in cand.items():
+        rm = [r for r in rec.get(t, []) if math.hypot(r[4], r[5]) >= 1.0]
+        for f, row in cs:
+            X.append(f)
+            y.append(int(any(math.hypot(row[0] - r[0], row[1] - r[1]) <= 2.5 for r in rm)))
+            val.append(log_of.get(t) in val_logs)
+    X, y, val = np.array(X, dtype=float), np.array(y), np.array(val)
+    m = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, random_state=20).fit(X[~val], y[~val])
+    pv = m.predict_proba(X[val])[:, 1]
+    thr, best = 1.01, None
+    for q in np.unique(np.round(pv, 3))[::-1]:
+        sel = pv >= q
+        prec = y[val][sel].mean() if sel.any() else 0.0
+        if prec >= a.precision:
+            thr, best = float(q), {"precision": round(float(prec), 3), "recall": round(float(sel[y[val] == 1].mean()), 3)}
+    joblib.dump({"model": m, "threshold": thr, "features": FEATURES}, a.out)
+    info = {"candidates": int(len(y)), "train": int((~val).sum()), "val": int(val.sum()), "positive_share": round(float(y.mean()), 3),
+            "threshold": thr, "val_at_threshold": best, "target_precision": a.precision}
+    with open(a.out + ".json", "w", encoding="utf-8") as f:
+        json.dump(info, f, indent=1)
+    print(json.dumps(info))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=("files", "track", "accuracy", "explain", "users", "eval_users"))
-    p.add_argument("--tracker", type=int, default=1, choices=(1, 2), help="users: 1 = iteration 17, 2 = iteration 18")
+    p.add_argument("step", choices=("files", "track", "accuracy", "explain", "users", "eval_users", "train_mover"))
+    p.add_argument("--tracker", type=int, default=1, choices=(1, 2, 3),
+                   help="users: 1 = iteration 17, 2 = iteration 18, 3 = iteration 20's candidates with features (training data)")
+    p.add_argument("--mover-model", default=None, help="users: iteration 20's filter (joblib) on iteration 17's movers")
+    p.add_argument("--val-logs", default=None)
+    p.add_argument("--log-map", default=None, help="train_mover: {token: log}")
+    p.add_argument("--precision", type=float, default=0.8)
     p.add_argument("--v2", action="append", help="users: override a tracker-2 setting, key=value (repeatable)")
     p.add_argument("--users", help="eval_users: the lidar users file")
     p.add_argument("--truth", help="eval_users: the recordings' users (states --velocity)")
@@ -595,7 +695,7 @@ def main() -> None:
     p.add_argument("--out", default=None)
     a = p.parse_args()
     {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy, "explain": cmd_explain, "users": cmd_users,
-     "eval_users": cmd_eval_users}[a.step](a)
+     "eval_users": cmd_eval_users, "train_mover": cmd_train_mover}[a.step](a)
 
 
 if __name__ == "__main__":
