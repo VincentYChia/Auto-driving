@@ -76,7 +76,8 @@ class Driver:
         self.head = load_head(writer, device)
 
     def frame(self, item) -> np.ndarray:
-        return np.asarray(self.images.open(item["image"]).convert("RGB"))
+        """The frame as the driver sees it: the view's image, or a navtest-format record's file resized like the view."""
+        return np.asarray(self.encoder.image(item, self.images))
 
     @torch.no_grad()
     def paths(self, items, frames) -> np.ndarray:
@@ -163,7 +164,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--model", default="Qwen/Qwen3.5-0.8B")
     p.add_argument("--adapter", required=True)
-    p.add_argument("--view", required=True)
+    p.add_argument("--view", default=None, help="the pilot view (dev.jsonl); or --navtest")
+    p.add_argument("--navtest", default=None, help="N3: navtest-format records (e.g. the replay frames' inputs)")
     p.add_argument("--scenes", required=True)
     p.add_argument("--writer-run", required=True)
     p.add_argument("--writer-weights", default="avg_3000_5000")
@@ -180,8 +182,20 @@ def main() -> None:
     os.makedirs(a.out, exist_ok=True)
     with open(a.scenes, encoding="utf-8") as f:
         scenes = json.load(f)["scenes"]
-    dev_items = train_lora.read_jsonl(os.path.join(a.view, "dev.jsonl"))
-    items_by_token = {it["id"].rsplit("/", 1)[-1]: it for it in dev_items}
+    if a.navtest:  # N3: navtest-format records (the replay frames), prompts built as cache_features.py --navtest does
+        import predict_navsim
+
+        version = predict_navsim.run_prompt_version(a.adapter)
+        with open(a.navtest, encoding="utf-8") as f:
+            records = json.load(f)
+        items_by_token = {}
+        for r in records:
+            it = predict_navsim.item(r, version)
+            it["file"] = r["image"]
+            items_by_token[r["id"]] = it
+    else:
+        dev_items = train_lora.read_jsonl(os.path.join(a.view, "dev.jsonl"))
+        items_by_token = {it["id"].rsplit("/", 1)[-1]: it for it in dev_items}
     if a.limit:
         scenes = dict(list(scenes.items())[: a.limit])
     drv = Driver(a.model, a.adapter, a.view, os.path.join(a.writer_run, f"{a.writer_weights}.pt"), a.steps)

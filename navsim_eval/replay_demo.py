@@ -433,6 +433,10 @@ def page(args) -> None:
         data = json.load(f)
     preds = load_predictions(args.predictions)
     compare = load_predictions(args.compare_predictions) if args.compare_predictions else None
+    narration = None
+    if getattr(args, "narration", None):
+        with open(args.narration, encoding="utf-8") as f:
+            narration = json.load(f)
     if compare is not None and not args.compare_name:
         raise SystemExit("--compare-predictions needs --compare-name")
     navsim_t0 = None
@@ -470,6 +474,9 @@ def page(args) -> None:
         cams = {r["token"]: camera_uri(r["token"]) for r in d["replans"]}
         d = dict(d, map_src=map_uri(d["map_png"]))
         drives.append(drive_payload(d, preds, cams, compare))
+        if narration is not None:  # NARRATION_PLAN N3: one line per re-plan
+            for fr_ in drives[-1]["frames"]:
+                fr_["narr"] = narration.get(fr_["token"])
         if navsim_t0 is not None:
             drives[-1]["navsim"] = navsim_t0["scenes"].get(d["token"])
             short = [args.short_name or navsim_t0["models"][0]] + (
@@ -523,6 +530,7 @@ def main() -> None:
     g.add_argument("--short-name", default=None,
                    help="the model's name in the drive labels' t = 0 note (default: its name in --navsim)")
     g.add_argument("--compare-short-name", default=None, help="the second model's name there")
+    g.add_argument("--narration", default=None, help="NARRATION_PLAN N3: a JSON {frame token: narration line}")
     g.add_argument("--html", required=True)
     g.add_argument("--cam-px", type=int, default=640)
     g.add_argument("--cam-quality", type=int, default=75)
