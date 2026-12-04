@@ -321,3 +321,19 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - The candidate with the highest PDMS by 2-fold drive cross-validation on the NAVSIM test (`navtest_summary.py`, as for the speed step on Dec 2). The cross-validated score is the honest estimate.
   - The rule: a deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than the default's 91.43 (interval may include 0).
   - Collisions first: the candidates are also reported at matched collision counts against the default's speed curve.
+- **Result (2026-12-04 10:20; Anvil job 22554950; record `docs/navsim_eval/results/context_it12_lidar_speed_2026-12-04.json`): speed does not recover the PDMS; at any matched collision count the lidar guard beats the plain speed step.**
+
+  | Speed | Lidar guard: PDMS / collision scenes / off-road / progress | Default without guard: PDMS / collision scenes |
+  |---|---|---|
+  | 100% | 91.24 / 125 / 213 / 86.83 | 90.98 / 220 |
+  | 97% | **91.35** / 110 / 195 / 86.26 | 91.31 / 182 |
+  | 94% | 91.32 / 96 / 176 / 85.58 | 91.43 / 156 |
+  | 90% | 91.09 / 86 / 160 / 84.36 | 91.28 / 136 |
+  | 85%, 80% | | 90.93 / 118, 90.26 / 104 |
+
+  - **Cross-validation:** 2-fold drive cross-validation picks 94% on one half and 97% on the other, and scores the same on the held-out halves as 94% alone (91.41 and 91.22). On all of navtest it picks 97%: 91.35 PDMS (-0.08 against the default, -0.42 to +0.23) with 110 collision scenes (-0.38 pp, -0.61 to -0.18).
+  - **By the rule** (PDMS no lower than 91.43) no speed makes the lidar guard a deployable candidate.
+  - **Collisions first** it is the best lever found:
+    - 110 collision scenes at 91.35, where the speed step needs 85% for 118 at 90.93.
+    - 96 at 91.32, where the speed step needs 80% for 104 at 90.26.
+  - **What limits it:** progress. The lidar guard caps about twice as many plans as the guard with the recordings' state, which reaches 91.71 / 121. Next: tune the tracker's false caps on a dev set with lidar (iteration 13), not on navtest.
