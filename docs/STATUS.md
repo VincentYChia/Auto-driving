@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 12:45 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 13:01 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -12,6 +12,17 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 
 ## Inbox
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
+
+## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **Best deployable system:** the default (H1 0.8B + B0 + the 94% speed step) plus the lidar car-ahead guard (`docs/CONTEXT_PLAN.md` section 5, iteration 14). On the NAVSIM test (Anvil) it scores **91.64 PDMS with 98 collision scenes (0.81%)**, against 91.43 and 156 (1.28%). That is +0.21 PDMS (-0.02 to +0.47) and -0.48 pp collision share (-0.72 to -0.29). Settings were chosen on navdev_all and the test was scored once.
+- **What it is:** a geometric tracker with no learning. It follows the first obstacle on the plan's path in the lidar a NAVSIM agent receives (1.5 s of history) and caps the plan behind it. The 0.8B is unchanged.
+- **What did not work:**
+  - Camera features of the 0.8B, even with its previous steps' features (iterations 9-10).
+  - Speed changes, spacing changes (iterations 12, 15, 19).
+  - A second guard for crossing and merging traffic fed by lidar clusters, raw or with a learned filter (iterations 17, 18, 20). It works only with the recordings' road users (iteration 16).
+- **Narration:** the guard's own lines name what the lidar tracked. A masking narrator with lidar proposals and no recordings agrees with the recordings-based test in 65% of dev-v2 scenes (N4).
+- **Your calls:** (1) adopt the lidar guard (adds lidar as an input); (2) a learned lidar detector and tracker for the second guard and the narrator (multi-day); (3) score-first speed with the guard; (4) v0.3 traffic-control lines.
+- **Reports:** advice https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t; narration https://claude.ai/artifact/7o7MDzUFDvUt39sakcwEyy; 20 s replays (local) `navsim_demo_renders/replay_v2_lidarguard_vs_default094.html` and `replay_v2_lidarguard_narrated.html`.
 
 ## Headline (Dec 2 21:57): the RL push stops (the researcher's call); write-up, then the next stage
 - **The researcher, ~21:50:** "it seems unlikely RL on the 0.8B model will actually noticeably help. So write up reports and documentation. Then I want to discuss the next steps in more detail." No new RL runs.
@@ -59,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **13:01 Dec 4, N4c done (no gain; N4 stays).** Nothing is running.
 - **12:45 Dec 4, iteration 20 done: fails on navtest (91.11 PDMS, 111 collision scenes, against guard A's 91.64, 98).** The learned filter makes the lidar movers 71% precise on navdev_all (from 19%). But the overlap guard fed by them holds back 595 navtest plans, and its mistakes add collisions. Only near-perfect road users make that guard pay. **The deployable best stays the default system + lidar guard A (91.64, 98).** Nothing is running; the open calls are above.
 - **12:30 Dec 4, iteration 20 running (registered 12:29, under your 09:05 grant; it trains a small model):** a learned filter (gradient-boosted trees on CPU, trained on 3,000 training-log scenes, labels from their recordings; never dev or navtest) keeps only the lidar movers likely to be real, so the overlap guard can be fed without the recordings. Picked on navdev_all; navtest once only if it passes (Anvil job 22556406).
 - **12:27 Dec 4, iteration 19 done:** the guard's spacing (standstill gap 1-2 m, tau 0.3-0.8 s) makes no difference. The navdev_all pick scores 91.63 / 97 on navtest against guard A's 91.64 / 98, so guard A stays. The guard's settings are now settled; what remains needs your calls (above). Nothing is running.

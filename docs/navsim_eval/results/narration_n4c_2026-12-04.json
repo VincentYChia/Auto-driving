@@ -1,0 +1,33 @@
+{
+ "what": "NARRATION_PLAN N4c: N4 with clusters over 15 m cut into pieces of at most 6 m and fewer points needed far away (Anvil job 22556603, code 70d21e5; desktop job 634).",
+ "summary": {
+  "scenes": 1710,
+  "agreement_pct": 65.1,
+  "agreement_pct_with_loose_match": 67.8,
+  "kinds": {
+   "lidar only": 107,
+   "both none": 887,
+   "same object": 227,
+   "recordings only": 353,
+   "different objects": 136
+  },
+  "different_objects_loose": {
+   "different (loose)": 91,
+   "same object (loose)": 45
+  },
+  "n1_named_causes": 716,
+  "coverage_pct": 33.2,
+  "coverage_pct_loose": 40.1,
+  "lidar_causes": 470,
+  "extra_causes": 80,
+  "extra_causes_by_name": {
+   "small": 39,
+   "vehicle-sized": 41
+  },
+  "proposals_per_scene": 8.0
+ },
+ "lead_visible_scenes": {
+  "n4": 466,
+  "n4c": 531
+ }
+}

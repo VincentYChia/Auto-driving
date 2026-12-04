@@ -166,6 +166,8 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
   - The minimum point count falls with distance: 15 within 20 m, then 15 x (20 / distance)^2, at least 5.
 - **Run and measures:** as N4, against N1.
 
+- **N4c result (13:01; record `docs/navsim_eval/results/narration_n4c_2026-12-04.json`): no gain.** Agreement 65.1% (N4: 65.4%), coverage 33.2% (38.8%). It proposes a car ahead in our lane in more scenes (531 against 466), but the split pieces mask only part of a car. **N4 stays the lidar narrator.** Telling cars apart in queues probably needs a learned detector, the same one the second guard needs (CONTEXT_PLAN iterations 17-20).
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
