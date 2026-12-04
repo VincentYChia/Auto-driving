@@ -434,16 +434,71 @@ def track_clusters(frames_clusters, moving_only: bool = False) -> list:
     return out
 
 
+V2 = {"gate_m": 8.0, "size_m": 1.5, "cons_m": 0.5, "mover_mps": 1.5, "person_max_m": 1.2, "person_min_h": 1.0}
+
+
+def track_clusters_v2(frames_clusters, st: dict = V2) -> list:
+    """Iteration 18: movers only, from clusters of the current frame and up to three earlier ones (current first, in the
+    current ego frame; dicts with x, y, L, W, H, big). Chains through the three most recent frames, size-compatible,
+    each step within ``cons_m`` of constant velocity, the fourth frame agreeing when it exists; one-to-one, greedily by
+    residual. Movers: at least ``mover_mps``; a small cluster only if person-shaped."""
+    fc = list(frames_clusters) + [None] * (4 - len(frames_clusters))
+    c0, c1, c2, c3 = ([] if f is None else f for f in fc[:4])
+    has3 = fc[3] is not None
+    ok = lambda a, b: (a["big"] == b["big"] and abs(a["L"] - b["L"]) <= st["size_m"] and abs(a["W"] - b["W"]) <= st["size_m"]
+                       and math.hypot(a["x"] - b["x"], a["y"] - b["y"]) <= st["gate_m"])
+    t3 = np.array([0.0, -0.5, -1.0])
+    cands = []
+    for ia, a in enumerate(c0):
+        for ib, b in enumerate(c1):
+            if not ok(a, b):
+                continue
+            px, py = 2 * b["x"] - a["x"], 2 * b["y"] - a["y"]
+            for ic, c in enumerate(c2):
+                if not ok(b, c):
+                    continue
+                e = math.hypot(px - c["x"], py - c["y"])
+                if e > st["cons_m"]:
+                    continue
+                if has3:
+                    fx, fy = np.polyfit(t3, [a["x"], b["x"], c["x"]], 1), np.polyfit(t3, [a["y"], b["y"], c["y"]], 1)
+                    qx, qy = fx[1] - 1.5 * fx[0], fy[1] - 1.5 * fy[0]
+                    if not any(ok(c, d) and math.hypot(qx - d["x"], qy - d["y"]) <= st["cons_m"] for d in c3):
+                        continue
+                cands.append((e, ia, ib, ic))
+    cands.sort()
+    used = (set(), set(), set())
+    out = []
+    for e, ia, ib, ic in cands:
+        if ia in used[0] or ib in used[1] or ic in used[2]:
+            continue
+        used[0].add(ia), used[1].add(ib), used[2].add(ic)
+        a, b, c = c0[ia], c1[ib], c2[ic]
+        vx = float(np.polyfit(t3, [a["x"], b["x"], c["x"]], 1)[0])
+        vy = float(np.polyfit(t3, [a["y"], b["y"], c["y"]], 1)[0])
+        if math.hypot(vx, vy) < st["mover_mps"]:
+            continue
+        if not a["big"] and not (a["L"] <= st["person_max_m"] and a["W"] <= st["person_max_m"] and a.get("H", 0.0) >= st["person_min_h"]):
+            continue
+        if a["big"]:
+            length, width = max(CAR_L, a["L"], a["W"]), CAR_W
+        else:
+            length, width = max(MIN_SIZE, a["L"]), max(MIN_SIZE, a["W"])
+        out.append([round(a["x"], 2), round(a["y"], 2), round(length, 2), round(width, 2), round(vx, 2), round(vy, 2),
+                    "vehicle" if a["big"] else "pedestrian"])
+    return out
+
+
 def _users_log(job):
     import narr_lidar_objects as lo
 
-    log, toks, logs, sensor, moving_only = job
+    log, toks, logs, sensor, moving_only, version = job
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     cache, out = {}, {}
     for t in toks:
         fc = []
-        for k, (j, pose) in enumerate(history(frames, idx[t])[:3]):
+        for k, (j, pose) in enumerate(history(frames, idx[t])[: (4 if version == 2 else 3)]):
             if j is None:
                 fc.append(None)
                 continue
@@ -452,10 +507,13 @@ def _users_log(job):
             cl = []
             for c in cache[j]:
                 x, y = to_current(np.array([[c["box"][0], c["box"][1], 0.0]]), pose)[0, :2]
-                cl.append({"x": float(x), "y": float(y), "L": c["box"][3], "W": c["box"][4],
+                cl.append({"x": float(x), "y": float(y), "L": c["box"][3], "W": c["box"][4], "H": c["box"][5],
                            "big": max(c["box"][3], c["box"][4]) >= lo.BIG})
             fc.append(cl)
-        out[t] = track_clusters(fc, moving_only) if fc and fc[0] is not None else []
+        if not fc or fc[0] is None:
+            out[t] = []
+        else:
+            out[t] = track_clusters_v2(fc) if version == 2 else track_clusters(fc, moving_only)
     return out
 
 
@@ -464,20 +522,53 @@ def cmd_users(a) -> None:
     by_log = scenes_by_log(a.inputs, a.logs, a.filter)
     users = {}
     with ProcessPoolExecutor(a.workers) as ex:
-        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only) for log, toks in sorted(by_log.items())]):
+        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only, a.tracker) for log, toks in sorted(by_log.items())]):
             users.update(part)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"settings": {"what": "iteration 17 lidar road users", "moving_only": a.moving_only}, "scenes": users}, f)
+        json.dump({"settings": {"what": "lidar road users (iterations 17-18)", "tracker": a.tracker, "moving_only": a.moving_only,
+                                "v2": V2 if a.tracker == 2 else None}, "scenes": users}, f)
     n = [len(v) for v in users.values()]
     print(json.dumps({"scenes": len(users), "users_per_scene": round(float(np.mean(n)), 2) if n else 0,
                       "moving": sum(1 for v in users.values() for u in v if u[4] or u[5]),
                       "seconds": round(time.time() - t0, 1)}))
 
 
+def cmd_eval_users(a) -> None:
+    """Dev measure (iteration 18): the lidar movers against the recordings' road users moving at 1 m/s or more."""
+    lid = json.load(open(a.users, encoding="utf-8"))["scenes"]
+    rec = json.load(open(a.truth, encoding="utf-8"))["scenes"]
+    tp = fp = found = real = 0
+    err = []
+    for t, us in lid.items():
+        rm = [r for r in rec.get(t, []) if math.hypot(r[4], r[5]) >= 1.0]
+        real += len(rm)
+        movers = [u for u in us if math.hypot(u[4], u[5]) >= 1.0]
+        for u in movers:
+            m = [r for r in rm if math.hypot(u[0] - r[0], u[1] - r[1]) <= 2.5]
+            if m:
+                tp += 1
+                r = min(m, key=lambda r: math.hypot(u[0] - r[0], u[1] - r[1]))
+                err.append(math.hypot(u[4] - r[4], u[5] - r[5]))
+            else:
+                fp += 1
+        found += sum(1 for r in rm if any(math.hypot(u[0] - r[0], u[1] - r[1]) <= 2.5 for u in movers))
+    err = np.array(err) if err else np.array([np.nan])
+    out = {"movers": tp + fp, "precision_pct": round(100 * tp / max(tp + fp, 1), 1), "real_movers": real,
+           "recall_pct": round(100 * found / max(real, 1), 1),
+           "velocity_error_mps": {"median": round(float(np.nanmedian(err)), 2), "p90": round(float(np.nanpercentile(err, 90)), 2)}}
+    print(json.dumps(out))
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=("files", "track", "accuracy", "explain", "users"))
+    p.add_argument("step", choices=("files", "track", "accuracy", "explain", "users", "eval_users"))
+    p.add_argument("--tracker", type=int, default=1, choices=(1, 2), help="users: 1 = iteration 17, 2 = iteration 18")
+    p.add_argument("--users", help="eval_users: the lidar users file")
+    p.add_argument("--truth", help="eval_users: the recordings' users (states --velocity)")
     p.add_argument("--moving-only", action="store_true", help="users: only clusters moving at 1 m/s or more")
     p.add_argument("--guarded", help="explain: the guard's output folder")
     p.add_argument("--exp", help="explain: $NAVSIM_EXP_ROOT")
@@ -493,9 +584,10 @@ def main() -> None:
     p.add_argument("--tracks")
     p.add_argument("--oracle")
     p.add_argument("--workers", type=int, default=32)
-    p.add_argument("--out", required=True)
+    p.add_argument("--out", default=None)
     a = p.parse_args()
-    {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy, "explain": cmd_explain, "users": cmd_users}[a.step](a)
+    {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy, "explain": cmd_explain, "users": cmd_users,
+     "eval_users": cmd_eval_users}[a.step](a)
 
 
 if __name__ == "__main__":

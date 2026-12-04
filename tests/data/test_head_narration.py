@@ -390,3 +390,22 @@ def test_track_clusters_gives_a_crossing_car_its_velocity_and_drops_unmatched_cl
     assert (p[0], p[4], p[5]) == (10.0, 0.0, 0.0)  # static: seen in the same place 0.5 s earlier
     assert len(users) == 2  # the post at 30 m was not there 0.5 s earlier: velocity unknown, left out
     assert len(ll.track_clusters(frames, moving_only=True)) == 1
+
+
+def test_track_clusters_v2_keeps_a_consistent_mover_and_drops_jitter_and_bushes():
+    import lidar_lead as ll
+
+    car = lambda x, y: {"x": x, "y": y, "L": 1.8, "W": 4.4, "H": 1.4, "big": True}
+    bush = lambda x, y: {"x": x, "y": y, "L": 2.0, "W": 1.6, "H": 0.8, "big": False}
+    person = lambda x, y: {"x": x, "y": y, "L": 0.6, "W": 0.6, "H": 1.7, "big": False}
+    frames = [[car(20.0, -5.0), bush(10.0, 3.0), person(15.0, 6.0)],
+              [car(20.0, -7.5), bush(9.0, 3.2), person(15.0, 5.0)],
+              [car(20.0, -10.0), bush(8.0, 3.4), person(15.0, 4.0)],
+              [car(20.0, -12.5), bush(7.0, 3.6), person(15.0, 3.0)]]
+    users = ll.track_clusters_v2(frames)
+    names = sorted(u[6] for u in users)
+    assert names == ["pedestrian", "vehicle"]  # the "moving" bush is not person-shaped
+    car_u = next(u for u in users if u[6] == "vehicle")
+    assert car_u[5] == pytest.approx(5.0) and car_u[2] == 4.5
+    frames[3] = [car(20.0, -20.0), bush(7.0, 3.6), person(15.0, 3.0)]  # the oldest frame disagrees for the car
+    assert [u[6] for u in ll.track_clusters_v2(frames)] == ["pedestrian"]
