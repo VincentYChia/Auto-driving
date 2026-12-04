@@ -13,6 +13,12 @@ our lane (the cue rule: the nearest vehicle 0-40 m ahead within 1.8 m) and its d
 are ``cue_gen.py``'s facts from the recordings at t <= 0. ``predict`` writes the guard's input files
 (``lead_guard.py guard --leads``): ``leads_probe.json`` (the predicted lead, centred in our lane, when the probe says a
 car is ahead) and ``leads_oracle_corridor.json`` (the same corridor lead from the recordings: the control).
+
+Iteration 10 (temporal): ``--layer 18 --frames 3 --past-store <past cache> --past-map <past_map.json>`` gives the probe
+layer 18 of the current frame and of the frames 0.5 s and 1.0 s earlier (``past_frames.py``; a past frame that is a scene
+of the set itself is read from ``--store``; a missing one is masked out), one learned embedding per frame; ``--layer 18
+--frames 1`` is the single-frame control on the same layer. The checkpoint records the mode, so eval and predict take
+the same flags.
 """
 from __future__ import annotations
 
@@ -50,12 +56,73 @@ class Probe(nn.Module):
         self.mlp = nn.Sequential(nn.Linear(queries * w + w, 512), nn.GELU(), nn.Linear(512, 4))
 
     def forward(self, feats, mask, ego):
+        """feats [b, L, t, d] (L = layers, or frames in the temporal mode); mask [b, t] or per entry [b, L, t]."""
         b, L, t, d = feats.shape
         x = self.proj(self.norm(feats)) + self.layer_emb[None, :, None, :]
         x = x.reshape(b, L * t, -1)
-        m = mask[:, None, :].expand(b, L, t).reshape(b, L * t)
+        m = (mask[:, None, :].expand(b, L, t) if mask.dim() == 2 else mask).reshape(b, L * t)
         o, _ = self.attn(self.queries[None].expand(b, -1, -1), x, x, key_padding_mask=~m)
         return self.mlp(torch.cat([o.reshape(b, -1), self.ego(ego)], -1)).float()  # [logit, x, v, a] scaled
+
+
+class Frames:
+    """``features.Store``'s ``batch`` for the temporal mode: one layer of the current frame and of its past frames.
+
+    ``batch(idx)``: ``feats`` ``[b, frames, t, d]``, ``mask`` ``[b, frames, t]`` (a missing past frame is all False)."""
+
+    def __init__(self, store: str, layer: int, frames: int = 1, past_store: str = None, past_map: str = None):
+        self.cur = features.Store(store, layers=[layer])
+        self.ids, self.rows, self.ego, self.frames = self.cur.ids, self.cur.rows, self.cur.ego, frames
+        self.stores = [self.cur]
+        self.src = np.zeros((self.rows, max(frames - 1, 0)), dtype=np.int64)  # 0 missing, 1 --store, 2 past store
+        self.row = np.zeros_like(self.src)
+        if frames > 1:
+            self.stores.append(features.Store(past_store, layers=[layer]))
+            where = {}
+            for s, st in ((2, self.stores[1]), (1, self.cur)):  # the set's own rows win
+                where.update({i.rsplit("/", 1)[-1]: (s, r) for r, i in enumerate(st.ids)})
+            with open(past_map, encoding="utf-8") as f:
+                pm = json.load(f)
+            for r, i in enumerate(self.ids):
+                for k, p in enumerate((pm.get(i.rsplit("/", 1)[-1]) or [])[: frames - 1]):
+                    if p and p in where:
+                        self.src[r, k], self.row[r, k] = where[p]
+
+    def coverage(self) -> dict:
+        return {f"{0.5 * (k + 1):.1f}s_earlier": round(float((self.src[:, k] > 0).mean()), 4) for k in range(self.frames - 1)}
+
+    def batch(self, idx):
+        idx = np.asarray(idx)
+        b = self.cur.batch(idx)
+        if self.frames == 1:
+            return b
+        parts = [(b["feats"][:, 0], b["mask"])]
+        for k in range(self.frames - 1):
+            src, row = self.src[idx, k], self.row[idx, k]
+            t = max([int(self.stores[s - 1].lengths[row[src == s]].max()) for s in (1, 2) if (src == s).any()] or [1])
+            f = np.zeros((len(idx), t, self.cur.width), dtype=np.uint16)
+            m = np.zeros((len(idx), t), dtype=bool)
+            for s in (1, 2):
+                sel = np.nonzero(src == s)[0]
+                if len(sel):
+                    sub = self.stores[s - 1].batch(row[sel])
+                    f[sel, : sub["feats"].shape[2]] = sub["feats"][:, 0]
+                    m[sel, : sub["mask"].shape[1]] = sub["mask"]
+            parts.append((f, m))
+        t = max(p[0].shape[1] for p in parts)
+        feats = np.zeros((len(idx), self.frames, t, self.cur.width), dtype=np.uint16)
+        mask = np.zeros((len(idx), self.frames, t), dtype=bool)
+        for j, (f, m) in enumerate(parts):
+            feats[:, j, : f.shape[1]], mask[:, j, : m.shape[1]] = f, m
+        return {"feats": feats, "mask": mask, "ego": b["ego"]}
+
+
+def open_store(a):
+    """``--layer`` unset: every stored layer of the current frame (iteration 9); set: the ``Frames`` reader."""
+    if a.layer is None:
+        st = features.Store(a.store)
+        return st, len(st.layers)
+    return Frames(a.store, a.layer, a.frames, a.past_store, a.past_map), a.frames
 
 
 def labels(tokens, facts: dict, known: set):
@@ -108,7 +175,7 @@ def cmd_train(a) -> None:
     device = "cuda"
     torch.manual_seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
-    store = features.Store(a.store)
+    store, entries = open_store(a)
     facts, known = load_cues(a.cues)
     toks = [r.rsplit("/", 1)[-1] for r in store.ids]
     y = labels(toks, facts, known)
@@ -117,7 +184,7 @@ def cmd_train(a) -> None:
     rows = [i for i in range(store.rows) if y[i, 0] >= 0]
     val = [i for i in rows if store.ids[i].split("/")[1] in val_logs]
     train = [i for i in rows if store.ids[i].split("/")[1] not in val_logs]
-    model = Probe().to(device)
+    model = Probe(layers=entries).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100))
     rng = random.Random(a.seed)
@@ -128,7 +195,8 @@ def cmd_train(a) -> None:
     yv = torch.from_numpy(y[val]).to(device)
     best, log = float("inf"), open(os.path.join(a.out, "log.jsonl"), "w", encoding="utf-8")
     run = {"args": vars(a), "train": len(train), "val": len(val), "lead_share_train": float(y[train, 0].mean()),
-           "parameters": int(sum(p.numel() for p in model.parameters()))}
+           "parameters": int(sum(p.numel() for p in model.parameters())), "entries": entries,
+           "past_coverage": store.coverage() if isinstance(store, Frames) else None}
     print(json.dumps(run), flush=True)
     t0 = time.time()
     for u, b in enumerate(th.batches(store, order, a.batch, 4)):
@@ -148,7 +216,8 @@ def cmd_train(a) -> None:
             rec = {"update": u + 1, "loss": round(float(loss), 5), "val_loss": round(vl, 5), "s": round(time.time() - t0, 1)}
             if vl < best:
                 best = vl
-                torch.save({"model": model.state_dict(), "update": u + 1}, os.path.join(a.out, "probe_best.pt"))
+                torch.save({"model": model.state_dict(), "update": u + 1, "entries": entries, "layer": a.layer,
+                            "frames": a.frames}, os.path.join(a.out, "probe_best.pt"))
                 rec["best"] = True
             log.write(json.dumps(rec) + "\n")
             log.flush()
@@ -158,9 +227,12 @@ def cmd_train(a) -> None:
         json.dump(run, f, indent=1)
 
 
-def load_probe(path: str, device: str) -> Probe:
-    m = Probe().to(device)
-    m.load_state_dict(torch.load(path, map_location=device, weights_only=False)["model"])
+def load_probe(path: str, device: str, a=None) -> Probe:
+    ck = torch.load(path, map_location=device, weights_only=False)
+    if a is not None and "layer" in ck and (ck["layer"], ck["frames"]) != (a.layer, a.frames if a.layer else ck["frames"]):
+        raise SystemExit(f"{path} was trained with --layer {ck['layer']} --frames {ck['frames']}")
+    m = Probe(layers=ck.get("entries", 3)).to(device)
+    m.load_state_dict(ck["model"])
     return m
 
 
@@ -186,11 +258,11 @@ def metrics(pred: np.ndarray, y: np.ndarray, ego_speed: np.ndarray) -> dict:
 
 def cmd_eval(a) -> None:
     device = "cuda"
-    store = features.Store(a.store)
+    store, _ = open_store(a)
     facts, known = load_cues(a.cues)
     toks = [r.rsplit("/", 1)[-1] for r in store.ids]
     y = labels(toks, facts, known)
-    pred = run_store(load_probe(a.probe, device), store, list(range(store.rows)), device)
+    pred = run_store(load_probe(a.probe, device, a), store, list(range(store.rows)), device)
     out = metrics(pred, y, store.ego[:, 0])
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
@@ -199,9 +271,9 @@ def cmd_eval(a) -> None:
 
 def cmd_predict(a) -> None:
     device = "cuda"
-    store = features.Store(a.store)
+    store, _ = open_store(a)
     toks = [r.rsplit("/", 1)[-1] for r in store.ids]
-    pred = run_store(load_probe(a.probe, device), store, list(range(store.rows)), device)
+    pred = run_store(load_probe(a.probe, device, a), store, list(range(store.rows)), device)
     os.makedirs(a.out, exist_ok=True)
     probe = {}
     for t, p in zip(toks, pred):
@@ -234,6 +306,10 @@ def main() -> None:
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--eval-every", type=int, default=500)
     p.add_argument("--seed", type=int, default=9)
+    p.add_argument("--layer", type=int, default=None, help="iteration 10: one layer per frame (18)")
+    p.add_argument("--frames", type=int, default=1, help="with --layer: 1 = the current frame, 3 = and 0.5 s, 1.0 s earlier")
+    p.add_argument("--past-store", default=None)
+    p.add_argument("--past-map", default=None)
     p.add_argument("--out", required=True)
     a = p.parse_args()
     {"train": cmd_train, "eval": cmd_eval, "predict": cmd_predict}[a.step](a)

@@ -232,3 +232,49 @@ def test_lead_probe_labels_loss_and_metrics():
     perfect = np.array([[9.0, 2.0, 1.0, -1.0], [9.0, 1.0, 0.0, 0.0], [-9.0, 0.0, 0.0, 0.0]], dtype=np.float32)
     met = lp.metrics(perfect, y[:3], np.array([5.0, 0.0, 3.0]))
     assert met["detection"]["accuracy"] == 1.0 and met["mean_abs_error_where_both_say_a_car"]["distance_m"] == 0.0
+
+
+def test_past_frames_finds_the_frames_half_a_second_and_one_second_earlier():
+    import past_frames as pf
+
+    ts = [0, 500_000, 1_000_000, 1_500_000, 2_600_000, 3_100_000]  # a 0.6 s gap before frame 4
+    frames = [{"token": f"t{i}", "timestamp": t} for i, t in enumerate(ts)]
+    idx = {f["token"]: i for i, f in enumerate(frames)}
+    assert pf.past_tokens(frames, "t3", idx) == ["t2", "t1"]
+    assert pf.past_tokens(frames, "t1", idx) == ["t0", None]  # nothing 1.0 s earlier
+    assert pf.past_tokens(frames, "t4", idx) == [None, None]  # 1.1 s and 1.6 s back: not 0.5 s steps
+    assert pf.past_tokens(frames, "t5", idx) == ["t4", None]
+    assert pf.past_tokens(frames, "missing", idx) == [None, None]
+
+
+def test_lead_probe_frames_reads_past_frames_from_either_store_and_masks_missing_ones(tmp_path):
+    pytest.importorskip("torch")
+    import json as js
+
+    import features
+    import lead_probe as lp
+
+    def store(folder, ids, lengths, base):
+        w = features.Writer(str(folder), [18], rows=len(ids), tokens=4, width=2, settings={})
+        f = np.zeros((len(ids), 4, 2), dtype=np.uint16)
+        for i, n in enumerate(lengths):
+            f[i, :n] = base + i
+        w.write({18: f}, lengths, [{"id": i, "ego": [0.0] * features.EGO_DIM} for i in ids])
+        w.finish({})
+
+    store(tmp_path / "cur", ["openscene/L/a", "openscene/L/b"], [4, 3], 10)
+    store(tmp_path / "past", ["p1", "p2"], [2, 4], 20)
+    (tmp_path / "map.json").write_text(js.dumps({"b": ["a", "p1"], "a": ["p2", None]}))
+    fr = lp.Frames(str(tmp_path / "cur"), 18, 3, str(tmp_path / "past"), str(tmp_path / "map.json"))
+    b = fr.batch([1, 0])
+    assert b["feats"].shape == (2, 3, 4, 2)
+    assert b["feats"][0, 1, 0, 0] == 10 and b["mask"][0, 1].tolist() == [True] * 4  # b's 0.5 s past = scene a
+    assert b["feats"][0, 2, 0, 0] == 20 and b["mask"][0, 2].tolist() == [True, True, False, False]  # p1
+    assert b["feats"][1, 1, 0, 0] == 21 and not b["mask"][1, 2].any()  # a: p2, then nothing 1.0 s earlier
+    assert fr.coverage() == {"0.5s_earlier": 1.0, "1.0s_earlier": 0.5}
+    import torch
+
+    m = lp.Probe(d=2, w=8, queries=2, layers=3)
+    tb = {"feats": torch.from_numpy(b["feats"].view(np.int16)).view(torch.bfloat16).float(),
+          "mask": torch.from_numpy(b["mask"]), "ego": torch.from_numpy(b["ego"])}
+    assert m(tb["feats"], tb["mask"], tb["ego"]).shape == (2, 4)
