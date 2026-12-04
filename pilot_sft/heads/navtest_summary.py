@@ -24,8 +24,8 @@ import os
 import numpy as np
 
 
-def load(exp: str, name: str):
-    files = sorted(glob.glob(os.path.join(exp, f"{name}_navtest_v1", "*", "*.csv")))
+def load(exp: str, name: str, split: str = "navtest"):
+    files = sorted(glob.glob(os.path.join(exp, f"{name}_{split}_v1", "*", "*.csv")))
     if not files:
         return None
     rows = [r for r in csv.DictReader(open(files[-1])) if r["token"] != "average"]
@@ -70,9 +70,10 @@ def main() -> None:
     p.add_argument("--ref", required=True)
     p.add_argument("--drives", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--split", default="navtest", help="navdev_all: our dev split, scored by score_many.sbatch SPLIT=navdev_all")
     a = p.parse_args()
     names = [l.split()[0] for l in open(a.names) if l.strip()]
-    tabs = {n: load(a.exp, n) for n in names}
+    tabs = {n: load(a.exp, n, a.split) for n in names}
     missing = [n for n, t in tabs.items() if t is None]
     tabs = {n: t for n, t in tabs.items() if t is not None}
     toks = sorted(set.intersection(*(set(t) for t in tabs.values())))
