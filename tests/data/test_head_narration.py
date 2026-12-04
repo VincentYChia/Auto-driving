@@ -106,3 +106,19 @@ def test_it4_pool_skips_trained_and_hand_cued_scenes_and_caps_each_log():
     assert ids == [it["id"] for it in cp.pick(thin, hard, {"tok2_5"}, n=100, per_log=4, seed=4)]  # seeded
     y = cp.filter_yaml(picked)
     assert "log_names:" in y and "tokens:" in y and "  - 'log3'" in y
+
+
+def test_n1_judges_an_object_against_its_control():
+    import narr_eval as ne
+
+    live = [[1.0 * (i + 1), 0.0] for i in range(8)]  # 8 m in 4 s
+    farther = [[1.5 * (i + 1), 0.0] for i in range(8)]  # masking it lets the plan go 4 m farther
+    d, along, across = ne.end_move(live, farther)
+    assert d == pytest.approx(4.0) and along == pytest.approx(4.0) and across == pytest.approx(0.0)
+    assert ne.how(along, across) == "held back"
+    assert ne.judge(4.0, 0.3) == "causal"
+    assert ne.judge(4.0, 2.5) == "not causal"  # the control moves the plan almost as much
+    assert ne.judge(0.6, 0.0) == "not causal"  # under 1 m
+    assert ne.judge(4.0, None) == "no control"
+    side = [[1.0 * (i + 1), 0.4 * (i + 1)] for i in range(8)]
+    assert ne.how(*ne.end_move(live, side)[1:]) == "sideways"
