@@ -54,18 +54,22 @@ def path_of(waypoints):
     return np.asarray(ext, dtype=np.float64), np.asarray(pp._arc(ext), dtype=np.float64)
 
 
-def project_many(P: np.ndarray, cum: np.ndarray, xy: np.ndarray):
-    """Arc length along and distance from the polyline ``P`` of each point ``xy`` [n, 2]."""
+def project_many(P: np.ndarray, cum: np.ndarray, xy: np.ndarray, signed: bool = False):
+    """Arc length along and distance from the polyline ``P`` of each point ``xy`` [n, 2] (``signed``: + to the left)."""
     best_d = np.full(len(xy), np.inf)
     best_s = np.zeros(len(xy))
+    side = np.ones(len(xy))
     for j in range(1, len(P)):
         a, ab = P[j - 1], P[j] - P[j - 1]
         L2 = float(ab @ ab)
         u = np.zeros(len(xy)) if L2 <= 1e-12 else np.clip(((xy - a) @ ab) / L2, 0.0, 1.0)
-        d = np.hypot(*(xy - (a + u[:, None] * ab)).T)
+        rel = xy - (a + u[:, None] * ab)
+        d = np.hypot(*rel.T)
         better = d < best_d
         best_d[better], best_s[better] = d[better], cum[j - 1] + u[better] * math.sqrt(L2)
-    return best_s, best_d
+        if signed:
+            side[better] = np.where(ab[0] * rel[better, 1] - ab[1] * rel[better, 0] >= 0.0, 1.0, -1.0)
+    return (best_s, best_d * side) if signed else (best_s, best_d)
 
 
 def to_current(xyz: np.ndarray, pose) -> np.ndarray:
@@ -80,11 +84,19 @@ def to_current(xyz: np.ndarray, pose) -> np.ndarray:
 
 def obstacle_rear(xyz: np.ndarray, P: np.ndarray, cum: np.ndarray, st: dict = S):
     """The rear (distance along the path) of the first obstacle in the corridor, or None; ``xyz`` in the current frame."""
+    ob = obstacle(xyz, P, cum, st)
+    return None if ob is None else ob["rear"]
+
+
+def obstacle(xyz: np.ndarray, P: np.ndarray, cum: np.ndarray, st: dict = S):
+    """The first obstacle in the corridor: its rear along the path and, for analysis, the kept points within
+    ``cluster_m`` of the rear (centroid x, y; signed lateral offsets from the path, + left; heights above the ground)."""
     near = np.hypot(xyz[:, 0], xyz[:, 1]) < st["s_max"] + 15.0
     xyz = xyz[near]
     if not len(xyz):
         return None
-    s, d = project_many(P, cum, xyz[:, :2])
+    s, sd = project_many(P, cum, xyz[:, :2], signed=True)
+    d = np.abs(sd)
     band = (d <= st["ground_band"]) & (s <= st["s_max"] + st["ground_step"])
     if not band.any():
         return None
@@ -108,7 +120,12 @@ def obstacle_rear(xyz: np.ndarray, P: np.ndarray, cum: np.ndarray, st: dict = S)
         return None
     count = np.searchsorted(ks, ks + st["cluster_m"], side="right") - np.arange(len(ks))
     first = np.nonzero(count >= st["cluster_n"])[0]
-    return float(ks[first[0]]) if len(first) else None
+    if not len(first):
+        return None
+    rear = float(ks[first[0]])
+    c = keep & (s >= rear) & (s <= rear + st["cluster_m"])
+    return {"rear": rear, "n": int(c.sum()), "x": float(xyz[c, 0].mean()), "y": float(xyz[c, 1].mean()),
+            "d_min": float(sd[c].min()), "d_max": float(sd[c].max()), "h_min": float(h[c].min()), "h_max": float(h[c].max())}
 
 
 def track(rears, st: dict = S):
@@ -208,15 +225,18 @@ def _track_log(job):
     cache, out = {}, {}
     for t in toks:
         P, cum = path_of(plans[t])
-        rears = []
-        for j, pose in history(frames, idx[t]):
+        rears, now = [], None
+        for k, (j, pose) in enumerate(history(frames, idx[t])):
             if j is None:
                 rears.append(None)
                 continue
             if j not in cache:
                 cache[j] = load_pc(os.path.join(sensor, frames[j]["lidar_path"]))
-            rears.append(obstacle_rear(to_current(cache[j], pose), P, cum, st))
-        out[t] = {"rears": [None if r is None else round(r, 3) for r in rears], "track": track(rears, st)}
+            ob = obstacle(to_current(cache[j], pose), P, cum, st)
+            rears.append(None if ob is None else ob["rear"])
+            if k == 0 and ob is not None:
+                now = {key: (round(v, 3) if isinstance(v, float) else v) for key, v in ob.items()}
+        out[t] = {"rears": [None if r is None else round(r, 3) for r in rears], "track": track(rears, st), "obstacle_now": now}
     return out
 
 
@@ -330,12 +350,17 @@ def cmd_explain(a) -> None:
             if not r or not r["track"] or t not in t0 or t not in t1:
                 continue
             capped = any(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 1e-3 for p, q in zip(base[t], guarded[t]))
-            P, cum = path_of(base[t])
-            x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + 0.3)
+            ob = r.get("obstacle_now")
+            if ob:
+                x, y = ob["x"], ob["y"]
+            else:
+                P, cum = path_of(base[t])
+                x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + 0.3)
             ann = frames[idx[t]]["anns"]
             cls = box_class(ann["gt_boxes"], ann["gt_names"], x, y)
             f = lambda tab, k: float(tab[t][k])
-            rows.append({"token": t, "class": cls, "capped": capped, "speed": r["track"]["speed"],
+            rows.append({"token": t, "class": cls, "capped": capped, "speed": r["track"]["speed"], "obstacle": ob,
+                         "ego_speed": float(np.hypot(*frames[idx[t]]["ego_dynamic_state"][:2])),
                          "d_score": f(t1, "score") - f(t0, "score"), "d_ep": f(t1, "ego_progress") - f(t0, "ego_progress"),
                          "coll0": f(t0, "no_at_fault_collisions") == 0, "coll1": f(t1, "no_at_fault_collisions") == 0})
     n_all = len(t0)
