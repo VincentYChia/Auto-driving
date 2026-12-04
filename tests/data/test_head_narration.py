@@ -305,3 +305,13 @@ def test_lidar_lead_finds_the_rear_of_a_box_in_the_corridor_and_tracks_its_speed
     braking = ll.track([20.0 + 0.0, 20.0 - 5.0 * 0.5 - 0.5 * 2.0 * 0.25, 20.0 - 5.0 - 0.5 * 2.0 * 1.0, 20.0 - 7.5 - 0.5 * 2.0 * 2.25])
     assert braking["joined"] == 4 and braking["accel"] == pytest.approx(-2.0, abs=1e-6)
     assert braking["speed"] == pytest.approx(5.0, abs=1e-6)  # the current speed, not the window's average
+
+
+def test_lidar_lead_box_class_names_the_box_under_a_point():
+    import lidar_lead as ll
+
+    boxes = [[20.0, 0.0, 0.5, 4.5, 2.0, 1.5, 0.0], [10.0, 3.0, 0.5, 0.6, 0.6, 1.7, 0.0]]
+    names = ["vehicle", "pedestrian"]
+    assert ll.box_class(boxes, names, 17.9, 0.1) == "vehicle"  # 0.15 m behind the rear: within the margin
+    assert ll.box_class(boxes, names, 10.2, 3.1) == "pedestrian"
+    assert ll.box_class(boxes, names, 30.0, 0.0) == "none"

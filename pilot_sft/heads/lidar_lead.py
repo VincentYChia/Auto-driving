@@ -295,9 +295,74 @@ def cmd_accuracy(a) -> None:
     print(json.dumps(out, indent=1))
 
 
+def box_class(boxes, names, x: float, y: float, margin: float = 0.75) -> str:
+    """The class of the annotated box nearest to (x, y) whose footprint grown by ``margin`` holds it, else ``none``.
+    Boxes are OpenScene's [x, y, z, length, width, height, yaw] in the ego frame."""
+    best = None
+    for b, n in zip(boxes, names):
+        dx, dy = x - b[0], y - b[1]
+        c, s = math.cos(b[6]), math.sin(b[6])
+        lx, ly = c * dx + s * dy, -s * dx + c * dy
+        d = math.hypot(max(abs(lx) - b[3] / 2.0, 0.0), max(abs(ly) - b[4] / 2.0, 0.0))
+        if d <= margin and (best is None or d < best[0]):
+            best = (d, n)
+    return best[1] if best else "none"
+
+
+def cmd_explain(a) -> None:
+    """Dev analysis (iteration 14): what the guard's capped obstacles are (annotated class at the tracked rear) and
+    what each class does to PDMS, progress and collisions against the unguarded paths."""
+    sys.path.insert(0, HERE)
+    import navtest_summary as ns
+
+    tracks = json.load(open(a.tracks, encoding="utf-8"))["scenes"]
+    by_log = scenes_by_log(a.inputs, a.logs, a.filter)
+    read = lambda d: {json.loads(l)["token"]: json.loads(l)["waypoints"]
+                      for l in open(os.path.join(d, "shard_000_of_001.jsonl"), encoding="utf-8") if l.strip()}
+    base, guarded = read(a.paths), read(a.guarded)
+    t0, t1 = ns.load(a.exp, a.score_default, a.split), ns.load(a.exp, a.score_guard, a.split)
+    rows = []
+    for log, toks in by_log.items():
+        frames = pickle.load(open(os.path.join(a.logs, f"{log}.pkl"), "rb"))
+        idx = {f["token"]: n for n, f in enumerate(frames)}
+        for t in toks:
+            r = tracks.get(t)
+            if not r or not r["track"] or t not in t0 or t not in t1:
+                continue
+            capped = any(abs(p[0] - q[0]) + abs(p[1] - q[1]) > 1e-3 for p, q in zip(base[t], guarded[t]))
+            P, cum = path_of(base[t])
+            x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + 0.3)
+            ann = frames[idx[t]]["anns"]
+            cls = box_class(ann["gt_boxes"], ann["gt_names"], x, y)
+            f = lambda tab, k: float(tab[t][k])
+            rows.append({"token": t, "class": cls, "capped": capped, "speed": r["track"]["speed"],
+                         "d_score": f(t1, "score") - f(t0, "score"), "d_ep": f(t1, "ego_progress") - f(t0, "ego_progress"),
+                         "coll0": f(t0, "no_at_fault_collisions") == 0, "coll1": f(t1, "no_at_fault_collisions") == 0})
+    n_all = len(t0)
+    out = {"scenes_scored": n_all, "tracked": len(rows), "by_class": {}}
+    for cls in sorted({r["class"] for r in rows}):
+        rs = [r for r in rows if r["class"] == cls]
+        cp = [r for r in rs if r["capped"]]
+        out["by_class"][cls] = {
+            "tracked": len(rs), "capped": len(cp), "stopped_or_slow_lt_1mps": sum(r["speed"] < 1.0 for r in cp),
+            "pdms_contribution": round(100 * sum(r["d_score"] for r in cp) / n_all, 3),
+            "mean_d_pdms_when_capped": round(100 * float(np.mean([r["d_score"] for r in cp])), 2) if cp else None,
+            "mean_d_progress_when_capped": round(100 * float(np.mean([r["d_ep"] for r in cp])), 2) if cp else None,
+            "collisions_removed": sum(r["coll0"] and not r["coll1"] for r in rs),
+            "collisions_added": sum(r["coll1"] and not r["coll0"] for r in rs)}
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump({**out, "rows": rows}, f, indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=("files", "track", "accuracy"))
+    p.add_argument("step", choices=("files", "track", "accuracy", "explain"))
+    p.add_argument("--guarded", help="explain: the guard's output folder")
+    p.add_argument("--exp", help="explain: $NAVSIM_EXP_ROOT")
+    p.add_argument("--score-default", help="explain: score name of the unguarded paths")
+    p.add_argument("--score-guard", help="explain: score name of the guarded paths")
+    p.add_argument("--split", default="navdev_all")
     p.add_argument("--inputs")
     p.add_argument("--filter", help="instead of --inputs: a NAVSIM scene filter yaml (navdev_all)")
     p.add_argument("--set", action="append", help="override a tracker setting, key=value (repeatable)")
@@ -309,7 +374,7 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--out", required=True)
     a = p.parse_args()
-    {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy}[a.step](a)
+    {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy, "explain": cmd_explain}[a.step](a)
 
 
 if __name__ == "__main__":
