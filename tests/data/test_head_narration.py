@@ -373,3 +373,20 @@ def test_overlap_guard_waits_for_crossing_traffic_only_when_the_plan_would_hit_i
     assert not info2["capped"] and g2 == [[round(x, 3), round(y, 3)] for x, y in plan]
     # a car in the next lane, parallel: never overlaps
     assert not lg.overlap_guard(plan, [[15.0, 3.6, 4.5, 1.9, 10.0, 0.0, "vehicle"]])[1]["capped"]
+
+
+def test_track_clusters_gives_a_crossing_car_its_velocity_and_drops_unmatched_clusters():
+    import lidar_lead as ll
+
+    car = lambda x, y: {"x": x, "y": y, "L": 1.8, "W": 4.4, "big": True}
+    post = lambda x, y: {"x": x, "y": y, "L": 0.3, "W": 0.3, "big": False}
+    frames = [[car(20.0, -5.0), post(10.0, 3.0), post(30.0, 8.0)],   # now
+              [car(20.0, -7.5), post(10.0, 3.0)],                      # 0.5 s earlier
+              [car(20.0, -10.0)]]                                      # 1.0 s earlier
+    users = ll.track_clusters(frames)
+    c = next(u for u in users if u[6] == "vehicle")
+    assert c[4] == pytest.approx(0.0, abs=1e-6) and c[5] == pytest.approx(5.0) and c[2] == 4.5 and c[3] == 1.9
+    p = next(u for u in users if u[6] == "pedestrian")
+    assert (p[0], p[4], p[5]) == (10.0, 0.0, 0.0)  # static: seen in the same place 0.5 s earlier
+    assert len(users) == 2  # the post at 30 m was not there 0.5 s earlier: velocity unknown, left out
+    assert len(ll.track_clusters(frames, moving_only=True)) == 1
