@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 15:13 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 15:54 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,15 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **15:54 Dec 4, the GPU reality and the schedule:** Anvil's GPU queues are effectively closed: a 30-min test job's estimated start is Dec 27 on the H100s and Feb 4 on the A100s. So everything runs on the 4090, one job at a time:
+  - Step E until about 21:30.
+  - D2's three minis (about 5.5 h; queued automatically once the past-frame view is copied to the desktop).
+  - The Gemma reasoner's LoRA (about 3-4 h) and its lines.
+  - The driver's full run with past frames and reasoning (about 2 days).
+  - The path writer and RL (about 1 day).
+  - First fully scored combined model: about Dec 8. Step F scores on CPU tonight after step E.
+  - **Labels reviewed and rebalanced** (amended before any training): anchors 70% car-ahead, cut-in or bike/pedestrian lines, 15% cars alongside, 15% nothing notable; 22,258 training samples (9.4%) in the first build.
+  - **Reasoner code** (`pilot_sft/reasoner.py`) is written; Gemma 4 E4B is on Anvil and downloading to the desktop. The reasoner's dataset builds on Anvil once the view and labels are done.
 - **15:13 Dec 4, progress on the three changes, plus your best-of-several question:**
   - **Step E** (collision-first RL): E1 running on the 4090; all three done about 21:45.
   - **D2** (past frames): the view of v1-hard with the frames 1.0 s and 0.5 s earlier is being written (99%+ found in v1-full; 5,433 extracted from the camera archives, none missing; Anvil job 22557638). The training code takes 2-3 frames (tested: 660 image tokens for 3 frames). The three minis (1, 2, 3 frames, H1's recipe, 40,000 samples) go to Anvil's H100s as soon as the view is done.
