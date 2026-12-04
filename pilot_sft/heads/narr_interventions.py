@@ -36,6 +36,15 @@ import narr_mask as nm  # noqa: E402
 import train_lora  # noqa: E402
 
 
+GRID = ([[c * 80, 155, c * 80 + 80, 215] for c in range(8)]  # N2b: far band
+        + [[c * 80, 195, c * 80 + 80, 315] for c in range(8)])  # near band
+
+
+def grid_variants(rec: dict) -> list:
+    """N2b: the unmasked frame and each of the 16 regions masked (no recordings needed)."""
+    return [("live", [])] + [(f"cell{j}", [r]) for j, r in enumerate(GRID)]
+
+
 def variants(rec: dict) -> list:
     """[(name, rectangles)] for one scene's record."""
     objs = rec["objects"]
@@ -85,8 +94,9 @@ class Driver:
         return p.float().cpu().numpy()
 
 
-def run(drv: Driver, items_by_token: dict, scenes: dict, bs: int) -> dict:
-    jobs = [(tok, name, rects) for tok in scenes if tok in items_by_token for name, rects in variants(scenes[tok])]
+def run(drv: Driver, items_by_token: dict, scenes: dict, bs: int, make=None) -> dict:
+    make = make or variants
+    jobs = [(tok, name, rects) for tok in scenes if tok in items_by_token for name, rects in make(scenes[tok])]
     out: dict = {}
     frames_cache: dict = {}
     t0 = time.time()
@@ -163,6 +173,7 @@ def main() -> None:
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--draw", type=int, default=0)
     p.add_argument("--draw-only", action="store_true")
+    p.add_argument("--grid", action="store_true", help="N2b: the 16 region masks instead of the object masks")
     p.add_argument("--timing", action="store_true")
     p.add_argument("--out", required=True)
     a = p.parse_args()
@@ -185,6 +196,12 @@ def main() -> None:
                        "writer call, from the decoded frame to the paths", "results": res}, f, indent=1)
         return
     missing = [t for t in scenes if t not in items_by_token]
+    if a.grid:
+        paths = run(drv, items_by_token, scenes, a.bs, grid_variants)
+        with open(os.path.join(a.out, "paths_grid.json"), "w", encoding="utf-8") as f:
+            json.dump({"grid": GRID, "paths": paths}, f)
+        print(json.dumps({"grid_scenes": len(paths)}), flush=True)
+        return
     paths = run(drv, items_by_token, scenes, a.bs)
     with open(os.path.join(a.out, "paths.json"), "w", encoding="utf-8") as f:
         json.dump(paths, f)

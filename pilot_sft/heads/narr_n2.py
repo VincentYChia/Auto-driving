@@ -38,6 +38,48 @@ def truth(scenes: dict, paths: dict) -> dict:
     return out
 
 
+def grid_narrator(grid_file: str, scenes: dict, T: dict):
+    """N2b: picks (the road user whose box centre is in the top qualifying region, nearest if several, else none) and
+    the region outcomes against N1's truth (found / quiet / other cause)."""
+    import math
+
+    with open(grid_file, encoding="utf-8") as f:
+        G = json.load(f)
+    cells, P = G["grid"], G["paths"]
+    picks, top = {}, {}
+    for tok, v in P.items():
+        if tok not in scenes or "live" not in v:
+            continue
+        moves = [ne.end_move(v["live"], v[f"cell{j}"])[0] for j in range(len(cells))]
+        med = float(np.median(moves))
+        qual = [(m, j) for j, m in enumerate(moves) if m >= ne.CAUSAL_M and m >= 2 * med]
+        if not qual:
+            picks[tok], top[tok] = None, None
+            continue
+        _, j = max(qual)
+        x0, y0, x1, y1 = cells[j]
+        inside = [o for o in scenes[tok]["objects"]
+                  if x0 <= (o["rect"][0] + o["rect"][2]) / 2 < x1 and y0 <= (o["rect"][1] + o["rect"][3]) / 2 < y1]
+        picks[tok] = min(inside, key=lambda o: math.hypot(o["x"], o["y"]))["track"] if inside else None
+        top[tok] = (j, bool(inside))
+    res = Counter()
+    for tok, t in T.items():
+        if tok not in top:
+            continue
+        if t["main"] is None:
+            res["truth none: quiet" if top[tok] is None else ("truth none: a region with a road user qualifies" if top[tok][1]
+                                                              else "truth none: other cause (no road user in the region)")] += 1
+        else:
+            o = next(o for o in scenes[tok]["objects"] if o["track"] == t["main"])
+            cx, cy = (o["rect"][0] + o["rect"][2]) / 2, (o["rect"][1] + o["rect"][3]) / 2
+            if top[tok] is None:
+                res["truth a road user: quiet (missed)"] += 1
+            else:
+                x0, y0, x1, y1 = cells[top[tok][0]]
+                res["truth a road user: found" if (x0 <= cx < x1 and y0 <= cy < y1) else "truth a road user: another region"] += 1
+    return picks, dict(res)
+
+
 def outcome(pick, t: dict) -> str:
     if pick == t["main"]:
         return "right"
@@ -63,6 +105,7 @@ def main() -> None:
     p.add_argument("--scenes", required=True)
     p.add_argument("--paths", required=True)
     p.add_argument("--answers", default="", help="label=file,... from narr_vlm.py")
+    p.add_argument("--grid", default=None, help="N2b: paths_grid.json from narr_interventions.py --grid")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     with open(a.scenes, encoding="utf-8") as f:
@@ -77,6 +120,10 @@ def main() -> None:
         with open(fn, encoding="utf-8") as f:
             ans = json.load(f)["answers"]
         picks[label] = {t: ans[t]["letters"][ans[t]["pick"]] for t in T if t in ans}
+    grid_regions = None
+    if a.grid:
+        gp, grid_regions = grid_narrator(a.grid, scenes, T)
+        picks["live region masks (N2b)"] = {t: gp[t] for t in T if t in gp}
     common = sorted(set.intersection(*[set(v) for v in picks.values()]))
     drives = np.array([str(scenes[t].get("log") or "").rsplit("_", 2)[0] for t in common])
     out = {"scenes": len(common), "truth": {"main cause is a road user": sum(1 for t in common if T[t]["main"]),
@@ -97,6 +144,8 @@ def main() -> None:
                                    "right_when_nothing_listed_is_causal_pct": round(100 * float(np.mean(
                                        [o == "right" for t, o in zip(common, oc) if T[t]["main"] is None])), 1),
                                    "right_by_what_pct": {w: round(100 * r / j, 1) for w, (j, r) in sorted(by_what.items()) if j >= 20}}
+    if grid_regions is not None:
+        out["live_region_outcomes"] = grid_regions
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     print(json.dumps(out, indent=1))
