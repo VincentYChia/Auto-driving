@@ -72,7 +72,14 @@ def lead_position(s0: float, v: float, a, t: float):
     return s0 + v * tt + 0.5 * a * tt * tt, max(v + a * tt, 0.0)
 
 
-def degrade(vehicles, mode: str = "track", noise_pos: float = 0.0, noise_speed: float = 0.0, seed: str = ""):
+def tracker_noise(sigma_pos: float):
+    """Iteration 8: the errors of speed and braking taken by differencing positions 0.5 s apart, each with Gaussian
+    error ``sigma_pos``: speed sqrt(2)/0.5 x sigma (2.83x), braking sqrt(6)/0.25 x sigma (9.80x)."""
+    return sigma_pos, math.sqrt(2.0) / 0.5 * sigma_pos, math.sqrt(6.0) / 0.25 * sigma_pos
+
+
+def degrade(vehicles, mode: str = "track", noise_pos: float = 0.0, noise_speed: float = 0.0, seed: str = "",
+            noise_accel: float = 0.0):
     """Iteration 6: less than perfect knowledge of the vehicles. ``mode``: ``track`` (speed and braking from the
     recordings), ``zero`` (position only: every vehicle assumed stopped), ``const`` (speed, no braking term). Gaussian
     noise on the position along x and on the speed, seeded by ``seed`` (the scene token) so a run is repeatable."""
@@ -89,6 +96,8 @@ def degrade(vehicles, mode: str = "track", noise_pos: float = 0.0, noise_speed: 
             accel = None
         if noise_speed and mode != "zero":
             speed = max(0.0, speed + rng.gauss(0.0, noise_speed))
+        if noise_accel and accel is not None:
+            accel = accel + rng.gauss(0.0, noise_accel)
         out.append([x, y, length, speed, accel])
     return out
 
@@ -277,7 +286,11 @@ def cmd_guard(a) -> None:
             if a.corridor:  # iteration 7: every road user, constant velocity
                 wp, info = corridor_guard(r["waypoints"], leads.get(r["token"], []), a.tau)
             else:
-                veh = degrade(leads.get(r["token"], []), a.mode, a.noise_pos, a.noise_speed, r["token"])
+                if a.tracker_sigma:
+                    np_, ns_, na_ = tracker_noise(a.tracker_sigma)
+                    veh = degrade(leads.get(r["token"], []), a.mode, np_, ns_, r["token"], na_)
+                else:
+                    veh = degrade(leads.get(r["token"], []), a.mode, a.noise_pos, a.noise_speed, r["token"])
                 wp, info = guard(r["waypoints"], veh, a.tau)
             n += 1
             with_lead += info is not None
@@ -300,6 +313,8 @@ def main() -> None:
     p.add_argument("--mode", choices=("track", "zero", "const"), default="track")
     p.add_argument("--noise-pos", type=float, default=0.0)
     p.add_argument("--noise-speed", type=float, default=0.0)
+    p.add_argument("--tracker-sigma", type=float, default=0.0,
+                   help="iteration 8: a tracker's position error (m); speed and braking errors follow from differencing")
     p.add_argument("--velocity", action="store_true", help="states: every road user with its velocity (iteration 7)")
     p.add_argument("--corridor", action="store_true", help="guard: every road user in the path corridor (iteration 7)")
     p.add_argument("--out", required=True)

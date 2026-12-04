@@ -202,3 +202,13 @@ def test_replay_vehicles_reads_speed_and_braking_from_past_frames_only():
     assert lg.replay_vehicles(drive, 0) == []  # no earlier position: speed unknown, left out
     v = lg.replay_vehicles(drive, 2)  # ego at x = 10 m (index offset 1 + 2)
     assert v == [[15.0, 0.0, 4.5, 4.0, -4.0]]
+
+
+def test_tracker_noise_follows_from_differencing_positions():
+    import lead_guard as lg
+
+    p, v, a = lg.tracker_noise(0.25)
+    assert p == 0.25 and v == pytest.approx(0.7071, abs=1e-3) and a == pytest.approx(2.449, abs=1e-3)
+    veh = [[30.0, 0.0, 4.5, 8.0, -1.0]]
+    noisy = lg.degrade(veh, "track", p, v, "tok", a)
+    assert noisy != veh and noisy == lg.degrade(veh, "track", p, v, "tok", a)
