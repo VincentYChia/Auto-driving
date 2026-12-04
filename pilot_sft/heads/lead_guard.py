@@ -114,6 +114,69 @@ def guard(waypoints, vehicles, tau: float):
     return out, {"lead_s": round(s0, 1), "lead_speed": round(v, 2), "capped": capped}
 
 
+def users_with_velocity(hist, dt: float = 0.5) -> list:
+    """Iteration 7: every road user at the last frame in its ego frame, [x, y, length, width, vx, vy, name], with its
+    velocity from its tracked positions over the last ``dt`` (0 when it has no earlier position)."""
+    def to_global(f, xy):
+        x, y, h = f["pose"]
+        c, s = math.cos(h), math.sin(h)
+        return (x + c * xy[0] - s * xy[1], y + s * xy[0] + c * xy[1])
+
+    cur, prev = hist[-1], (hist[-2] if len(hist) >= 2 else None)
+    h0 = cur["pose"][2]
+    c0, s0 = math.cos(h0), math.sin(h0)
+    before = {}
+    if prev is not None:
+        before = {t: to_global(prev, b[:2]) for t, b in zip(prev["tracks"], prev["boxes"])}
+    out = []
+    for t, name, b in zip(cur["tracks"], cur["names"], cur["boxes"]):
+        if name not in ("vehicle", "bicycle", "pedestrian"):
+            continue
+        vx = vy = 0.0
+        if t in before:
+            gx, gy = to_global(cur, b[:2])
+            wx, wy = (gx - before[t][0]) / dt, (gy - before[t][1]) / dt
+            vx, vy = c0 * wx + s0 * wy, -s0 * wx + c0 * wy
+        out.append([round(float(b[0]), 2), round(float(b[1]), 2), round(float(b[3]), 2), round(float(b[4]), 2),
+                    round(vx, 2), round(vy, 2), name])
+    return out
+
+
+def corridor_guard(waypoints, users, tau: float):
+    """Iteration 7: the plan's distance capped behind every road user predicted (constant velocity from t <= 0) to be
+    in our path corridor ahead of us at a waypoint time; crossing traffic is yielded to until it has passed."""
+    pts = [[0.0, 0.0]] + [[float(p[0]), float(p[1])] for p in waypoints]
+    cum = pp._arc(pts)
+    if cum[-1] < 1e-3:
+        return [list(p) for p in waypoints], None
+    ext_len = 60.0
+    d = [pts[-1][0] - pts[-2][0], pts[-1][1] - pts[-2][1]]
+    n = math.hypot(*d) or 1.0
+    ext = pts + [[pts[-1][0] + ext_len * d[0] / n, pts[-1][1] + ext_len * d[1] / n]]
+    ecum = pp._arc(ext)
+    out, s_prev, capped = [], 0.0, False
+    for i in range(1, len(pts)):
+        t = i * DT
+        cap = float("inf")
+        for x, y, length, width, vx, vy, name in users:
+            if x < 0.0 and abs(y) < LANE_M + width / 2.0:
+                continue  # behind us in our own lane: not ours to avoid (constant velocity would pass through us)
+            px, py = x + vx * t, y + vy * t
+            s, dist = project(ext, ecum, px, py)
+            if dist > LANE_M + width / 2.0 or s <= 0.0:
+                continue
+            j = max(1, min(len(ext) - 1, next((k for k in range(1, len(ecum)) if ecum[k] >= s), len(ecum) - 1)))
+            ux, uy = ext[j][0] - ext[j - 1][0], ext[j][1] - ext[j - 1][1]
+            un = math.hypot(ux, uy) or 1.0
+            v_along = max(0.0, (vx * ux + vy * uy) / un)
+            cap = min(cap, s - length / 2.0 - FRONT_M - GAP_M - tau * v_along)
+        s_i = max(s_prev, min(cum[i], cap))
+        capped |= s_i < cum[i] - 1e-6
+        s_prev = s_i
+        out.append([round(c, 3) for c in pp._at(pts, cum, s_i)])
+    return out, {"capped": capped}
+
+
 def cmd_states(a) -> None:
     import numpy as np
     from omegaconf import OmegaConf
@@ -135,6 +198,9 @@ def cmd_states(a) -> None:
     for tok in sorted(scenes):
         frames = scenes[tok]
         hist = [cue_gen.frame_dict(frames[k]) for k in range(max(0, cur - 2), cur + 1)]
+        if a.velocity:  # iteration 7: every road user with its velocity vector
+            out[tok] = [u for u in users_with_velocity(hist) if -10.0 < u[0] < REACH and abs(u[1]) < 40.0]
+            continue
         agents = C.agents_from_tracks(hist)
         out[tok] = [[round(g["x"], 2), round(g["y"], 2), round(g["length"], 2), round(g["speed"], 2),
                      None if g["accel"] is None else round(g["accel"], 2)]
@@ -158,8 +224,11 @@ def cmd_guard(a) -> None:
             if not line.strip():
                 continue
             r = json.loads(line)
-            veh = degrade(leads.get(r["token"], []), a.mode, a.noise_pos, a.noise_speed, r["token"])
-            wp, info = guard(r["waypoints"], veh, a.tau)
+            if a.corridor:  # iteration 7: every road user, constant velocity
+                wp, info = corridor_guard(r["waypoints"], leads.get(r["token"], []), a.tau)
+            else:
+                veh = degrade(leads.get(r["token"], []), a.mode, a.noise_pos, a.noise_speed, r["token"])
+                wp, info = guard(r["waypoints"], veh, a.tau)
             n += 1
             with_lead += info is not None
             capped += bool(info and info["capped"])
@@ -179,6 +248,8 @@ def main() -> None:
     p.add_argument("--mode", choices=("track", "zero", "const"), default="track")
     p.add_argument("--noise-pos", type=float, default=0.0)
     p.add_argument("--noise-speed", type=float, default=0.0)
+    p.add_argument("--velocity", action="store_true", help="states: every road user with its velocity (iteration 7)")
+    p.add_argument("--corridor", action="store_true", help="guard: every road user in the path corridor (iteration 7)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     {"states": cmd_states, "guard": cmd_guard}[a.step](a)

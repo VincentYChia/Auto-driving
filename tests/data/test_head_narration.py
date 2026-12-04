@@ -174,3 +174,19 @@ def test_lead_guard_degraded_knowledge_is_repeatable_and_conservative_when_assum
     moving, _ = lg.guard(plan, lg.degrade(veh, "track"), tau=0.5)
     stopped, _ = lg.guard(plan, lg.degrade(veh, "zero"), tau=0.5)
     assert stopped[-1][0] <= moving[-1][0]  # assuming it stopped never lets the plan go farther
+
+
+def test_corridor_guard_yields_to_crossing_traffic_and_ignores_parallel_traffic():
+    import lead_guard as lg
+
+    plan = [[5.0 * (i + 1), 0.0] for i in range(8)]  # 10 m/s straight
+    crossing = [[20.0, 10.0, 4.5, 2.0, 0.0, -5.0, "vehicle"]]  # crosses our path at x = 20 m around t = 2 s
+    out, info = lg.corridor_guard(plan, crossing, tau=0.5)
+    assert info["capped"]
+    t2 = out[3]  # waypoint at 2.0 s
+    assert t2[0] < 20.0 - 4.5 / 2 - lg.FRONT_M  # held back while the car is in our path
+    parallel = [[20.0, 3.6, 4.5, 2.0, 10.0, 0.0, "vehicle"]]  # next lane, same direction
+    same, info2 = lg.corridor_guard(plan, parallel, tau=0.5)
+    assert not info2["capped"] and same == plan
+    behind = [[-8.0, 0.0, 4.5, 2.0, 12.0, 0.0, "vehicle"]]  # a faster car behind us: not ours to avoid
+    assert not lg.corridor_guard(plan, behind, tau=0.5)[1]["capped"]
