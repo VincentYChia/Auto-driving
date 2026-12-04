@@ -346,3 +346,14 @@ def test_lidar_clusters_find_a_car_and_drop_a_branch_and_a_wall():
     assert len(cl) == 1
     b = cl[0]["box"]
     assert b[0] == pytest.approx(17.25, abs=0.2) and b[3] == pytest.approx(4.5, abs=0.3) and b[4] == pytest.approx(1.8, abs=0.2)
+
+
+def test_full_size_grows_a_cars_visible_side_away_from_us():
+    import narr_lidar_objects as lo
+
+    # the visible back of a car 20 m ahead on the left: 0.6 m deep, 1.8 m wide, centred 3 m left
+    b = lo.full_size([20.3, 3.0, 0.9, 0.6, 1.8, 1.2, 0.0])
+    assert b[0] - b[3] / 2 == pytest.approx(20.0) and b[3] == pytest.approx(4.5)  # near face kept, grown away
+    assert b[1] - b[4] / 2 == pytest.approx(2.1) and b[4] == pytest.approx(1.9)  # near side kept
+    assert b[2] - b[5] / 2 == pytest.approx(0.3) and b[5] == pytest.approx(1.6)
+    assert lo.full_size([10.0, 0.0, 1.0, 5.0, 2.0, 2.0, 0.0])[:2] == pytest.approx([10.0, 0.0])  # already full: unchanged

@@ -88,7 +88,25 @@ def clusters(xyz: np.ndarray) -> list:
     return out
 
 
-def scene_record(frame, sensor: str) -> dict:
+CAR_L, CAR_W, CAR_H = 4.5, 1.9, 1.6
+
+
+def full_size(box: list) -> list:
+    """N4b: a vehicle-sized cluster's box grown to at least a whole car, away from us (the visible near side kept)."""
+    x, y, z, L, W, H, yaw = box
+    L2, W2, H2 = max(L, CAR_L), max(W, CAR_W), max(H, CAR_H)
+    x0 = x - L / 2 if x >= 0 else x + L / 2  # near face along x
+    cx = x0 + L2 / 2 if x >= 0 else x0 - L2 / 2
+    if abs(y) <= W / 2:  # straddles our centre line: grow both ways
+        cy = y
+    else:
+        y0 = y - W / 2 if y > 0 else y + W / 2  # near face sideways
+        cy = y0 + W2 / 2 if y > 0 else y0 - W2 / 2
+    z0 = z - H / 2
+    return [cx, cy, z0 + H2 / 2, L2, W2, H2, yaw]
+
+
+def scene_record(frame, sensor: str, grow: bool = False) -> dict:
     from narr_scenes import camera
     from lidar_lead import load_pc
 
@@ -97,7 +115,8 @@ def scene_record(frame, sensor: str) -> dict:
     cl = clusters(xyz)
     rects, objs = [], []
     for i, c in enumerate(cl):
-        r = nm.rect_of_box(c["box"], cam["rot"], cam["trans"], cam["K"])
+        big = max(c["box"][3], c["box"][4]) >= BIG
+        r = nm.rect_of_box(full_size(c["box"]) if (grow and big) else c["box"], cam["rot"], cam["trans"], cam["K"])
         if r is None:
             continue
         rects.append(r)
@@ -131,13 +150,13 @@ def truth_users(frame) -> list:
 
 
 def _log_job(job):
-    log, toks, logs, sensor = job
+    log, toks, logs, sensor, grow = job
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     out = {}
     for t in toks:
         f = frames[idx[t]]
-        rec = scene_record(f, sensor)
+        rec = scene_record(f, sensor, grow)
         rec["truth_users"] = truth_users(f)
         rec["log"] = log
         out[t] = rec
@@ -150,6 +169,7 @@ def main() -> None:
     p.add_argument("--logs", required=True)
     p.add_argument("--sensor", required=True)
     p.add_argument("--workers", type=int, default=32)
+    p.add_argument("--full-size", action="store_true", help="N4b: mask vehicle-sized clusters as whole cars")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     from lidar_lead import scenes_by_log
@@ -158,7 +178,7 @@ def main() -> None:
     by_log = scenes_by_log(None, a.logs, a.filter)
     out = {}
     with ProcessPoolExecutor(a.workers) as ex:
-        for part in ex.map(_log_job, [(log, toks, a.logs, a.sensor) for log, toks in sorted(by_log.items())]):
+        for part in ex.map(_log_job, [(log, toks, a.logs, a.sensor, a.full_size) for log, toks in sorted(by_log.items())]):
             out.update(part)
     n_obj = [len(r["objects"]) for r in out.values()]
     settings = {"filter": os.path.abspath(a.filter), "scenes": len(out), "objects": int(sum(n_obj)),
@@ -166,7 +186,8 @@ def main() -> None:
                 "vehicle_sized": sum(1 for r in out.values() for o in r["objects"] if o["name"] == "vehicle-sized"),
                 "lead_visible": sum(1 for r in out.values() if r["lead_visible"]),
                 "controls_missing": sum(1 for r in out.values() for o in r["objects"] if o["ctrl"] is None),
-                "seconds": round(time.time() - t0, 1), "rules": "pilot_sft/heads/narr_lidar_objects.py (NARRATION_PLAN N4)"}
+                "seconds": round(time.time() - t0, 1), "full_size": a.full_size,
+                "rules": "pilot_sft/heads/narr_lidar_objects.py (NARRATION_PLAN N4, N4b with --full-size)"}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "scenes": out}, f)
     os.replace(a.out + ".part", a.out)
