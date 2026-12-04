@@ -84,6 +84,11 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
 - **No rule; expectation written before the runs:** narrators 3 to 5 agree with the truth no better than the plausible story, because nothing ties their answer to what the driver computed; that is the researcher's concern measured.
 - **Next (N2b, registered after N2a):** live interventional narration without the recordings, where the driver's own attention or a region grid proposes what to mask and the mask verifies it, at 2 Hz.
 
+### N2b. A live narrator that needs no recordings (registered 2026-12-03 20:34, before it runs)
+- **The narrator:** each step, 16 image regions are masked one at a time in the same batch as the unmasked frame (measured: 314 ms for 16 on the 4090, within 2 Hz): 8 columns of 80 px across the frame in two bands, rows 155-215 px (far) and 195-315 px (near), chosen from where N1's causal road users sit (centres 167-256 px for 90% of them). A region *qualifies* when masking it moves the 4-s waypoint by at least 1 m and by at least twice the median move of that step's 16 regions. The narration names the qualifying region that moves the plan most ("holding back for something ahead-centre"), or nothing.
+- **Measured against N1 (amended truth), on the same 1,710 scenes:** *found*: when the main cause is a road user, the top qualifying region contains its box centre; *quiet*: when no listed road user is causal, no region qualifies; *other cause*: a region qualifies but holds no listed road user (a light, a sign, the road; not judged as wrong). The narrator's answer, mapped to the road user whose centre is in its top region (nearest if several) or none, is also scored with N2a's outcomes, so it compares directly with the model narrators.
+- **No rule; expectation written before the run:** it finds the main cause less often than N1's object masks (regions are coarser than boxes), but it cannot invent a cause the driver did not react to, by construction.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
