@@ -434,7 +434,8 @@ def track_clusters(frames_clusters, moving_only: bool = False) -> list:
     return out
 
 
-V2 = {"gate_m": 8.0, "size_m": 1.5, "cons_m": 0.5, "mover_mps": 1.5, "person_max_m": 1.2, "person_min_h": 1.0}
+V2 = {"gate_m": 8.0, "size_m": 1.5, "cons_m": 0.5, "mover_mps": 1.5, "person_max_m": 1.2, "person_min_h": 1.0,
+      "need_fourth": 1}
 
 
 def track_clusters_v2(frames_clusters, st: dict = V2) -> list:
@@ -444,7 +445,7 @@ def track_clusters_v2(frames_clusters, st: dict = V2) -> list:
     residual. Movers: at least ``mover_mps``; a small cluster only if person-shaped."""
     fc = list(frames_clusters) + [None] * (4 - len(frames_clusters))
     c0, c1, c2, c3 = ([] if f is None else f for f in fc[:4])
-    has3 = fc[3] is not None
+    has3 = fc[3] is not None and bool(st.get("need_fourth", 1))
     ok = lambda a, b: (a["big"] == b["big"] and abs(a["L"] - b["L"]) <= st["size_m"] and abs(a["W"] - b["W"]) <= st["size_m"]
                        and math.hypot(a["x"] - b["x"], a["y"] - b["y"]) <= st["gate_m"])
     t3 = np.array([0.0, -0.5, -1.0])
@@ -492,7 +493,7 @@ def track_clusters_v2(frames_clusters, st: dict = V2) -> list:
 def _users_log(job):
     import narr_lidar_objects as lo
 
-    log, toks, logs, sensor, moving_only, version = job
+    log, toks, logs, sensor, moving_only, version, v2 = job
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     cache, out = {}, {}
@@ -513,21 +514,27 @@ def _users_log(job):
         if not fc or fc[0] is None:
             out[t] = []
         else:
-            out[t] = track_clusters_v2(fc) if version == 2 else track_clusters(fc, moving_only)
+            out[t] = track_clusters_v2(fc, v2) if version == 2 else track_clusters(fc, moving_only)
     return out
 
 
 def cmd_users(a) -> None:
     t0 = time.time()
     by_log = scenes_by_log(a.inputs, a.logs, a.filter)
+    v2 = dict(V2)
+    for kv in a.v2 or []:
+        k, v = kv.split("=", 1)
+        if k not in v2:
+            raise SystemExit(f"unknown v2 setting {k}")
+        v2[k] = float(v)
     users = {}
     with ProcessPoolExecutor(a.workers) as ex:
-        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only, a.tracker) for log, toks in sorted(by_log.items())]):
+        for part in ex.map(_users_log, [(log, toks, a.logs, a.sensor, a.moving_only, a.tracker, v2) for log, toks in sorted(by_log.items())]):
             users.update(part)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump({"settings": {"what": "lidar road users (iterations 17-18)", "tracker": a.tracker, "moving_only": a.moving_only,
-                                "v2": V2 if a.tracker == 2 else None}, "scenes": users}, f)
+                                "v2": v2 if a.tracker == 2 else None}, "scenes": users}, f)
     n = [len(v) for v in users.values()]
     print(json.dumps({"scenes": len(users), "users_per_scene": round(float(np.mean(n)), 2) if n else 0,
                       "moving": sum(1 for v in users.values() for u in v if u[4] or u[5]),
@@ -567,6 +574,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("step", choices=("files", "track", "accuracy", "explain", "users", "eval_users"))
     p.add_argument("--tracker", type=int, default=1, choices=(1, 2), help="users: 1 = iteration 17, 2 = iteration 18")
+    p.add_argument("--v2", action="append", help="users: override a tracker-2 setting, key=value (repeatable)")
     p.add_argument("--users", help="eval_users: the lidar users file")
     p.add_argument("--truth", help="eval_users: the recordings' users (states --velocity)")
     p.add_argument("--moving-only", action="store_true", help="users: only clusters moving at 1 m/s or more")
