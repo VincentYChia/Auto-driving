@@ -321,7 +321,7 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - The candidate with the highest PDMS by 2-fold drive cross-validation on the NAVSIM test (`navtest_summary.py`, as for the speed step on Dec 2). The cross-validated score is the honest estimate.
   - The rule: a deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than the default's 91.43 (interval may include 0).
   - Collisions first: the candidates are also reported at matched collision counts against the default's speed curve.
-- **Result (2026-12-04 10:20; Anvil job 22554950; record `docs/navsim_eval/results/context_it12_lidar_speed_2026-12-04.json`): speed does not recover the PDMS; at any matched collision count the lidar guard beats the plain speed step.**
+- **Result (2026-12-04 10:18; Anvil job 22554950; record `docs/navsim_eval/results/context_it12_lidar_speed_2026-12-04.json`): speed does not recover the PDMS; at any matched collision count the lidar guard beats the plain speed step.**
 
   | Speed | Lidar guard: PDMS / collision scenes / off-road / progress | Default without guard: PDMS / collision scenes |
   |---|---|---|
