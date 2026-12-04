@@ -1,0 +1,376 @@
+{
+ "what": "NARRATION_PLAN N4b: N4 with vehicle-sized clusters masked as whole cars (Anvil job 22556021, code 7f0e2ba; desktop job 633).",
+ "summary": {
+  "scenes": 1710,
+  "agreement_pct": 64.6,
+  "agreement_pct_with_loose_match": 66.9,
+  "kinds": {
+   "lidar only": 140,
+   "both none": 854,
+   "same object": 250,
+   "recordings only": 317,
+   "different objects": 149
+  },
+  "different_objects_loose": {
+   "same object (loose)": 40,
+   "different (loose)": 109
+  },
+  "n1_named_causes": 716,
+  "coverage_pct": 36.6,
+  "coverage_pct_loose": 42.2,
+  "lidar_causes": 539,
+  "extra_causes": 102,
+  "extra_causes_by_name": {
+   "small": 47,
+   "vehicle-sized": 55
+  },
+  "proposals_per_scene": 7.98
+ },
+ "extra_causes_sample": [
+  {
+   "token": "0001e7c834475a86",
+   "x": 32.25,
+   "y": -1.26,
+   "size": [
+    0.41,
+    0.71,
+    1.64
+   ],
+   "name": "small"
+  },
+  {
+   "token": "00ec19b768715a3e",
+   "x": 6.42,
+   "y": -1.35,
+   "size": [
+    0.71,
+    0.62,
+    2.11
+   ],
+   "name": "small"
+  },
+  {
+   "token": "05ba7e722b2a5e0d",
+   "x": 13.36,
+   "y": -5.97,
+   "size": [
+    0.91,
+    0.87,
+    2.19
+   ],
+   "name": "small"
+  },
+  {
+   "token": "0638bb68b1d15dac",
+   "x": 29.18,
+   "y": -3.16,
+   "size": [
+    2.25,
+    2.56,
+    2.19
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "0b67076ac6bb5b14",
+   "x": 58.75,
+   "y": -3.57,
+   "size": [
+    0.3,
+    1.65,
+    1.33
+   ],
+   "name": "small"
+  },
+  {
+   "token": "10d830e88d02515b",
+   "x": 21.97,
+   "y": -3.28,
+   "size": [
+    0.3,
+    1.38,
+    2.15
+   ],
+   "name": "small"
+  },
+  {
+   "token": "163737690ae15ea7",
+   "x": 39.25,
+   "y": -0.87,
+   "size": [
+    0.73,
+    5.86,
+    0.3
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "166c420f2d765dfe",
+   "x": 30.11,
+   "y": 1.85,
+   "size": [
+    0.3,
+    1.2,
+    2.2
+   ],
+   "name": "small"
+  },
+  {
+   "token": "16c651438f065d03",
+   "x": 38.89,
+   "y": -0.52,
+   "size": [
+    0.39,
+    3.96,
+    0.3
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "195bbe36e4835e38",
+   "x": 41.7,
+   "y": -5.2,
+   "size": [
+    3.61,
+    2.55,
+    2.15
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "1d85930e7376508a",
+   "x": 30.43,
+   "y": -3.61,
+   "size": [
+    1.14,
+    0.68,
+    0.71
+   ],
+   "name": "small"
+  },
+  {
+   "token": "252462562f0a58db",
+   "x": 37.84,
+   "y": -1.3,
+   "size": [
+    0.57,
+    3.58,
+    0.3
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "3021dbfee665560a",
+   "x": 31.33,
+   "y": -4.55,
+   "size": [
+    0.3,
+    1.05,
+    1.23
+   ],
+   "name": "small"
+  },
+  {
+   "token": "34736844f9af5e67",
+   "x": 23.36,
+   "y": 8.96,
+   "size": [
+    4.59,
+    4.97,
+    2.2
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "3495a907866e5568",
+   "x": 43.07,
+   "y": -1.55,
+   "size": [
+    0.77,
+    2.23,
+    1.96
+   ],
+   "name": "small"
+  },
+  {
+   "token": "3bb7b29e4d7255f8",
+   "x": 14.78,
+   "y": -1.01,
+   "size": [
+    0.65,
+    3.62,
+    2.16
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "3d96a3a30022536e",
+   "x": 50.82,
+   "y": -3.42,
+   "size": [
+    0.3,
+    0.98,
+    1.79
+   ],
+   "name": "small"
+  },
+  {
+   "token": "3e2c8018e1ff5ab9",
+   "x": 31.68,
+   "y": 1.45,
+   "size": [
+    0.39,
+    2.47,
+    2.16
+   ],
+   "name": "small"
+  },
+  {
+   "token": "409d5c65cb7254b7",
+   "x": 26.62,
+   "y": -2.71,
+   "size": [
+    1.99,
+    2.9,
+    2.2
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "40dc4cc6f13d576a",
+   "x": 27.02,
+   "y": -1.91,
+   "size": [
+    0.44,
+    1.92,
+    2.16
+   ],
+   "name": "small"
+  },
+  {
+   "token": "4472fb03b1b158f8",
+   "x": 16.87,
+   "y": -3.99,
+   "size": [
+    0.34,
+    1.25,
+    2.2
+   ],
+   "name": "small"
+  },
+  {
+   "token": "447dbea3a08b5445",
+   "x": 19.09,
+   "y": -3.35,
+   "size": [
+    1.13,
+    2.7,
+    0.44
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "45248700a0c658e2",
+   "x": 42.26,
+   "y": -2.47,
+   "size": [
+    2.71,
+    0.77,
+    1.69
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "478ee1208da351ea",
+   "x": 6.43,
+   "y": -1.35,
+   "size": [
+    0.71,
+    0.62,
+    2.11
+   ],
+   "name": "small"
+  },
+  {
+   "token": "496e6e00d8845ad2",
+   "x": 39.59,
+   "y": 3.57,
+   "size": [
+    0.3,
+    1.29,
+    2.11
+   ],
+   "name": "small"
+  },
+  {
+   "token": "517929e2ac3858a8",
+   "x": 24.56,
+   "y": -9.1,
+   "size": [
+    6.37,
+    4.54,
+    1.07
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "53da93b2332857bd",
+   "x": 39.04,
+   "y": 2.29,
+   "size": [
+    0.61,
+    4.83,
+    0.3
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "55d1a5793cda56a1",
+   "x": 5.49,
+   "y": 4.15,
+   "size": [
+    2.92,
+    1.73,
+    2.19
+   ],
+   "name": "vehicle-sized"
+  },
+  {
+   "token": "564339de5fb953b9",
+   "x": 25.23,
+   "y": -1.26,
+   "size": [
+    1.8,
+    1.46,
+    2.18
+   ],
+   "name": "small"
+  },
+  {
+   "token": "5705eedce29a5ea6",
+   "x": 19.24,
+   "y": -4.17,
+   "size": [
+    6.76,
+    3.46,
+    2.2
+   ],
+   "name": "vehicle-sized"
+  }
+ ],
+ "diagnosis_of_misses": {
+  "n4": {
+   "with_proposal": 207,
+   "move_median_m": 0.81,
+   "rect_area_median_px": 3000,
+   "n1_rect_area_median_px": 4200
+  },
+  "n4b": {
+   "with_proposal": 215,
+   "move_median_m": 0.92,
+   "rect_area_median_px": 3640,
+   "n1_rect_area_median_px": 4872
+  },
+  "n1_own_move_median_m": 2.21
+ }
+}

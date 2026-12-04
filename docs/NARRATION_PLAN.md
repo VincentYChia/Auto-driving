@@ -150,6 +150,15 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
 - **Change:** a vehicle-sized lidar cluster is masked as a whole car. Its box is extended away from us to at least 4.5 m long and 1.9 m wide, keeping the visible near side, and up to at least 1.6 m high. Small clusters are unchanged.
 - **Run and measures:** as N4 (same proposals and the same rule), against N1.
 
+- **N4b result (12:02; record `docs/navsim_eval/results/narration_n4b_2026-12-04.json`): no gain.**
+  - Agreement 64.6% (N4: 65.4%), coverage 36.6% (38.8%), extra causes 102 (84).
+  - Growing the masks moved the plan little more on the missed causes: 0.92 m against 0.81 m, where N1's own mask moves it 2.21 m. So mask size is not what limits it.
+  - **Open (not tested):** most misses are cars about 25 m ahead. Likely causes:
+    - In a queue, neighbouring cars merge into one cluster longer than 15 m, and the cluster is dropped.
+    - The match picks the wrong nearby cluster.
+  - Splitting clusters by the gaps between them, or tracking them over frames, would address both.
+  - **N4 stays the lidar narrator:** 65.4% agreement with no recordings.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
