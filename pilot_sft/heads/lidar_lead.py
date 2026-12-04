@@ -141,12 +141,33 @@ def load_pc(path: str) -> np.ndarray:
     return np.ascontiguousarray(pc[:3].T, dtype=np.float64)
 
 
-def scenes_by_log(inputs: str, logs: str):
-    recs = json.load(open(inputs, encoding="utf-8"))
+def scenes_by_log(inputs: str, logs: str, scene_filter: str = None):
+    """{log: [scene tokens]} from navtest-format inputs, or from a NAVSIM scene filter yaml (its logs and tokens)."""
     by_log = defaultdict(list)
-    for r in recs:
+    if scene_filter:
+        import yaml
+
+        sf = yaml.safe_load(open(scene_filter, encoding="utf-8"))
+        want = set(sf["tokens"])
+        for log in sf["log_names"]:
+            for f in pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb")):
+                if f["token"] in want:
+                    by_log[log].append(f["token"])
+        return by_log
+    for r in json.load(open(inputs, encoding="utf-8")):
         by_log[r["navsim"]["log_name"]].append(r["id"])
     return by_log
+
+
+def settings(overrides) -> dict:
+    """``S`` with ``key=value`` overrides (iteration 13's grid)."""
+    st = dict(S)
+    for kv in overrides or []:
+        k, v = kv.split("=", 1)
+        if k not in st:
+            raise SystemExit(f"unknown setting {k}")
+        st[k] = type(st[k])(float(v)) if isinstance(st[k], int) else float(v)
+    return st
 
 
 def history(frames, i: int):
@@ -166,7 +187,7 @@ def history(frames, i: int):
 
 
 def cmd_files(a) -> None:
-    by_log = scenes_by_log(a.inputs, a.logs)
+    by_log = scenes_by_log(a.inputs, a.logs, a.filter)
     files = set()
     for log, toks in by_log.items():
         frames = pickle.load(open(os.path.join(a.logs, f"{log}.pkl"), "rb"))
@@ -181,7 +202,7 @@ def cmd_files(a) -> None:
 
 
 def _track_log(job):
-    log, toks, logs, sensor, plans = job
+    log, toks, logs, sensor, plans, st = job
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     cache, out = {}, {}
@@ -194,21 +215,22 @@ def _track_log(job):
                 continue
             if j not in cache:
                 cache[j] = load_pc(os.path.join(sensor, frames[j]["lidar_path"]))
-            rears.append(obstacle_rear(to_current(cache[j], pose), P, cum))
-        out[t] = {"rears": [None if r is None else round(r, 3) for r in rears], "track": track(rears)}
+            rears.append(obstacle_rear(to_current(cache[j], pose), P, cum, st))
+        out[t] = {"rears": [None if r is None else round(r, 3) for r in rears], "track": track(rears, st)}
     return out
 
 
 def cmd_track(a) -> None:
     t0 = time.time()
-    by_log = scenes_by_log(a.inputs, a.logs)
+    by_log = scenes_by_log(a.inputs, a.logs, a.filter)
+    st = settings(a.set)
     plans = {}
     with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 r = json.loads(line)
                 plans[r["token"]] = r["waypoints"]
-    jobs = [(log, toks, a.logs, a.sensor, {t: plans[t] for t in toks}) for log, toks in sorted(by_log.items())]
+    jobs = [(log, toks, a.logs, a.sensor, {t: plans[t] for t in toks}, st) for log, toks in sorted(by_log.items())]
     tracks = {}
     with ProcessPoolExecutor(a.workers) as ex:
         for part in ex.map(_track_log, jobs):
@@ -220,15 +242,15 @@ def cmd_track(a) -> None:
             leads[t] = []
             continue
         P, cum = path_of(plans[t])
-        x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + S["half_length"])
-        leads[t] = [[round(x, 3), round(y, 3), S["length"], round(max(0.0, tr["speed"]), 3),
+        x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + st["half_length"])
+        leads[t] = [[round(x, 3), round(y, 3), st["length"], round(max(0.0, tr["speed"]), 3),
                      None if tr["accel"] is None else round(tr["accel"], 3)]]
     os.makedirs(a.out, exist_ok=True)
-    settings = {"what": "iteration 11 lidar tracker", "S": S, "paths": os.path.abspath(a.paths)}
+    info = {"what": "lidar tracker (CONTEXT_PLAN section 5, iterations 11-13)", "S": st, "paths": os.path.abspath(a.paths)}
     with open(os.path.join(a.out, "tracks.json"), "w", encoding="utf-8") as f:
-        json.dump({"settings": settings, "scenes": tracks}, f)
+        json.dump({"settings": info, "scenes": tracks}, f)
     with open(os.path.join(a.out, "leads_lidar.json"), "w", encoding="utf-8") as f:
-        json.dump({"settings": settings, "scenes": leads}, f)
+        json.dump({"settings": info, "scenes": leads}, f)
     joined = [r["track"]["joined"] for r in tracks.values() if r["track"]]
     print(json.dumps({"scenes": len(tracks), "obstacle_now": sum(r["rears"][0] is not None for r in tracks.values()),
                       "tracked": len(joined), "joined_4": joined.count(4), "joined_3": joined.count(3),
@@ -277,6 +299,8 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("step", choices=("files", "track", "accuracy"))
     p.add_argument("--inputs")
+    p.add_argument("--filter", help="instead of --inputs: a NAVSIM scene filter yaml (navdev_all)")
+    p.add_argument("--set", action="append", help="override a tracker setting, key=value (repeatable)")
     p.add_argument("--logs")
     p.add_argument("--sensor")
     p.add_argument("--paths")

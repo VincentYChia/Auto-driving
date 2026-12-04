@@ -337,3 +337,17 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
     - 110 collision scenes at 91.35, where the speed step needs 85% for 118 at 90.93.
     - 96 at 91.32, where the speed step needs 80% for 104 at 90.26.
   - **What limits it:** progress. The lidar guard caps about twice as many plans as the guard with the recordings' state, which reaches 91.71 / 121. Next: tune the tracker's false caps on a dev set with lidar (iteration 13), not on navtest.
+
+### Iteration 13: the lidar tracker's settings chosen on navdev_all (registered 2026-12-04 10:19, before any trainval lidar is downloaded)
+- **Why:** the lidar guard's limit is progress lost to caps the guard with the recordings' state does not make (iterations 11-12). The tracker's settings were fixed by reasoning, not data. Choosing them on navtest would tune on the test, so they are chosen on navdev_all and navtest is scored once.
+- **Data:**
+  - The default system's navdev_all paths (1,990 scenes, 34 trainval logs; the desktop's `context_1202/p0` single paths, driven at 94/97/100% with `postprocess.speed`).
+  - Their history lidar from the public OpenScene trainval lidar archives (200, about 800 GB, to Anvil scratch without a token; only these scenes' history files are extracted).
+  - Scored with the navdev_all metric cache.
+- **Grid (24 variants), all with braking on and tau 0.5:**
+  - Lateral reach: half_width 1.0 or 1.3 m.
+  - Points needed: cluster_n 8 or 20.
+  - Lowest height: z_lo 0.4 or 0.7 m.
+  - Speed: 94, 97 or 100%.
+- **Pick (navdev_all):** the highest PDMS among the variants with no more collision scenes than iteration 11's settings (1.3, 8, 0.4) at 94% on navdev_all. If that reference is itself the best, nothing changes.
+- **Then navtest once (Anvil)** for the pick, against the default and iteration 11's lidar guard. A deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than 91.43.
