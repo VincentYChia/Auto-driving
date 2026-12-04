@@ -49,11 +49,16 @@ def project(pts, cum, x: float, y: float):
     return best
 
 
+def extended(pts, cum):
+    """The plan's path with 60 m more along its last direction (straight ahead when its last step is ~0)."""
+    return pts + [[pts[-1][0] + 60.0 * (pts[-1][0] - pts[-2][0]) / max(1e-6, cum[-1] - cum[-2]),
+                   pts[-1][1] + 60.0 * (pts[-1][1] - pts[-2][1]) / max(1e-6, cum[-1] - cum[-2])]] \
+        if cum[-1] - cum[-2] > 1e-3 else pts + [[pts[-1][0] + 60.0, pts[-1][1]]]
+
+
 def lead_of(pts, cum, vehicles):
     """The lead (arc length, length, speed, accel) among ``vehicles`` [[x, y, length, speed, accel], ...], or None."""
-    ext = pts + [[pts[-1][0] + 60.0 * (pts[-1][0] - pts[-2][0]) / max(1e-6, cum[-1] - cum[-2]),
-                  pts[-1][1] + 60.0 * (pts[-1][1] - pts[-2][1]) / max(1e-6, cum[-1] - cum[-2])]] \
-        if cum[-1] - cum[-2] > 1e-3 else pts + [[pts[-1][0] + 60.0, pts[-1][1]]]
+    ext = extended(pts, cum)
     ecum = pp._arc(ext)
     cands = []
     for x, y, length, speed, accel in vehicles:

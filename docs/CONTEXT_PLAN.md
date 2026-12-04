@@ -258,6 +258,12 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - In each frame the obstacle's rear is the smallest distance along the path with at least 8 kept points within the next 1.0 m.
   - **Track:** the speed comes from the current frame and the frame 0.5 s earlier, and is accepted if it lies between -1 and 35 m/s. The frames 1.0 s and 1.5 s earlier join if each lies within 0.75 m of the line so far. The final speed is a least-squares line through the frames that joined. Braking comes from a quadratic fit, only when all four frames joined; otherwise the speed is held constant.
   - With an obstacle in the current frame only, there is no lead and the plan is unchanged.
+  - **Amended 2026-12-04 09:57, before any lidar was extracted or read**. The synthetic unit test showed two problems with the rule above:
+    - A car braking at 2 m/s^2 drops its oldest frame (0.83 m off the line), so braking would never be measured.
+    - The straight line over 1.5 s overstates a braking car's current speed by 0.75 x its braking (2.25 m/s at 3 m/s^2), exactly where collisions happen.
+    - **Now:** the frame 1.0 s earlier joins if it lies within 0.75 m of the line through the first two frames. The frame 1.5 s earlier joins if it lies within 0.75 m of the quadratic through the first three.
+    - With all four joined, speed and braking come from the least-squares quadratic at t = 0. With position errors of 0.1 m that gives ±0.31 m/s and ±0.40 m/s^2, against iteration 8's 0.28 and 0.98.
+    - With two or three joined, the speed is the line's slope and is held constant.
 - **Into the guard:** a vehicle 2.25 m beyond the obstacle's rear along the path, 4.5 m long, at the tracked speed (at least 0) and braking. The guard runs as in iteration 5 (94%, tau 0.5). Anything in the corridor counts, not only cars.
 - **Data:** the 32 public OpenScene test lidar archives (about 86 GB), downloaded to Anvil scratch without a token. Only the four history frames of navtest scenes are extracted, because scratch is near its file limit.
 - **Measures and rule:**

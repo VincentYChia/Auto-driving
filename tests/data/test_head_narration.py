@@ -278,3 +278,30 @@ def test_lead_probe_frames_reads_past_frames_from_either_store_and_masks_missing
     tb = {"feats": torch.from_numpy(b["feats"].view(np.int16)).view(torch.bfloat16).float(),
           "mask": torch.from_numpy(b["mask"]), "ego": torch.from_numpy(b["ego"])}
     assert m(tb["feats"], tb["mask"], tb["ego"]).shape == (2, 4)
+
+
+def test_lidar_lead_finds_the_rear_of_a_box_in_the_corridor_and_tracks_its_speed():
+    import lidar_lead as ll
+
+    rng = np.random.default_rng(0)
+    ground = np.c_[rng.uniform(0, 70, 20000), rng.uniform(-6, 6, 20000), rng.normal(0.0, 0.03, 20000)]
+    def car(rear, y=0.0):
+        return np.c_[rng.uniform(rear, rear + 4.5, 400), rng.uniform(y - 0.9, y + 0.9, 400), rng.uniform(0.3, 1.5, 400)]
+    side = car(12.0, y=3.5)  # a parked car beside the corridor: ignored
+    P, cum = ll.path_of([[2.0 * k, 0.0] for k in range(1, 9)])  # straight ahead, 16 m, extended 60 m
+    rear = ll.obstacle_rear(np.vstack([ground, side, car(20.0)]), P, cum)
+    assert rear == pytest.approx(20.0, abs=0.1)
+    assert ll.obstacle_rear(np.vstack([ground, side]), P, cum) is None
+    # the same car seen from a frame 0.5 s earlier, when we were 5 m further back: moved into the current frame
+    past = np.vstack([ground, car(16.0)])  # in that frame's coordinates: rear 16 m ahead, i.e. 11 m in ours
+    moved = ll.to_current(past, (-5.0, 0.0, 0.0))
+    assert ll.obstacle_rear(moved, P, cum) == pytest.approx(11.0, abs=0.1)
+    tr = ll.track([20.0, 19.0, 18.0, 17.0])
+    assert tr["joined"] == 4 and tr["speed"] == pytest.approx(2.0) and tr["accel"] == pytest.approx(0.0, abs=1e-9)
+    assert ll.track([20.0, 19.0, 18.0, None]) == {"speed": pytest.approx(2.0), "accel": None, "joined": 3}
+    assert ll.track([20.0, 19.0, 30.0, 17.0])["joined"] == 2  # a jump stops the joining
+    assert ll.track([20.0, None, 18.0, 17.0]) is None  # no frame 0.5 s earlier: no lead
+    assert ll.track([20.0, 40.0, None, None]) is None  # -40 m/s: rejected
+    braking = ll.track([20.0 + 0.0, 20.0 - 5.0 * 0.5 - 0.5 * 2.0 * 0.25, 20.0 - 5.0 - 0.5 * 2.0 * 1.0, 20.0 - 7.5 - 0.5 * 2.0 * 2.25])
+    assert braking["joined"] == 4 and braking["accel"] == pytest.approx(-2.0, abs=1e-6)
+    assert braking["speed"] == pytest.approx(5.0, abs=1e-6)  # the current speed, not the window's average

@@ -1,0 +1,292 @@
+"""docs/CONTEXT_PLAN.md section 5, iteration 11: the car ahead's motion from the lidar a NAVSIM agent receives (CPU).
+
+    python pilot_sft/heads/lidar_lead.py files --inputs <navtest_inputs.json> --logs <navsim_logs/test> --out <files.txt>
+    python pilot_sft/heads/lidar_lead.py track --inputs <navtest_inputs.json> --logs <navsim_logs/test> \\
+        --sensor <sensor_blobs/test> --paths <folder with shard_000_of_001.jsonl> --out <dir> [--workers 64]
+    python pilot_sft/heads/lidar_lead.py accuracy --tracks <dir>/tracks.json --oracle <leads_oracle_corridor.json> \\
+        --paths <same folder> --out <json>
+
+``files`` lists the merged point clouds of each scene's four history frames (-1.5 to 0 s; for a selective extraction).
+``track`` follows the first obstacle along the plan's path, with no learning and the settings registered in
+CONTEXT_PLAN (``S`` below). The points of the four frames are moved into the current ego frame with the ego poses a
+NAVSIM agent receives (x, y, heading) and projected onto the plan's path, extended as the guard extends it. Kept points
+lie within ``half_width`` of the path, ``s_min`` to ``s_max`` along it, and ``z_lo`` to ``z_hi`` above the local ground
+(the ``ground_q`` percentile height within ``ground_band`` of the path, per ``ground_step`` stretch). In each frame the
+obstacle's rear is the smallest distance with at least ``cluster_n`` kept points within the next ``cluster_m``. Its
+speed comes from the current frame and the one 0.5 s earlier (kept if within ``v_lo``..``v_hi``); the frame 1.0 s earlier
+joins if within ``join_m`` of that line, the one 1.5 s earlier if within ``join_m`` of the quadratic through the first
+three; with all four, speed and braking at t = 0 come from the least-squares quadratic, otherwise the line's slope. It writes
+``leads_lidar.json`` (the guard's ``--leads``: a vehicle ``half_length`` beyond the rear on the path, ``length`` long) and
+``tracks.json`` (each frame's rear, the frames that joined, speed and braking). ``accuracy`` compares the tracks with
+the recordings' corridor lead (iteration 9's control) where both see one.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import math
+import os
+import pickle
+import sys
+import time
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+
+import lead_guard as lg  # noqa: E402
+import postprocess as pp  # noqa: E402
+
+S = {"half_width": 1.3, "s_min": 4.3, "s_max": 60.0, "z_lo": 0.4, "z_hi": 2.5, "ground_band": 4.0,
+     "ground_step": 5.0, "ground_q": 10.0, "cluster_m": 1.0, "cluster_n": 8, "v_lo": -1.0, "v_hi": 35.0,
+     "join_m": 0.75, "half_length": 2.25, "length": 4.5}
+TIMES = (0.0, -0.5, -1.0, -1.5)
+
+
+def path_of(waypoints):
+    pts = [[0.0, 0.0]] + [[float(p[0]), float(p[1])] for p in waypoints]
+    ext = lg.extended(pts, pp._arc(pts))
+    return np.asarray(ext, dtype=np.float64), np.asarray(pp._arc(ext), dtype=np.float64)
+
+
+def project_many(P: np.ndarray, cum: np.ndarray, xy: np.ndarray):
+    """Arc length along and distance from the polyline ``P`` of each point ``xy`` [n, 2]."""
+    best_d = np.full(len(xy), np.inf)
+    best_s = np.zeros(len(xy))
+    for j in range(1, len(P)):
+        a, ab = P[j - 1], P[j] - P[j - 1]
+        L2 = float(ab @ ab)
+        u = np.zeros(len(xy)) if L2 <= 1e-12 else np.clip(((xy - a) @ ab) / L2, 0.0, 1.0)
+        d = np.hypot(*(xy - (a + u[:, None] * ab)).T)
+        better = d < best_d
+        best_d[better], best_s[better] = d[better], cum[j - 1] + u[better] * math.sqrt(L2)
+    return best_s, best_d
+
+
+def to_current(xyz: np.ndarray, pose) -> np.ndarray:
+    """Points [n, 3] of a frame whose ego pose in the current ego frame is (x, y, heading), in the current frame."""
+    x, y, h = pose
+    c, s = math.cos(h), math.sin(h)
+    out = xyz.copy()
+    out[:, 0] = x + c * xyz[:, 0] - s * xyz[:, 1]
+    out[:, 1] = y + s * xyz[:, 0] + c * xyz[:, 1]
+    return out
+
+
+def obstacle_rear(xyz: np.ndarray, P: np.ndarray, cum: np.ndarray, st: dict = S):
+    """The rear (distance along the path) of the first obstacle in the corridor, or None; ``xyz`` in the current frame."""
+    near = np.hypot(xyz[:, 0], xyz[:, 1]) < st["s_max"] + 15.0
+    xyz = xyz[near]
+    if not len(xyz):
+        return None
+    s, d = project_many(P, cum, xyz[:, :2])
+    band = (d <= st["ground_band"]) & (s <= st["s_max"] + st["ground_step"])
+    if not band.any():
+        return None
+    nb = int(st["s_max"] // st["ground_step"]) + 2
+    bins = np.minimum((s / st["ground_step"]).astype(int), nb - 1)
+    ground = np.full(nb, np.nan)
+    for b in range(nb):
+        zb = xyz[band & (bins == b), 2]
+        if len(zb) >= 10:
+            ground[b] = np.percentile(zb, st["ground_q"])
+    if np.isnan(ground).all():
+        ground[:] = np.percentile(xyz[band, 2], st["ground_q"])
+    else:  # a stretch without enough points takes the nearest stretch's ground
+        ok = np.nonzero(~np.isnan(ground))[0]
+        for b in np.nonzero(np.isnan(ground))[0]:
+            ground[b] = ground[ok[np.argmin(np.abs(ok - b))]]
+    h = xyz[:, 2] - ground[bins]
+    keep = (d <= st["half_width"]) & (s >= st["s_min"]) & (s <= st["s_max"]) & (h >= st["z_lo"]) & (h <= st["z_hi"])
+    ks = np.sort(s[keep])
+    if len(ks) < st["cluster_n"]:
+        return None
+    count = np.searchsorted(ks, ks + st["cluster_m"], side="right") - np.arange(len(ks))
+    first = np.nonzero(count >= st["cluster_n"])[0]
+    return float(ks[first[0]]) if len(first) else None
+
+
+def track(rears, st: dict = S):
+    """Rears at TIMES (current first; None where none) -> {speed, accel, joined} or None (no lead)."""
+    if rears[0] is None or rears[1] is None:
+        return None
+    v = (rears[0] - rears[1]) / 0.5
+    if not st["v_lo"] <= v <= st["v_hi"]:
+        return None
+    t, s = [TIMES[0], TIMES[1]], [rears[0], rears[1]]
+    for k in (2, 3):  # amended 09:57: the 1.5 s frame is checked against the quadratic through the first three
+        if rears[k] is None:
+            break
+        pred = np.polyval(np.polyfit(t, s, len(t) - 1), TIMES[k])
+        if abs(rears[k] - pred) > st["join_m"]:
+            break
+        t.append(TIMES[k])
+        s.append(rears[k])
+    if len(t) == 4:  # speed and braking at t = 0 from the least-squares quadratic
+        c2, c1, _ = np.polyfit(t, s, 2)
+        return {"speed": float(c1), "accel": float(2.0 * c2), "joined": 4}
+    return {"speed": float(np.polyfit(t, s, 1)[0]), "accel": None, "joined": len(t)}
+
+
+def load_pc(path: str) -> np.ndarray:
+    from nuplan.database.utils.pointclouds.lidar import LidarPointCloud
+
+    with open(path, "rb") as f:
+        pc = LidarPointCloud.from_buffer(io.BytesIO(f.read()), "pcd").points
+    return np.ascontiguousarray(pc[:3].T, dtype=np.float64)
+
+
+def scenes_by_log(inputs: str, logs: str):
+    recs = json.load(open(inputs, encoding="utf-8"))
+    by_log = defaultdict(list)
+    for r in recs:
+        by_log[r["navsim"]["log_name"]].append(r["id"])
+    return by_log
+
+
+def history(frames, i: int):
+    """The frames at TIMES (current first; None where the log has none 0.5 s apart) and their poses in frame i."""
+    from navsim_tools import raw_frames
+
+    out = []
+    for k in range(4):
+        j = i - k
+        ok = j >= 0 and abs((frames[i]["timestamp"] - frames[j]["timestamp"]) / 1e6 - 0.5 * k) < 0.1
+        out.append(j if ok else None)
+    have = [j for j in out if j is not None]
+    window = [frames[j] for j in sorted(have)]
+    poses = raw_frames.ego_history_local(window, len(window) - 1, navsim_yaw=True)
+    pose_of = {j: poses[n] for n, j in enumerate(sorted(have))}
+    return [(j, pose_of[j] if j is not None else None) for j in out]
+
+
+def cmd_files(a) -> None:
+    by_log = scenes_by_log(a.inputs, a.logs)
+    files = set()
+    for log, toks in by_log.items():
+        frames = pickle.load(open(os.path.join(a.logs, f"{log}.pkl"), "rb"))
+        idx = {f["token"]: n for n, f in enumerate(frames)}
+        for t in toks:
+            for j, _ in history(frames, idx[t]):
+                if j is not None:
+                    files.add(frames[j]["lidar_path"])
+    with open(a.out, "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(files)) + "\n")
+    print(json.dumps({"logs": len(by_log), "scenes": sum(map(len, by_log.values())), "files": len(files)}))
+
+
+def _track_log(job):
+    log, toks, logs, sensor, plans = job
+    frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
+    idx = {f["token"]: n for n, f in enumerate(frames)}
+    cache, out = {}, {}
+    for t in toks:
+        P, cum = path_of(plans[t])
+        rears = []
+        for j, pose in history(frames, idx[t]):
+            if j is None:
+                rears.append(None)
+                continue
+            if j not in cache:
+                cache[j] = load_pc(os.path.join(sensor, frames[j]["lidar_path"]))
+            rears.append(obstacle_rear(to_current(cache[j], pose), P, cum))
+        out[t] = {"rears": [None if r is None else round(r, 3) for r in rears], "track": track(rears)}
+    return out
+
+
+def cmd_track(a) -> None:
+    t0 = time.time()
+    by_log = scenes_by_log(a.inputs, a.logs)
+    plans = {}
+    with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                plans[r["token"]] = r["waypoints"]
+    jobs = [(log, toks, a.logs, a.sensor, {t: plans[t] for t in toks}) for log, toks in sorted(by_log.items())]
+    tracks = {}
+    with ProcessPoolExecutor(a.workers) as ex:
+        for part in ex.map(_track_log, jobs):
+            tracks.update(part)
+    leads = {}
+    for t, r in tracks.items():
+        tr = r["track"]
+        if tr is None:
+            leads[t] = []
+            continue
+        P, cum = path_of(plans[t])
+        x, y = pp._at(P.tolist(), cum.tolist(), r["rears"][0] + S["half_length"])
+        leads[t] = [[round(x, 3), round(y, 3), S["length"], round(max(0.0, tr["speed"]), 3),
+                     None if tr["accel"] is None else round(tr["accel"], 3)]]
+    os.makedirs(a.out, exist_ok=True)
+    settings = {"what": "iteration 11 lidar tracker", "S": S, "paths": os.path.abspath(a.paths)}
+    with open(os.path.join(a.out, "tracks.json"), "w", encoding="utf-8") as f:
+        json.dump({"settings": settings, "scenes": tracks}, f)
+    with open(os.path.join(a.out, "leads_lidar.json"), "w", encoding="utf-8") as f:
+        json.dump({"settings": settings, "scenes": leads}, f)
+    joined = [r["track"]["joined"] for r in tracks.values() if r["track"]]
+    print(json.dumps({"scenes": len(tracks), "obstacle_now": sum(r["rears"][0] is not None for r in tracks.values()),
+                      "tracked": len(joined), "joined_4": joined.count(4), "joined_3": joined.count(3),
+                      "joined_2": joined.count(2), "seconds": round(time.time() - t0, 1)}))
+
+
+def cmd_accuracy(a) -> None:
+    tracks = json.load(open(a.tracks, encoding="utf-8"))["scenes"]
+    oracle = json.load(open(a.oracle, encoding="utf-8"))["scenes"]
+    plans = {}
+    with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                plans[r["token"]] = r["waypoints"]
+    rows, says, has = [], 0, 0
+    for t, r in tracks.items():
+        P, cum = path_of(plans[t])
+        lead = lg.lead_of(P[:-1].tolist(), cum[:-1].tolist(), oracle.get(t, []))  # the guard's own pick
+        tr = r["track"]
+        says += tr is not None
+        has += lead is not None
+        if tr is None or lead is None:
+            continue
+        s0, length, v, acc = lead
+        rows.append((r["rears"][0] - (s0 - length / 2.0), tr["speed"] - v,
+                     None if (tr["accel"] is None or acc is None) else tr["accel"] - acc, v))
+    e = np.array([[r[0], r[1]] for r in rows])
+    ea = np.array([r[2] for r in rows if r[2] is not None])
+    out = {"scenes": len(tracks), "lidar_lead": says, "recordings_lead_on_path": has, "both": len(rows),
+           "rear_distance_error_m": {"median": round(float(np.median(e[:, 0])), 2),
+                                     "mean_abs": round(float(np.mean(np.abs(e[:, 0]))), 2),
+                                     "p90_abs": round(float(np.percentile(np.abs(e[:, 0]), 90)), 2)},
+           "speed_error_mps": {"median": round(float(np.median(e[:, 1])), 2),
+                               "mean_abs": round(float(np.mean(np.abs(e[:, 1]))), 2),
+                               "p90_abs": round(float(np.percentile(np.abs(e[:, 1]), 90)), 2)},
+           "accel_error_mps2": None if not len(ea) else {"n": int(len(ea)), "median": round(float(np.median(ea)), 2),
+                                                         "mean_abs": round(float(np.mean(np.abs(ea))), 2)},
+           "speed_error_moving_leads_mps": round(float(np.mean([abs(r[1]) for r in rows if r[3] > 1.0] or [np.nan])), 2)}
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1)
+    print(json.dumps(out, indent=1))
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("step", choices=("files", "track", "accuracy"))
+    p.add_argument("--inputs")
+    p.add_argument("--logs")
+    p.add_argument("--sensor")
+    p.add_argument("--paths")
+    p.add_argument("--tracks")
+    p.add_argument("--oracle")
+    p.add_argument("--workers", type=int, default=32)
+    p.add_argument("--out", required=True)
+    a = p.parse_args()
+    {"files": cmd_files, "track": cmd_track, "accuracy": cmd_accuracy}[a.step](a)
+
+
+if __name__ == "__main__":
+    main()
