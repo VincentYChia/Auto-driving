@@ -7,6 +7,9 @@ For each re-plan: the executed plan is the default's path at the 94% step with t
 *what* is read off it (``narr_what``); *why* is the guard's own action when it capped the plan, else the road user whose
 mask moves the network's plan most by N1's rule (its control, or the size-matched controls of N1 when it has none),
 with the measured effect as evidence, else "following the road". Writes {token: line}.
+
+``--leads`` (CONTEXT_PLAN iteration 14): the guard is fed by the lidar tracker's obstacle at each re-plan
+(``lidar_lead.py track`` on the replay frames) instead of the recordings, and its line names what the tracker saw.
 """
 from __future__ import annotations
 
@@ -71,6 +74,7 @@ def main() -> None:
     p.add_argument("--scenes", required=True)
     p.add_argument("--masks", required=True)
     p.add_argument("--n1", required=True, help="N1's summary (its size bands for road users without a control)")
+    p.add_argument("--leads", default=None, help="the lidar tracker's leads for the replay frames (leads_lidar.json)")
     p.add_argument("--speed", type=float, default=0.94)
     p.add_argument("--tau", type=float, default=0.5)
     p.add_argument("--out", required=True)
@@ -81,6 +85,7 @@ def main() -> None:
     masks = json.load(open(a.masks, encoding="utf-8"))
     n1 = json.load(open(a.n1, encoding="utf-8"))
     bands = (np.array(n1["size_band_edges_px"], dtype=float), [n1["control_p90_by_band_m"][str(b)] for b in range(ne.SIZE_BANDS)])
+    lidar = json.load(open(a.leads, encoding="utf-8"))["scenes"] if a.leads else None
     out, kinds = {}, {"guard": 0, "road user": 0, "road": 0, "no mask data": 0}
     for d in drives:
         for j, rp in enumerate(d["replans"]):
@@ -88,14 +93,18 @@ def main() -> None:
             if tok not in raw:
                 continue
             wp = pp.speed(raw[tok], a.speed)
-            veh = lg.replay_vehicles(d, j)
+            veh = lidar.get(tok, []) if lidar is not None else lg.replay_vehicles(d, j)
             g, info = lg.guard(wp, veh, a.tau)
             what = nw.describe(g, rp["speed"])["text"]
             if info and info["capped"]:
                 lead = lg.lead_of([[0.0, 0.0]] + [list(map(float, q)) for q in wp], pp._arc([[0.0, 0.0]] + [list(map(float, q)) for q in wp]), veh)
                 state = "stopped" if info["lead_speed"] < 0.5 else (
                     "braking" if lead and lead[3] is not None and lead[3] < -1.0 else f"at {info['lead_speed']:.0f} m/s")
-                why = f"holding back for the car ahead ({state}, {info['lead_s']:.0f} m along our path): the guard capped the plan"
+                if lidar is not None:
+                    why = (f"holding back for the obstacle on our path ({state}, its rear {info['lead_s'] - lead[1] / 2.0:.0f} m "
+                           f"along our path in the lidar): the guard capped the plan")
+                else:
+                    why = f"holding back for the car ahead ({state}, {info['lead_s']:.0f} m along our path): the guard capped the plan"
                 kinds["guard"] += 1
             elif tok in scenes and tok in masks:
                 why = why_from_masks(scenes[tok], masks[tok], bands)
