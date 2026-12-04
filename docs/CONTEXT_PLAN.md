@@ -448,3 +448,15 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 
   - It holds back 100 plans, removes 8 more collision scenes and costs no PDMS. It passes the step-on condition.
   - It used the recordings' road users, so it is a test bed. A lidar version that tracks every cluster follows (iteration 17).
+
+### Iteration 17: the overlap guard on lidar-tracked road users (registered 2026-12-04 12:08, before its runs)
+- **Tracker (`lidar_lead.py users`; no learning; settings fixed here):**
+  - **Clusters:** N4's lidar clusters (`narr_lidar_objects.clusters`) in the current frame and the two earlier ones (0.5 s, 1.0 s), moved into the current frame with the ego poses.
+  - **Association:** a current cluster takes a cluster 0.5 s earlier within 8 m as its past if a cluster 1.0 s earlier lies within 1.0 m of the constant-velocity point behind it. The best match by that residual wins. Its velocity is the least-squares line through the three centres.
+  - **No consistent triple:** the cluster counts as static if a cluster 0.5 s earlier lies within 0.75 m; otherwise it is left out (velocity unknown).
+  - **Speed:** speeds under 1.0 m/s count as 0.
+- **Footprints:** a moving vehicle-sized cluster is a 4.5 x 1.9 m car along its velocity, or its extent if larger. Others keep their extent (at least 0.5 m).
+- **Guard:** iteration 16's overlap guard (every kind, 0.5 m margin), after iteration 14's lidar guard.
+- **Variants:** (a) every tracked cluster; (b) moving clusters only. The car-ahead guard already handles static obstacles on the path.
+- **Pick (navdev_all):** the variant with the highest PDMS among those with fewer collision scenes than iteration 14's guard (25), with PDMS no more than 0.1 below its 89.14. If none qualifies, nothing goes to navtest.
+- **Then navtest once (Anvil).** A deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than 91.43; reported against iteration 14's guard (91.64, 98).
