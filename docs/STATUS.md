@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 14:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 15:13 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **15:13 Dec 4, progress on the three changes, plus your best-of-several question:**
+  - **Step E** (collision-first RL): E1 running on the 4090; all three done about 21:45.
+  - **D2** (past frames): the view of v1-hard with the frames 1.0 s and 0.5 s earlier is being written (99%+ found in v1-full; 5,433 extracted from the camera archives, none missing; Anvil job 22557638). The training code takes 2-3 frames (tested: 660 image tokens for 3 frames). The three minis (1, 2, 3 frames, H1's recipe, 40,000 samples) go to Anvil's H100s as soon as the view is done.
+  - **Reasoner:** Gemma 4 E4B loads in our environment and is downloading to Anvil.
+  - **Step F** (registered): pick among the paths of several RL'd models (the default and step E's arms): oracle, consensus and caution rules, and a learned selector only if the oracle gap is large; after step E, CPU only.
 - **14:49 Dec 4, your answers recorded and the plan set:** reasoning on 10% of scenes at 1 Hz; the reasoner is Gemma 4 E4B (official, Apache 2.0, no token needed), lightly fine-tuned on lines from the recordings plus our 800 hand lines (we have no AnvilGPT access: its API refuses without a key). The driver writes its path first, then a brief narration in the same model. Anvil GPUs are now my call. **Running:** step E (desktop, until about 21:45); the past-frame view of v1-hard (Anvil job 22557638: plan, extraction of the frames not in v1-full, then the view; RL_PLAN D2 registered 14:48).
 - **14:45 Dec 4, your new direction (camera only, no lidar; three changes on the default's methodology):** (1) collision-first RL on the default; (2) reasoning and narration in some of the training data (1 Hz, quality over quantity, possibly a trained reasoner and AnvilGPT text); (3) past camera frames (two or three), each taken on to RL. **(1) is running:** RL_PLAN step E (registered 14:31), B0's recipe with collision penalties 2 (E1), 10 (E2), and 10 plus safety credit (E3); desktop jobs 507e1-e3, E1 started 14:32, about 2.3 h each, all done about 21:45. Then navdev_all and the NAVSIM test for the collisions-against-PDMS curve. **(3) next:** the past-frame data and multi-image code (CPU) now, then small runs (1, 2, 3 frames) on the 4090 after step E. **(2) waits on your answers** (amount, wording source, reasoner size, Anvil GPU).
 - **13:01 Dec 4, N4c done (no gain; N4 stays).** Nothing is running.
