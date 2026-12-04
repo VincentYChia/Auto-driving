@@ -415,3 +415,14 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Why:** the 94% step was chosen against collisions without a guard. On navdev_all the lidar guard's PDMS rose with speed (iteration 13), but on navtest iteration 11's guard was flat from 94% to 97% (iteration 12). Iteration 14's guard caps fewer false obstacles, so the balance may differ.
 - **Candidates:** iteration 14's guard (A) at 97% and 100% on navdev_all, against its 94% (89.14 PDMS, 25 collision scenes).
 - **Pick:** the highest navdev_all PDMS with no more than 25 collision scenes. If 94% is picked, nothing changes. Otherwise the pick is scored on navtest once, under the same deployable rule.
+- **Result (2026-12-04 11:32; Anvil job 22555819), navdev_all:**
+
+  | Guard A at | PDMS | Collision scenes | Off-road | Progress |
+  |---|---|---|---|---|
+  | 94% | 89.14 | 25 | 71 | 83.26 |
+  | 97% | 89.33 | 27 | 78 | 83.94 |
+  | 100% | 89.54 | 29 | 79 | 84.81 |
+
+  - The rule keeps 94%, so there is no navtest run.
+  - Faster speeds trade collisions for score: each step up adds 2 collision scenes and about 0.2 PDMS on navdev_all. On navtest (iteration 12, with iteration 11's guard) 100% scored lower than 94%.
+  - A score-first choice (97% or 100% with the guard) is the researcher's call.
