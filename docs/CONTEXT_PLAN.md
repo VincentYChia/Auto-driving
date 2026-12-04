@@ -249,7 +249,7 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Probe (`lead_probe.py`, temporal mode):** each frame's layer-18 tokens attention-pooled by shared queries with a frame embedding, concatenated with the ego vector; the same labels and training as iteration 9 (the save with the lowest held-out loss on held-out pool logs). A single-frame probe on the same layer-18 features is trained beside it as the control.
 - **Measures and rule:** speed and braking errors on navtest against iteration 8's specification (descriptive); the guard fed by the temporal probe on the NAVSIM test (Anvil, 94%, tau 0.5), against the default and the single-frame control. A deployable candidate if it has fewer collision scenes than the default (paired interval below 0) with PDMS not lower by more than 0.1.
 
-- **Result (2026-12-04 09:57; Anvil jobs 22554512 and 22554736, desktop job 630; record `docs/navsim_eval/results/context_it10_temporal_probe_2026-12-04.json`): not a candidate.**
+- **Result (2026-12-04 09:59; Anvil jobs 22554512 and 22554736, desktop job 630; record `docs/navsim_eval/results/context_it10_temporal_probe_2026-12-04.json`): not a candidate.**
   - **Data:** of the 24,000 pool scenes, 23,737 have both earlier frames; so do 12,088 of the 12,146 navtest scenes. The single-frame control is trained on the same rows; both probes are best at update 500.
   - **Accuracy:**
 
