@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 20:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 21:05 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:05 Dec 3, the advice track's later iterations (all NAVSIM test on Anvil, `docs/CONTEXT_PLAN.md` section 5):**
+  - *Iteration 4* (a simulated line on every training scene): no content use; as produced the branch ruins the paths (80.4 PDMS, 631 collision scenes at 94%); speed-only it is a generic slow-down 3 points below the default (88.2, 167). The line pathway is closed for this information.
+  - *Iteration 6* (how good must the car-ahead knowledge be): position only (assume stopped) is harmful (87.6, 231); speed without braking keeps half the gain (91.56, 138); 1 m / 1 m/s noise keeps half the collision gain and none of the score gain (91.34, 139). The source must track the car ahead for about a second, accurately.
+  - *Iteration 7* (every road user into our path, constant velocity): 90.42 with 112 collision scenes, 9 fewer than the car-ahead guard but -1.3 PDMS: it brakes for crossing traffic that would have cleared. The car-ahead guard (91.71, 121) stays the best.
 - **20:52 Dec 3, advice as a constraint works: on the NAVSIM test (Anvil) the car-ahead guard takes the default system to 91.71 PDMS with 121 collision scenes (1.00%), from 91.43 and 156** (`docs/CONTEXT_PLAN.md` section 5, iteration 5, registered 20:41):
   - +0.28 PDMS (+0.11 to +0.48) and 35 fewer collision scenes (-0.29 pp, -0.48 to -0.12) against the default at 94%; at the default's matched collision count (85% speed, 118) +0.78 PDMS (+0.50 to +1.06). The 2-fold drive cross-validation picks it on both halves.
   - It caps the plan behind the car ahead using that car's position and speed at t <= 0 from the recordings (perfect two-frame perception): a test bed, not deployable as is. On dev-v2 11 of the 13 collisions it removes are car-ahead collisions where the driver reacted too little or followed.
