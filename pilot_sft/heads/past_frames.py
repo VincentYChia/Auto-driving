@@ -195,50 +195,76 @@ def cmd_view_plan(a) -> None:
     print(json.dumps({"members_to_extract": len(members)}))
 
 
+def copy_in_order(src: zipfile.ZipFile, names: set, zo: zipfile.ZipFile, written: set) -> int:
+    """Copy ``names`` from ``src`` to ``zo`` in the source's stored order: sequential reads (random reads by name
+    ran at about 20 images/s on Anvil's scratch)."""
+    n = 0
+    for info in sorted((i for i in src.infolist() if i.filename in names and i.filename not in written),
+                       key=lambda i: i.header_offset):
+        zo.writestr(info.filename, src.read(info))
+        written.add(info.filename)
+        n += 1
+    return n
+
+
 def cmd_view(a) -> None:
     """RL_PLAN D2: the view of --view with ``past_images`` [1.0 s earlier, 0.5 s earlier] (null where missing) per item,
     one images.zip holding the view's images and the past ones (from --full-view's zip, else extracted from the camera
-    archives into --extracted and resized as views are)."""
+    archives into --extracted and resized as views are). Images are copied in each source archive's own order."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     from data_pipeline.v1 import pilot_view
 
     plan = json.load(open(os.path.join(a.plan, "plan.json"), encoding="utf-8"))
     os.makedirs(a.out, exist_ok=True)
-    written = set()
     stats = defaultdict(int)
-    with zipfile.ZipFile(os.path.join(a.view, "images.zip")) as zv, zipfile.ZipFile(os.path.join(a.full_view, "images.zip")) as zf, \
-            zipfile.ZipFile(os.path.join(a.out, "images.zip.part"), "w", compression=zipfile.ZIP_STORED) as zo:
-        for split in ("train", "dev"):
-            rows = plan[split]
-            with open(os.path.join(a.out, f"{split}.jsonl"), "w", encoding="utf-8") as fo:
-                for it in read_ids(os.path.join(a.view, f"{split}.jsonl")):
-                    if it["image"] not in written:
-                        zo.writestr(it["image"], zv.read(it["image"]))
-                        written.add(it["image"])
-                    past = []
-                    for x in reversed(rows.get(it["id"], [None, None])):  # oldest first: 1.0 s, then 0.5 s
-                        if x is None:
-                            past.append(None)
-                            stats["none"] += 1
-                        elif "image" in x:
-                            if x["image"] not in written:
-                                zo.writestr(x["image"], zf.read(x["image"]))
-                                written.add(x["image"])
-                            past.append(x["image"])
-                            stats["from_full"] += 1
-                        else:
-                            src = os.path.join(a.extracted, x["cam"])
-                            name = "past/" + x["cam"].replace("/CAM_F0/", "/")
-                            if not os.path.exists(src):
-                                past.append(None)
-                                stats["not_extracted"] += 1
-                                continue
-                            if name not in written:
-                                zo.writestr(name, pilot_view.resize_bytes(open(src, "rb").read()))
-                                written.add(name)
-                            past.append(name)
-                            stats["from_archives"] += 1
-                    fo.write(json.dumps({**it, "past_images": past}) + "\n")
+    rows_out = {}
+    need_cur, need_full, need_ext = set(), set(), {}
+    for split in ("train", "dev"):
+        rows = plan[split]
+        out = []
+        for it in read_ids(os.path.join(a.view, f"{split}.jsonl")):
+            need_cur.add(it["image"])
+            past = []
+            for x in reversed(rows.get(it["id"], [None, None])):  # oldest first: 1.0 s, then 0.5 s
+                if x is None:
+                    past.append(None)
+                    stats["none"] += 1
+                elif "image" in x:
+                    need_full.add(x["image"])
+                    past.append(x["image"])
+                    stats["from_full"] += 1
+                else:
+                    src = os.path.join(a.extracted, x["cam"])
+                    if not os.path.exists(src):
+                        past.append(None)
+                        stats["not_extracted"] += 1
+                        continue
+                    name = "past/" + x["cam"].replace("/CAM_F0/", "/")
+                    need_ext[name] = src
+                    past.append(name)
+                    stats["from_archives"] += 1
+            out.append({**it, "past_images": past})
+        rows_out[split] = out
+    written = set()
+    with zipfile.ZipFile(os.path.join(a.view, "images.zip")) as zv, zipfile.ZipFile(os.path.join(a.full_view, "images.zip")) as zf,             zipfile.ZipFile(os.path.join(a.out, "images.zip.part"), "w", compression=zipfile.ZIP_STORED) as zo:
+        stats["copied_view"] = copy_in_order(zv, need_cur, zo, written)
+        stats["copied_full"] = copy_in_order(zf, need_full, zo, written)
+        for name, src in sorted(need_ext.items()):
+            if name not in written:
+                zo.writestr(name, pilot_view.resize_bytes(open(src, "rb").read()))
+                written.add(name)
+                stats["copied_extracted"] += 1
+    missing = sorted((need_cur | need_full | set(need_ext)) - written)
+    stats["missing"] = len(missing)
+    if missing:
+        print(json.dumps({"missing_examples": missing[:5]}))
+    for split, out in rows_out.items():
+        with open(os.path.join(a.out, f"{split}.jsonl"), "w", encoding="utf-8") as fo:
+            for it in out:
+                if it["image"] not in written:
+                    continue
+                it["past_images"] = [p if p in written else None for p in it["past_images"]]
+                fo.write(json.dumps(it) + chr(10))
     os.replace(os.path.join(a.out, "images.zip.part"), os.path.join(a.out, "images.zip"))
     view = json.load(open(os.path.join(a.view, "view.json"), encoding="utf-8"))
     view["past_frames"] = {"offsets_s": [-1.0, -0.5], "field": "past_images (oldest first; null where the log has none)",
