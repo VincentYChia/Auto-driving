@@ -22,7 +22,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
   - A second guard for crossing and merging traffic fed by lidar clusters, raw or with a learned filter (iterations 17, 18, 20). It works only with the recordings' road users (iteration 16).
 - **Narration:** the guard's own lines name what the lidar tracked. A masking narrator with lidar proposals and no recordings agrees with the recordings-based test in 65% of dev-v2 scenes (N4).
 - **Your calls:** (1) adopt the lidar guard (adds lidar as an input); (2) a learned lidar detector and tracker for the second guard and the narrator (multi-day); (3) score-first speed with the guard; (4) v0.3 traffic-control lines.
-- **Reports:** advice https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t; narration https://claude.ai/artifact/7o7MDzUFDvUt39sakcwEyy; 20 s replays (local) `navsim_demo_renders/replay_v2_lidarguard_vs_default094.html` and `replay_v2_lidarguard_narrated.html`.
+- **Reports:** advice https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t; narration https://claude.ai/artifact/7o7MDzUFDvUt39sakcwEyy (version 1796407307-58e3); 20 s replays (local) `navsim_demo_renders/replay_v2_lidarguard_vs_default094.html` and `replay_v2_lidarguard_narrated.html`.
 
 ## Headline (Dec 2 21:57): the RL push stops (the researcher's call); write-up, then the next stage
 - **The researcher, ~21:50:** "it seems unlikely RL on the 0.8B model will actually noticeably help. So write up reports and documentation. Then I want to discuss the next steps in more detail." No new RL runs.
