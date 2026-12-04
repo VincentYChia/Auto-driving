@@ -535,6 +535,7 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
   - **The 1 Hz rule:** a line written at an anchor frame is also the line the driver sees 0.5 s later. 10% of v1-hard's training samples get a line, 80% of anchors notable and 20% "nothing notable".
   - **The driver's narration:** what the logged path does next, with the road-user cue as the reason when it slows, stops or stays stopped.
   - The labels are checked by hand on a 200-sample preview before any training.
+  - **Amended 2026-12-04 15:51, after the first build's review and before any training:** most "notable" anchors said only "car on left/right", which rarely matters. Anchors are now 70% with a car-ahead, cut-in or bike/pedestrian cue, 15% with only cars alongside and 15% "nothing notable".
 - **Reasoner:** Gemma 4 E4B (`google/gemma-4-E4B-it`) with a LoRA.
   - **Input:** the three frames (-1.0, -0.5, 0 s), the ego state and the route (the driver's prompt).
   - **Output:** the line.

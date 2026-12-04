@@ -8,7 +8,9 @@
   pedestrians near the path, cars alongside, else "nothing notable".
 - **1 Hz:** the reasoner runs once a second, so a line written at an anchor frame t is also the line the driver sees at
   t + 0.5 s (``stale_s`` 0.5). Anchors are frames whose next frame is also in the view; ``--share`` of the training
-  samples get a line (anchor and follower), 80% of anchors with a notable line and 20% "nothing notable" (seeded).
+  samples get a line (anchor and follower). Anchors (seeded): ``--key`` with a car-ahead, cut-in or bike/pedestrian cue,
+  ``--side`` with only cars alongside, the rest "nothing notable" (amended before any training: the first build's 80%
+  "notable" anchors were mostly "car on left/right").
 - **Narration** (the driver's output after its path): what the logged path does next (``narr_what.describe``) and,
   when it slows, stops or stays stopped and a road user cue is present, that cue as the reason.
 - Dev: every item gets its line (no staleness) and narration, for the reasoner's and the driver's evaluation.
@@ -60,7 +62,8 @@ def main() -> None:
     p.add_argument("--logs", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--share", type=float, default=0.10)
-    p.add_argument("--notable", type=float, default=0.8)
+    p.add_argument("--key", type=float, default=0.70, help="share of anchors with a car-ahead, cut-in or bike/pedestrian cue")
+    p.add_argument("--side", type=float, default=0.15, help="share of anchors with only cars alongside")
     p.add_argument("--seed", type=int, default=0)
     a = p.parse_args()
     rng = random.Random(a.seed)
@@ -92,12 +95,15 @@ def main() -> None:
             anchors = sorted(rows)
         else:
             cand = sorted(iid for iid in nxt if iid in cue_of)
-            notable = [iid for iid in cand if C.cue_text(cue_of[iid], "all") != C.cue_text(None, "all")]
-            quiet = [iid for iid in cand if iid not in set(notable)]
+            key = [iid for iid in cand if any(cue_of[iid].get(k) for k in ("lead", "cut_in", "vru"))]
+            side_only = [iid for iid in cand if not any(cue_of[iid].get(k) for k in ("lead", "cut_in", "vru"))
+                         and cue_of[iid].get("side")]
+            quiet = [iid for iid in cand if not any(cue_of[iid].get(k) for k in ("lead", "cut_in", "vru", "side"))]
             n_anchor = int(round(a.share * len(items) / 2))
-            rng.shuffle(notable)
-            rng.shuffle(quiet)
-            anchors = notable[: int(round(a.notable * n_anchor))]
+            for group in (key, side_only, quiet):
+                rng.shuffle(group)
+            anchors = key[: int(round(a.key * n_anchor))]
+            anchors += side_only[: int(round(a.side * n_anchor))]
             anchors += quiet[: n_anchor - len(anchors)]
             used = set()
             for iid in sorted(anchors):
@@ -116,6 +122,9 @@ def main() -> None:
         stats[split] = {"items": len(items), "labelled": len(rows), "share": round(len(rows) / max(1, len(items)), 4),
                         "anchors": sum(1 for r in rows.values() if r["stale_s"] == 0.0),
                         "notable_anchor_share": round(1 - lines.get(C.cue_text(None, "all"), 0) / max(1, sum(lines.values())), 3),
+                        "key_anchor_share": round(sum(1 for r in rows.values() if r["stale_s"] == 0.0 and
+                                                      any(r["cues"].get(k) for k in ("lead", "cut_in", "vru")))
+                                                  / max(1, sum(1 for r in rows.values() if r["stale_s"] == 0.0)), 3),
                         "top_lines": lines.most_common(15),
                         "narrations": Counter(r["narration"].split(":")[1].strip(" .") for r in rows.values()).most_common(12),
                         "with_reason": sum(1 for r in rows.values() if r["narration"].count(":") >= 2)}
