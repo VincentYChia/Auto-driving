@@ -1,0 +1,66 @@
+# Narration plan: say what the driver does and why, and prove it (from 2026-12-03)
+
+**The researcher, 2026-12-02 ~22:20:** narration "needs to update at the same Hz of the primary driver", because it
+explains each drive command; a separate track from the reasoner. **2026-12-03 ~19:00:** "You have to be careful because
+even if we use the same model, it might not necessarily say what it does. Even more so if we just tack on another
+model." **~20:08:** "Go, keep going till I stop you ... Autonomously go through and work on narration and advice
+integration." **~20:10:** "We can go for 2hz too btw, but that is the slowest possible."
+
+**The approach:** a narration is a claim about the driver, and only claims that pass a test are kept. What the driver
+does is read off its own plan, so it cannot disagree with the driving. Why it does it is accepted only when an
+intervention confirms it: remove the named thing from the input, run the same driver again, and the plan must change
+the way the narration says. Everything is measured on the default system (H1's 0.8B + B0's path writer
+`avg_3000_5000`; the fixed 94% speed step since 2026-12-03 ~20:00 rescales speed along the path after the network, so it
+does not change which inputs the network reacts to, and the tests use the network's raw path).
+
+## Definitions
+- **What-narration:** a description of the plan itself, from its 8 waypoints and the current speed
+  (`pilot_sft/heads/narr_what.py`). Longitudinal: *stay stopped*, *start off*, *stop*, *slow down*, *hold speed*,
+  *speed up*. Lateral: *keep lane*, *nudge left/right*, *change lanes left/right*, *turn left/right*. The thresholds
+  are in the code and its tests, fixed before any narrator is measured.
+- **Why-narration:** the reason given for the plan: a road user, an input (speed, past poses, route command) or an
+  advice line.
+- **Intervention:** one input changed, everything else identical, the driver re-run from a fresh prefill. Here mostly
+  an **object mask**: the road user's 3D box from the recordings, projected into the front camera, filled from the
+  colours on its border (`narr_mask.py`), so the object disappears into its surroundings. The recordings only locate
+  objects for the test; the driver never sees them.
+- **Control mask:** a mask of the same size on the same image rows at the horizontally mirrored place (moved sideways
+  if it would touch any road user). It measures what masking does to a plan by itself.
+- **Plan change:** of an intervention against the live unchanged run (the same prefill path, no mask): the move of the
+  last waypoint (4 s) in metres, split into along-track (positive = the plan goes farther) and across-track.
+- **Causal object (rule, fixed now):** a road user whose mask moves the 4-s waypoint by at least 1.0 m and by at least
+  twice as much as its control mask moves it. The direction says how: masking it lets the plan go farther (the object
+  held the driver back), shorter, or sideways.
+- **Live interventional narration:** the why-narration computed at run time by running the masks themselves in one
+  batch with the unmasked frame, possible only if it fits the step time (2 Hz: 500 ms per step).
+
+## N1. The intervention test bed (registered 2026-12-03, before any result): measurement only, no training
+- **Scenes:** dev-v2's navdev_all (1,990 scenes; logs, images and metric cache on the desktop).
+- **Objects:** from the recordings at t = 0: vehicles, pedestrians and bicycles whose projected box is at least 6 px
+  wide and 6 px high on the 640-px image and whose centre is between -5 and 60 m ahead; the 8 nearest per scene.
+- **Runs per scene:** the live unchanged frame; each object masked; each object's control; all objects masked at once;
+  all their controls at once. All from fresh prefills of the same pipeline as `cue_branch_eval.py`.
+- **Checks before reading results:** the projected boxes drawn on 12 random scenes and checked by eye (local only, the
+  camera images stay off the repo); the live unchanged paths against the default's stored dev-v2 paths
+  (`context_1202/p0`), which must agree to second-prefill noise (iteration 3: 4.5 cm mean).
+- **What N1 reports (descriptive; it decides nothing by itself):**
+  1. How often the plan has at least one causal object, by class and position (ahead in our lane, beside, crossing).
+  2. Whether the car ahead (the cue rule's lead vehicle, `cues.py`) is causal when there is one, and in which
+     direction.
+  3. In the default system's collision scenes on dev-v2 at 94% speed: is the object it hits (NAVSIM's scorer,
+     `collision_study.py`, now also giving the object's track token) causal? A driver that does not react to what it
+     hits has a perception or context problem, not a speed problem.
+  4. How much masking alone moves plans (the controls), so the rule's margins can be judged.
+- **Timing for live narration (`narr_interventions.py --timing`):** one step of the driver with K masked frames in the
+  same batch as the unmasked one on the 4090, K = 0, 2, 4, 8, 16, median and 95th percentile over 50 steps. Live
+  interventional narration is feasible at 2 Hz if K = 4 fits in 400 ms per step.
+
+## N2. Narrators and their faithfulness (registered after N1)
+Candidates: (a) a separate vision-language model narrating from the frame and the plan; (b) the 0.8B asked to explain
+itself; (c) live interventional narration; (d) a small read-only head on the driver's own states trained to predict
+(c). Tests: what-agreement with the plan; why-faithfulness (the named cause passes the intervention test, beyond its
+control); change-tracking over the 20-s re-planning replays (`replan-replay`), with the narration shown on the video.
+
+## Advice integration
+The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
+test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
