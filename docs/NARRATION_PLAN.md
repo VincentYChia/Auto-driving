@@ -122,6 +122,7 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
   - A cluster is kept with at least 15 points, a lowest point within 1.0 m of the ground, and a footprint under 15 m.
   - Each cluster gets an upright box, projected into the front camera with a control rectangle as in N1.
   - The 8 nearest are kept. Each is labelled "vehicle-sized" (footprint at least 2.5 m) or "small".
+- **Amended 2026-12-04 11:33, after the proposals were built but before any masking run or comparison:** the first build (7.96 proposals per scene) was mostly roadside clutter (posts, bushes, parked cars), which crowds out road users farther along the path. N1's proposals were road users only, so this was not an issue there. Now clusters within 6 m of our lane centre come first, nearest first, then the rest.
 - **Run:** the same masking test as N1 (`narr_interventions.py`, the default system, dev-v2's 1,990 scenes), with these proposals.
 - **Measures (descriptive, against N1 with the recordings' boxes as reference):**
   - **Agreement:** the share of scenes where the lidar narrator's cause matches N1's verified cause. Both "no road user", or both name an object, with centres within 2.0 m of each other.
