@@ -460,3 +460,24 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Variants:** (a) every tracked cluster; (b) moving clusters only. The car-ahead guard already handles static obstacles on the path.
 - **Pick (navdev_all):** the variant with the highest PDMS among those with fewer collision scenes than iteration 14's guard (25), with PDMS no more than 0.1 below its 89.14. If none qualifies, nothing goes to navtest.
 - **Then navtest once (Anvil).** A deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than 91.43; reported against iteration 14's guard (91.64, 98).
+- **Result (2026-12-04 12:14; Anvil job 22556153; record `docs/navsim_eval/results/context_it17_lidar_overlap_dev_2026-12-04.json`): fails on navdev_all; nothing went to navtest.**
+
+  | System (navdev_all) | PDMS | Collision scenes | Plans held back |
+  |---|---|---|---|
+  | Iteration 14's lidar guard | 89.14 | 25 | |
+  | + overlap guard, recordings' road users (iteration 16) | 89.15 | 17 | 100 |
+  | + overlap guard, every lidar-tracked cluster | 87.04 | 21 | 540 |
+  | + overlap guard, moving lidar clusters only | 87.98 | 24 | 353 |
+
+  - **Why:** the tracker's moving clusters are mostly false. Of 27,116 movers, only 19% lie within 2.5 m of a road user the recordings show moving at 1 m/s or more. Small clusters make up 15,295 of the false ones. It finds 37% of the 14,709 real movers.
+  - Where it is right, the velocity is good (median error 0.37 m/s), but the 90th percentile is 9.65 m/s: wrong associations.
+  - A tracker this loose holds back the wrong plans (iteration 10's lesson again).
+
+### Iteration 18: a stricter lidar tracker for the overlap guard (registered 2026-12-04 12:14, before its runs)
+- **Development on navdev_all only:** the tracker's movers are scored against the recordings' moving road users (precision and recall within 2.5 m, velocity error), as above. Settings may be adjusted on navdev_all and each version is logged here. The overlap guard is then run on navdev_all with the iteration 17 rule. Navtest is scored once, only for a version that passes that rule.
+- **First version (fixed here):**
+  - **Frames:** four (0, -0.5, -1.0 and -1.5 s).
+  - **Association between frames:** within 8 m, with a similar size (length and width each within 1.5 m) and the same size class.
+  - **Track:** a chain through the three most recent frames, each step within 0.5 m of constant velocity. The frame 1.5 s earlier must agree when it exists. Each past cluster is used once, greedily by residual.
+  - **Mover:** at least 1.5 m/s. A small cluster counts only if person-shaped (footprint at most 1.2 m both ways, height span at least 1.0 m).
+  - Only movers go to the overlap guard; the car-ahead guard already handles static obstacles on the path.

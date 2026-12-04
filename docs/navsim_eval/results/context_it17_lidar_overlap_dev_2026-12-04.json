@@ -1,0 +1,221 @@
+{
+ "what": "CONTEXT_PLAN section 5, iteration 17: the overlap guard on lidar-tracked road users after iteration 14's guard (Anvil job 22556153, code b295da9), navdev_all; no variant qualified, so nothing went to navtest.",
+ "navdev_all_summary": {
+  "scenes": 1990,
+  "missing": [],
+  "ref": "it14-dev-A",
+  "sets": {
+   "it13-default-094": {
+    "pdms": 88.07,
+    "collision_scenes": 40,
+    "collision_pct": 2.01,
+    "off_road_scenes": 74,
+    "progress": 82.78,
+    "ttc": 94.47,
+    "pdms_minus_ref": {
+     "diff": -1.07,
+     "interval": [
+      -1.916,
+      -0.383
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.75,
+     "interval": [
+      0.23,
+      1.402
+     ]
+    }
+   },
+   "it14-dev-A": {
+    "pdms": 89.14,
+    "collision_scenes": 25,
+    "collision_pct": 1.26,
+    "off_road_scenes": 71,
+    "progress": 83.26,
+    "ttc": 96.48
+   },
+   "it16-dev-A-overlap-all": {
+    "pdms": 89.15,
+    "collision_scenes": 17,
+    "collision_pct": 0.85,
+    "off_road_scenes": 70,
+    "progress": 83.4,
+    "ttc": 96.83,
+    "pdms_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.242,
+      0.308
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.4,
+     "interval": [
+      -0.703,
+      -0.148
+     ]
+    }
+   },
+   "it17-dev-all": {
+    "pdms": 87.04,
+    "collision_scenes": 21,
+    "collision_pct": 1.06,
+    "off_road_scenes": 74,
+    "progress": 82.03,
+    "ttc": 96.18,
+    "pdms_minus_ref": {
+     "diff": -2.1,
+     "interval": [
+      -2.902,
+      -1.344
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.2,
+     "interval": [
+      -0.486,
+      0.053
+     ]
+    }
+   },
+   "it17-dev-moving": {
+    "pdms": 87.98,
+    "collision_scenes": 24,
+    "collision_pct": 1.21,
+    "off_road_scenes": 71,
+    "progress": 82.8,
+    "ttc": 96.33,
+    "pdms_minus_ref": {
+     "diff": -1.16,
+     "interval": [
+      -1.573,
+      -0.768
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.05,
+     "interval": [
+      -0.228,
+      0.112
+     ]
+    }
+   }
+  },
+  "cross_validation": {
+   "pdms": {
+    "folds": [
+     {
+      "pick": "it14-dev-A",
+      "on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      },
+      "ref_on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      }
+     },
+     {
+      "pick": "it16-dev-A-overlap-all",
+      "on_other_half": {
+       "pdms": 89.79,
+       "collision_scenes": 9,
+       "collision_pct": 0.83,
+       "off_road_scenes": 36,
+       "progress": 84.38,
+       "ttc": 97.13
+      },
+      "ref_on_other_half": {
+       "pdms": 90.11,
+       "collision_scenes": 12,
+       "collision_pct": 1.11,
+       "off_road_scenes": 36,
+       "progress": 84.49,
+       "ttc": 97.04
+      }
+     }
+    ],
+    "chosen_on_all": "it16-dev-A-overlap-all"
+   },
+   "collisions": {
+    "folds": [
+     {
+      "pick": "it14-dev-A",
+      "on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      },
+      "ref_on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      }
+     },
+     {
+      "pick": "it16-dev-A-overlap-all",
+      "on_other_half": {
+       "pdms": 89.79,
+       "collision_scenes": 9,
+       "collision_pct": 0.83,
+       "off_road_scenes": 36,
+       "progress": 84.38,
+       "ttc": 97.13
+      },
+      "ref_on_other_half": {
+       "pdms": 90.11,
+       "collision_scenes": 12,
+       "collision_pct": 1.11,
+       "off_road_scenes": 36,
+       "progress": 84.49,
+       "ttc": 97.04
+      }
+     }
+    ],
+    "chosen_on_all": "it16-dev-A-overlap-all"
+   }
+  }
+ },
+ "held_back": {
+  "all": 540,
+  "moving": 353
+ },
+ "mover_accuracy_vs_recordings": {
+  "lidar_movers": 27116,
+  "matching_a_moving_road_user_within_2_5m": 5226,
+  "precision_pct": 19,
+  "by_size_match_nomatch": {
+   "vehicle": [
+    2012,
+    6595
+   ],
+   "small": [
+    3214,
+    15295
+   ]
+  },
+  "recordings_moving_users": 14709,
+  "found_by_lidar": 5460,
+  "recall_pct": 37,
+  "velocity_error_where_matched_mps": {
+   "median": 0.37,
+   "p90": 9.65
+  }
+ },
+ "verdict": "fails: every tracked cluster 87.04 PDMS / 21 collision scenes, moving only 87.98 / 24, against iteration 14's 89.14 / 25; the tracker's movers are mostly false (precision 19%)."
+}
