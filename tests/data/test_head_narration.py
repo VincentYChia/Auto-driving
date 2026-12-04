@@ -520,3 +520,14 @@ def test_reasoner_prompt_keeps_ego_and_route_and_score_counts_cues(tmp_path):
     rs.cmd_score(types.SimpleNamespace(view=str(view), split="dev", lines=str(lines), out=str(tmp_path / "s.json")))
     s = js.loads((tmp_path / "s.json").read_text())
     assert s["exact_pct"] == 50.0 and s["nothing_notable_kept_pct"] == 0.0 and s["per_cue"]["bike"]["precision"] == 0.0
+
+
+def test_pick_among_consensus_and_caution_rules():
+    import pick_among as pa
+
+    straight = np.array([[2.0 * k, 0.0] for k in range(1, 9)])
+    slow = straight * 0.5
+    odd = straight + np.array([0.0, 3.0])
+    assert pa.consensus([straight, straight + 0.1, odd]) in (0, 1)  # the two that agree, not the outlier
+    assert pa.caution([straight, slow], spread=2.0) == 1  # 8 m apart at 4 s: the one that travels least
+    assert pa.caution([straight, straight * 0.95], spread=2.0) == 0  # 0.8 m apart: the default's
