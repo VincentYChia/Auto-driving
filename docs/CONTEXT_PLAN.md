@@ -437,3 +437,14 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Variants:** every road user, or vehicles only.
 - **Measure (navdev_all):** PDMS and collision scenes against iteration 14's guard alone (89.14, 25).
 - **Next step:** if a variant removes collision scenes with PDMS no more than 0.1 lower, a lidar version follows. It will need every cluster tracked over the history frames, not only the first on the path.
+- **Result (2026-12-04 12:08; Anvil job 22556121; record `docs/navsim_eval/results/context_it16_overlap_guard_dev_2026-12-04.json`), navdev_all:**
+
+  | System | PDMS | Collision scenes | Off-road | TTC |
+  |---|---|---|---|---|
+  | Default | 88.07 | 40 | 74 | 94.47 |
+  | Iteration 14's lidar guard | 89.14 | 25 | 71 | 96.48 |
+  | **+ overlap guard, every road user** | **89.15** (+0.02, -0.24 to +0.31) | **17** | 70 | 96.83 |
+  | + overlap guard, vehicles only | 89.13 | 18 | 70 | 96.83 |
+
+  - It holds back 100 plans, removes 8 more collision scenes and costs no PDMS. It passes the step-on condition.
+  - It used the recordings' road users, so it is a test bed. A lidar version that tracks every cluster follows (iteration 17).

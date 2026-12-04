@@ -1,0 +1,177 @@
+{
+ "what": "CONTEXT_PLAN section 5, iteration 16 (test bed, navdev_all): the overlap guard with the recordings' road users at constant velocity, applied after iteration 14's lidar guard (Anvil job 22556121, code 738a2bc).",
+ "navdev_all_summary": {
+  "scenes": 1990,
+  "missing": [],
+  "ref": "it14-dev-A",
+  "sets": {
+   "it13-default-094": {
+    "pdms": 88.07,
+    "collision_scenes": 40,
+    "collision_pct": 2.01,
+    "off_road_scenes": 74,
+    "progress": 82.78,
+    "ttc": 94.47,
+    "pdms_minus_ref": {
+     "diff": -1.07,
+     "interval": [
+      -1.916,
+      -0.383
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.75,
+     "interval": [
+      0.23,
+      1.402
+     ]
+    }
+   },
+   "it14-dev-A": {
+    "pdms": 89.14,
+    "collision_scenes": 25,
+    "collision_pct": 1.26,
+    "off_road_scenes": 71,
+    "progress": 83.26,
+    "ttc": 96.48
+   },
+   "it16-dev-A-overlap-all": {
+    "pdms": 89.15,
+    "collision_scenes": 17,
+    "collision_pct": 0.85,
+    "off_road_scenes": 70,
+    "progress": 83.4,
+    "ttc": 96.83,
+    "pdms_minus_ref": {
+     "diff": 0.02,
+     "interval": [
+      -0.242,
+      0.308
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.4,
+     "interval": [
+      -0.703,
+      -0.148
+     ]
+    }
+   },
+   "it16-dev-A-overlap-vehicle": {
+    "pdms": 89.13,
+    "collision_scenes": 18,
+    "collision_pct": 0.9,
+    "off_road_scenes": 70,
+    "progress": 83.37,
+    "ttc": 96.83,
+    "pdms_minus_ref": {
+     "diff": -0.01,
+     "interval": [
+      -0.256,
+      0.275
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.35,
+     "interval": [
+      -0.639,
+      -0.105
+     ]
+    }
+   }
+  },
+  "cross_validation": {
+   "pdms": {
+    "folds": [
+     {
+      "pick": "it14-dev-A",
+      "on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      },
+      "ref_on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      }
+     },
+     {
+      "pick": "it16-dev-A-overlap-all",
+      "on_other_half": {
+       "pdms": 89.79,
+       "collision_scenes": 9,
+       "collision_pct": 0.83,
+       "off_road_scenes": 36,
+       "progress": 84.38,
+       "ttc": 97.13
+      },
+      "ref_on_other_half": {
+       "pdms": 90.11,
+       "collision_scenes": 12,
+       "collision_pct": 1.11,
+       "off_road_scenes": 36,
+       "progress": 84.49,
+       "ttc": 97.04
+      }
+     }
+    ],
+    "chosen_on_all": "it16-dev-A-overlap-all"
+   },
+   "collisions": {
+    "folds": [
+     {
+      "pick": "it14-dev-A",
+      "on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      },
+      "ref_on_other_half": {
+       "pdms": 87.99,
+       "collision_scenes": 13,
+       "collision_pct": 1.43,
+       "off_road_scenes": 35,
+       "progress": 81.8,
+       "ttc": 95.82
+      }
+     },
+     {
+      "pick": "it16-dev-A-overlap-all",
+      "on_other_half": {
+       "pdms": 89.79,
+       "collision_scenes": 9,
+       "collision_pct": 0.83,
+       "off_road_scenes": 36,
+       "progress": 84.38,
+       "ttc": 97.13
+      },
+      "ref_on_other_half": {
+       "pdms": 90.11,
+       "collision_scenes": 12,
+       "collision_pct": 1.11,
+       "off_road_scenes": 36,
+       "progress": 84.49,
+       "ttc": 97.04
+      }
+     }
+    ],
+    "chosen_on_all": "it16-dev-A-overlap-all"
+   }
+  }
+ },
+ "capped": {
+  "all": 100,
+  "vehicle": 95
+ },
+ "verdict": "every road user: 89.15 PDMS with 17 collision scenes against iteration 14's 89.14 and 25 (+0.02, -0.24 to +0.31); vehicles only: 89.13 and 18. Passes the step-on condition: a lidar version follows."
+}
