@@ -481,3 +481,17 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - **Track:** a chain through the three most recent frames, each step within 0.5 m of constant velocity. The frame 1.5 s earlier must agree when it exists. Each past cluster is used once, greedily by residual.
   - **Mover:** at least 1.5 m/s. A small cluster counts only if person-shaped (footprint at most 1.2 m both ways, height span at least 1.0 m).
   - Only movers go to the overlap guard; the car-ahead guard already handles static obstacles on the path.
+- **Result (2026-12-04 12:21; Anvil jobs 22556239 and 22556270, code e155422): does not qualify; the lidar-cluster route stops here.**
+  - **The first version on navdev_all:** 89.09 PDMS with 25 collision scenes (iteration 14 alone: 89.14, 25). It held back 12 plans. Its movers are 45.5% precise but find only 7.4% of the recordings' movers (median velocity error 0.19 m/s).
+  - **Logged adjustments, scored on movers only** (within the tracker's region, -5 to 60 m ahead and 20 m sideways, matched within 3 m):
+
+    | Tracker | Precision | Real movers found | Near our path (0-40 m, 8 m sideways): precision / found |
+    |---|---|---|---|
+    | Iteration 17 | 20.8% | 63.3% | 30.7% / 76.6% |
+    | Iteration 18 first version | 47.7% | 13.1% | 49.4% / 22.0% |
+    | Without the fourth frame, size within 2.5 m, constant velocity within 0.75-1.0 m | 42-44% | 23-25% | ~51% / 35-37% |
+
+  - No setting gives the precision the overlap guard needs (iteration 10: noisy estimates are worse than none) with useful recall.
+  - Geometric clusters merge neighbours and change shape between frames, so matching them over time stays unreliable.
+  - **The gain is real:** with the recordings' road users, the overlap guard removes 8 of iteration 14's 25 navdev_all collision scenes at no cost (iteration 16).
+  - **For the researcher:** delivering it needs a learned lidar detector and tracker, trained on the trainval logs' boxes and never on navtest. That is a multi-day project.
