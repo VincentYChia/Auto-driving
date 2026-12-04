@@ -61,7 +61,7 @@ def describe(token: str, waypoints, mc_path: str, sim, scorer) -> dict:
         c = scorer._observation[t][tok].centroid
         dx, dy = c.x - st[StateIndex.X], c.y - st[StateIndex.Y]
         h = st[StateIndex.HEADING]
-        hits.append({"object": obj.tracked_object_type.name, "collision_type": ctype.name,
+        hits.append({"object": obj.tracked_object_type.name, "collision_type": ctype.name, "token": tok,
                      "object_speed_mps": round(float(vel.magnitude()), 2) if vel is not None else None,
                      "ahead_m": round(dx * math.cos(h) + dy * math.sin(h), 2),
                      "left_m": round(-dx * math.sin(h) + dy * math.cos(h), 2)})

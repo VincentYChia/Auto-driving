@@ -1,0 +1,91 @@
+"""docs/NARRATION_PLAN.md: object masks (``narr_mask.py``) and the what-narration (``narr_what.py``)."""
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pilot_sft" / "heads"))
+
+import narr_mask as nm  # noqa: E402
+import narr_what as nw  # noqa: E402
+
+# A camera at the lidar origin looking along +x: camera z = lidar x, camera x = -lidar y, camera y = -lidar z.
+CAM2LIDAR = np.array([[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
+K = np.array([[1000.0, 0.0, 960.0], [0.0, 1000.0, 540.0], [0.0, 0.0, 1.0]])
+
+
+def test_a_point_straight_ahead_lands_on_the_principal_point():
+    cam = nm.to_camera(np.array([[10.0, 0.0, 0.0]]), CAM2LIDAR, np.zeros(3))
+    assert cam[0] == pytest.approx([0.0, 0.0, 10.0])
+    assert nm.project(cam, K)[0] == pytest.approx([960.0, 540.0])
+
+
+def test_a_car_ahead_projects_to_a_centred_rectangle_and_one_behind_to_none():
+    rect = nm.rect_of_box([20.0, 0.0, 0.0, 4.5, 2.0, 1.5, 0.0], CAM2LIDAR, np.zeros(3), K)
+    assert rect is not None
+    x0, y0, x1, y1 = rect
+    assert (x0 + x1) / 2 == pytest.approx(320, abs=1) and (y0 + y1) / 2 == pytest.approx(180, abs=1)
+    assert nm.rect_of_box([-20.0, 0.0, 0.0, 4.5, 2.0, 1.5, 0.0], CAM2LIDAR, np.zeros(3), K) is None
+    assert nm.rect_of_box([500.0, 0.0, 0.0, 0.5, 0.5, 0.5, 0.0], CAM2LIDAR, np.zeros(3), K) is None  # too small
+
+
+def test_a_car_to_the_left_lands_left_of_centre():
+    x0, _, x1, _ = nm.rect_of_box([20.0, 5.0, 0.0, 4.5, 2.0, 1.5, 0.0], CAM2LIDAR, np.zeros(3), K)
+    assert x1 < 320
+
+
+def test_the_control_is_mirrored_and_never_touches_a_road_user():
+    rect = [100, 150, 160, 200]
+    assert nm.control_rect(rect, [rect]) == [480, 150, 540, 200]
+    blocker = [470, 140, 560, 210]
+    ctrl = nm.control_rect(rect, [rect, blocker])
+    assert ctrl is not None and not nm.overlaps(ctrl, blocker) and not nm.overlaps(ctrl, rect)
+    assert ctrl[1] == 150 and ctrl[3] == 200 and ctrl[2] - ctrl[0] == 60
+
+
+def test_fill_changes_only_the_rectangle_and_reproduces_a_linear_gradient():
+    H, W = 40, 60
+    ramp = np.tile(np.linspace(0, 240, W)[None, :, None], (H, 1, 3)).astype(np.uint8)
+    out = nm.fill_rects(ramp, [[20, 10, 40, 30]])
+    assert (out[:, :20] == ramp[:, :20]).all() and (out[:, 40:] == ramp[:, 40:]).all()
+    assert np.abs(out[10:30, 20:40].astype(int) - ramp[10:30, 20:40].astype(int)).max() <= 4
+    flat = np.full((H, W, 3), 77, dtype=np.uint8)
+    assert (nm.fill_rects(flat, [[0, 0, 30, 40]]) == 77).all()  # a rectangle on the image edge
+
+
+def test_fill_removes_an_object():
+    img = np.full((40, 60, 3), 100, dtype=np.uint8)
+    img[15:25, 25:35] = 250  # the object
+    out = nm.fill_rects(img, [[24, 14, 36, 26]])
+    assert np.abs(out.astype(int) - 100).max() <= 1
+
+
+def straight(speed, n=8):
+    return [[speed * 0.5 * (i + 1), 0.0] for i in range(n)]
+
+
+def test_what_holds_speed_slows_stops_and_starts():
+    assert nw.describe(straight(10.0), 10.0)["text"] == "hold speed"
+    slowing = [[sum(max(10.0 - 2.0 * 0.5 * k, 2.0) * 0.5 for k in range(i + 1)), 0.0] for i in range(8)]
+    assert nw.describe(slowing, 10.0)["long"] == "slow down"
+    stopping = [[min(5.0 * 0.5 * (i + 1), 8.0), 0.0] for i in range(8)]
+    assert nw.describe(stopping, 5.0)["long"] == "stop"
+    assert nw.describe([[0.0, 0.0]] * 8, 0.0)["long"] == "stay stopped"
+    assert nw.describe(straight(2.0), 0.0)["long"] == "start off"
+    assert nw.describe(straight(14.0), 8.0)["long"] == "speed up"
+
+
+def test_what_turns_changes_lanes_and_nudges():
+    r, pts = 15.0, []
+    for i in range(8):
+        a = (i + 1) * 0.5 * 8.0 / r  # 8 m/s on a 15-m left arc
+        pts.append([r * math.sin(a), r * (1 - math.cos(a))])
+    assert nw.describe(pts, 8.0)["lat"] == "turn left"
+    lane = [[2.0 * (i + 1), -min(3.5, 0.6 * (i + 1))] for i in range(8)]
+    assert nw.describe(lane, 4.0)["lat"] == "change lanes right"
+    nudge = [[2.0 * (i + 1), 0.15 * (i + 1) if i < 6 else 0.9] for i in range(8)]
+    assert nw.describe(nudge, 4.0)["lat"] == "nudge left"
+    assert nw.describe(straight(10.0), 10.0)["lat"] == "keep lane"
