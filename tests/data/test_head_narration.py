@@ -89,3 +89,20 @@ def test_what_turns_changes_lanes_and_nudges():
     nudge = [[2.0 * (i + 1), 0.15 * (i + 1) if i < 6 else 0.9] for i in range(8)]
     assert nw.describe(nudge, 4.0)["lat"] == "nudge left"
     assert nw.describe(straight(10.0), 10.0)["lat"] == "keep lane"
+
+
+def test_it4_pool_skips_trained_and_hand_cued_scenes_and_caps_each_log():
+    import cue_it4_pool as cp
+
+    thin = [{"id": f"openscene/log{l}/tok{l}_{k}"} for l in range(5) for k in range(10)]
+    hard = {"openscene/log0/tok0_0", "openscene/log1/tok1_3"}
+    picked = cp.pick(thin, hard, {"tok2_5"}, n=100, per_log=4, seed=4)
+    ids = [it["id"] for it in picked]
+    assert not set(ids) & hard and "openscene/log2/tok2_5" not in ids
+    per = {}
+    for i in ids:
+        per[i.split("/")[1]] = per.get(i.split("/")[1], 0) + 1
+    assert max(per.values()) == 4 and len(ids) == 20
+    assert ids == [it["id"] for it in cp.pick(thin, hard, {"tok2_5"}, n=100, per_log=4, seed=4)]  # seeded
+    y = cp.filter_yaml(picked)
+    assert "log_names:" in y and "tokens:" in y and "  - 'log3'" in y
