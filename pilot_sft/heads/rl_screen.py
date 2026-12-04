@@ -409,6 +409,11 @@ B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, extra pdm_
     "b2": ("--adv safety --replay-frac 0.25 --margin-lambda 0.5 --margin-target 0.5 --margin-lr 0.02", "--ttc2 2",
            "B1 plus a 2-s margin penalty where the logged path keeps that margin, its weight a Lagrange multiplier "
            "aiming at half the starting violation rate"),
+    # docs/RL_PLAN.md step E (2026-12-04): collision-first RL on the default, much heavier than R29's 0.5
+    "e1": ("--nc-penalty 2", "", "collision penalty 2 (an at-fault collision scores -2)"),
+    "e2": ("--nc-penalty 10", "", "collision penalty 10"),
+    "e3": ("--nc-penalty 10 --adv safety --replay-frac 0.25", "", "collision penalty 10 with B1's safety-first credit "
+           "and failure replay"),
 }
 
 
@@ -424,7 +429,7 @@ def step_b(arms) -> None:
         body = rl_job(f"{SOUP_RUN}-{arm}", SOUP_RUN, SOUP_W, B_UPDATES, lv, (B_UPDATES - EVERY * 4, B_UPDATES), 2,
                       view=MORE_VIEW, caches=MORE_CACHES, only=filtered_tokens_path(), extra=extra,
                       server_extra=server_extra)
-        driver.queue_job(f"506{arm}_{SOUP_RUN}-{arm}", what, body)
+        driver.queue_job(f"{'507' if arm.startswith('e') else '506'}{arm}_{SOUP_RUN}-{arm}", what, body)
 
 
 C_UPDATES, C_EVERY = 3000, 500  # docs/RL_PLAN.md step C

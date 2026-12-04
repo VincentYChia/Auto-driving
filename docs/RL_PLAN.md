@@ -125,6 +125,21 @@ the one model by distilling the slower paths into the weights, checked on navdev
 - **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no
   likelihood, an SFT-like loss that reaches the LoRA directly; untested at 2 steps).
 
+### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
+The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
+- **Why:** R29's penalty (0.5) changed nothing, and step B's safety rewards mostly taught a slow-down. The question now is how low collisions go when they are weighted heavily, and at what cost.
+- **Arms:** B0's exact recipe (from R28's soup, R27's scenes, seed 2's BC weight, lr 1e-5, SDE a 0.7, 2 steps, 8 x 32 per update, 5,000 updates, the average of saves 3,000-5,000), with one change each:
+  - **E1:** collision penalty 2 (an at-fault collision scores -2).
+  - **E2:** collision penalty 10.
+  - **E3:** collision penalty 10 plus B1's safety-first credit and failure replay.
+  - B0 itself is the control.
+  - Desktop jobs 507e1-507e3, by `rl_screen.py step-b --arms e1,e2,e3`.
+- **Measures:**
+  - navdev_all: PDMS and collision scenes at 100%, 94% and 90% speed for each arm and B0.
+  - Then the NAVSIM test (Anvil) for each arm at 94% and at its lowest-collision speed. These give a collisions-against-PDMS curve, compared with the default's plain speed curve (94%: 91.43 / 156; 80%: 90.26 / 104).
+  - The headline: the fewest navtest collision scenes at PDMS ≥ 90, and whether any arm beats plain slowing at the same collision count.
+  - No adoption rule: the researcher decides.
+
 ### Step D. Information for collisions (needs the researcher's sign-off: new inputs or labels)
 - **D1. An oracle-advice test.** The path generator gets the true gap to the vehicle ahead and its speed, from the
   logs, as extra conditioning; BC + short RL on the cached features, about one day. If navdev collisions fall sharply,
