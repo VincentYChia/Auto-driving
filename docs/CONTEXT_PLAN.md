@@ -510,3 +510,14 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 
     Cells are PDMS / collision scenes.
   - **navtest, once:** the pick (gap 2.0 m, tau 0.8 s) scores 91.63 PDMS with 97 collision scenes, against guard A's 91.64 with 98 (-0.01, -0.05 to +0.02).
+
+### Iteration 20: a learned filter for the lidar movers (registered 2026-12-04 12:29, before its runs; under the 09:05 grant of freedom; it trains a small model on labels from the training logs)
+- **Why:** iteration 17's loose tracker finds most real movers near our path (77%) but only 31% of its movers are real. A filter that rejects false movers could supply the overlap guard (iteration 16's gain: a third of the remaining dev collisions).
+- **Data:**
+  - **Training:** 3,000 scenes drawn (seed 20) from iteration 4's pool, all from training logs and none from dev or navtest. Their history lidar is extracted from the trainval archives.
+  - **Validation:** the pool's held-out logs (`val_logs.json`) within those 3,000.
+  - **Labels:** a candidate mover is real if a road user the recordings show moving at 1 m/s or more lies within 2.5 m.
+- **Model (`lidar_lead.py`):** a gradient-boosted classifier (scikit-learn, CPU) on each candidate's features. These are its position, distance, size, height, point count, size class, speed, how well its three positions fit constant velocity, and how much its size changes between frames.
+- **Threshold:** the lowest score that keeps precision at least 80% on the validation logs.
+- **Use:** iteration 17's tracker (moving clusters only), keeping only candidates the filter accepts, then the overlap guard after iteration 14's guard.
+- **Measures:** movers' precision and recall on navdev_all (as iteration 18). Then iteration 17's rule on navdev_all: fewer than 25 collision scenes, PDMS no more than 0.1 below 89.14. Navtest once only if it passes.
