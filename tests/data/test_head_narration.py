@@ -160,3 +160,17 @@ def test_lead_guard_follows_a_braking_lead_until_it_stops():
 
     assert lg.lead_position(10.0, 4.0, -2.0, 1.0) == pytest.approx((13.0, 2.0))
     assert lg.lead_position(10.0, 4.0, -2.0, 4.0) == pytest.approx((14.0, 0.0))  # stopped after 2 s
+
+
+def test_lead_guard_degraded_knowledge_is_repeatable_and_conservative_when_assumed_stopped():
+    import lead_guard as lg
+
+    veh = [[30.0, 0.0, 4.5, 8.0, -1.0]]
+    assert lg.degrade(veh, "zero") == [[30.0, 0.0, 4.5, 0.0, None]]
+    assert lg.degrade(veh, "const") == [[30.0, 0.0, 4.5, 8.0, None]]
+    a = lg.degrade(veh, "track", 1.0, 1.0, "tok")
+    assert a == lg.degrade(veh, "track", 1.0, 1.0, "tok") and a != veh  # seeded by the token
+    plan = [[5.0 * (i + 1), 0.0] for i in range(8)]
+    moving, _ = lg.guard(plan, lg.degrade(veh, "track"), tau=0.5)
+    stopped, _ = lg.guard(plan, lg.degrade(veh, "zero"), tau=0.5)
+    assert stopped[-1][0] <= moving[-1][0]  # assuming it stopped never lets the plan go farther

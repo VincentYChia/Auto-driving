@@ -72,6 +72,27 @@ def lead_position(s0: float, v: float, a, t: float):
     return s0 + v * tt + 0.5 * a * tt * tt, max(v + a * tt, 0.0)
 
 
+def degrade(vehicles, mode: str = "track", noise_pos: float = 0.0, noise_speed: float = 0.0, seed: str = ""):
+    """Iteration 6: less than perfect knowledge of the vehicles. ``mode``: ``track`` (speed and braking from the
+    recordings), ``zero`` (position only: every vehicle assumed stopped), ``const`` (speed, no braking term). Gaussian
+    noise on the position along x and on the speed, seeded by ``seed`` (the scene token) so a run is repeatable."""
+    import random
+
+    rng = random.Random(seed)
+    out = []
+    for x, y, length, speed, accel in vehicles:
+        if noise_pos:
+            x += rng.gauss(0.0, noise_pos)
+        if mode == "zero":
+            speed, accel = 0.0, None
+        elif mode == "const":
+            accel = None
+        if noise_speed and mode != "zero":
+            speed = max(0.0, speed + rng.gauss(0.0, noise_speed))
+        out.append([x, y, length, speed, accel])
+    return out
+
+
 def guard(waypoints, vehicles, tau: float):
     """The waypoints with the plan's distance capped behind the predicted lead (unchanged without a lead)."""
     pts = [[0.0, 0.0]] + [[float(p[0]), float(p[1])] for p in waypoints]
@@ -137,7 +158,8 @@ def cmd_guard(a) -> None:
             if not line.strip():
                 continue
             r = json.loads(line)
-            wp, info = guard(r["waypoints"], leads.get(r["token"], []), a.tau)
+            veh = degrade(leads.get(r["token"], []), a.mode, a.noise_pos, a.noise_speed, r["token"])
+            wp, info = guard(r["waypoints"], veh, a.tau)
             n += 1
             with_lead += info is not None
             capped += bool(info and info["capped"])
@@ -154,6 +176,9 @@ def main() -> None:
     p.add_argument("--paths")
     p.add_argument("--leads")
     p.add_argument("--tau", type=float, default=1.0)
+    p.add_argument("--mode", choices=("track", "zero", "const"), default="track")
+    p.add_argument("--noise-pos", type=float, default=0.0)
+    p.add_argument("--noise-speed", type=float, default=0.0)
     p.add_argument("--out", required=True)
     a = p.parse_args()
     {"states": cmd_states, "guard": cmd_guard}[a.step](a)
