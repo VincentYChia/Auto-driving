@@ -295,3 +295,29 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - (a) Accuracy against the recordings' corridor lead (iteration 9's control) where both see one: the rear's distance, speed and braking errors. This is descriptive.
   - (b) The NAVSIM test (Anvil) for the lidar guard with braking and at constant speed, against the default (91.43, 156), the recordings' corridor lead (91.59, 132) and iteration 5's guard (91.71, 121).
   - The lidar guard is a deployable candidate if it has fewer collision scenes than the default (paired interval below 0) and its PDMS is not more than 0.1 lower.
+- **Result (2026-12-04 10:10; Anvil job 22554810; record `docs/navsim_eval/results/context_it11_lidar_guard_2026-12-04.json`): the largest collision cut so far; by the rule, PDMS misses the margin by 0.01.**
+  - **Tracking:** an obstacle on the path in 9,148 of 12,146 navtest scenes; a track in 8,439. Of those, 6,702 used all four frames, 744 three and 993 two.
+  - **Accuracy against the recordings' corridor lead** (3,790 scenes where both see one): rear distance error 0.51 m (median -0.05), speed 0.35 m/s (median -0.06; 0.43 for moving leads), braking 0.33 m/s^2. That is about iteration 8's specification, with no learning.
+  - **NAVSIM test (guard at 94%, tau 0.5):**
+
+    | Guard fed by | PDMS | Collision scenes | Off-road scenes | Progress | Plans capped |
+    |---|---|---|---|---|---|
+    | Lidar tracker | 91.32 (-0.11, -0.40 to +0.18) | **96** (-0.49 pp, -0.72 to -0.30) | 176 | 85.58 | 1,288 |
+    | Lidar tracker, constant speed | 91.17 (-0.25) | 115 | 176 | 85.53 | 1,161 |
+    | Recordings' state (iteration 5) | 91.71 | 121 | 191 | 86.72 | 638 |
+    | Default (no guard) | 91.43 | 156 | 193 | 86.74 | |
+
+  - **Reading:**
+    - The lidar guard removes 60 of the default's 156 collision scenes, more than the guard with the recordings' perfect state (35). It guards against anything on the path, not only the car ahead.
+    - It pays in progress (-1.2): it caps twice as many plans as iteration 5.
+    - By the registered rule, PDMS may fall at most 0.1; it falls 0.11, with an interval that includes 0. So it is not yet a deployable candidate.
+    - The braking term matters: at constant speed the guard keeps 19 more collision scenes and scores 0.15 lower.
+    - The next lever is speed: with the guard holding collisions down, the 94% step may no longer be needed.
+
+### Iteration 12: speed with the lidar guard (registered 2026-12-04 10:10, before its runs)
+- **Why:** the 94% step was chosen against collisions without a guard (Dec 2-3). With the lidar guard cutting collisions to 96, the speed step may cost more progress than it saves.
+- **Candidates:** the lidar guard (iteration 11, braking on, tau 0.5) on the default paths at 90%, 94%, 97% and 100% speed. The tracks are unchanged: they depend only on the path's shape, which the speed step keeps.
+- **Pick and estimate:**
+  - The candidate with the highest PDMS by 2-fold drive cross-validation on the NAVSIM test (`navtest_summary.py`, as for the speed step on Dec 2). The cross-validated score is the honest estimate.
+  - The rule: a deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than the default's 91.43 (interval may include 0).
+  - Collisions first: the candidates are also reported at matched collision counts against the default's speed curve.
