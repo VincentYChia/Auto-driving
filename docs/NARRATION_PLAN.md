@@ -115,6 +115,20 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
 
 - **N3 with the lidar guard (2026-12-04 11:29; local page `navsim_demo_renders/replay_v2_lidarguard_narrated.html`):** the same 410 re-plans with the deployable guard of CONTEXT_PLAN iteration 14. The guard's line now names what the lidar tracker saw, so it needs no recordings and still matches what the system did: "Stop. Holding back for the obstacle on our path (stopped, its rear 8 m along our path in the lidar): the guard capped the plan." It applies to 52 re-plans. The other lines (195 naming a road user, 163 "following the road") still use the recordings' boxes as object proposals for the masking test. Replacing those proposals with lidar clusters is the next step for a narrator with no recordings.
 
+### N4. A narrator with no recordings: lidar clusters as the object proposals (registered 2026-12-04 11:32, before its runs)
+- **Why:** N2 found that naming the road user the driver reacts to needs object proposals; N1-N3 took them from the recordings' boxes. The lidar tracker of CONTEXT_PLAN iteration 14 shows the lidar a NAVSIM agent receives is enough for the guard, and the same lidar can propose the objects to mask.
+- **Proposals (`pilot_sft/heads/narr_lidar_objects.py`, fixed in advance):** clusters of the current frame's merged lidar.
+  - Points 0.3 to 2.5 m above the local ground, grouped by 8-connected 0.3 m cells.
+  - A cluster is kept with at least 15 points, a lowest point within 1.0 m of the ground, and a footprint under 15 m.
+  - Each cluster gets an upright box, projected into the front camera with a control rectangle as in N1.
+  - The 8 nearest are kept. Each is labelled "vehicle-sized" (footprint at least 2.5 m) or "small".
+- **Run:** the same masking test as N1 (`narr_interventions.py`, the default system, dev-v2's 1,990 scenes), with these proposals.
+- **Measures (descriptive, against N1 with the recordings' boxes as reference):**
+  - **Agreement:** the share of scenes where the lidar narrator's cause matches N1's verified cause. Both "no road user", or both name an object, with centres within 2.0 m of each other.
+  - **Coverage:** among N1's causal road users, the share the lidar narrator names.
+  - **Extra causes:** scenes where the lidar narrator names a cluster with no road user within 2.0 m (a post, a wall, a parked trailer), and what those clusters are.
+  - Proposal counts per scene.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
