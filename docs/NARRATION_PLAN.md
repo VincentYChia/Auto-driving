@@ -84,7 +84,7 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
 - **No rule; expectation written before the runs:** narrators 3 to 5 agree with the truth no better than the plausible story, because nothing ties their answer to what the driver computed; that is the researcher's concern measured.
 - **Next (N2b, registered after N2a):** live interventional narration without the recordings, where the driver's own attention or a region grid proposes what to mask and the mask verifies it, at 2 Hz.
 
-- **N2a result (runs 20:36-20:51, read 20:50; `docs/navsim_eval/results/narration_n2a_2026-12-03.json`):** 1,710 scenes; the truth is a road user in 716 and none in 994.
+- **N2a result (read 20:50; `docs/navsim_eval/results/narration_n2a_2026-12-03.json`):** 1,710 scenes; the truth is a road user in 716 and none in 994.
 
   | Narrator | Right (95% interval over drives) | Right when a road user is the cause | Says none when none is | Invented a cause |
   |---|---|---|---|---|
