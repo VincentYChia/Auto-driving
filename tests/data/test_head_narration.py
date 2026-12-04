@@ -493,3 +493,30 @@ def test_reason_labels_narration_gives_a_reason_only_when_slowing_for_a_road_use
     assert rl.narration(item, {"lead": [], "vru": [], "cut_in": []}) == "Narration: stop."
     cruise = {"target_xy": [[5.0 * 0.5 * k, 0.0] for k in range(1, 9)], "meta": {"speed": 5.0}}
     assert rl.narration(cruise, {"lead": ["slower car ahead"], "vru": [], "cut_in": []}) == "Narration: hold speed."
+
+
+def test_reasoner_prompt_keeps_ego_and_route_and_score_counts_cues(tmp_path):
+    import json as js
+    import os
+    import sys as _sys
+    import types
+
+    _sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "pilot_sft"))
+    import reasoner as rs
+
+    p = rs.reasoner_prompt("Front camera image (CAM_F0).\nEgo state: speed 3 m/s.\nPast poses (x ...): (0, 0).\n"
+                           "Route command: turn left.\nPredict the path for the next 4 seconds.")
+    assert p.split("\n") == ["Front camera images (CAM_F0) at -1.0, -0.5 and 0 s, oldest first.", "Ego state: speed 3 m/s.",
+                             "Route command: turn left.", "Instructor's line:"]
+    assert rs.cue_flags("Instructor: car ahead braking; pedestrian on right.") == {
+        "car ahead": True, "stopped": False, "braking": True, "slower": False, "cut-in": False, "pedestrian": True, "bike": False}
+    view = tmp_path / "v"
+    view.mkdir()
+    (view / "dev.jsonl").write_text("\n".join(js.dumps({"id": i, "target": t}) for i, t in
+                                              (("a", "Instructor: car ahead stopped."), ("b", "Instructor: nothing notable."))))
+    lines = tmp_path / "l.jsonl"
+    lines.write_text("\n".join(js.dumps({"id": i, "line": t}) for i, t in
+                               (("a", "Instructor: car ahead stopped."), ("b", "Instructor: bike on left."))))
+    rs.cmd_score(types.SimpleNamespace(view=str(view), split="dev", lines=str(lines), out=str(tmp_path / "s.json")))
+    s = js.loads((tmp_path / "s.json").read_text())
+    assert s["exact_pct"] == 50.0 and s["nothing_notable_kept_pct"] == 0.0 and s["per_cue"]["bike"]["precision"] == 0.0
