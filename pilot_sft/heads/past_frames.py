@@ -5,6 +5,14 @@
     python pilot_sft/heads/past_frames.py navtest --inputs <mvlad/navtest_inputs.json> \\
         --logs $OPENSCENE_DATA_ROOT/navsim_logs/test --sensor $OPENSCENE_DATA_ROOT/sensor_blobs/test --out <it10-past-navtest>
 
+RL_PLAN D2 (the researcher, 2026-12-04: "Add in past photos, two frames, maybe 3"), a view with past frames:
+
+    python pilot_sft/heads/past_frames.py view-plan --view <v1-hard-p12> --full-view <v1-full-p12> \
+        --logs $OPENSCENE_DATA_ROOT/navsim_logs/trainval --out <plan dir>
+    (extract <plan dir>/members.txt from the trainval camera archives into <extracted>, sensor_blobs layout)
+    python pilot_sft/heads/past_frames.py view --view <v1-hard-p12> --full-view <v1-full-p12> --plan <plan dir> \
+        --extracted <extracted> --out <v1-hard-pf-p12>
+
 For each scene: the log's frames one and two steps earlier (0.5 s and 1.0 s, checked on the timestamps). ``pool`` takes
 those frames' items (the prompt and image the driver had at that moment) from the v1-full view and writes a view of them
 (``train.jsonl``, ``images.zip`` with the view's own image bytes, ``view.json``); ``navtest`` builds NAVSIM agent inputs
@@ -128,17 +136,134 @@ def cmd_navtest(a) -> None:
                       "with_both": sum(1 for v in pmap.values() if v[0] and v[1])}))
 
 
+def past_with_cams(frames, token: str, idx: dict) -> list:
+    """[(token, CAM_F0 path) 0.5 s earlier, (token, path) 1.0 s earlier], None where the log has no such frame."""
+    toks = past_tokens(frames, token, idx)
+    return [None if t is None else (t, frames[idx[t]]["cams"]["CAM_F0"]["data_path"]) for t in toks]
+
+
+def read_ids(path: str) -> list:
+    return [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
+
+
+def cmd_view_plan(a) -> None:
+    """RL_PLAN D2 (2026-12-04): for every item of --view (train and dev), its frames 0.5 s and 1.0 s earlier; those in
+    --full-view's images, and the rest as camera-archive members to extract."""
+    full = {}
+    for split in ("train", "dev"):
+        f = os.path.join(a.full_view, f"{split}.jsonl")
+        if os.path.exists(f):
+            for it in read_ids(f):
+                full[it["id"]] = it["image"]
+    plan, members = {}, set()
+    for split in ("train", "dev"):
+        items = read_ids(os.path.join(a.view, f"{split}.jsonl"))
+        by_log = defaultdict(list)
+        for it in items:
+            _, log, tok = it["id"].split("/")
+            by_log[log].append(tok)
+        rows = {}
+        for log, toks in sorted(by_log.items()):
+            frames = pickle.load(open(os.path.join(a.logs, f"{log}.pkl"), "rb"))
+            idx = {fr["token"]: i for i, fr in enumerate(frames)}
+            for t in toks:
+                ps = past_with_cams(frames, t, idx) if t in idx else [None, None]
+                row = []
+                for p in ps:
+                    if p is None:
+                        row.append(None)
+                        continue
+                    pid = f"openscene/{log}/{p[0]}"
+                    if pid in full:
+                        row.append({"image": full[pid]})
+                    else:
+                        row.append({"cam": p[1]})
+                        members.add(p[1])
+                rows[f"openscene/{log}/{t}"] = row
+        plan[split] = rows
+        n = len(rows)
+        print(json.dumps({"split": split, "items": n,
+                          "0.5s_in_full": sum(1 for r in rows.values() if r[0] and "image" in r[0]),
+                          "1.0s_in_full": sum(1 for r in rows.values() if r[1] and "image" in r[1]),
+                          "to_extract": sum(1 for r in rows.values() for x in r if x and "cam" in x),
+                          "none": sum(1 for r in rows.values() for x in r if x is None)}))
+    os.makedirs(a.out, exist_ok=True)
+    with open(os.path.join(a.out, "plan.json"), "w", encoding="utf-8") as f:
+        json.dump(plan, f)
+    with open(os.path.join(a.out, "members.txt"), "w", encoding="utf-8") as f:
+        f.write("".join(f"openscene-v1.1/sensor_blobs/trainval/{m}\n" for m in sorted(members)))
+    print(json.dumps({"members_to_extract": len(members)}))
+
+
+def cmd_view(a) -> None:
+    """RL_PLAN D2: the view of --view with ``past_images`` [1.0 s earlier, 0.5 s earlier] (null where missing) per item,
+    one images.zip holding the view's images and the past ones (from --full-view's zip, else extracted from the camera
+    archives into --extracted and resized as views are)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    from data_pipeline.v1 import pilot_view
+
+    plan = json.load(open(os.path.join(a.plan, "plan.json"), encoding="utf-8"))
+    os.makedirs(a.out, exist_ok=True)
+    written = set()
+    stats = defaultdict(int)
+    with zipfile.ZipFile(os.path.join(a.view, "images.zip")) as zv, zipfile.ZipFile(os.path.join(a.full_view, "images.zip")) as zf, \
+            zipfile.ZipFile(os.path.join(a.out, "images.zip.part"), "w", compression=zipfile.ZIP_STORED) as zo:
+        for split in ("train", "dev"):
+            rows = plan[split]
+            with open(os.path.join(a.out, f"{split}.jsonl"), "w", encoding="utf-8") as fo:
+                for it in read_ids(os.path.join(a.view, f"{split}.jsonl")):
+                    if it["image"] not in written:
+                        zo.writestr(it["image"], zv.read(it["image"]))
+                        written.add(it["image"])
+                    past = []
+                    for x in reversed(rows.get(it["id"], [None, None])):  # oldest first: 1.0 s, then 0.5 s
+                        if x is None:
+                            past.append(None)
+                            stats["none"] += 1
+                        elif "image" in x:
+                            if x["image"] not in written:
+                                zo.writestr(x["image"], zf.read(x["image"]))
+                                written.add(x["image"])
+                            past.append(x["image"])
+                            stats["from_full"] += 1
+                        else:
+                            src = os.path.join(a.extracted, x["cam"])
+                            name = "past/" + x["cam"].replace("/CAM_F0/", "/")
+                            if not os.path.exists(src):
+                                past.append(None)
+                                stats["not_extracted"] += 1
+                                continue
+                            if name not in written:
+                                zo.writestr(name, pilot_view.resize_bytes(open(src, "rb").read()))
+                                written.add(name)
+                            past.append(name)
+                            stats["from_archives"] += 1
+                    fo.write(json.dumps({**it, "past_images": past}) + "\n")
+    os.replace(os.path.join(a.out, "images.zip.part"), os.path.join(a.out, "images.zip"))
+    view = json.load(open(os.path.join(a.view, "view.json"), encoding="utf-8"))
+    view["past_frames"] = {"offsets_s": [-1.0, -0.5], "field": "past_images (oldest first; null where the log has none)",
+                           "built_by": "pilot_sft/heads/past_frames.py view (docs/RL_PLAN.md D2, 2026-12-04)",
+                           "from": {"view": os.path.abspath(a.view), "full_view": os.path.abspath(a.full_view)}}
+    view["storage"] = "zip"
+    with open(os.path.join(a.out, "view.json"), "w", encoding="utf-8") as f:
+        json.dump(view, f, indent=1)
+    print(json.dumps({"images": len(written), **stats}))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=("pool", "navtest"))
+    p.add_argument("step", choices=("pool", "navtest", "view-plan", "view"))
     p.add_argument("--pool-view")
     p.add_argument("--full-view")
+    p.add_argument("--view", help="view-plan / view: the view to extend (v1-hard)")
+    p.add_argument("--plan", help="view: the view-plan folder")
+    p.add_argument("--extracted", help="view: where the camera-archive members were extracted (sensor_blobs/trainval layout)")
     p.add_argument("--inputs")
-    p.add_argument("--logs", required=True)
+    p.add_argument("--logs")
     p.add_argument("--sensor")
     p.add_argument("--out", required=True)
     a = p.parse_args()
-    {"pool": cmd_pool, "navtest": cmd_navtest}[a.step](a)
+    {"pool": cmd_pool, "navtest": cmd_navtest, "view-plan": cmd_view_plan, "view": cmd_view}[a.step](a)
 
 
 if __name__ == "__main__":

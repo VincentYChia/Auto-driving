@@ -125,6 +125,25 @@ the one model by distilling the slower paths into the weights, checked on navdev
 - **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no
   likelihood, an SFT-like loss that reaches the LoRA directly; untested at 2 steps).
 
+### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
+The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
+- **Data:** view `v1-hard-pf-p12`.
+  - It is v1-hard (236,133 training scenes, dev-v2's 2,000) with each scene's frames 1.0 s and 0.5 s earlier (`past_frames.py view-plan` and `view`).
+  - Most come from v1-full's images. The rest (dev logs are not in any view) are extracted from the trainval camera archives and resized as views are.
+  - A frame the log lacks is null; training then repeats the current image.
+  - Navtest's earlier frames are those built in iteration 10.
+- **Model input:** N frames, oldest first, then the prompt, whose first line names the frames' times. N = 1 is H1's input. N = 2 is the frame 1.0 s earlier plus now (the larger motion baseline, as D2 proposed). N = 3 adds the frame 0.5 s earlier. Everything else is H1's recipe.
+- **Mini runs at equal compute** (40,000 samples each, seed 0): N = 1 (control), 2 and 3. Measures:
+  - dev-v2 ADE.
+  - navdev_all PDMS and collision scenes of the text paths (NAVSIM).
+- **Pick:** the N with the fewest navdev_all collision scenes among the minis whose PDMS is within 0.3 of the best. If N = 1 wins, D2 stops.
+- **Then:**
+  1. The pick at H1's full length (4 epochs).
+  2. Its features: tokens from the current frame on, the same size as H1's.
+  3. One of H1's path-writer recipes (C6 + RL6), run on the new features and compared with H1's own run of that recipe.
+  4. Step B's RL and the 94% step.
+  5. navdev_all, then the NAVSIM test once against the default.
+
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
 - **Why:** R29's penalty (0.5) changed nothing, and step B's safety rewards mostly taught a slow-down. The question now is how low collisions go when they are weighted heavily, and at what cost.

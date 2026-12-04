@@ -423,3 +423,41 @@ def test_split_long_cuts_a_queue_into_car_length_pieces_and_far_cars_need_fewer_
     pieces = lo.clusters(pts, split_long=True)
     assert len(pieces) == 3 and all(c["box"][3] <= 6.01 for c in pieces)
     assert lo.min_points(10.0, True) == 15 and lo.min_points(40.0, True) == 5 and lo.min_points(40.0, False) == 15
+
+
+def test_past_frames_view_packs_past_images_oldest_first(tmp_path):
+    import io
+    import json as js
+    import types
+    import zipfile
+
+    from PIL import Image
+
+    import past_frames as pf
+
+    def jpg():
+        b = io.BytesIO()
+        Image.new("RGB", (1920, 1080), (90, 120, 150)).save(b, format="JPEG")
+        return b.getvalue()
+
+    view, full, ext, out, plan = (tmp_path / n for n in ("view", "full", "ext", "out", "plan"))
+    for d in (view, full, ext / "L" / "CAM_F0", plan):
+        d.mkdir(parents=True)
+    item = {"id": "openscene/L/t2", "image": "images/L/t2.jpg", "prompt": "p", "system": "s"}
+    (view / "train.jsonl").write_text(js.dumps(item) + "\n")
+    (view / "dev.jsonl").write_text("")
+    (view / "view.json").write_text(js.dumps({"prompt_version": "pilot_v1.2"}))
+    with zipfile.ZipFile(view / "images.zip", "w") as z:
+        z.writestr("images/L/t2.jpg", b"current")
+    with zipfile.ZipFile(full / "images.zip", "w") as z:
+        z.writestr("images/L/t1.jpg", b"half-second-earlier")
+    (ext / "L" / "CAM_F0" / "t0.jpg").write_bytes(jpg())
+    (plan / "plan.json").write_text(js.dumps({"train": {"openscene/L/t2": [{"image": "images/L/t1.jpg"}, {"cam": "L/CAM_F0/t0.jpg"}]},
+                                              "dev": {}}))
+    pf.cmd_view(types.SimpleNamespace(view=str(view), full_view=str(full), plan=str(plan), extracted=str(ext), out=str(out)))
+    got = js.loads((out / "train.jsonl").read_text().strip())
+    assert got["past_images"] == ["past/L/t0.jpg", "images/L/t1.jpg"]  # 1.0 s earlier first
+    with zipfile.ZipFile(out / "images.zip") as z:
+        assert set(z.namelist()) == {"images/L/t2.jpg", "images/L/t1.jpg", "past/L/t0.jpg"}
+        assert Image.open(io.BytesIO(z.read("past/L/t0.jpg"))).width == 640  # resized as views are
+    assert js.loads((out / "view.json").read_text())["past_frames"]["offsets_s"] == [-1.0, -0.5]
