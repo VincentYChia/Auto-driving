@@ -55,10 +55,34 @@ def sha256(path: str) -> str:
     return digest.hexdigest()
 
 
+FRAME_PAST = {1: [], 2: [0], 3: [0, 1]}  # RL_PLAN D2: the past_images (oldest first: -1.0 s, -0.5 s) an N-frame input uses
+FRAME_TIMES = {2: "-1.0 and 0 s", 3: "-1.0, -0.5 and 0 s"}
+NL = chr(10)
+
+
+def with_frames(item: Dict[str, Any], n: int) -> Dict[str, Any]:
+    """RL_PLAN D2: the item with ``frames`` (image names, oldest first, the current image last) for an ``n``-frame
+    input, and the prompt's first line naming their times; a past frame the log lacks repeats the current image."""
+    if n <= 1:
+        return item
+    past = item.get("past_images") or [None, None]
+    names = [past[i] or item["image"] for i in FRAME_PAST[n]] + [item["image"]]
+    lines = item["prompt"].split(NL)
+    if lines and lines[0].startswith("Front camera image"):
+        lines[0] = f"Front camera images (CAM_F0) at {FRAME_TIMES[n]}, oldest first."
+    return {**item, "frames": names, "prompt": NL.join(lines)}
+
+
+def item_images(item: Dict[str, Any]) -> List[str]:
+    """The image names of one sample, in prompt order (one, or ``frames`` for a past-frame input)."""
+    return item.get("frames") or [item["image"]]
+
+
 def prompt_messages(item: Dict[str, Any]) -> List[Dict[str, Any]]:
+    images = [{"type": "image"} for _ in item_images(item)]
     return [
         {"role": "system", "content": [{"type": "text", "text": item["system"]}]},
-        {"role": "user", "content": [{"type": "image"}, {"type": "text", "text": item["prompt"]}]},
+        {"role": "user", "content": images + [{"type": "text", "text": item["prompt"]}]},
     ]
 
 
@@ -160,7 +184,7 @@ class Batches:
         items = [mask_ego(it) if m else it for it, m in zip(items, masked)]
         prompts = [prompt_text(processor, it) for it in items]
         texts = [p + it["target"] + self.end for p, it in zip(prompts, items)]
-        pictures = [images.open(it["image"]).convert("RGB") for it in items]
+        pictures = [images.open(n).convert("RGB") for it in items for n in item_images(it)]  # flat, in prompt order
         batch = processor(text=texts, images=pictures, padding=True, return_tensors="pt")
         prompt_ids = processor(text=prompts, images=pictures, padding=False)["input_ids"]
         labels = batch["input_ids"].clone()
@@ -224,6 +248,9 @@ def main() -> None:
     parser.add_argument("--view", required=True,
                         help="pilot_v1 view directory (train.jsonl, dev.jsonl, images/ or images.zip)")
     parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
+    parser.add_argument("--frames", type=int, default=1, choices=(1, 2, 3),
+                        help="RL_PLAN D2: camera frames per sample (2: -1.0 s and now; 3: -1.0, -0.5 s and now); "
+                             "the view needs past_images (past_frames.py view)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--epochs", type=float, default=2.0)
     parser.add_argument("--batch", type=int, default=4, help="per-device batch")
@@ -278,8 +305,8 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() and torch.cuda.device_count() > 0 else "cpu"
     dtype = torch.bfloat16 if device == "cuda" and torch.cuda.is_bf16_supported() else torch.float32
 
-    train = read_jsonl(os.path.join(args.view, "train.jsonl"))[: args.limit]
-    dev = read_jsonl(os.path.join(args.view, "dev.jsonl"))
+    train = [with_frames(it, args.frames) for it in read_jsonl(os.path.join(args.view, "train.jsonl"))[: args.limit]]
+    dev = [with_frames(it, args.frames) for it in read_jsonl(os.path.join(args.view, "dev.jsonl"))]
     dev = random.Random(args.seed).sample(dev, min(args.eval_samples, len(dev)))
 
     processor = AutoProcessor.from_pretrained(args.model)
@@ -369,7 +396,7 @@ def main() -> None:
         os.replace(ckpt + ".part", ckpt)
 
     log = open(log_path, "a", encoding="utf-8")
-    run = {"args": vars(args), "prompt_version": view_prompt_version(args.view),
+    run = {"args": vars(args), "prompt_version": view_prompt_version(args.view), "frames": args.frames,
            "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
            "dtype": str(dtype), "torch_threads": torch.get_num_threads(),
            "train_samples": len(train), "dev_samples_for_loss": len(dev),

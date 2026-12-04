@@ -87,7 +87,7 @@ class HF:
         from PIL import Image
 
         prompts = [self.train_lora.prompt_text(self.processor, it) for it in items]
-        images = [self.images.open(it["image"]).convert("RGB") for it in items]
+        images = [self.images.open(n).convert("RGB") for it in items for n in self.train_lora.item_images(it)]
         if self.blank_image:
             images = [Image.new("RGB", im.size, (128, 128, 128)) for im in images]
         batch = self.processor(text=prompts, images=images, padding=True, return_tensors="pt").to(self.device)
@@ -128,19 +128,34 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", default=None, help="write the summary (and per-sample answers) here")
+    parser.add_argument("--frames", type=int, default=None,
+                        help="RL_PLAN D2: camera frames per sample (default: the adapter's run.json, else 1)")
+    parser.add_argument("--paths-out", default=None,
+                        help="also write NAVSIM paths here (shard_000_of_001.jsonl: token, waypoints; constant velocity "
+                             "where an answer does not parse), e.g. for navdev_all scoring of the dev split")
     args = parser.parse_args()
+    if args.frames is None:
+        args.frames = 1
+        run_json = os.path.join(os.path.dirname(os.path.normpath(args.adapter)), "run.json") if args.adapter else ""
+        if run_json and os.path.exists(run_json):
+            with open(run_json, encoding="utf-8") as f:
+                args.frames = int(json.load(f).get("frames") or 1)
 
     with open(os.path.join(args.view, f"{args.split}.jsonl"), encoding="utf-8") as f:
         items = [json.loads(line) for line in f if line.strip()]
     if args.samples:
         items = random.Random(args.seed).sample(items, min(args.samples, len(items)))
     backend = HF(args.model, args.adapter, args.view) if args.backend == "hf" else Ollama(args.model, args.view)
+    items = [backend.train_lora.with_frames(it, args.frames) for it in items] if args.backend == "hf" else items
+    paths = []
     rows = []
     start = time.time()
     for i in range(0, len(items), args.batch):
         chunk = items[i : i + args.batch]
         for it, text in zip(chunk, backend.answer(chunk)):
             pred = parse_path(text)
+            wp = pred if pred is not None else constant_velocity(it)
+            paths.append({"token": it["id"].rsplit("/", 1)[-1], "waypoints": [[round(float(v), 3) for v in p] for p in wp]})
             rows.append({"id": it["id"], "command": it["meta"]["command"], "answer": text,
                          "model": errors(pred, it["target_xy"]) if pred else None,
                          "cv": errors(constant_velocity(it), it["target_xy"])})
@@ -157,6 +172,11 @@ def main() -> None:
         "by_command": {c: {"model": summarise(rs, "model"), "cv": summarise(rs, "cv")} for c, rs in sorted(by_command.items())},
     }
     print(json.dumps({k: result[k] for k in ("samples", "parse_failures", "model_metrics", "constant_velocity_same_samples")}, indent=1))
+    if args.paths_out:
+        os.makedirs(args.paths_out, exist_ok=True)
+        with open(os.path.join(args.paths_out, "shard_000_of_001.jsonl"), "w", encoding="utf-8") as f:
+            for r in paths:
+                f.write(json.dumps(r) + chr(10))
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, "w", encoding="utf-8") as f:

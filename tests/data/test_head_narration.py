@@ -461,3 +461,24 @@ def test_past_frames_view_packs_past_images_oldest_first(tmp_path):
         assert set(z.namelist()) == {"images/L/t2.jpg", "images/L/t1.jpg", "past/L/t0.jpg"}
         assert Image.open(io.BytesIO(z.read("past/L/t0.jpg"))).width == 640  # resized as views are
     assert js.loads((out / "view.json").read_text())["past_frames"]["offsets_s"] == [-1.0, -0.5]
+
+
+def test_with_frames_orders_past_images_and_names_their_times():
+    import importlib.util
+    import os
+    import sys as _sys
+
+    _sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "pilot_sft"))
+    if importlib.util.find_spec("torch") is None:
+        pytest.skip("torch")
+    import train_lora as tl
+
+    it = {"image": "now.jpg", "past_images": ["m10.jpg", None], "prompt": "Front camera image (CAM_F0).\nEgo state: x."}
+    assert tl.with_frames(it, 1) is it and tl.item_images(it) == ["now.jpg"]
+    two = tl.with_frames(it, 2)
+    assert two["frames"] == ["m10.jpg", "now.jpg"] and two["prompt"].startswith("Front camera images (CAM_F0) at -1.0 and 0 s")
+    three = tl.with_frames(it, 3)
+    assert three["frames"] == ["m10.jpg", "now.jpg", "now.jpg"]  # the missing 0.5 s frame repeats the current image
+    assert three["prompt"].split("\n")[1] == "Ego state: x."
+    msgs = tl.prompt_messages({**three, "system": "s"})
+    assert [c["type"] for c in msgs[1]["content"]] == ["image", "image", "image", "text"]
