@@ -16,7 +16,7 @@ final assembly and test multiple times. The goal will once again to maximize sco
 - 0.8B pilot H1 (Qwen3.5-0.8B, LoRA SFT, vision encoder trained), one prefill.
 - Path writer: B0 (`heads/c-r152-l12-18-24-s2-soup-b0`, `avg_3000_5000`): the flow generator on H1's layers
   12/18/24, RL on the PDM score.
-- Fixed speed step after it: **90%** (the researcher, 2026-12-03; NAVSIM test 91.28 PDMS, 136 collision scenes, 1.12%; until then 94%: 91.43, 156).
+- Fixed speed step after it: **94%** (the researcher, 2026-12-03 20:04, after the full speed curve on Anvil's NAVSIM test: 91.43 PDMS, 156 collision scenes, 1.28%; `docs/navsim_eval/results/default_speed_curve_anvil_2026-12-03.json`). "We can try to tackle collisions in another way, since collisions don't converge on a single speed it seems." From 2026-12-03 ~10:30 until then the step was 90% (91.28, 136); section 4's iterations 1-3 were registered and judged at 90%.
 - Step C (RL on the whole fast model) replaces B0 if it beats it on the NAVSIM test.
 
 ## 1. Quantization benchmark (first, quick, measurement only)
