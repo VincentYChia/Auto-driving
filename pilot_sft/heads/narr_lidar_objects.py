@@ -34,7 +34,7 @@ import narr_mask as nm  # noqa: E402
 CELL, TILE, Z_LO, Z_HI, FLOOR = 0.3, 2.0, 0.3, 2.5, 1.0
 MIN_POINTS, MAX_FOOT, BIG = 15, 15.0, 2.5
 X_RANGE, Y_ABS, MAX_OBJECTS = (-5.0, 60.0), 20.0, 8
-LEAD_X, LANE_Y = 40.0, 1.8
+LEAD_X, LANE_Y, NEAR_Y = 40.0, 1.8, 6.0
 
 
 def ground_height(p: np.ndarray) -> np.ndarray:
@@ -110,7 +110,9 @@ def scene_record(frame, sensor: str) -> dict:
     ahead = [o for o in objs if o["name"] == "vehicle-sized" and 0.0 < o["x"] < LEAD_X and abs(o["y"]) < LANE_Y]
     if ahead:
         min(ahead, key=lambda o: o["x"])["lead"] = True
-    objs.sort(key=lambda o: math.hypot(o["x"], o["y"]))
+    # amended (N4, before the masking run): clusters within NEAR_Y of our lane centre first, nearest first, so roadside
+    # clutter does not crowd out what is on or beside the road
+    objs.sort(key=lambda o: (abs(o["y"]) >= NEAR_Y, math.hypot(o["x"], o["y"])))
     objs = objs[:MAX_OBJECTS]
     for o in objs:
         o["ctrl"] = nm.control_rect(o["rect"], rects)
