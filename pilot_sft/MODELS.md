@@ -312,7 +312,7 @@ Iteration 3 trains only a cue branch on the frozen default system (`pilot_sft/he
 
 | Run | What | Result | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
-| `cue_branch_it3` | iteration 3: the branch on 502 training cue scenes (98 held out for validation), 1,500 updates; a 6-update smoke run in `smoke/` | validation cue gain +0.0024 at update 500 (writer loss 20% lower with the line), but the content barely matters (shuffled-line control); NAVSIM test (desktop): no gain, the best speed-only governor (`branch_1500`, constant line, 90%) 90.45 PDMS / 98 collision scenes, a tie with the default at 80% | 0.3 | branch_best `3e147479bfeb3e51`, branch_500 `7e0269e5c7109053`, branch_1500 `fd8c43ce07401a70`; branch_250 `7c4fa404e23bc5d8`, branch_750 `b025e6300304414e`, branch_1000 `276a227450d67cab`, branch_1250 `e71a946211731967` (10 files with the smoke run matched 12:45) | yes | yes |
+| `cue_branch_it3` | iteration 3: the branch on 502 training cue scenes (98 held out for validation), 1,500 updates; a 6-update smoke run in `smoke/` | validation cue gain +0.0024 at update 500 (writer loss 20% lower with the line), but the content barely matters (shuffled-line control); NAVSIM test (desktop): no gain, the best speed-only governor (`branch_1500`, constant line, 90%) 90.45 PDMS / 98 collision scenes, a tie with the default at 80% (confirmed on Anvil, job 22545541) | 0.3 | branch_best `3e147479bfeb3e51`, branch_500 `7e0269e5c7109053`, branch_1500 `fd8c43ce07401a70`; branch_250 `7c4fa404e23bc5d8`, branch_750 `b025e6300304414e`, branch_1000 `276a227450d67cab`, branch_1250 `e71a946211731967` (10 files with the smoke run matched 12:45) | yes | yes |
 
 ### Selectors
 

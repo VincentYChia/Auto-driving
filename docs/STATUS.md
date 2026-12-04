@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 16:16 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 19:47 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **19:47 Dec 3, Anvil confirms iteration 3's NAVSIM-test numbers exactly** (job 22545541, 19:35-19:44; `docs/navsim_eval/results/context_it3_anvil_confirm_2026-12-03.json`): the governor 90.45 PDMS / 98 collision scenes, the default at 85% 90.93 / 118 and at 80% 90.26 / 104, the branch with simulated lines 90.26 / 111 (speed-only) and 88.12 / 194 (as produced), each on all 12,146 scenes with none invalid. Governor against the default at 80%: +0.19 PDMS (-0.04 to +0.40), -0.05 pp collision scenes (-0.18 to +0.07), a tie. The conclusion and the default system stand; the report page now says so (https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t). Nothing is running; the two calls on that page wait for you.
 - **15:57 Dec 3, the context study's iteration 3 is closed: on the full navtest the cue branch is no better than slowing the default down** (`docs/CONTEXT_PLAN.md` section 4):
   - The default alone on navtest: 94% 91.43 PDMS / 156 collision scenes, **90% 91.28 / 136 (the default system)**, 85% 90.93 / 118, 80% 90.26 / 104.
   - The best governor (final branch, the line "car ahead stopped" for every scene, speed-only, 90%): 90.45 / 98. Against the default at 80%: +0.19 PDMS (-0.04 to +0.40) and 6 fewer collision scenes (-0.18 to +0.07 pp), a tie: the same price per collision as plain slowing. Every branch version scores below the default at 90%.
