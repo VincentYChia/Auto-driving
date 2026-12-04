@@ -190,3 +190,15 @@ def test_corridor_guard_yields_to_crossing_traffic_and_ignores_parallel_traffic(
     assert not info2["capped"] and same == plan
     behind = [[-8.0, 0.0, 4.5, 2.0, 12.0, 0.0, "vehicle"]]  # a faster car behind us: not ours to avoid
     assert not lg.corridor_guard(plan, behind, tau=0.5)[1]["capped"]
+
+
+def test_replay_vehicles_reads_speed_and_braking_from_past_frames_only():
+    import lead_guard as lg
+
+    drive = {"replan_offset": 1, "ego": [[-5.0, 0.0, 0.0], [0.0, 0.0, 0.0], [5.0, 0.0, 0.0], [10.0, 0.0, 0.0]],
+             "tracks": [{"type": "vehicle", "l": 4.5, "w": 2.0,
+                         "p": [[20.0, 0.0, 0.0], [23.0, 0.0, 0.0], [25.0, 0.0, 0.0]]},  # slowing: 6 m/s then 4 m/s
+                        {"type": "pedestrian", "l": 0.5, "w": 0.5, "p": [[8.0, 3.0, 0.0], None, None]}]}
+    assert lg.replay_vehicles(drive, 0) == []  # no earlier position: speed unknown, left out
+    v = lg.replay_vehicles(drive, 2)  # ego at x = 10 m (index offset 1 + 2)
+    assert v == [[15.0, 0.0, 4.5, 4.0, -4.0]]

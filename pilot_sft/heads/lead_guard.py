@@ -177,6 +177,56 @@ def corridor_guard(waypoints, users, tau: float):
     return out, {"capped": capped}
 
 
+def replay_vehicles(drive: dict, j: int, dt: float = 0.5) -> list:
+    """The vehicles at re-plan frame j of a replay export drive, in that frame's ego frame, as ``guard`` reads them:
+    [x, y, length, speed, accel], speed from frames j-1 and j and braking from j-2 (t <= 0 only); a vehicle without an
+    earlier position is left out (its speed is unknown)."""
+    ex, ey, eh = drive["ego"][drive["replan_offset"] + j]
+    c, s = math.cos(eh), math.sin(eh)
+    out = []
+    for t in drive["tracks"]:
+        if t["type"] != "vehicle" or t["p"][j] is None or j < 1 or t["p"][j - 1] is None:
+            continue
+        p0, p1 = t["p"][j], t["p"][j - 1]
+        dx, dy = p0[0] - ex, p0[1] - ey
+        x, y = c * dx + s * dy, -s * dx + c * dy
+        v = math.hypot(p0[0] - p1[0], p0[1] - p1[1]) / dt
+        a = None
+        if j >= 2 and t["p"][j - 2] is not None:
+            p2 = t["p"][j - 2]
+            a = (v - math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / dt) / dt
+        if -10.0 < x < REACH and abs(y) < 30.0:
+            out.append([round(x, 2), round(y, 2), float(t["l"]), round(v, 2), None if a is None else round(a, 2)])
+    return out
+
+
+def cmd_replay(a) -> None:
+    """The 20 s replay with the guard: the default's replay paths (full speed) at the speed step, and the same with the
+    car-ahead guard, from the export's own tracks at each re-plan (t <= 0 only)."""
+    with open(os.path.join(a.drives, "drives.json"), encoding="utf-8") as f:
+        drives = json.load(f)["drives"]
+    with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
+        raw = {r["token"]: r["waypoints"] for r in map(json.loads, f) if r}
+    step, guarded, n, capped = {}, {}, 0, 0
+    for d in drives:
+        for j, rp in enumerate(d["replans"]):
+            tok = rp["token"]
+            if tok not in raw:
+                continue
+            wp = pp.speed(raw[tok], a.speed)
+            g, info = guard(wp, replay_vehicles(d, j), a.tau)
+            step[tok], guarded[tok] = wp, g
+            n += 1
+            capped += bool(info and info["capped"])
+    for name, paths in (("default", step), ("guard", guarded)):
+        folder = os.path.join(a.out, name, "single")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "shard_000_of_001.jsonl"), "w", encoding="utf-8") as f:
+            for tok, wp in paths.items():
+                f.write(json.dumps({"token": tok, "waypoints": [[round(x, 3) for x in p] for p in wp]}) + "\n")
+    print(json.dumps({"replans": n, "capped": capped, "speed": a.speed, "tau": a.tau, "out": a.out}))
+
+
 def cmd_states(a) -> None:
     import numpy as np
     from omegaconf import OmegaConf
@@ -239,7 +289,9 @@ def cmd_guard(a) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("step", choices=("states", "guard"))
+    p.add_argument("step", choices=("states", "guard", "replay"))
+    p.add_argument("--drives", help="replay: the replay export folder (drives.json)")
+    p.add_argument("--speed", type=float, default=0.94, help="replay: the speed step before the guard")
     p.add_argument("--filter")
     p.add_argument("--logs")
     p.add_argument("--paths")
@@ -252,7 +304,7 @@ def main() -> None:
     p.add_argument("--corridor", action="store_true", help="guard: every road user in the path corridor (iteration 7)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
-    {"states": cmd_states, "guard": cmd_guard}[a.step](a)
+    {"states": cmd_states, "guard": cmd_guard, "replay": cmd_replay}[a.step](a)
 
 
 if __name__ == "__main__":
