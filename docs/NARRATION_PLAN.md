@@ -72,6 +72,18 @@ itself; (c) live interventional narration; (d) a small read-only head on the dri
 (c). Tests: what-agreement with the plan; why-faithfulness (the named cause passes the intervention test, beyond its
 control); change-tracking over the 20-s re-planning replays (`replan-replay`), with the narration shown on the video.
 
+### N2a. Can a narrator name the cause the driver actually reacted to? (registered 2026-12-03 20:32, before any narrator runs)
+- **Truth:** N1's amended verdicts on dev-v2. For each scene with at least one listed road user, the *main cause* is the causal road user whose mask moves the plan most, or *none* when no listed road user is causal.
+- **Narrators**, each choosing one answer per scene from the same options: the listed road users, drawn on the frame as boxes with letters (A, B, ...) and described by class, side and distance, plus "none of them (the road itself)":
+  1. *Plausible story:* the car ahead when there is one, else none (no model).
+  2. *Nearest road user* (no model).
+  3. *A separate model:* Qwen3.5-2B (base), given the frame with the letters, the what-narration of the plan, the ego speed and the options; its answer is the option letter with the highest next-token probability.
+  4. *The same model:* the driver's own 0.8B (H1's adapter merged), the same input.
+  5. *The base 0.8B* (no adapter), the same input.
+- **Measures:** agreement with the main cause; *wrong cause* (names a road user that is not causal); *missed* (says none when there is a cause); *invented* (names a road user when nothing listed is causal); by the plan's what-narration. 95% intervals by resampling drives.
+- **No rule; expectation written before the runs:** narrators 3 to 5 agree with the truth no better than the plausible story, because nothing ties their answer to what the driver computed; that is the researcher's concern measured.
+- **Next (N2b, registered after N2a):** live interventional narration without the recordings, where the driver's own attention or a region grid proposes what to mask and the mask verifies it, at 2 Hz.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
