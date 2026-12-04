@@ -315,3 +315,19 @@ def test_lidar_lead_box_class_names_the_box_under_a_point():
     assert ll.box_class(boxes, names, 17.9, 0.1) == "vehicle"  # 0.15 m behind the rear: within the margin
     assert ll.box_class(boxes, names, 10.2, 3.1) == "pedestrian"
     assert ll.box_class(boxes, names, 30.0, 0.0) == "none"
+
+
+def test_lidar_lead_skips_a_branch_over_the_road_and_finds_the_car_behind_it():
+    import lidar_lead as ll
+
+    rng = np.random.default_rng(1)
+    ground = np.c_[rng.uniform(0, 70, 20000), rng.uniform(-6, 6, 20000), rng.normal(0.0, 0.03, 20000)]
+    branch = np.c_[rng.uniform(12.0, 12.6, 20), rng.uniform(-0.2, 0.2, 20), rng.uniform(1.6, 2.4, 20)]
+    car = np.c_[rng.uniform(25.0, 29.5, 400), rng.uniform(-0.9, 0.9, 400), rng.uniform(0.3, 1.5, 400)]
+    P, cum = ll.path_of([[2.0 * k, 0.0] for k in range(1, 9)])
+    pts = np.vstack([ground, branch, car])
+    assert ll.obstacle_rear(pts, P, cum) == pytest.approx(12.0, abs=0.1)  # default settings: the branch counts
+    st = ll.settings(["h_floor=1.0"])
+    ob = ll.obstacle(pts, P, cum, st)
+    assert ob["rear"] == pytest.approx(25.0, abs=0.1) and ob["skipped"] == 1
+    assert ll.obstacle(pts, P, cum, ll.settings(["n_min=50"]))["rear"] == pytest.approx(25.0, abs=0.1)

@@ -364,7 +364,7 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - The settings matter little: half_width, cluster_n and z_lo move PDMS by at most 0.2 at a given speed.
   - **Speed:** on navdev_all PDMS rises with speed under the guard (94%: 88.7-88.9; 100%: 89.0-89.15), but navtest's iteration 12 had 97% ≈ 94% > 100%.
   - The registered rule (no more collision scenes than 25) picks z_lo 0.7 at 94%, a small change. It goes to navtest once (Anvil job 22555324).
-- **navtest result (2026-12-04 11:08; Anvil job 22555324; record `docs/navsim_eval/results/context_it13_lidar_dev_tuning_2026-12-04.json`):** **91.39 PDMS (-0.03, -0.32 to +0.25) with 95 collision scenes (-0.50 pp, -0.73 to -0.32)**, 179 off-road, progress 85.78; against iteration 11, +0.07 (-0.01 to +0.17). A PDMS tie with the default and 61 fewer collision scenes. By the rule (PDMS no lower than 91.43) it is 0.04 short.
+- **navtest result (2026-12-04 11:07; Anvil job 22555324; record `docs/navsim_eval/results/context_it13_lidar_dev_tuning_2026-12-04.json`):** **91.39 PDMS (-0.03, -0.32 to +0.25) with 95 collision scenes (-0.50 pp, -0.73 to -0.32)**, 179 off-road, progress 85.78; against iteration 11, +0.07 (-0.01 to +0.17). A PDMS tie with the default and 61 fewer collision scenes. By the rule (PDMS no lower than 91.43) it is 0.04 short.
 - **Dev analysis (navdev_all, the pick; the class of the annotated box at the obstacle's centroid):**
 
   | Capped obstacle | Caps | PDMS contribution | Collision scenes removed / added | Points (median) | Lowest point above ground (median) | Lateral span (median) | Covers the path centre |
@@ -376,7 +376,7 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 
   The unannotated obstacles are sparse objects hanging above the road (branches, signs), mostly far ahead while we drive at speed (median 25 m, ego 9 m/s). NAVSIM checks collisions against annotated boxes only, so braking for them only costs progress. (In a real car, a branch at 1.3-1.8 m could still touch the roof; that is outside NAVSIM's score.)
 
-### Iteration 14: ignore obstacles hanging above the road (registered 2026-12-04 11:08, before its runs)
+### Iteration 14: ignore obstacles hanging above the road (registered 2026-12-04 11:07, before its runs)
 - **Change (`lidar_lead.py`, two new settings, off by default):** the first obstacle along the path must pass these checks; a cluster that fails is skipped, and the search continues beyond it.
   - `h_floor`: its points within 1.0 m of its rear must reach down to at most this height above the local ground.
   - `n_min`: at least this many points.

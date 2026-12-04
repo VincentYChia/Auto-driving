@@ -44,7 +44,8 @@ import postprocess as pp  # noqa: E402
 
 S = {"half_width": 1.3, "s_min": 4.3, "s_max": 60.0, "z_lo": 0.4, "z_hi": 2.5, "ground_band": 4.0,
      "ground_step": 5.0, "ground_q": 10.0, "cluster_m": 1.0, "cluster_n": 8, "v_lo": -1.0, "v_hi": 35.0,
-     "join_m": 0.75, "half_length": 2.25, "length": 4.5}
+     "join_m": 0.75, "half_length": 2.25, "length": 4.5,
+     "h_floor": 99.0, "n_min": 0}  # iteration 14: skip clusters that do not reach down to h_floor or have < n_min points
 TIMES = (0.0, -0.5, -1.0, -1.5)
 
 
@@ -120,12 +121,19 @@ def obstacle(xyz: np.ndarray, P: np.ndarray, cum: np.ndarray, st: dict = S):
         return None
     count = np.searchsorted(ks, ks + st["cluster_m"], side="right") - np.arange(len(ks))
     first = np.nonzero(count >= st["cluster_n"])[0]
-    if not len(first):
-        return None
-    rear = float(ks[first[0]])
-    c = keep & (s >= rear) & (s <= rear + st["cluster_m"])
-    return {"rear": rear, "n": int(c.sum()), "x": float(xyz[c, 0].mean()), "y": float(xyz[c, 1].mean()),
-            "d_min": float(sd[c].min()), "d_max": float(sd[c].max()), "h_min": float(h[c].min()), "h_max": float(h[c].max())}
+    skipped = 0
+    for i in first:
+        rear = float(ks[i])
+        if skipped and rear <= last + st["cluster_m"]:
+            continue  # still inside the cluster just skipped
+        c = keep & (s >= rear) & (s <= rear + st["cluster_m"])
+        ob = {"rear": rear, "n": int(c.sum()), "x": float(xyz[c, 0].mean()), "y": float(xyz[c, 1].mean()),
+              "d_min": float(sd[c].min()), "d_max": float(sd[c].max()), "h_min": float(h[c].min()),
+              "h_max": float(h[c].max()), "skipped": skipped}
+        if ob["h_min"] <= st["h_floor"] and ob["n"] >= st["n_min"]:
+            return ob
+        skipped, last = skipped + 1, rear
+    return None
 
 
 def track(rears, st: dict = S):
