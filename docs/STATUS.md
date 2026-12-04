@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 12:03 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 12:09 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **12:09 Dec 4, iteration 16 (test bed) works; iteration 17 (deployable) running.** Iteration 16 adds a second guard after the lidar guard: it holds a plan back only where the ego's footprint would overlap a road user predicted at constant velocity (crossing, merging, next lane). With the recordings' road users, navdev_all goes from 25 to **17 collision scenes** at the same PDMS (89.15 vs 89.14). **Iteration 17** gives it road users from the lidar: every cluster tracked over 1 s for its velocity, no learning. Variants are picked on navdev_all; a qualifying one is scored on navtest once (Anvil job 22556153).
 - **12:03 Dec 4, N4b done (no gain) and the narration report updated:** growing vehicle-sized clusters to whole-car masks does not help (64.6% agreement, 36.6% named), so N4 (65.4%, 38.8%) stays the lidar narrator. The misses are mostly cars about 25 m ahead, probably merged with their neighbours in queues. Narration report: https://claude.ai/artifact/7o7MDzUFDvUt39sakcwEyy (version 1796403779-cfdc, new section "A narrator without the recordings"). Nothing is running.
 - **11:49 Dec 4, N4 done: a narrator with no recordings.** Lidar clusters replace the recordings' boxes as the objects it removes from the camera. On 1,710 dev-v2 scenes its cause agrees with N1's in 65.4% (the region narrator of N2b, also with no recordings: 57.5%). It names 38.8% of N1's causes (N2b: 23%). It also finds 84 causes that are not road users (posts, walls, trailers), which N1 could not test. Most misses are masks too small: a cluster covers only a car's visible side. **N4b (registered):** vehicle-sized clusters are masked as whole cars; it is running (Anvil proposals, then a desktop masking run).
 - **11:35 Dec 4, running:** NARRATION_PLAN N4 (registered 11:32, amended 11:33 before its masking run), a narrator that needs no recordings. Lidar clusters replace the recordings' boxes as the objects the masking test removes from the camera, compared with N1 on dev-v2. Desktop job 632 (queued 11:34). Also done: iteration 15 (speed with the lidar guard): on navdev_all 97% and 100% add collision scenes (27, 29 vs 25), so 94% stays; a score-first faster setting is your call.
