@@ -18,7 +18,7 @@ Three steps, each its own call:
   and no line (the default system); ``branch_best.pt`` is the save with the lowest validation loss for its own kind.
 - ``navtest``: every navtest scene's path with the branch reading its line (``with``) and without (``without``, the
   default system from the same cached features), and the speed-only form (``speedonly``: the no-line path at the
-  with-line distance, never ahead, ``postprocess.retime``), each as ``<folder>/shard_000_of_001.jsonl``.
+  with-line distance, never ahead, ``postprocess.retime``), each as ``<out>/<variant>/single/shard_000_of_001.jsonl``.
 """
 from __future__ import annotations
 
@@ -246,9 +246,10 @@ def cmd_navtest(a) -> None:
             for i, r in enumerate(part):
                 with_line[toks[r]] = pc[i].float().cpu().round(decimals=3).tolist()
                 without[toks[r]] = pn[i].float().cpu().round(decimals=3).tolist()
-    write_folder(os.path.join(a.out, "with"), with_line)
-    write_folder(os.path.join(a.out, "without"), without)
-    write_folder(os.path.join(a.out, "speedonly"), {t: pp.retime(without[t], with_line[t]) for t in with_line})
+    # <out>/<variant>/single: each variant in its own folder, so b_eval.slowed_folder's single_s<f> siblings stay apart
+    write_folder(os.path.join(a.out, "with", "single"), with_line)
+    write_folder(os.path.join(a.out, "without", "single"), without)
+    write_folder(os.path.join(a.out, "speedonly", "single"), {t: pp.retime(without[t], with_line[t]) for t in with_line})
     check = {"scenes": len(with_line), "with_a_line": sum(1 for t in toks if t in lines), "kind": a.kind,
              "branch": os.path.abspath(a.branch)}
     if a.default:

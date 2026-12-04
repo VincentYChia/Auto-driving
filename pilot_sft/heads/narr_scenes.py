@@ -72,7 +72,16 @@ def scene_objects(frames, cur: int) -> dict:
     all_rects = list(rects.values())
     for o in objs:
         o["ctrl"] = nm.control_rect(o["rect"], all_rects)
-    return {"ego_speed": round(ego_speed, 2), "objects": objs, "visible_road_users": sum(
+    kept = {o["track"] for o in objs}
+    users = []  # every road user, for explaining hits on objects that were not masked
+    for t, name in zip(tracks, names):
+        a = by_track.get(t)
+        if name not in ROAD_USERS or a is None:
+            continue
+        users.append({"track": t, "name": name, "x": round(a["x"], 1), "y": round(a["y"], 1),
+                      "speed": round(a["speed"], 1), "in_camera": t in rects,
+                      "in_range": X_RANGE[0] < a["x"] < X_RANGE[1], "masked": t in kept})
+    return {"ego_speed": round(ego_speed, 2), "objects": objs, "users": users, "visible_road_users": sum(
         1 for t, n in zip(tracks, names) if n in ROAD_USERS and t in rects), "lead_track": lead,
         "lead_visible": any(o["lead"] for o in objs)}
 
