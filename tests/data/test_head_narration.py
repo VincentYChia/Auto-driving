@@ -122,3 +122,17 @@ def test_n1_judges_an_object_against_its_control():
     assert ne.judge(4.0, None) == "no control"
     side = [[1.0 * (i + 1), 0.4 * (i + 1)] for i in range(8)]
     assert ne.how(*ne.end_move(live, side)[1:]) == "sideways"
+
+
+def test_out_of_view_cue_names_only_hidden_road_users_heading_for_our_lane():
+    import cues_oov as co
+
+    a = lambda tr, name, x, y, vy: {"track": tr, "name": name, "x": x, "y": y, "vy": vy, "speed": abs(vy)}
+    agents = [a("c1", "vehicle", 10.0, 15.0, -5.0),   # from the left, reaches the lane in 2.6 s: yes
+              a("c2", "vehicle", 10.0, 15.0, -5.0),   # the same but visible to the front camera: no
+              a("c3", "vehicle", 10.0, -20.0, 1.5),   # from the right, 12 s away: no
+              a("c4", "vehicle", 10.0, -8.0, 3.0),    # from the right, 2.1 s: yes
+              a("p1", "pedestrian", 5.0, 6.0, 0.5),   # too slow: no
+              a("c5", "vehicle", 10.0, 15.0, 4.0)]    # moving away: no
+    found = co.oov(agents, visible={"c2"})
+    assert [f[1] for f in found] == ["car approaching from the right", "car approaching from the left"]

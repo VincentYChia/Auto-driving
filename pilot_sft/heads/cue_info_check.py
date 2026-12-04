@@ -37,6 +37,8 @@ def main() -> None:
     p.add_argument("--meta", required=True)
     p.add_argument("--paths", required=True)
     p.add_argument("--cues", required=True)
+    p.add_argument("--oov", default=None, help="cues_oov.py output: group by the out-of-view cue instead")
+    p.add_argument("--collisions", default=None, help="a file of collision-scene tokens (the default at 94%%)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     human = {}
@@ -49,11 +51,26 @@ def main() -> None:
         plan = {r["token"]: r["waypoints"] for r in map(json.loads, f)}
     with open(a.cues, encoding="utf-8") as f:
         cues = json.load(f)["cues"]
-    rows = {}
+    if a.oov:  # group by the out-of-view cue instead (cues_oov.py)
+        with open(a.oov, encoding="utf-8") as f:
+            oovc = json.load(f)["cues"]
+        cues = {t: c for t, c in oovc.items()}
+        group_of = lambda c: ("out-of-view: " + c["oov"][0].split(" approaching")[0]) if c.get("oov") else "nothing out of view"
+    else:
+        group_of = group
+    crash = set()
+    if a.collisions:
+        crash = {t for t in open(a.collisions, encoding="utf-8").read().split() if t}
+    rows, coll = {}, {}
     for t, (xy, v) in human.items():
         if t in plan and t in cues:
-            rows.setdefault(group(cues[t]), []).append(arc(plan[t]) - arc(xy))
+            g = group_of(cues[t])
+            rows.setdefault(g, []).append(arc(plan[t]) - arc(xy))
+            coll.setdefault(g, []).append(t in crash)
     out = {"scenes": sum(len(v) for v in rows.values()), "over_plan_m_by_line": {}}
+    if a.collisions:
+        out["collision_scenes_by_line"] = {g: {"n": len(v), "collisions": int(sum(v)),
+                                               "pct": round(100 * sum(v) / len(v), 2)} for g, v in coll.items()}
     for g, v in sorted(rows.items(), key=lambda kv: -len(kv[1])):
         v = np.array(v)
         se = float(v.std(ddof=1) / math.sqrt(len(v))) if len(v) > 1 else float("nan")
