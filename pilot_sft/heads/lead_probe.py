@@ -16,7 +16,8 @@ car is ahead) and ``leads_oracle_corridor.json`` (the same corridor lead from th
 
 Iteration 10 (temporal): ``--layer 18 --frames 3 --past-store <past cache> --past-map <past_map.json>`` gives the probe
 layer 18 of the current frame and of the frames 0.5 s and 1.0 s earlier (``past_frames.py``; a past frame that is a scene
-of the set itself is read from ``--store``; a missing one is masked out), one learned embedding per frame; ``--layer 18
+of the set itself is read from ``--store``; a missing one is masked out), each frame pooled on its own by the shared
+queries with a learned frame embedding, then concatenated with the ego vector; ``--layer 18
 --frames 1`` is the single-frame control on the same layer. The checkpoint records the mode, so eval and predict take
 the same flags.
 """
@@ -45,23 +46,33 @@ LEAD_LENGTH = 4.5
 
 
 class Probe(nn.Module):
-    def __init__(self, d: int = 1024, layers: int = 3, w: int = 256, queries: int = 4, ego_dim: int = features.EGO_DIM):
+    def __init__(self, d: int = 1024, layers: int = 3, w: int = 256, queries: int = 4, ego_dim: int = features.EGO_DIM,
+                 per_entry: bool = False):
         super().__init__()
+        self.per_entry = per_entry  # iteration 10: pool each frame on its own (shared queries), then concatenate
         self.norm = nn.LayerNorm(d)
         self.proj = nn.Linear(d, w)
         self.layer_emb = nn.Parameter(torch.zeros(layers, w))
         self.queries = nn.Parameter(torch.randn(queries, w) * 0.02)
         self.attn = nn.MultiheadAttention(w, 4, batch_first=True)
         self.ego = nn.Sequential(nn.Linear(ego_dim, w), nn.GELU())
-        self.mlp = nn.Sequential(nn.Linear(queries * w + w, 512), nn.GELU(), nn.Linear(512, 4))
+        self.mlp = nn.Sequential(nn.Linear((layers if per_entry else 1) * queries * w + w, 512), nn.GELU(), nn.Linear(512, 4))
 
     def forward(self, feats, mask, ego):
         """feats [b, L, t, d] (L = layers, or frames in the temporal mode); mask [b, t] or per entry [b, L, t]."""
         b, L, t, d = feats.shape
         x = self.proj(self.norm(feats)) + self.layer_emb[None, :, None, :]
-        x = x.reshape(b, L * t, -1)
-        m = (mask[:, None, :].expand(b, L, t) if mask.dim() == 2 else mask).reshape(b, L * t)
-        o, _ = self.attn(self.queries[None].expand(b, -1, -1), x, x, key_padding_mask=~m)
+        m = mask[:, None, :].expand(b, L, t) if mask.dim() == 2 else mask
+        if self.per_entry:
+            x, m = x.reshape(b * L, t, -1), m.reshape(b * L, t)
+            empty = ~m.any(1)  # a missing past frame: attend to its first (zero) token, then zero its output
+            m = m.clone()
+            m[empty, 0] = True
+            o, _ = self.attn(self.queries[None].expand(b * L, -1, -1), x, x, key_padding_mask=~m)
+            o = o.masked_fill(empty[:, None, None], 0.0)
+        else:
+            x, m = x.reshape(b, L * t, -1), m.reshape(b, L * t)
+            o, _ = self.attn(self.queries[None].expand(b, -1, -1), x, x, key_padding_mask=~m)
         return self.mlp(torch.cat([o.reshape(b, -1), self.ego(ego)], -1)).float()  # [logit, x, v, a] scaled
 
 
@@ -184,7 +195,7 @@ def cmd_train(a) -> None:
     rows = [i for i in range(store.rows) if y[i, 0] >= 0]
     val = [i for i in rows if store.ids[i].split("/")[1] in val_logs]
     train = [i for i in rows if store.ids[i].split("/")[1] not in val_logs]
-    model = Probe(layers=entries).to(device)
+    model = Probe(layers=entries, per_entry=a.layer is not None).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100))
     rng = random.Random(a.seed)
@@ -217,7 +228,7 @@ def cmd_train(a) -> None:
             if vl < best:
                 best = vl
                 torch.save({"model": model.state_dict(), "update": u + 1, "entries": entries, "layer": a.layer,
-                            "frames": a.frames}, os.path.join(a.out, "probe_best.pt"))
+                            "frames": a.frames, "per_entry": model.per_entry}, os.path.join(a.out, "probe_best.pt"))
                 rec["best"] = True
             log.write(json.dumps(rec) + "\n")
             log.flush()
@@ -231,7 +242,7 @@ def load_probe(path: str, device: str, a=None) -> Probe:
     ck = torch.load(path, map_location=device, weights_only=False)
     if a is not None and "layer" in ck and (ck["layer"], ck["frames"]) != (a.layer, a.frames if a.layer else ck["frames"]):
         raise SystemExit(f"{path} was trained with --layer {ck['layer']} --frames {ck['frames']}")
-    m = Probe(layers=ck.get("entries", 3)).to(device)
+    m = Probe(layers=ck.get("entries", 3), per_entry=ck.get("per_entry", False)).to(device)
     m.load_state_dict(ck["model"])
     return m
 
