@@ -234,6 +234,8 @@ def cmd_train(a) -> None:
             log.flush()
             print(json.dumps(rec), flush=True)
     run.update({"best_val_loss": best, "seconds": round(time.time() - t0, 1)})
+    best_model = load_probe(os.path.join(a.out, "probe_best.pt"), device)
+    run["held_out_logs"] = metrics(run_store(best_model, store, val, device), y[val], store.ego[val, 0])
     with open(os.path.join(a.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
 

@@ -275,7 +275,6 @@ def test_lead_probe_frames_reads_past_frames_from_either_store_and_masks_missing
     import torch
 
     m = lp.Probe(d=2, w=8, queries=2, layers=3, per_entry=True)
-    tb_mask = b["mask"].copy()  # noqa: F841  (row 1 has no 1.0 s frame: its pooled output is zeroed)
     tb = {"feats": torch.from_numpy(b["feats"].view(np.int16)).view(torch.bfloat16).float(),
           "mask": torch.from_numpy(b["mask"]), "ego": torch.from_numpy(b["ego"])}
     assert m(tb["feats"], tb["mask"], tb["ego"]).shape == (2, 4)
