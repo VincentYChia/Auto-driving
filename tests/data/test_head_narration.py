@@ -212,3 +212,23 @@ def test_tracker_noise_follows_from_differencing_positions():
     veh = [[30.0, 0.0, 4.5, 8.0, -1.0]]
     noisy = lg.degrade(veh, "track", p, v, "tok", a)
     assert noisy != veh and noisy == lg.degrade(veh, "track", p, v, "tok", a)
+
+
+def test_lead_probe_labels_loss_and_metrics():
+    torch = pytest.importorskip("torch")
+    import lead_probe as lp
+
+    facts = {"a": {"lead_x": 20.0, "lead_speed": 5.0, "lead_accel": -2.0}, "b": {"lead_x": 10.0, "lead_speed": 0.0, "lead_accel": None}}
+    y = lp.labels(["a", "b", "c", "d"], facts, known={"a", "b", "c"})
+    assert y[0].tolist() == pytest.approx([1.0, 2.0, 1.0, -1.0, 1.0])
+    assert y[1, 4] == 0.0 and y[2, 0] == 0.0 and y[3, 0] == -1.0  # d: no cue output, skipped
+    m = lp.Probe(d=16, w=8, queries=2)
+    feats = torch.randn(3, 3, 5, 16)
+    mask = torch.tensor([[True] * 5, [True] * 3 + [False] * 2, [True] * 5])
+    out = m(feats, mask, torch.randn(3, lp.features.EGO_DIM))
+    assert out.shape == (3, 4)
+    loss = lp.loss_of(out, torch.from_numpy(y[:3]))
+    assert torch.isfinite(loss)
+    perfect = np.array([[9.0, 2.0, 1.0, -1.0], [9.0, 1.0, 0.0, 0.0], [-9.0, 0.0, 0.0, 0.0]], dtype=np.float32)
+    met = lp.metrics(perfect, y[:3], np.array([5.0, 0.0, 3.0]))
+    assert met["detection"]["accuracy"] == 1.0 and met["mean_abs_error_where_both_say_a_car"]["distance_m"] == 0.0
