@@ -191,6 +191,79 @@ def corridor_guard(waypoints, users, tau: float):
     return out, {"capped": capped}
 
 
+EGO_FRONT, EGO_REAR, EGO_HALF_W = 4.049, 1.127, 1.1485  # nuPlan's Pacifica, from the rear axle
+
+
+def _rect(cx: float, cy: float, h: float, front: float, rear: float, half_w: float):
+    c, s = math.cos(h), math.sin(h)
+    return [(cx + c * dx - s * dy, cy + s * dx + c * dy) for dx, dy in ((front, half_w), (front, -half_w), (-rear, -half_w), (-rear, half_w))]
+
+
+def _overlap(a, b) -> bool:
+    """Separating-axis test of two convex quadrilaterals."""
+    for poly in (a, b):
+        for i in range(4):
+            x1, y1 = poly[i]
+            x2, y2 = poly[(i + 1) % 4]
+            nx, ny = y2 - y1, x1 - x2
+            pa = [nx * x + ny * y for x, y in a]
+            pb = [nx * x + ny * y for x, y in b]
+            if max(pa) < min(pb) or max(pb) < min(pa):
+                return False
+    return True
+
+
+def _pose_at(pts, cum, s: float):
+    x, y = pp._at(pts, cum, s)
+    j = 1
+    while j < len(cum) - 1 and cum[j] < s:
+        j += 1
+    dx, dy = pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]
+    return x, y, (math.atan2(dy, dx) if math.hypot(dx, dy) > 1e-6 else 0.0)
+
+
+def overlap_guard(waypoints, users, margin: float = 0.5, rounds: int = 6, kinds=("vehicle", "bicycle", "pedestrian")):
+    """Iteration 16: hold the plan back only where it would overlap a road user predicted at constant velocity.
+
+    At each waypoint time the ego's footprint (nuPlan's Pacifica, grown by ``margin``) at its planned place on its own
+    path is tested against every road user's footprint (its box, heading along its velocity when it moves faster than
+    1 m/s), predicted from its position and velocity at t <= 0. Where they overlap, that time's distance is pulled
+    back in 0.5 m steps until they do not, less ``margin``; earlier times are lowered so the distance never decreases;
+    repeated until no overlap is left (at most ``rounds``). ``users`` rows: [x, y, length, width, vx, vy, name]."""
+    pts = [[0.0, 0.0]] + [[float(p[0]), float(p[1])] for p in waypoints]
+    cum = pp._arc(pts)
+    if cum[-1] < 1e-3:
+        return [list(p) for p in waypoints], None
+    s = list(cum[1:])
+    us = [u for u in users if u[6] in kinds and u[0] > -1.0]  # behind our rear axle: not ours to avoid
+    capped = False
+    for _ in range(rounds):
+        changed = False
+        for k in range(len(s)):
+            t = (k + 1) * DT
+            boxes = []
+            for x, y, length, width, vx, vy, name in us:
+                h = math.atan2(vy, vx) if math.hypot(vx, vy) > 1.0 else 0.0
+                boxes.append(_rect(x + vx * t, y + vy * t, h, length / 2.0, length / 2.0, width / 2.0))
+            ego = lambda d: _rect(*_pose_at(pts, cum, d), EGO_FRONT + margin, EGO_REAR, EGO_HALF_W + margin)
+            if not any(_overlap(ego(s[k]), b) for b in boxes):
+                continue
+            d = s[k]
+            while d > 0.0 and any(_overlap(ego(d), b) for b in boxes):
+                d -= 0.5
+            if d <= 0.0 and any(_overlap(ego(0.0), b) for b in boxes):
+                continue  # it would reach us even if we stayed put: holding back does not avoid it
+            d = max(0.0, d - margin)
+            s[k] = d
+            for j in range(k):
+                s[j] = min(s[j], d)
+            changed = capped = True
+        if not changed:
+            break
+    out = [[round(c, 3) for c in pp._at(pts, cum, d)] for d in s]
+    return out, {"capped": capped}
+
+
 def replay_vehicles(drive: dict, j: int, dt: float = 0.5) -> list:
     """The vehicles at re-plan frame j of a replay export drive, in that frame's ego frame, as ``guard`` reads them:
     [x, y, length, speed, accel], speed from frames j-1 and j and braking from j-2 (t <= 0 only); a vehicle without an
@@ -288,7 +361,10 @@ def cmd_guard(a) -> None:
             if not line.strip():
                 continue
             r = json.loads(line)
-            if a.corridor:  # iteration 7: every road user, constant velocity
+            if a.overlap:  # iteration 16: hold back only where the plan would overlap a road user
+                kinds = ("vehicle",) if a.overlap == "vehicle" else ("vehicle", "bicycle", "pedestrian")
+                wp, info = overlap_guard(r["waypoints"], leads.get(r["token"], []), kinds=kinds)
+            elif a.corridor:  # iteration 7: every road user, constant velocity
                 wp, info = corridor_guard(r["waypoints"], leads.get(r["token"], []), a.tau)
             else:
                 if a.tracker_sigma:
@@ -322,6 +398,8 @@ def main() -> None:
                    help="iteration 8: a tracker's position error (m); speed and braking errors follow from differencing")
     p.add_argument("--velocity", action="store_true", help="states: every road user with its velocity (iteration 7)")
     p.add_argument("--corridor", action="store_true", help="guard: every road user in the path corridor (iteration 7)")
+    p.add_argument("--overlap", choices=("all", "vehicle"), default=None,
+                   help="guard: hold back only where the plan would overlap a road user (iteration 16; --leads from states --velocity)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     {"states": cmd_states, "guard": cmd_guard, "replay": cmd_replay}[a.step](a)

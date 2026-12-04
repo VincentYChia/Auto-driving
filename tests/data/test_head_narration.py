@@ -357,3 +357,19 @@ def test_full_size_grows_a_cars_visible_side_away_from_us():
     assert b[1] - b[4] / 2 == pytest.approx(2.1) and b[4] == pytest.approx(1.9)  # near side kept
     assert b[2] - b[5] / 2 == pytest.approx(0.3) and b[5] == pytest.approx(1.6)
     assert lo.full_size([10.0, 0.0, 1.0, 5.0, 2.0, 2.0, 0.0])[:2] == pytest.approx([10.0, 0.0])  # already full: unchanged
+
+
+def test_overlap_guard_waits_for_crossing_traffic_only_when_the_plan_would_hit_it():
+    import lead_guard as lg
+
+    plan = [[5.0 * k, 0.0] for k in range(1, 9)]  # 10 m/s straight ahead
+    # a car crossing from the right that reaches our lane 20 m ahead at t = 2 s, moving at 5 m/s
+    crossing = [[20.0, -10.0, 4.5, 1.9, 0.0, 5.0, "vehicle"]]
+    g, info = lg.overlap_guard(plan, crossing)
+    assert info["capped"] and g[3][0] < 20.0 - 4.0  # at 2 s we wait short of the crossing point
+    assert all(b[0] >= a[0] - 1e-9 for a, b in zip(g, g[1:]))  # never goes backwards
+    # the same car 40 m ahead: it has crossed long before we get there
+    g2, info2 = lg.overlap_guard(plan, [[40.0, -10.0, 4.5, 1.9, 0.0, 5.0, "vehicle"]])
+    assert not info2["capped"] and g2 == [[round(x, 3), round(y, 3)] for x, y in plan]
+    # a car in the next lane, parallel: never overlaps
+    assert not lg.overlap_guard(plan, [[15.0, 3.6, 4.5, 1.9, 10.0, 0.0, "vehicle"]])[1]["capped"]

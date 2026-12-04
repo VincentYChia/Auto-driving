@@ -426,3 +426,14 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - The rule keeps 94%, so there is no navtest run.
   - Faster speeds trade collisions for score: each step up adds 2 collision scenes and about 0.2 PDMS on navdev_all. On navtest (iteration 12, with iteration 11's guard) 100% scored lower than 94%.
   - A score-first choice (97% or 100% with the guard) is the researcher's call.
+
+### Iteration 16: hold back only where the plan would hit a road user (registered 2026-12-04 12:04, before its runs; a test bed with the recordings' states, navdev_all only)
+- **Why:** iteration 14's guard leaves 25 of the default's 40 navdev_all collision scenes. Most come from a road user that enters the path after t = 0: crossing or merging traffic when we pull away, or a vehicle in the next lane. Iteration 7 capped the plan behind any road user predicted inside a wide corridor (2.8 m between centres), and over-braked (90.42 PDMS on navtest).
+- **Rule (`lead_guard.overlap_guard`):**
+  - At each waypoint time, the ego's footprint (nuPlan's Pacifica, grown by 0.5 m) at its planned place is tested against each road user's footprint. The road user is predicted at constant velocity from its position and velocity at t <= 0 in the recordings.
+  - Where they overlap, that time's distance is pulled back until they do not, less 0.5 m. Earlier times are lowered so the distance never decreases.
+  - Road users behind our rear axle are skipped, and so are those that would reach us even if we stayed put.
+  - It is applied after iteration 14's lidar guard.
+- **Variants:** every road user, or vehicles only.
+- **Measure (navdev_all):** PDMS and collision scenes against iteration 14's guard alone (89.14, 25).
+- **Next step:** if a variant removes collision scenes with PDMS no more than 0.1 lower, a lidar version follows. It will need every cluster tracked over the history frames, not only the first on the path.
