@@ -159,6 +159,13 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
   - Splitting clusters by the gaps between them, or tracking them over frames, would address both.
   - **N4 stays the lidar narrator:** 65.4% agreement with no recordings.
 
+### N4c. Split queues and keep far cars (registered 2026-12-04 12:47, before its runs)
+- **Why:** N4's eye-check frames show its boxes align with the cars. But cars 40-60 m ahead in our lane get no proposal: bunched in a queue, their points form one cluster longer than 15 m, which is dropped, and far cars have few points.
+- **Changes (N4 otherwise, normal-size masks):**
+  - A cluster longer than 15 m is cut along its longer side into pieces of at most 6 m, instead of being dropped.
+  - The minimum point count falls with distance: 15 within 20 m, then 15 x (20 / distance)^2, at least 5.
+- **Run and measures:** as N4, against N1.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

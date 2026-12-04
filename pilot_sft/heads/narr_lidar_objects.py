@@ -50,7 +50,17 @@ def ground_height(p: np.ndarray) -> np.ndarray:
     return q[np.searchsorted(uniq, key)]
 
 
-def clusters(xyz: np.ndarray) -> list:
+SPLIT_M = 6.0
+
+
+def min_points(dist: float, adaptive: bool) -> int:
+    """N4c: 15 within 20 m, then 15 x (20 / distance)^2, at least 5."""
+    if not adaptive or dist <= 20.0:
+        return MIN_POINTS
+    return max(5, int(round(MIN_POINTS * (20.0 / dist) ** 2)))
+
+
+def clusters(xyz: np.ndarray, split_long: bool = False, adaptive: bool = False) -> list:
     """Upright boxes [x, y, z, length, width, height, 0] with stats, for the lidar clusters (module docstring)."""
     from scipy import ndimage
 
@@ -71,20 +81,41 @@ def clusters(xyz: np.ndarray) -> list:
     lab, n = ndimage.label(occ, structure=np.ones((3, 3), dtype=bool))
     pl = lab[ij[:, 0], ij[:, 1]]
     out = []
-    for k in range(1, n + 1):
-        m = pl == k
-        if m.sum() < MIN_POINTS or h[m].min() > FLOOR:
-            continue
+    def emit(m):
         q = p[m]
         lo, hi = q.min(0), q.max(0)
         L, W = float(hi[0] - lo[0]), float(hi[1] - lo[1])
-        if max(L, W) > MAX_FOOT:
-            continue
+        d = float(np.hypot((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2))
+        if m.sum() < min_points(d, adaptive) or h[m].min() > FLOOR:
+            return
         gz = float(np.median(g[m]))
         z0, z1 = gz + float(h[m].min()), gz + float(h[m].max())
         out.append({"box": [float((lo[0] + hi[0]) / 2), float((lo[1] + hi[1]) / 2), (z0 + z1) / 2, max(L, 0.3), max(W, 0.3),
                             max(z1 - z0, 0.3), 0.0],
                     "n": int(m.sum()), "x_near": float(lo[0])})
+
+    for k in range(1, n + 1):
+        m = pl == k
+        if m.sum() < 5:
+            continue
+        q = p[m]
+        lo, hi = q.min(0), q.max(0)
+        L, W = float(hi[0] - lo[0]), float(hi[1] - lo[1])
+        if max(L, W) > MAX_FOOT:
+            if not split_long:
+                continue
+            ax = 0 if L >= W else 1  # N4c: cut along the longer side into pieces of at most SPLIT_M
+            pieces = int(np.ceil(max(L, W) / SPLIT_M))
+            edges = np.linspace(lo[ax], hi[ax], pieces + 1)
+            idx = np.nonzero(m)[0]
+            part = np.clip(np.searchsorted(edges, p[idx, ax], side="right") - 1, 0, pieces - 1)
+            for j in range(pieces):
+                mj = np.zeros_like(m)
+                mj[idx[part == j]] = True
+                if mj.any():
+                    emit(mj)
+            continue
+        emit(m)
     return out
 
 
@@ -106,13 +137,13 @@ def full_size(box: list) -> list:
     return [cx, cy, z0 + H2 / 2, L2, W2, H2, yaw]
 
 
-def scene_record(frame, sensor: str, grow: bool = False) -> dict:
+def scene_record(frame, sensor: str, grow: bool = False, split_long: bool = False, adaptive: bool = False) -> dict:
     from narr_scenes import camera
     from lidar_lead import load_pc
 
     cam = camera(frame)
     xyz = load_pc(os.path.join(sensor, frame["lidar_path"]))
-    cl = clusters(xyz)
+    cl = clusters(xyz, split_long, adaptive)
     rects, objs = [], []
     for i, c in enumerate(cl):
         big = max(c["box"][3], c["box"][4]) >= BIG
@@ -150,13 +181,13 @@ def truth_users(frame) -> list:
 
 
 def _log_job(job):
-    log, toks, logs, sensor, grow = job
+    log, toks, logs, sensor, grow, split_long, adaptive = job
     frames = pickle.load(open(os.path.join(logs, f"{log}.pkl"), "rb"))
     idx = {f["token"]: n for n, f in enumerate(frames)}
     out = {}
     for t in toks:
         f = frames[idx[t]]
-        rec = scene_record(f, sensor, grow)
+        rec = scene_record(f, sensor, grow, split_long, adaptive)
         rec["truth_users"] = truth_users(f)
         rec["log"] = log
         out[t] = rec
@@ -170,6 +201,8 @@ def main() -> None:
     p.add_argument("--sensor", required=True)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--full-size", action="store_true", help="N4b: mask vehicle-sized clusters as whole cars")
+    p.add_argument("--split-long", action="store_true", help="N4c: cut clusters over 15 m into pieces of at most 6 m")
+    p.add_argument("--adaptive-points", action="store_true", help="N4c: fewer points needed far away")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     from lidar_lead import scenes_by_log
@@ -178,7 +211,7 @@ def main() -> None:
     by_log = scenes_by_log(None, a.logs, a.filter)
     out = {}
     with ProcessPoolExecutor(a.workers) as ex:
-        for part in ex.map(_log_job, [(log, toks, a.logs, a.sensor, a.full_size) for log, toks in sorted(by_log.items())]):
+        for part in ex.map(_log_job, [(log, toks, a.logs, a.sensor, a.full_size, a.split_long, a.adaptive_points) for log, toks in sorted(by_log.items())]):
             out.update(part)
     n_obj = [len(r["objects"]) for r in out.values()]
     settings = {"filter": os.path.abspath(a.filter), "scenes": len(out), "objects": int(sum(n_obj)),
@@ -186,7 +219,7 @@ def main() -> None:
                 "vehicle_sized": sum(1 for r in out.values() for o in r["objects"] if o["name"] == "vehicle-sized"),
                 "lead_visible": sum(1 for r in out.values() if r["lead_visible"]),
                 "controls_missing": sum(1 for r in out.values() for o in r["objects"] if o["ctrl"] is None),
-                "seconds": round(time.time() - t0, 1), "full_size": a.full_size,
+                "seconds": round(time.time() - t0, 1), "full_size": a.full_size, "split_long": a.split_long, "adaptive_points": a.adaptive_points,
                 "rules": "pilot_sft/heads/narr_lidar_objects.py (NARRATION_PLAN N4, N4b with --full-size)"}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "scenes": out}, f)

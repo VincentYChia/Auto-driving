@@ -409,3 +409,17 @@ def test_track_clusters_v2_keeps_a_consistent_mover_and_drops_jitter_and_bushes(
     assert car_u[5] == pytest.approx(5.0) and car_u[2] == 4.5
     frames[3] = [car(20.0, -20.0), bush(7.0, 3.6), person(15.0, 3.0)]  # the oldest frame disagrees for the car
     assert [u[6] for u in ll.track_clusters_v2(frames)] == ["pedestrian"]
+
+
+def test_split_long_cuts_a_queue_into_car_length_pieces_and_far_cars_need_fewer_points():
+    pytest.importorskip("scipy")
+    import narr_lidar_objects as lo
+
+    rng = np.random.default_rng(3)
+    ground = np.c_[rng.uniform(-5, 60, 30000), rng.uniform(-20, 20, 30000), rng.normal(0.0, 0.03, 30000)]
+    queue = np.c_[rng.uniform(20.0, 38.0, 3000), rng.uniform(-0.9, 0.9, 3000), rng.uniform(0.3, 1.5, 3000)]  # 18 m: merged
+    pts = np.vstack([ground, queue])
+    assert lo.clusters(pts) == []
+    pieces = lo.clusters(pts, split_long=True)
+    assert len(pieces) == 3 and all(c["box"][3] <= 6.01 for c in pieces)
+    assert lo.min_points(10.0, True) == 15 and lo.min_points(40.0, True) == 5 and lo.min_points(40.0, False) == 15
