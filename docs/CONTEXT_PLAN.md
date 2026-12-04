@@ -410,3 +410,8 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - The 2-fold drive cross-validation over all navtest systems so far picks it on one half for PDMS (91.66 on the other half) and on all of navtest for collisions.
   - **What it is:** the default system (H1 0.8B, B0's path writer, the 94% speed step) plus a post-processing guard. A geometric tracker with no learning follows the first obstacle along the plan's path in the lidar a NAVSIM agent receives (the current and three earlier frames, 1.5 s). It skips obstacles that do not reach within 1.0 m of the ground, estimates the obstacle's speed and braking, and caps the plan's distance behind it.
   - **For the researcher:** adopting it as the new default system makes lidar an input; the call is the researcher's.
+
+### Iteration 15: speed with the iteration 14 guard (registered 2026-12-04 11:30, before its runs)
+- **Why:** the 94% step was chosen against collisions without a guard. On navdev_all the lidar guard's PDMS rose with speed (iteration 13), but on navtest iteration 11's guard was flat from 94% to 97% (iteration 12). Iteration 14's guard caps fewer false obstacles, so the balance may differ.
+- **Candidates:** iteration 14's guard (A) at 97% and 100% on navdev_all, against its 94% (89.14 PDMS, 25 collision scenes).
+- **Pick:** the highest navdev_all PDMS with no more than 25 collision scenes. If 94% is picked, nothing changes. Otherwise the pick is scored on navtest once, under the same deployable rule.
