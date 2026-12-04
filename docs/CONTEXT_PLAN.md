@@ -351,3 +351,16 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - Speed: 94, 97 or 100%.
 - **Pick (navdev_all):** the highest PDMS among the variants with no more collision scenes than iteration 11's settings (1.3, 8, 0.4) at 94% on navdev_all. If that reference is itself the best, nothing changes.
 - **Then navtest once (Anvil)** for the pick, against the default and iteration 11's lidar guard. A deployable candidate if it has fewer collision scenes than the default (interval below 0) and PDMS no lower than 91.43.
+- **navdev_all result (2026-12-04 11:00; Anvil job 22555150):** the trainval lidar (822 GB) was downloaded and navdev_all's 5,940 history files extracted. The speed-94% paths equal the desktop's exactly.
+
+  | navdev_all (1,990 scenes) | PDMS | Collision scenes | Off-road |
+  |---|---|---|---|
+  | Default 94% / 97% / 100% | 88.07 / 87.89 / 87.63 | 40 / 44 / 57 | 74 / 83 / 85 |
+  | Lidar guard, iteration 11 settings, 94% | 88.67 | 25 | 70 |
+  | **Pick: the same with z_lo 0.7, 94%** | **88.74** | **25** | 71 |
+  | Best PDMS: lidar guard at 100% (half_width 1.3, cluster_n 20, z_lo 0.7) | 89.15 | 30 | 84 |
+
+  - On navdev_all every lidar-guard variant beats the default: +0.6 to +1.1 PDMS with 25-33 collision scenes against 40.
+  - The settings matter little: half_width, cluster_n and z_lo move PDMS by at most 0.2 at a given speed.
+  - **Speed:** on navdev_all PDMS rises with speed under the guard (94%: 88.7-88.9; 100%: 89.0-89.15), but navtest's iteration 12 had 97% ≈ 94% > 100%.
+  - The registered rule (no more collision scenes than 25) picks z_lo 0.7 at 94%, a small change. It goes to navtest once (Anvil job 22555324).
