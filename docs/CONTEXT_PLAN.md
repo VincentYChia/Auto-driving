@@ -188,6 +188,16 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Why:** iteration 5's guard knew the car ahead perfectly from the recordings (its position, its speed over the last 0.5 s and its braking over 1 s). Any source without the recordings will know less. This measures what each part of that knowledge is worth, so the deployable source can be chosen for what the guard needs.
 - **Variants** of the guard at the default's 94% step, tau = 0.5 s (iteration 5's better setting, chosen after its results: labelled post hoc), on the NAVSIM test (Anvil): (a) *position only*, every vehicle assumed stopped (what one camera frame gives); (b) *speed without braking*, constant speed from two frames; (c) *noisy*, iteration 5's knowledge with Gaussian noise of 1 m on the position along the road and 1 m/s on the speed, seeded by the scene (`lead_guard.degrade`).
 - **Measures, no rule (descriptive):** PDMS and collision scenes against the default at 94% and against iteration 5's guard, paired by scene.
+- **Result (Anvil NAVSIM test, job 22548933, read 21:00; `docs/navsim_eval/results/context_it6_guard_knowledge_2026-12-03.json`):** the guard needs the car ahead's speed, and its braking, measured well.
+
+  | Knowledge of the car ahead (94%, tau 0.5) | PDMS | Collision scenes | Against the default (91.43 / 156) | Against iteration 5's guard |
+  |---|---|---|---|---|
+  | Perfect: position, speed, braking (iteration 5) | 91.71 | 121 | +0.28 (+0.11 to +0.48), -35 | - |
+  | Speed without the braking term | 91.56 | 138 | +0.13 (-0.01 to +0.30), -18 | -0.15 (-0.25 to -0.06), +17 |
+  | Perfect plus noise (1 m, 1 m/s) | 91.34 | 139 | -0.09 (-0.27 to +0.09), -17 | -0.37 (-0.50 to -0.25), +18 |
+  | Position only (every car assumed stopped) | 87.59 | 231 | -3.84 (-5.24 to -2.66), +75 | -4.12, +110 |
+
+  Position alone is harmful: the guard brakes behind every moving car (it caps 3,035 plans instead of 802), losing progress (EP 79.3 against 86.7) and adding collisions. Speed from two frames keeps about half of the collision gain; knowing that the car ahead is braking (about 1 s of history) doubles it; 1 m and 1 m/s of error cost most of the score gain and half of the collision gain. So the deployable source must track the car ahead over about a second, accurately: a single camera frame, or a probe of the 0.8B's one-frame features, will not do.
 
 ### Iteration 7: every road user in our path, not only the car ahead (registered 2026-12-03 20:55, before its runs)
 - **Why:** the car-ahead guard removed mostly collisions with the car ahead. The rest involve road users that cut in or cross, and objects outside the front camera (NARRATION_PLAN N1). A guard that knows every road user's position and velocity at t <= 0 (perfect perception from the recordings, including what the front camera cannot see) and predicts them at constant velocity bounds what a perception-based safety rule could do; it is also what a slow loop seeing every camera could tell the fast loop.
