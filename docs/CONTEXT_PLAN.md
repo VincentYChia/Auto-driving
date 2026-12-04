@@ -249,6 +249,31 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Probe (`lead_probe.py`, temporal mode):** each frame's layer-18 tokens attention-pooled by shared queries with a frame embedding, concatenated with the ego vector; the same labels and training as iteration 9 (the save with the lowest held-out loss on held-out pool logs). A single-frame probe on the same layer-18 features is trained beside it as the control.
 - **Measures and rule:** speed and braking errors on navtest against iteration 8's specification (descriptive); the guard fed by the temporal probe on the NAVSIM test (Anvil, 94%, tau 0.5), against the default and the single-frame control. A deployable candidate if it has fewer collision scenes than the default (paired interval below 0) with PDMS not lower by more than 0.1.
 
+- **Result (2026-12-04 09:57; Anvil jobs 22554512 and 22554736, desktop job 630; record `docs/navsim_eval/results/context_it10_temporal_probe_2026-12-04.json`): not a candidate.**
+  - **Data:** of the 24,000 pool scenes, 23,737 have both earlier frames; so do 12,088 of the 12,146 navtest scenes. The single-frame control is trained on the same rows; both probes are best at update 500.
+  - **Accuracy:**
+
+    | Probe | Held-out pool logs: speed / braking error | Navtest: distance / speed / braking error | Signed bias: distance / speed |
+    |---|---|---|---|
+    | Temporal (3 frames) | 0.77 m/s / 0.40 m/s^2 | 1.52 m / 1.51 m/s / 0.59 m/s^2 | -0.09 m / +0.71 m/s |
+    | Single frame (layer 18) | 0.76 m/s / 0.42 m/s^2 | 1.88 m / 1.77 m/s / 0.58 m/s^2 | +0.75 m / +1.32 m/s |
+
+    Reference points on navtest: assuming the car ahead moves at our speed gives a 2.48 m/s speed error, assuming it does not brake gives 0.66 m/s^2, and iteration 8's specification is about 0.3 m/s and 1 m/s^2.
+  - **NAVSIM test (guard at 94%, tau 0.5):**
+
+    | Guard fed by | PDMS | Collision scenes | Plans capped |
+    |---|---|---|---|
+    | Temporal probe | 90.27 (-1.16, -1.55 to -0.80) | 205 (+0.40 pp, +0.22 to +0.62) | 760 |
+    | Temporal probe, constant speed | 90.27 | 205 | 749 |
+    | Single-frame probe | 91.37 (-0.06, -0.12 to 0.00) | 156 | 464 |
+    | Default | 91.43 | 156 | |
+
+  - **Reading:**
+    - The single-frame probes place the car ahead too far and too fast, so the guard rarely acts on them and nothing changes.
+    - The temporal probe is nearly unbiased but noisy: it caps twice as many plans, and its false caps add 49 collision scenes.
+    - The earlier frames' features do carry some motion: the navtest speed error falls from 1.77 to 1.51 m/s and the distance error from 1.88 to 1.52 m. But that is five times the error the guard tolerates.
+    - Camera features of a frozen 0.8B are not the source. Next: a geometric tracker on the lidar NAVSIM provides (iteration 11), before the full D2 retrain.
+
 ### Iteration 11: the car ahead's motion from the lidar a NAVSIM agent receives (registered 2026-12-04 09:53, before any lidar is downloaded or looked at; under the researcher's 09:05 grant: "We are at a stage where you have freedom")
 - **What it changes:** the system would read lidar as well as the front camera, for the guard only. NAVSIM agents receive the merged lidar point cloud of the current frame and the three earlier ones (-1.5 to 0 s) with the ego poses; nothing here has used it. **The researcher may veto lidar as an input;** the test runs meanwhile because it is CPU only and changes nothing else.
 - **Why:** iterations 9 and 10: the driver's camera features give the car ahead's distance to 1.5-1.9 m and its speed to 1.5-1.8 m/s on navtest; iteration 8 asks for about 0.3 m/s and 1 m/s^2, lidar or radar grade.
