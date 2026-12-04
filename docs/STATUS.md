@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 21:11 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 21:18 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:18 Dec 3, narration N2 done (`docs/NARRATION_PLAN.md`):** naming the cause the driver actually reacted to, on 1,710 dev-v2 scenes: a live narrator masking 16 image regions per step (no recordings) is right in 57.5% (49.8-64.5) and rarely invents a road-user cause; the model narrators 13-25% (they invent a cause whenever there is none). But regions are coarse: when a road user is the cause the region narrator names it in only 23%. Naming needs object proposals from a tracker, the same one the guard needs. Nothing is running now.
 - **21:11 Dec 3, reports:** the advice page now covers iterations 1-7 with the guard on the NAVSIM plain-slowing chart (https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t, version 4). The 20 s replay of the default system with the car-ahead guard against the default alone (10 drives, 41 re-plans each; the guard caps 39 of the 410 plans) is local: `navsim_demo_renders/replay_v2_guard_vs_default094.html` (camera images, not published). The narration page follows N2b (the live region narrator, still running on the desktop).
 - **21:05 Dec 3, the advice track's later iterations (all NAVSIM test on Anvil, `docs/CONTEXT_PLAN.md` section 5):**
   - *Iteration 4* (a simulated line on every training scene): no content use; as produced the branch ruins the paths (80.4 PDMS, 631 collision scenes at 94%); speed-only it is a generic slow-down 3 points below the default (88.2, 167). The line pathway is closed for this information.
