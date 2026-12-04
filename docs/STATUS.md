@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 20:25 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 20:30 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **20:30 Dec 3, narration test bed N1 done (`docs/NARRATION_PLAN.md`, N1 results):** on dev-v2, masking each visible road user out of the camera and re-running the default system shows what its plan really depends on. A road user drives the plan in 42% of the scenes that have one; the car ahead in 69% (84% when it is stopped), almost always by holding the driver back; pedestrians and bikes in only 2-5%. In the default's 40 dev-v2 collisions at 94%: the driver saw the vehicle it hit in most cases and reacted too little (14) or followed it (6); 10 involved objects the front camera could not see at the moment of planning. Live checking costs 111 ms per step with 4 regions, 314 ms with 16: fine for 2 Hz. Iteration 4 (advice): features done 20:3x, lines from Anvil in, branches R and F training next on the desktop.
 - **20:25 Dec 3, working on narration and advice integration (your go at ~20:08; plans registered before any result):**
   - **Narration, `docs/NARRATION_PLAN.md` (registered 20:12):** a narration counts only if it can be tested. *What* the car does is read off its own plan; *why* is accepted only when masking the named thing out of the camera frame changes the plan as stated, against a same-size control mask. N1, the test bed on dev-v2 (1,990 scenes, every visible road user masked one at a time, 22,591 re-runs of the default system), is finishing on the desktop. The boxes from the recordings land on the right objects (checked by eye on 12 frames).
   - **Live checking fits your 2 Hz:** one driver step on the 4090 takes 76 ms; with 4 masked copies of the frame in the same batch 111 ms, 8 copies 175 ms, 16 copies 314 ms. So the *why* can be verified live at 2 Hz (500 ms), and even at 5 Hz with up to 8 objects.

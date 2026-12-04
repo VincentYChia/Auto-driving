@@ -1,0 +1,1161 @@
+{
+ "rule": {
+  "causal_m": 1.0,
+  "ctrl_ratio": 2.0,
+  "size_bands": 5
+ },
+ "scenes": 1990,
+ "scenes_with_objects": 1710,
+ "objects": 9827,
+ "objects_without_control": 2371,
+ "objects_without_control_by_place": {
+  "car ahead (lead)": 300,
+  "beside or crossing": 1954,
+  "ahead in our lane": 117
+ },
+ "size_band_edges_px": [
+  550,
+  966,
+  1598,
+  3264
+ ],
+ "control_p90_by_band_m": {
+  "0": 0.479,
+  "1": 0.784,
+  "2": 1.106,
+  "3": 1.287,
+  "4": 2.001
+ },
+ "moves_m": {
+  "object_median": 0.242,
+  "object_p90": 1.635,
+  "control_median": 0.19,
+  "control_p90": 1.135,
+  "controls_over_1m_pct": 11.6
+ },
+ "all_road_users_masked": {
+  "judged": 1608,
+  "causal": 561,
+  "pct": 34.9,
+  "median_move_m": 0.959,
+  "median_ctrl_move_m": 0.407
+ },
+ "registered": {
+  "objects_judged": 7456,
+  "objects_causal": 761,
+  "scenes_with_a_causal_object": {
+   "n": 486,
+   "pct_of_scenes_with_objects": 28.4
+  },
+  "causal_share": {
+   "class: bicycle": {
+    "judged": 82,
+    "causal": 2,
+    "pct": 2.4
+   },
+   "class: pedestrian": {
+    "judged": 2297,
+    "causal": 51,
+    "pct": 2.2
+   },
+   "class: vehicle": {
+    "judged": 5077,
+    "causal": 708,
+    "pct": 13.9
+   },
+   "place: ahead in our lane": {
+    "judged": 431,
+    "causal": 109,
+    "pct": 25.3
+   },
+   "place: beside or crossing": {
+    "judged": 6745,
+    "causal": 467,
+    "pct": 6.9
+   },
+   "place: car ahead (lead)": {
+    "judged": 280,
+    "causal": 185,
+    "pct": 66.1
+   }
+  },
+  "causal_how": {
+   "drew forward": 226,
+   "held back": 523,
+   "sideways": 12
+  },
+  "lead": {
+   "judged": 280,
+   "causal": 185,
+   "pct": 66.1,
+   "how_when_causal": {
+    "held back": 166,
+    "drew forward": 17,
+    "sideways": 2
+   },
+   "lead stopped (< 0.5 m/s)": {
+    "judged": 63,
+    "causal": 45,
+    "pct": 71.4
+   },
+   "lead moving": {
+    "judged": 217,
+    "causal": 140,
+    "pct": 64.5
+   }
+  },
+  "what_changes_when_a_causal_object_is_masked": {
+   "slow down -> hold speed": 75,
+   "hold speed -> speed up": 22,
+   "hold speed -> slow down": 21,
+   "speed up -> hold speed": 10,
+   "hold speed, change lanes left -> speed up, change lanes left": 9,
+   "hold speed -> hold speed, nudge left": 8,
+   "slow down -> speed up": 8,
+   "stay stopped -> start off": 8,
+   "hold speed, nudge left -> slow down, nudge left": 6,
+   "hold speed, nudge left -> hold speed": 6
+  },
+  "causal_objects_whose_what_stays": 482
+ },
+ "amended": {
+  "objects_judged": 9827,
+  "objects_causal": 1126,
+  "scenes_with_a_causal_object": {
+   "n": 716,
+   "pct_of_scenes_with_objects": 41.9
+  },
+  "causal_share": {
+   "class: bicycle": {
+    "judged": 89,
+    "causal": 4,
+    "pct": 4.5
+   },
+   "class: pedestrian": {
+    "judged": 2477,
+    "causal": 53,
+    "pct": 2.1
+   },
+   "class: vehicle": {
+    "judged": 7261,
+    "causal": 1069,
+    "pct": 14.7
+   },
+   "place: ahead in our lane": {
+    "judged": 548,
+    "causal": 132,
+    "pct": 24.1
+   },
+   "place: beside or crossing": {
+    "judged": 8699,
+    "causal": 594,
+    "pct": 6.8
+   },
+   "place: car ahead (lead)": {
+    "judged": 580,
+    "causal": 400,
+    "pct": 69.0
+   }
+  },
+  "causal_how": {
+   "drew forward": 305,
+   "held back": 803,
+   "sideways": 18
+  },
+  "lead": {
+   "judged": 580,
+   "causal": 400,
+   "pct": 69.0,
+   "how_when_causal": {
+    "held back": 360,
+    "drew forward": 35,
+    "sideways": 5
+   },
+   "lead stopped (< 0.5 m/s)": {
+    "judged": 180,
+    "causal": 151,
+    "pct": 83.9
+   },
+   "lead moving": {
+    "judged": 400,
+    "causal": 249,
+    "pct": 62.2
+   }
+  },
+  "what_changes_when_a_causal_object_is_masked": {
+   "slow down -> hold speed": 96,
+   "hold speed -> speed up": 36,
+   "stay stopped -> start off": 32,
+   "hold speed -> slow down": 28,
+   "stop -> speed up": 19,
+   "speed up -> hold speed": 17,
+   "stop, turn left -> hold speed": 11,
+   "slow down -> speed up": 11,
+   "hold speed, nudge left -> speed up, nudge left": 9,
+   "hold speed, change lanes left -> speed up, change lanes left": 9
+  },
+  "causal_objects_whose_what_stays": 674
+ },
+ "what_live": {
+  "hold speed": 392,
+  "slow down": 249,
+  "speed up": 206,
+  "start off": 133,
+  "hold speed, nudge left": 115,
+  "hold speed, nudge right": 100,
+  "speed up, nudge left": 96,
+  "speed up, change lanes left": 73,
+  "speed up, turn left": 65,
+  "speed up, change lanes right": 61,
+  "speed up, nudge right": 57,
+  "speed up, turn right": 54,
+  "stop": 48,
+  "start off, nudge left": 47,
+  "hold speed, change lanes right": 37,
+  "stay stopped": 33,
+  "stop, turn left": 31,
+  "slow down, nudge right": 30,
+  "slow down, nudge left": 27,
+  "hold speed, change lanes left": 24,
+  "hold speed, turn right": 22,
+  "hold speed, turn left": 20,
+  "start off, nudge right": 18,
+  "stop, turn right": 13,
+  "slow down, turn left": 12,
+  "slow down, turn right": 9,
+  "start off, turn right": 7,
+  "start off, turn left": 6,
+  "slow down, change lanes left": 3,
+  "slow down, change lanes right": 2
+ },
+ "collisions_094": {
+  "scenes": 40,
+  "hits": 40,
+  "hits_masked": 27,
+  "why_not_masked": {
+   "outside -5 to 60 m": 3,
+   "not in the recordings at t = 0 (appears later)": 4,
+   "outside the front camera at t = 0": 6
+  },
+  "verdicts_registered": {
+   "no control": 15,
+   "causal": 7,
+   "not causal": 5
+  },
+  "verdicts_amended": {
+   "not causal": 11,
+   "causal": 16
+  },
+  "reaction_to_the_hit_object": {
+   "drew forward (>= 1 m)": 6,
+   "held back (>= 1 m)": 14,
+   "little effect (< 1 m)": 7
+  },
+  "rows": [
+   {
+    "token": "01a988bbb7f55d1d",
+    "object": "VEHICLE",
+    "time_s": 3.9,
+    "ego_speed_start": 1.57,
+    "ego_speed_at_hit": 4.09,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 14.1,
+     "y": 0.4,
+     "speed": 1.9
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 1.725,
+    "along_m": -1.725,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up",
+    "what_masked": "speed up"
+   },
+   {
+    "token": "02e655e7d9c25cbc",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 0.85,
+    "ego_speed_at_hit": 3.02,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 10.3,
+     "y": 0.3,
+     "speed": 0.8
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 3.071,
+    "along_m": 3.068,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up",
+    "what_masked": "speed up"
+   },
+   {
+    "token": "03e71fedfeeb58a9",
+    "object": "VEHICLE",
+    "time_s": 2.7,
+    "ego_speed_start": 1.57,
+    "ego_speed_at_hit": 3.13,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 11.3,
+     "y": -2.0,
+     "speed": 1.0
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 4.604,
+    "along_m": -3.247,
+    "ctrl_move_m": 0.561,
+    "place": "beside or crossing",
+    "what_live": "speed up, turn right",
+    "what_masked": "speed up, turn right"
+   },
+   {
+    "token": "0838654201f7591a",
+    "object": "VEHICLE",
+    "time_s": 3.9,
+    "ego_speed_start": 12.03,
+    "ego_speed_at_hit": 8.46,
+    "masked": false,
+    "why_not_masked": "outside -5 to 60 m",
+    "hit_at_t0": {
+     "x": 77.6,
+     "y": 5.2,
+     "speed": 0.0
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "140d2a7cf0f55877",
+    "object": "VEHICLE",
+    "time_s": 3.7,
+    "ego_speed_start": 3.23,
+    "ego_speed_at_hit": 0.85,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 40.1,
+     "y": -3.8,
+     "speed": 3.6
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 1.355,
+    "along_m": 1.354,
+    "ctrl_move_m": 0.367,
+    "place": "beside or crossing",
+    "what_live": "slow down",
+    "what_masked": "slow down"
+   },
+   {
+    "token": "15d9d4a130e85c4f",
+    "object": "VEHICLE",
+    "time_s": 1.2,
+    "ego_speed_start": 1.87,
+    "ego_speed_at_hit": 2.44,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 7.2,
+     "y": 1.3,
+     "speed": 0.2
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 0.388,
+    "along_m": 0.16,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up, turn right",
+    "what_masked": "speed up, turn right"
+   },
+   {
+    "token": "245678207cae57f7",
+    "object": "VEHICLE",
+    "time_s": 3.7,
+    "ego_speed_start": 1.06,
+    "ego_speed_at_hit": 4.48,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 16.2,
+     "y": 2.1,
+     "speed": 0.9
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 1.693,
+    "along_m": -1.687,
+    "ctrl_move_m": null,
+    "place": "beside or crossing",
+    "what_live": "speed up",
+    "what_masked": "speed up"
+   },
+   {
+    "token": "290eeda32fe053ca",
+    "object": "VEHICLE",
+    "time_s": 1.4,
+    "ego_speed_start": 12.13,
+    "ego_speed_at_hit": 11.59,
+    "masked": false,
+    "why_not_masked": "not in the recordings at t = 0 (appears later)",
+    "hit_at_t0": null,
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "40779b9afa6651b2",
+    "object": "VEHICLE",
+    "time_s": 0.7,
+    "ego_speed_start": 2.42,
+    "ego_speed_at_hit": 3.03,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 8.1,
+     "y": 0.9,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 0.691,
+    "along_m": 0.292,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up, nudge right",
+    "what_masked": "speed up, nudge right"
+   },
+   {
+    "token": "42765f8832605995",
+    "object": "VEHICLE",
+    "time_s": 3.4,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 3.71,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 9.1,
+     "y": 34.6,
+     "speed": 11.0
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "4c4e8c81b7715624",
+    "object": "VEHICLE",
+    "time_s": 3.9,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 3.51,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 17.8,
+     "y": 11.5,
+     "speed": 2.8
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "504d38d386815989",
+    "object": "VEHICLE",
+    "time_s": 3.3,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 1.8,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 5.6,
+     "y": 2.5,
+     "speed": 1.7
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 0.833,
+    "along_m": 0.831,
+    "ctrl_move_m": null,
+    "place": "beside or crossing",
+    "what_live": "start off, nudge left",
+    "what_masked": "start off, nudge left"
+   },
+   {
+    "token": "5364555e22f85bbb",
+    "object": "VEHICLE",
+    "time_s": 3.7,
+    "ego_speed_start": 0.53,
+    "ego_speed_at_hit": 3.1,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 12.4,
+     "y": -0.5,
+     "speed": 2.9
+    },
+    "verdict": "no control",
+    "verdict_amended": "not causal",
+    "move_m": 0.619,
+    "along_m": 0.117,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up, turn right",
+    "what_masked": "speed up, turn right"
+   },
+   {
+    "token": "587ba8f70c915a53",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 2.64,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 15.6,
+     "y": 0.4,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 2.635,
+    "along_m": 2.635,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "61e5fc8ba91a5d34",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 0.01,
+    "ego_speed_at_hit": 4.72,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 13.1,
+     "y": 0.2,
+     "speed": 1.0
+    },
+    "verdict": "not causal",
+    "verdict_amended": "not causal",
+    "move_m": 0.436,
+    "along_m": -0.426,
+    "ctrl_move_m": 0.398,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "6bce6da7ce185e76",
+    "object": "VEHICLE",
+    "time_s": 2.5,
+    "ego_speed_start": 1.81,
+    "ego_speed_at_hit": 2.51,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 9.7,
+     "y": -2.0,
+     "speed": 0.3
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 4.339,
+    "along_m": -0.631,
+    "ctrl_move_m": null,
+    "place": "beside or crossing",
+    "what_live": "speed up, turn right",
+    "what_masked": "speed up, turn right"
+   },
+   {
+    "token": "6fd45df411085b70",
+    "object": "VEHICLE",
+    "time_s": 3.6,
+    "ego_speed_start": 1.02,
+    "ego_speed_at_hit": 3.09,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 12.9,
+     "y": 0.4,
+     "speed": 1.2
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 4.48,
+    "along_m": 4.474,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up",
+    "what_masked": "speed up"
+   },
+   {
+    "token": "70ae5be65e885a06",
+    "object": "VEHICLE",
+    "time_s": 3.9,
+    "ego_speed_start": 0.88,
+    "ego_speed_at_hit": 5.46,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 14.0,
+     "y": 0.3,
+     "speed": 0.9
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 2.081,
+    "along_m": -2.026,
+    "ctrl_move_m": 0.275,
+    "place": "car ahead (lead)",
+    "what_live": "speed up",
+    "what_masked": "speed up, nudge left"
+   },
+   {
+    "token": "826ccf9cd9b65440",
+    "object": "VEHICLE",
+    "time_s": 3.6,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 2.43,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 8.6,
+     "y": 0.2,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 3.595,
+    "along_m": 3.593,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "8858c4a7743357c7",
+    "object": "VEHICLE",
+    "time_s": 3.7,
+    "ego_speed_start": 0.09,
+    "ego_speed_at_hit": 3.64,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 7.9,
+     "y": 12.8,
+     "speed": 3.0
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "88af2e944fe85bc7",
+    "object": "VEHICLE",
+    "time_s": 4.0,
+    "ego_speed_start": 0.01,
+    "ego_speed_at_hit": 3.18,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 9.6,
+     "y": -0.1,
+     "speed": 0.7
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 2.204,
+    "along_m": 2.204,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "915181703c30508f",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 11.55,
+    "ego_speed_at_hit": 11.66,
+    "masked": false,
+    "why_not_masked": "not in the recordings at t = 0 (appears later)",
+    "hit_at_t0": null,
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "9707e41fd7365e20",
+    "object": "VEHICLE",
+    "time_s": 3.7,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 1.94,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 10.2,
+     "y": -0.2,
+     "speed": 0.0
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 4.792,
+    "along_m": 4.792,
+    "ctrl_move_m": 0.194,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "a6ed367806ec5f5d",
+    "object": "VEHICLE",
+    "time_s": 2.0,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 1.58,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 7.6,
+     "y": 1.7,
+     "speed": 0.0
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 3.659,
+    "along_m": 3.659,
+    "ctrl_move_m": 0.622,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off, nudge right"
+   },
+   {
+    "token": "aab259c8ea3656e2",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 6.34,
+    "ego_speed_at_hit": 3.61,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 24.0,
+     "y": 1.7,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 7.069,
+    "along_m": 7.063,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "slow down, nudge left",
+    "what_masked": "hold speed, nudge left"
+   },
+   {
+    "token": "b0c0931e32065ce7",
+    "object": "VEHICLE",
+    "time_s": 1.9,
+    "ego_speed_start": 0.51,
+    "ego_speed_at_hit": 1.16,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 7.8,
+     "y": -1.1,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 3.753,
+    "along_m": 3.752,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "speed up, nudge left",
+    "what_masked": "speed up, nudge left"
+   },
+   {
+    "token": "b265109ffbc0570c",
+    "object": "VEHICLE",
+    "time_s": 3.9,
+    "ego_speed_start": 6.84,
+    "ego_speed_at_hit": 6.76,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 32.1,
+     "y": 5.6,
+     "speed": 0.2
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 5.533,
+    "along_m": 5.516,
+    "ctrl_move_m": 0.479,
+    "place": "beside or crossing",
+    "what_live": "hold speed, change lanes left",
+    "what_masked": "speed up, change lanes left"
+   },
+   {
+    "token": "b37892fd85cd584a",
+    "object": "VEHICLE",
+    "time_s": 3.8,
+    "ego_speed_start": 8.08,
+    "ego_speed_at_hit": 9.17,
+    "masked": false,
+    "why_not_masked": "outside -5 to 60 m",
+    "hit_at_t0": {
+     "x": 68.9,
+     "y": 9.9,
+     "speed": 8.6
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "b72b881d096455d2",
+    "object": "VEHICLE",
+    "time_s": 3.4,
+    "ego_speed_start": 10.95,
+    "ego_speed_at_hit": 11.73,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 43.1,
+     "y": -1.0,
+     "speed": 25.5
+    },
+    "verdict": "not causal",
+    "verdict_amended": "not causal",
+    "move_m": 1.054,
+    "along_m": 1.052,
+    "ctrl_move_m": 1.933,
+    "place": "ahead in our lane",
+    "what_live": "hold speed, nudge left",
+    "what_masked": "hold speed, nudge left"
+   },
+   {
+    "token": "b7e320841c99526e",
+    "object": "VEHICLE",
+    "time_s": 2.9,
+    "ego_speed_start": 8.1,
+    "ego_speed_at_hit": 9.0,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 53.4,
+     "y": 4.8,
+     "speed": 8.5
+    },
+    "verdict": "not causal",
+    "verdict_amended": "not causal",
+    "move_m": 0.302,
+    "along_m": 0.205,
+    "ctrl_move_m": 0.099,
+    "place": "beside or crossing",
+    "what_live": "hold speed, nudge left",
+    "what_masked": "speed up, nudge left"
+   },
+   {
+    "token": "be10b931ae2152c4",
+    "object": "VEHICLE",
+    "time_s": 0.5,
+    "ego_speed_start": 9.68,
+    "ego_speed_at_hit": 9.86,
+    "masked": false,
+    "why_not_masked": "not in the recordings at t = 0 (appears later)",
+    "hit_at_t0": null,
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "c15b56b02b145338",
+    "object": "VEHICLE",
+    "time_s": 3.5,
+    "ego_speed_start": 5.63,
+    "ego_speed_at_hit": 5.1,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 18.4,
+     "y": -29.7,
+     "speed": 5.3
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "c38752fad1c65810",
+    "object": "PEDESTRIAN",
+    "time_s": 3.4,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 1.36,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 8.1,
+     "y": 4.1,
+     "speed": 1.5
+    },
+    "verdict": "not causal",
+    "verdict_amended": "not causal",
+    "move_m": 0.145,
+    "along_m": 0.144,
+    "ctrl_move_m": 0.192,
+    "place": "beside or crossing",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "c6689e4d90595109",
+    "object": "VEHICLE",
+    "time_s": 4.0,
+    "ego_speed_start": 0.01,
+    "ego_speed_at_hit": 3.1,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 20.3,
+     "y": 13.2,
+     "speed": 2.5
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "d076748ec4d55439",
+    "object": "PEDESTRIAN",
+    "time_s": 3.1,
+    "ego_speed_start": 0.12,
+    "ego_speed_at_hit": 4.44,
+    "masked": false,
+    "why_not_masked": "outside the front camera at t = 0",
+    "hit_at_t0": {
+     "x": 8.3,
+     "y": 5.7,
+     "speed": 1.1
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "de77c8a212fd570f",
+    "object": "VEHICLE",
+    "time_s": 3.1,
+    "ego_speed_start": 0.0,
+    "ego_speed_at_hit": 2.53,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 8.6,
+     "y": 0.3,
+     "speed": 0.1
+    },
+    "verdict": "no control",
+    "verdict_amended": "causal",
+    "move_m": 4.027,
+    "along_m": 4.026,
+    "ctrl_move_m": null,
+    "place": "car ahead (lead)",
+    "what_live": "start off",
+    "what_masked": "start off"
+   },
+   {
+    "token": "e36d94da54be588b",
+    "object": "VEHICLE",
+    "time_s": 3.5,
+    "ego_speed_start": 10.73,
+    "ego_speed_at_hit": 7.37,
+    "masked": false,
+    "why_not_masked": "outside -5 to 60 m",
+    "hit_at_t0": {
+     "x": 64.9,
+     "y": 5.2,
+     "speed": 7.8
+    },
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   },
+   {
+    "token": "f5295e2ff82559bc",
+    "object": "VEHICLE",
+    "time_s": 4.0,
+    "ego_speed_start": 7.27,
+    "ego_speed_at_hit": 5.62,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 30.5,
+     "y": 1.9,
+     "speed": 0.4
+    },
+    "verdict": "causal",
+    "verdict_amended": "causal",
+    "move_m": 4.726,
+    "along_m": 4.72,
+    "ctrl_move_m": 0.007,
+    "place": "beside or crossing",
+    "what_live": "hold speed, nudge left",
+    "what_masked": "hold speed, nudge left"
+   },
+   {
+    "token": "f79ac5a2c8735638",
+    "object": "VEHICLE",
+    "time_s": 2.7,
+    "ego_speed_start": 10.95,
+    "ego_speed_at_hit": 7.27,
+    "masked": true,
+    "why_not_masked": null,
+    "hit_at_t0": {
+     "x": 49.0,
+     "y": 4.2,
+     "speed": 6.8
+    },
+    "verdict": "not causal",
+    "verdict_amended": "not causal",
+    "move_m": 2.204,
+    "along_m": -2.203,
+    "ctrl_move_m": 3.402,
+    "place": "beside or crossing",
+    "what_live": "slow down",
+    "what_masked": "slow down"
+   },
+   {
+    "token": "fec3a69fe2435c49",
+    "object": "BICYCLE",
+    "time_s": 3.7,
+    "ego_speed_start": 3.62,
+    "ego_speed_at_hit": 2.68,
+    "masked": false,
+    "why_not_masked": "not in the recordings at t = 0 (appears later)",
+    "hit_at_t0": null,
+    "verdict": null,
+    "verdict_amended": null,
+    "move_m": null,
+    "along_m": null,
+    "ctrl_move_m": null,
+    "place": null,
+    "what_live": null,
+    "what_masked": null
+   }
+  ]
+ },
+ "check": {
+  "scenes": 1990,
+  "scenes_not_in_view": 0,
+  "variants": 22591,
+  "live_vs_stored_max_m": 0.288,
+  "live_vs_stored_mean_m": 0.0427,
+  "compared": 1990
+ },
+ "timing": {
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "batch": "1 unmasked + K masked frames, one prefill and one writer call, from the decoded frame to the paths",
+  "results": {
+   "K=0": {
+    "median_ms": 75.8,
+    "p95_ms": 76.6,
+    "steps": 45
+   },
+   "K=2": {
+    "median_ms": 93.1,
+    "p95_ms": 95.1,
+    "steps": 45
+   },
+   "K=4": {
+    "median_ms": 111.1,
+    "p95_ms": 114.8,
+    "steps": 45
+   },
+   "K=8": {
+    "median_ms": 174.9,
+    "p95_ms": 180.0,
+    "steps": 45
+   },
+   "K=16": {
+    "median_ms": 313.8,
+    "p95_ms": 317.8,
+    "steps": 45
+   }
+  }
+ },
+ "what": "docs/NARRATION_PLAN.md N1: the default system (H1 0.8B + B0 avg_3000_5000, raw path) on dev-v2 (navdev_all, 1,990 scenes) re-run with each visible road user masked out of the front camera, against same-size control masks; collisions = the default at 94% speed on navdev_all (NAVSIM scorer, collision_study.py). 'registered' = the rule fixed before results; 'amended' = road users without a free control place judged against size-matched controls (post hoc). Per-object table on the desktop: heads/narration/n1 and the scratchpad n1_summary.json."
+}
