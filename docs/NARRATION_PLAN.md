@@ -107,6 +107,10 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
   - *Reading:* masking whole regions also hides the road (lanes, kerbs, the way ahead), which this driver's plan depends on most of the time (N1: in 58% of scenes no single road user matters), so regions usually qualify for road reasons. A region narrator can say truthfully that something in a region shapes the plan, but naming the road user needs object-shaped proposals; with a tracker supplying boxes (the same one the car-ahead guard needs, CONTEXT_PLAN iteration 6), live object masks are N1's test itself, at 111-314 ms per step.
 - **N2 conclusion:** a narrator's *why* must come from the masking test, live, on object proposals; a language model asked for a reason (separate or the driver's own) gives plausible causes the driver did not react to. The guard's own actions narrate themselves faithfully ("holding back for the car ahead"), because the guard is the cause.
 
+### N3. The narrator in the 20 s replay (registered 2026-12-03 21:20; a demonstration, no rule)
+- **What:** the default system with the car-ahead guard on the 10 replay drives (41 re-plans each, `replay_v2_guard_vs_default094.html`), with one narration line per re-plan: *what* from the executed plan (`narr_what`), and *why* from the masking test on that frame: the guard's own action when it caps the plan ("holding back for the car ahead, stopped, 9 m"), else the road user whose mask moves the plan most by N1's rule ("holding back for the car on the left", "following the car ahead"), else "following the road".
+- **Object proposals:** the recordings' boxes at each re-plan, standing in for the tracker the design needs (N2); no rule, a demonstration of the narration a tracker-fed narrator would give, checked live.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
