@@ -130,6 +130,26 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
   - **Extra causes:** scenes where the lidar narrator names a cluster with no road user within 2.0 m (a post, a wall, a parked trailer), and what those clusters are.
   - Proposal counts per scene.
 
+- **N4 result (11:48; record `docs/navsim_eval/results/narration_n4_2026-12-04.json`):** on the 1,710 dev-v2 scenes compared, the lidar narrator agrees with N1 in **65.4%** (67.8% with the looser match).
+
+  | Outcome | Scenes |
+  |---|---|
+  | Both say no road user | 855 |
+  | Both name the same object | 263 |
+  | N1 names a cause, lidar does not | 313 |
+  | Lidar names a cause, N1 does not | 139 |
+  | They name different objects | 140 |
+
+  - **Coverage:** 38.8% of N1's named causes (44.6% loose). The region narrator of N2b, also with no recordings, was right in 57.5% and named the road user in 23%.
+  - **Extra causes:** 84 lidar causes have no road user within 2 m (47 small, 37 vehicle-sized): posts, walls or parked trailers the driver reacts to, which N1's road-user boxes could not test.
+  - **Why it misses:**
+    - In 207 of its 313 misses a lidar proposal sits at N1's cause, but its mask moves the plan only 0.81 m (median) against N1's 2.21 m. The cluster's box covers only the visible side of the car, so the mask leaves most of the car in view.
+    - In the other 106 no proposal is there; those causes are far (median 25 m).
+
+### N4b. Full-size masks for vehicle-sized clusters (registered 2026-12-04 11:48, before its runs)
+- **Change:** a vehicle-sized lidar cluster is masked as a whole car. Its box is extended away from us to at least 4.5 m long and 1.9 m wide, keeping the visible near side, and up to at least 1.6 m high. Small clusters are unchanged.
+- **Run and measures:** as N4 (same proposals and the same rule), against N1.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

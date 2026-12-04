@@ -101,7 +101,8 @@ def stats(objs: list, scene_rows: list, key: str) -> dict:
     out["lead"] = {"judged": len(lead), "causal": sum(1 for o in lead if o[key] == "causal"),
                    "pct": pct(sum(1 for o in lead if o[key] == "causal"), len(lead)),
                    "how_when_causal": dict(Counter(o["how"] for o in lead if o[key] == "causal"))}
-    for label, cond in (("lead stopped (< 0.5 m/s)", lambda o: o["speed"] < 0.5), ("lead moving", lambda o: o["speed"] >= 0.5)):
+    for label, cond in (("lead stopped (< 0.5 m/s)", lambda o: o["speed"] is not None and o["speed"] < 0.5),
+                        ("lead moving", lambda o: o["speed"] is not None and o["speed"] >= 0.5)):
         sel = [o for o in lead if cond(o)]
         out["lead"][label] = {"judged": len(sel), "causal": sum(1 for o in sel if o[key] == "causal"),
                               "pct": pct(sum(1 for o in sel if o[key] == "causal"), len(sel))}
