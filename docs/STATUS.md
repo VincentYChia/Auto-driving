@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 20:43 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 20:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **20:52 Dec 3, advice as a constraint works: on the NAVSIM test (Anvil) the car-ahead guard takes the default system to 91.71 PDMS with 121 collision scenes (1.00%), from 91.43 and 156** (`docs/CONTEXT_PLAN.md` section 5, iteration 5, registered 20:41):
+  - +0.28 PDMS (+0.11 to +0.48) and 35 fewer collision scenes (-0.29 pp, -0.48 to -0.12) against the default at 94%; at the default's matched collision count (85% speed, 118) +0.78 PDMS (+0.50 to +1.06). The 2-fold drive cross-validation picks it on both halves.
+  - It caps the plan behind the car ahead using that car's position and speed at t <= 0 from the recordings (perfect two-frame perception): a test bed, not deployable as is. On dev-v2 11 of the 13 collisions it removes are car-ahead collisions where the driver reacted too little or followed.
+  - The same information as a line for a learned branch (iteration 4) was ignored, so advice about the car ahead is worth most as a rule after the network. **Your call:** how to get the car ahead's state without the recordings (a past camera frame for the 0.8B, RL_PLAN D2; a perception step; or the slow loop reporting it).
 - **20:43 Dec 3, advice track: what the lines can and cannot carry** (`docs/CONTEXT_PLAN.md` section 5):
   - *Iteration 4 (a simulated line on every training scene) trained:* branch R (each scene's own line) and branch F (one fixed line) reach the same held-out loss (0.0077 against 0.0105 without a line); R's right lines beat shuffled ones by 0.000008. The branch learns a general slow-down toward human speed, not the content. Their NAVSIM-test paths are being scored on the desktop (the rule reads them).
   - *Why (dev-v2 diagnostic):* the default out-runs the human most where the line says nothing notable (+3.4 m at 4 s) and least where the car ahead is stopped (+1.8 m), braking (+1.1 m) or slower (0.0 m): it already reacts to the car ahead, and the human's extra caution comes from things the lines do not mention (traffic controls, per cues v0.3).
