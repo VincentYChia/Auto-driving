@@ -218,6 +218,16 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
 - **Why:** iteration 6 showed that 1 m and 1 m/s of independent error cancel the guard's score gain. A tracker gets speed and braking by differencing positions, so their errors follow from its position error: over frames 0.5 s apart, speed about 2.8 times it and braking about 9.8 times (`lead_guard.tracker_noise`). This maps the guard's gain against a tracker's position error, the specification a deployable source must meet.
 - **Variants** of the guard at 94%, tau = 0.5 s, on the NAVSIM test (Anvil): position error 0.1, 0.25 and 0.5 m with the derived speed and braking errors, each with the braking term (iteration 5's guard) and without it (constant speed; braking from noisy positions may not help): 6 sets.
 - **Measures, no rule (descriptive):** PDMS and collision scenes against the default at 94% and against iteration 5's guard, paired by scene.
+- **Result (Anvil NAVSIM test, job 22549295, read 21:41; `docs/navsim_eval/results/context_it8_tracker_accuracy_2026-12-03.json`): the guard needs speed to about 0.3 m/s and braking to about 1 m/s^2.**
+
+  | Tracker position error (speed / braking error) | With the braking term | Without it (constant speed) |
+  |---|---|---|
+  | 0, iteration 5 | 91.71 PDMS, 121 collision scenes | 91.56, 138 |
+  | 0.1 m (0.28 m/s / 0.98 m/s^2) | 91.52, 127 (+0.10, -0.08 to +0.29; -29) | 91.49, 140 |
+  | 0.25 m (0.71 m/s / 2.45 m/s^2) | 91.03, 149 (-0.39, -0.69 to -0.14) | 91.33, 146 |
+  | 0.5 m (1.41 m/s / 4.90 m/s^2) | 90.55, 162 (-0.88) | 91.18, 147 |
+
+  (Differences against the default at 94%, 91.43 and 156.) At 0.1 m the guard keeps most of its collision gain (127) but a third of its score gain; from 0.25 m on, braking estimates from noisy positions trigger false braking and cost more than they save, and only the speed-only form still removes about ten collisions. So the deployable source must deliver filtered tracking of the car ahead, lidar- or radar-grade (speed to about 0.3 m/s, braking to about 1 m/s^2), not single-frame camera estimates.
 
 ### Proposed next (written 2026-12-03 21:29; NOT started: needs the researcher's go, because it trains on new labels from the logs)
 **Does the driver already know the car ahead's state?** A small probe on H1's stored features (layers 12/18/24 from the image on, and the ego vector with the 4 past poses) predicts whether there is a car ahead in our lane and its distance, speed and braking, trained on those values from the recordings at t <= 0 (`cue_gen`-style tracks) on the v1-hard training rows plus iteration 4's pool, checked on dev-v2 (errors against iteration 8's tracker specification), then the guard fed by the probe's estimates on the NAVSIM test (Anvil) against the default and the recordings-fed guard. About half a day; no change to the driver. Expected: distance well, speed partly (one frame shows brake lights and queues, not motion), braking poorly; if so, the case for past camera frames (RL_PLAN D2) or a tracker is made with numbers.

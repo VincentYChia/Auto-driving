@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-03 21:27 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-03 21:41 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -59,6 +59,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:41 Dec 3, iteration 8 (the accuracy a tracker must reach for the car-ahead guard, Anvil NAVSIM test):** with position errors of 0.1 m (speed 0.28 m/s, braking 1.0 m/s^2 when differenced) the guard keeps most of its collision gain (127 collision scenes against the default's 156; 91.52 PDMS); at 0.25 m noisy braking estimates make it worse than the default (91.03, 149). The source must give speed to about 0.3 m/s and braking to about 1 m/s^2: filtered, lidar- or radar-grade tracking. The proposed probe of the 0.8B's own features is written in CONTEXT_PLAN and waits for your go. Nothing is running.
 - **21:27 Dec 3, the narrator in the 20 s replay (NARRATION_PLAN N3):** `navsim_demo_renders/replay_v2_guard_narrated.html` (local: camera images). The default system with the car-ahead guard on the 10 replay drives, one narration line per re-plan, each *why* checked by masking or taken from the guard's own action, with the measured effect as evidence. Nothing is running.
 - **21:19 Dec 3, the narration report (private, charts only): https://claude.ai/artifact/7o7MDzUFDvUt39sakcwEyy** (what the driver's plans depend on, how its collisions happen, which narrators name the real cause, live-check timing). The advice report is https://claude.ai/artifact/L4HBYdKwo4qgkpXjPGFe9t.
 - **21:18 Dec 3, narration N2 done (`docs/NARRATION_PLAN.md`):** naming the cause the driver actually reacted to, on 1,710 dev-v2 scenes: a live narrator masking 16 image regions per step (no recordings) is right in 57.5% (49.8-64.5) and rarely invents a road-user cause; the model narrators 13-25% (they invent a cause whenever there is none). But regions are coarse: when a road user is the cause the region narrator names it in only 23%. Naming needs object proposals from a tracker, the same one the guard needs. Nothing is running now.
