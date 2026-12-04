@@ -136,3 +136,27 @@ def test_out_of_view_cue_names_only_hidden_road_users_heading_for_our_lane():
               a("c5", "vehicle", 10.0, 15.0, 4.0)]    # moving away: no
     found = co.oov(agents, visible={"c2"})
     assert [f[1] for f in found] == ["car approaching from the right", "car approaching from the left"]
+
+
+def test_lead_guard_caps_the_plan_behind_a_stopped_car_and_leaves_other_scenes_alone():
+    import lead_guard as lg
+
+    plan = [[5.0 * (i + 1), 0.0] for i in range(8)]  # 10 m/s straight, 40 m in 4 s
+    stopped = [[30.0, 0.3, 4.5, 0.0, None]]  # a stopped car 30 m ahead in our lane
+    out, info = lg.guard(plan, stopped, tau=1.0)
+    limit = 30.0 - 4.5 / 2 - lg.FRONT_M - lg.GAP_M  # 21.75 m
+    assert info["capped"] and max(p[0] for p in out) == pytest.approx(limit, abs=1e-3)
+    assert all(b[0] >= a[0] - 1e-9 for a, b in zip(out, out[1:]))  # never backwards
+    assert all(o[0] <= p[0] + 1e-9 for o, p in zip(out, plan))  # never ahead of the plan
+    same, none = lg.guard(plan, [[30.0, 6.0, 4.5, 0.0, None]], tau=1.0)  # a car in the next lane: no lead
+    assert none is None and same == plan
+    fast_lead = [[20.0, 0.0, 4.5, 12.0, None]]  # pulling away faster than we go: never binding
+    out2, info2 = lg.guard(plan, fast_lead, tau=1.0)
+    assert info2 is not None and not info2["capped"]
+
+
+def test_lead_guard_follows_a_braking_lead_until_it_stops():
+    import lead_guard as lg
+
+    assert lg.lead_position(10.0, 4.0, -2.0, 1.0) == pytest.approx((13.0, 2.0))
+    assert lg.lead_position(10.0, 4.0, -2.0, 4.0) == pytest.approx((14.0, 0.0))  # stopped after 2 s
