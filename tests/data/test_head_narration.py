@@ -482,3 +482,14 @@ def test_with_frames_orders_past_images_and_names_their_times():
     assert three["prompt"].split("\n")[1] == "Ego state: x."
     msgs = tl.prompt_messages({**three, "system": "s"})
     assert [c["type"] for c in msgs[1]["content"]] == ["image", "image", "image", "text"]
+
+
+def test_reason_labels_narration_gives_a_reason_only_when_slowing_for_a_road_user():
+    import reason_labels as rl
+
+    stop_path = [[0.5 * k / (k + 1), 0.0] for k in range(1, 9)]  # barely moving from 5 m/s: a stop
+    item = {"target_xy": stop_path, "meta": {"speed": 5.0}}
+    assert rl.narration(item, {"lead": ["car ahead braking"], "vru": [], "cut_in": []}) == "Narration: stop: car ahead braking."
+    assert rl.narration(item, {"lead": [], "vru": [], "cut_in": []}) == "Narration: stop."
+    cruise = {"target_xy": [[5.0 * 0.5 * k, 0.0] for k in range(1, 9)], "meta": {"speed": 5.0}}
+    assert rl.narration(cruise, {"lead": ["slower car ahead"], "vru": [], "cut_in": []}) == "Narration: hold speed."

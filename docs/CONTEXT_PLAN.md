@@ -527,3 +527,25 @@ complete assembly and the full NAVSIM test, as often as a strong candidate appea
   - **navtest:** **91.11 PDMS with 111 collision scenes** against guard A's 91.64 with 98 (-0.53, -0.70 to -0.39; 13 more collision scenes) and the default's 91.43 with 156. It held back 595 plans.
   - The plans it holds back for wrongly predicted movers make collisions of their own, and the narrow dev pass was noise.
   - With 70-80% precise movers, the overlap guard costs more than it saves. Only near-perfect road users (the recordings, iteration 16) make it pay. The overlap-guard route is closed for geometric and lightly learned trackers.
+
+## 6. The reasoner and the narrating driver (registered 2026-12-04 15:16, before its runs)
+The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the training data, "roughly every second", "quality then quantity" (10% of scenes); the reasoner is Gemma 4 E4B, "lightly finetune" on our reasoned text (no AnvilGPT access); the narration "as accurate as possible": the driver produces its path first, then a brief explanation, in the same model; the advice comes from the separate reasoner. Camera only.
+- **Labels (`pilot_sft/heads/reason_labels.py`):**
+  - **The reasoner's line:** `cues.cue_text(..., "all")` from the recordings at t <= 0 (the instructor-style cues of section 2).
+  - **The 1 Hz rule:** a line written at an anchor frame is also the line the driver sees 0.5 s later. 10% of v1-hard's training samples get a line, 80% of anchors notable and 20% "nothing notable".
+  - **The driver's narration:** what the logged path does next, with the road-user cue as the reason when it slows, stops or stays stopped.
+  - The labels are checked by hand on a 200-sample preview before any training.
+- **Reasoner:** Gemma 4 E4B (`google/gemma-4-E4B-it`) with a LoRA.
+  - **Input:** the three frames (-1.0, -0.5, 0 s), the ego state and the route (the driver's prompt).
+  - **Output:** the line.
+  - **Training data:** the training anchors plus the 800 hand-written lines (`docs/training_data/cues_v0`, three times each), 2 epochs, on an Anvil H100.
+  - **Measured on dev-v2 against the recordings' lines:** accuracy per cue type (car ahead and its state, cut-in, bike or pedestrian), and how often it names a road user that is not there.
+- **Driver:** D2's pick (frame count) with H1's recipe.
+  - **Input:** on the labelled 10%, the reasoner's own line for that sample (so training matches use) as an `Instructor:` line in the prompt.
+  - **Target:** the path, then `Narration: ...`.
+  - **Use:** the path writer's path is written into the answer, and the 0.8B then decodes the narration after it.
+- **Measures:**
+  - navdev_all PDMS and collision scenes with the reasoner's lines at 1 Hz, against the same driver without lines.
+  - **Narration accuracy:** its "what" against the executed path; its "why" by N1's masking test.
+  - **The line's use:** edit the line ("car ahead braking" to "nothing notable") and measure the path's change.
+  - Then the path writer and RL (step B's recipe) on top, and the NAVSIM test once.
