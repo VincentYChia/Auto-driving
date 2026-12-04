@@ -331,3 +331,18 @@ def test_lidar_lead_skips_a_branch_over_the_road_and_finds_the_car_behind_it():
     ob = ll.obstacle(pts, P, cum, st)
     assert ob["rear"] == pytest.approx(25.0, abs=0.1) and ob["skipped"] == 1
     assert ll.obstacle(pts, P, cum, ll.settings(["n_min=50"]))["rear"] == pytest.approx(25.0, abs=0.1)
+
+
+def test_lidar_clusters_find_a_car_and_drop_a_branch_and_a_wall():
+    pytest.importorskip("scipy")
+    import narr_lidar_objects as lo
+
+    rng = np.random.default_rng(2)
+    ground = np.c_[rng.uniform(-5, 60, 30000), rng.uniform(-20, 20, 30000), rng.normal(0.0, 0.03, 30000)]
+    car = np.c_[rng.uniform(15.0, 19.5, 500), rng.uniform(-0.9, 0.9, 500), rng.uniform(0.3, 1.5, 500)]
+    branch = np.c_[rng.uniform(30.0, 30.8, 60), rng.uniform(-0.3, 0.3, 60), rng.uniform(1.8, 2.4, 60)]
+    wall = np.c_[rng.uniform(5.0, 45.0, 3000), rng.uniform(9.0, 9.3, 3000), rng.uniform(0.3, 2.4, 3000)]
+    cl = lo.clusters(np.vstack([ground, car, branch, wall]))
+    assert len(cl) == 1
+    b = cl[0]["box"]
+    assert b[0] == pytest.approx(17.25, abs=0.2) and b[3] == pytest.approx(4.5, abs=0.3) and b[4] == pytest.approx(1.8, abs=0.2)
