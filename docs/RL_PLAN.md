@@ -125,6 +125,24 @@ the one model by distilling the slower paths into the weights, checked on navdev
 - **Fallback algorithm** if the gradient through the flow head's log-probability is unstable: DiffusionNFT (no
   likelihood, an SFT-like loss that reaches the LoRA directly; untested at 2 steps).
 
+### Step F. Pick among several optimized models' paths (registered 2026-12-04 15:10, before its runs)
+The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable generate 3-5 per scene and pick from there right? Did we ever try doing that with optimized models? ... queue this in where it fits."
+- **What is already known:**
+  - Several paths from one model plus a learned selector helped before RL (+3.5) but not after: neither phase-6 contender adopted its selector (HEADS_PLAN R14, R20). That is why K plans and the selector left the target system on Dec 2.
+  - Sampling more paths from the single RL'd model cannot fix its collisions: in 11 of its 14 navdev collision scenes, all 8 samples collide (A2).
+  - Averaged ensembles of 3-7 RL'd models score like the single model (90.89 and 91.03 against 90.94).
+  - The high best-of numbers (92.9-98.6) are oracles that pick with the recorded future.
+- **What is new here:** candidates from different optimized models, whose mistakes differ, picked without the future and aimed at collisions. Each candidate comes from a different RL'd path writer on the same 0.8B features: one prefill and four writers at 2 steps, which fits the 2 Hz budget.
+- **Candidates:** the default (B0, 94%) and step E's three arms at 94%; D2's models join when they exist.
+- **navdev_all:**
+  1. The oracle best-of-4, an upper bound only.
+  2. Two no-future rules:
+     - **Consensus:** the candidate closest on average to the others.
+     - **Caution:** when the candidates' 4-s points spread more than 2 m, the candidate that travels least; otherwise the default's.
+  3. If the oracle has at least 20% fewer collision scenes or at least 1 PDMS more than the default, a learned selector (R14's design, trained on the RL scenes' candidates with collisions first) follows.
+- **Pick and test:** among the rules and the default, the fewest navdev_all collision scenes with PDMS no lower than the default's. Its NAVSIM test (Anvil) runs once.
+- **When:** after step E's runs (tonight); its scoring is CPU only.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
