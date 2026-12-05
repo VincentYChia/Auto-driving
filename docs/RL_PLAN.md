@@ -215,6 +215,13 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
   - In-fold, the four writers are near their ceiling. The oracle's gap is +0.8 PDMS here against +1.8 on navdev_all. The selector learns from a thin slice of the scenes, where the candidates differ in outcome.
   - The selector trains on the GPU after D2's 3-frame mini (job 508s).
 
+- **The learned selector's result (desktop job 508s, 02:52-03:52; read 03:52; record `docs/navsim_eval/results/rl_step_f_selector_2026-12-05.json`): not adopted, so step F ends.**
+  - On navdev_all: 87.88 PDMS with 45 collision scenes, against the default's 88.07 and 40. It is worse on both.
+  - Its picks: default 1,216, E1 476, E2 221, E3 87.
+  - On its held-out training drives it chose epoch 14 with margin 0.005, scoring 96.24 against the default's in-fold 95.50. That gain did not carry to unseen scenes.
+  - As with R14's selectors after RL, the selector's scores fit the in-fold candidates but do not know when another model's path is safer on new scenes.
+  - **Answer to the researcher's question:** picking among several optimized models' paths at 2 Hz does not beat the default without the future. The oracle's +1.8 PDMS stays out of reach.
+
 ### Step G. What kind of collisions remain (registered 2026-12-05 03:21, before its runs; analysis only)
 The researcher, Dec 4: "after the multiple past frames, if that still doesn't help, then we can look into the exact type of collision. For example if its from the side, front, etc. I could train a small CNN or something to look for braking with past images." D2 did not help (above), so this follows.
 - **What is known:**
@@ -282,6 +289,7 @@ The researcher, Dec 4: "I could train a small CNN or something to look for braki
   - Held scenes (any fraction under 0.99) are rare, so they carry as much total weight in the fraction loss as the other scenes. Plain L1 would learn to hold nothing.
   - The loss is fractions + 0.2 x presence + 0.2 x car-ahead facts. The best save is the epoch with the lowest weighted held-out fraction loss.
   - Tool: `pilot_sft/heads/hold_cnn.py` (labels, train, predict).
+- **The teacher's ceiling (desktop, read 03:52):** on navdev_all the teacher's own guarded paths score 89.18 PDMS with 17 collision scenes, against the default's 88.07 and 40. This matches iteration 16's 89.15 and 17. The teacher holds back 226 of the 1,990 plans, and 10,803 of the 101,466 RL scenes (10.6%). The CNN (job 509h) started at 03:52.
 - **Expectation, written now:** better than iteration 10's frozen-feature probe (whose noise added collisions), because the CNN sees raw pixel motion and learns the decision rather than the states. Far from the oracle's 17, because a 0.5-s, 640-px baseline limits speed estimates. Its cost (one ResNet-18 on three small frames, a few ms) fits the 2 Hz loop.
 
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)

@@ -1,0 +1,33 @@
+{
+ "plan": "docs/RL_PLAN.md step F, learned selector (registered 2026-12-04 22:2x)",
+ "selector": {
+  "run": "~/navsim_workspace/exp/heads/stepF/selector",
+  "choice": {
+   "epoch": 14,
+   "delta": 0.005,
+   "heldout_selected_pdms_infold": 96.24
+  },
+  "training": "101,466 RL scenes x 4 candidates (default, E1-E3 at 94%), R14 defaults, 20 epochs, 10 held-out drives",
+  "navdev_all": {
+   "pdms": 87.88,
+   "collision_scenes": 45,
+   "off_road_scenes": 75,
+   "scenes": 1990
+  },
+  "picks": {
+   "default": 1216,
+   "e1": 476,
+   "e2": 221,
+   "e3": 87
+  }
+ },
+ "default_navdev_all": {
+  "pdms": 88.07,
+  "collision_scenes": 40
+ },
+ "oracle_navdev_all": {
+  "pdms": 89.89,
+  "collision_scenes": 27
+ },
+ "outcome": "not adopted (PDMS below the default's and more collision scenes); step F ends"
+}
