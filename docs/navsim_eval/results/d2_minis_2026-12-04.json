@@ -27,6 +27,54 @@
     "scenes": 1990
    },
    "finished": "2026-12-05 00:45"
+  },
+  "f3": {
+   "frames": 3,
+   "run": "~/navsim_workspace/exp/pilot_sft/d2-mini-f3",
+   "dev_ade_m": 0.802,
+   "dev_fde_m": 2.084,
+   "navdev_all": {
+    "pdms": 79.43,
+    "collision_scenes": 44,
+    "off_road_scenes": 221,
+    "scenes": 1990
+   },
+   "finished": "2026-12-05 02:51"
   }
+ },
+ "paired_vs_f1": {
+  "method": "paired by scene, 95% drive-level bootstrap over navdev_all's 11 drives, 5,000 resamples, seed 0",
+  "f2": {
+   "d_pdms": -0.35,
+   "ci": [
+    -0.73,
+    0.14
+   ],
+   "d_collision_scenes": -5,
+   "ci_collisions": [
+    -17.3,
+    3.1
+   ]
+  },
+  "f3": {
+   "d_pdms": -0.72,
+   "ci": [
+    -0.97,
+    -0.26
+   ],
+   "d_collision_scenes": 0,
+   "ci_collisions": [
+    -4.4,
+    3.8
+   ]
+  }
+ },
+ "pick": {
+  "rule": "fewest navdev_all collision scenes among minis within 0.3 PDMS of the best; N = 1 wins -> D2 stops",
+  "within_window": [
+   "f1"
+  ],
+  "winner": "f1",
+  "outcome": "D2 stops"
  }
 }

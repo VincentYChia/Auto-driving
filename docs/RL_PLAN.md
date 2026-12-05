@@ -240,9 +240,18 @@ The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if i
   |---|---|---|---|---|
   | N = 1 (control; 2026-12-04 22:59) | 0.819 / 2.144 | 80.14 | 44 | 205 |
   | N = 2 (2026-12-05 00:45) | 0.787 / 2.051 | 79.80 | 39 | 219 |
-  | N = 3 | running | | | |
+  | N = 3 (2026-12-05 02:51) | 0.802 / 2.084 | 79.43 | 44 | 221 |
 
   - **N = 2 against the control:** paths 4% closer on dev-v2 (ADE 0.787 m against 0.819 m), 5 fewer collision scenes (39 against 44), but 0.34 PDMS lower (more off-road scenes, 219 against 205). That is just outside the rule's 0.3-PDMS window, so N = 2 does not qualify yet. N = 3 decides.
+
+- **D2's outcome (2026-12-05 03:20): past frames do not help at mini scale, so by the rule D2 stops.**
+  - Paired against N = 1 (95% drive-level bootstrap over navdev_all's 11 drives):
+    - N = 2: PDMS -0.35 (-0.73 to +0.14), collision scenes -5 (-17 to +3).
+    - N = 3: PDMS -0.72 (-0.97 to -0.26), collision scenes 0 (-4 to +4).
+  - Only N = 1 lies within 0.3 PDMS of the best, so N = 1 wins. No full run, path writer or RL follows for past frames.
+  - N = 2's collision trend (-5) sits inside the noise, and both past-frame minis leave the road more often (219 and 221 off-road scenes against 205).
+  - **Caveat:** each mini saw 40,000 samples (17% of one epoch of H1's 4). Whether more training would let the model use the motion cue is untested.
+  - **Next, by the researcher's fallback (Dec 4):** "if that still doesn't help, then we can look into the exact type of collision (side, front, etc.)". That analysis runs on the CPU. The reasoner and selector jobs keep the GPU.
 
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
