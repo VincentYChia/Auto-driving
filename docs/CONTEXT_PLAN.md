@@ -551,6 +551,23 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
   - **Narration accuracy:** its "what" against the executed path; its "why" by N1's masking test.
   - **The line's use:** edit the line ("car ahead braking" to "nothing notable") and measure the path's change.
   - Then the path writer and RL (step B's recipe) on top, and the NAVSIM test once.
+- **The reasoner's result (desktop job 509r, trained 04:03-06:45; read 07:19; record `docs/navsim_eval/results/reasoner_v1_dev_2026-12-05.json`).** On dev-v2's 2,000 frames against the recordings' lines: 64.7% exact; "nothing notable" kept where true in 76.3%.
+
+  | Cue (dev-v2) | True | Said | Precision | Recall |
+  |---|---|---|---|---|
+  | car ahead | 255 | 392 | 0.54 | 0.83 |
+  | stopped | 186 | 298 | 0.50 | 0.80 |
+  | braking | 40 | 90 | 0.16 | 0.35 |
+  | slower | 19 | 0 | 0.00 | 0.00 |
+  | cut-in | 32 | 1 | 0.00 | 0.00 |
+  | pedestrian | 210 | 217 | 0.74 | 0.76 |
+  | bike | 31 | 26 | 0.81 | 0.68 |
+
+  - **What it sees well:** things visible in one frame. Pedestrians and bikes are right three times in four. A car ahead is caught 84% of the time, but only half of the cars it names are inside the cue rule's narrow corridor (0-40 m, within 1.8 m); often it names a car just outside it.
+  - **What it does not see:** motion. "Braking" is right 16% of the time and catches 35%. "Slower car ahead" and "cut-in" are never said.
+  - This matches every camera result so far: three frames 0.5 s apart do not show other road users' motion well enough.
+  - **On the 100 hand-written dev lines:** 16% exact (the hand style differs); car ahead precision 0.66 and recall 0.80, pedestrian 0.77 and 0.54.
+  - Its lines for the training set are being written now (13,346 items, about 2.3 h). The narrating driver's run starts after them.
 - **Amendments (2026-12-05 05:51, before the driver's run):**
   1. **Frames:** D2 stopped at one frame (RL_PLAN D2's outcome), so the driver is H1's input, view `v1-hard-p12`. The reasoner keeps its three frames.
   2. **View:** built by `pilot_sft/heads/narr_view.py` from the reasoner's `train_lines.jsonl`. A follower sample (0.5 s after its anchor) gets its anchor's line.

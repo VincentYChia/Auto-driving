@@ -1,0 +1,129 @@
+{
+ "run": "~/navsim_workspace/exp/reasoner/gemma4-e4b-lora-v1",
+ "dev": {
+  "split": "dev",
+  "scored": 2000,
+  "exact_pct": 64.7,
+  "nothing_notable_kept_pct": 76.3,
+  "per_cue": {
+   "car ahead": {
+    "precision": 0.543,
+    "recall": 0.835,
+    "true": 255,
+    "said": 392
+   },
+   "stopped": {
+    "precision": 0.5,
+    "recall": 0.801,
+    "true": 186,
+    "said": 298
+   },
+   "braking": {
+    "precision": 0.156,
+    "recall": 0.35,
+    "true": 40,
+    "said": 90
+   },
+   "slower": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 19,
+    "said": 0
+   },
+   "cut-in": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 32,
+    "said": 1
+   },
+   "pedestrian": {
+    "precision": 0.737,
+    "recall": 0.762,
+    "true": 210,
+    "said": 217
+   },
+   "bike": {
+    "precision": 0.808,
+    "recall": 0.677,
+    "true": 31,
+    "said": 26
+   }
+  }
+ },
+ "dev_hand": {
+  "split": "dev_hand",
+  "scored": 100,
+  "exact_pct": 16.0,
+  "nothing_notable_kept_pct": 78.6,
+  "per_cue": {
+   "car ahead": {
+    "precision": 0.66,
+    "recall": 0.795,
+    "true": 39,
+    "said": 47
+   },
+   "stopped": {
+    "precision": 0.389,
+    "recall": 0.824,
+    "true": 17,
+    "said": 36
+   },
+   "braking": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 0,
+    "said": 9
+   },
+   "slower": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 0,
+    "said": 0
+   },
+   "cut-in": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 0,
+    "said": 1
+   },
+   "pedestrian": {
+    "precision": 0.765,
+    "recall": 0.542,
+    "true": 24,
+    "said": 17
+   },
+   "bike": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "true": 0,
+    "said": 0
+   }
+  }
+ },
+ "run_json": {
+  "args": {
+   "step": "train",
+   "labels": null,
+   "view": "/home/vincent/navsim_workspace/training_data/pilot_v1/reasoner-v1",
+   "full_view": null,
+   "hand": null,
+   "logs": null,
+   "hand_repeat": 3,
+   "model": "google/gemma-4-E4B-it",
+   "adapter": null,
+   "split": "dev",
+   "lines": null,
+   "epochs": 1.0,
+   "batch": 1,
+   "accum": 16,
+   "lr": 0.0001,
+   "rank": 16,
+   "limit": null,
+   "seed": 0,
+   "out": "/home/vincent/navsim_workspace/exp/reasoner/gemma4-e4b-lora-v1"
+  },
+  "steps": 835,
+  "peak_gpu_gb": 20.4
+ },
+ "plan": "docs/CONTEXT_PLAN.md section 6 (reasoner, Gemma 4 E4B LoRA rank 16, 1 epoch, batch 1, accum 16, on the 4090)"
+}
