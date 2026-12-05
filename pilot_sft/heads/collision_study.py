@@ -25,6 +25,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pdm_server  # noqa: E402
 
 
+def wrap(a: float) -> float:
+    """An angle in radians wrapped to [-pi, pi)."""
+    return (a + math.pi) % (2 * math.pi) - math.pi
+
+
 def describe(token: str, waypoints, mc_path: str, sim, scorer) -> dict:
     """Score one path as NAVSIM does (proposal 1 next to PDM-Closed) and describe its first at-fault collision."""
     from nuplan.planning.simulation.trajectory.trajectory_sampling import TrajectorySampling
@@ -61,8 +66,11 @@ def describe(token: str, waypoints, mc_path: str, sim, scorer) -> dict:
         c = scorer._observation[t][tok].centroid
         dx, dy = c.x - st[StateIndex.X], c.y - st[StateIndex.Y]
         h = st[StateIndex.HEADING]
+        center = getattr(obj, "center", None)  # the object's pose where the observation first holds it
+        rel = None if center is None else math.degrees(wrap(float(center.heading) - float(h)))
         hits.append({"object": obj.tracked_object_type.name, "collision_type": ctype.name, "token": tok,
                      "object_speed_mps": round(float(vel.magnitude()), 2) if vel is not None else None,
+                     "rel_heading_deg": None if rel is None else round(rel, 1),
                      "ahead_m": round(dx * math.cos(h) + dy * math.sin(h), 2),
                      "left_m": round(-dx * math.sin(h) + dy * math.cos(h), 2)})
     out.update({"time_s": t * scorer.proposal_sampling.interval_length, "ego_speed_mps": round(ego_speed, 2),
