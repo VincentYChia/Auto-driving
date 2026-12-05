@@ -51,7 +51,10 @@ def test_labels_command(tmp_path):
 
     class A:
         plans, leads, users, out = str(tmp_path / "plans"), str(tmp_path / "leads.json"), str(tmp_path / "users.json"), str(tmp_path / "l.json")
+        paths_out = str(tmp_path / "teacher")
     hc.cmd_labels(A)
     d = json.loads((tmp_path / "l.json").read_text())
     assert d["settings"]["scenes"] == 2 and d["settings"]["held"] == 1
     assert d["scenes"]["b"]["frac"] == [1.0] * 8 and d["scenes"]["a"]["lead"] == [14.0, 0.0, None]
+    rows = [json.loads(x) for x in (tmp_path / "teacher" / hc.SHARD).read_text().splitlines()]
+    assert [r["token"] for r in rows] == ["a", "b"] and rows[1]["waypoints"] == STRAIGHT and rows[0]["waypoints"][-1][0] < 6.0

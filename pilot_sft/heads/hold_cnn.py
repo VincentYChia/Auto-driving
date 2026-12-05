@@ -2,6 +2,7 @@
 plan, it predicts how far the recordings-fed guards (CONTEXT_PLAN iterations 5 and 16) would hold the plan back.
 
     python pilot_sft/heads/hold_cnn.py labels --plans <folder> --leads <leads.json> --users <users.json> --out <labels.json>
+        [--paths-out <folder>]
     python pilot_sft/heads/hold_cnn.py train --view <D2 view> --plans <folder> --labels <labels.json> --out <run>
     python pilot_sft/heads/hold_cnn.py predict --view <view> --split dev --plans <folder> --run <run> --out <folder>
 
@@ -84,14 +85,24 @@ def cmd_labels(a) -> None:
     leads = json.load(open(a.leads, encoding="utf-8"))["scenes"]
     users = json.load(open(a.users, encoding="utf-8"))["scenes"]
     out, held, missing, t0 = {}, 0, 0, time.time()
+    paths = None
+    if a.paths_out:  # the teacher's own guarded paths (scored as the step's ceiling); scenes without states keep theirs
+        os.makedirs(a.paths_out, exist_ok=True)
+        paths = open(os.path.join(a.paths_out, SHARD), "w", encoding="utf-8")
     for tok, wp in plans.items():
         if tok not in leads or tok not in users:
             missing += 1
+            if paths:
+                paths.write(json.dumps({"token": tok, "waypoints": wp}) + chr(10))
             continue
         g = teacher(wp, leads[tok], users[tok])
         fr = fractions(wp, g)
         held += min(fr) < HELD
         out[tok] = {"frac": fr, "lead": car_ahead(leads[tok])}
+        if paths:
+            paths.write(json.dumps({"token": tok, "waypoints": g}) + chr(10))
+    if paths:
+        paths.close()
     info = {"plans": os.path.abspath(a.plans), "scenes": len(out), "without_states": missing, "held": held,
             "tau": TAU, "seconds": round(time.time() - t0, 1)}
     with open(a.out, "w", encoding="utf-8") as f:
@@ -351,6 +362,7 @@ def main() -> None:
     s.add_argument("--leads", required=True)
     s.add_argument("--users", required=True)
     s.add_argument("--out", required=True)
+    s.add_argument("--paths-out", default=None, help="also write the teacher's guarded paths here")
     s = sub.add_parser("train")
     s.add_argument("--view", required=True)
     s.add_argument("--plans", required=True)
