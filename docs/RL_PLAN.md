@@ -143,6 +143,19 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
 - **Pick and test:** among the rules and the default, the fewest navdev_all collision scenes with PDMS no lower than the default's. Its NAVSIM test (Anvil) runs once.
 - **When:** after step E's runs (tonight); its scoring is CPU only.
 
+- **E1 and E2 on the NAVSIM test (2026-12-04 21:04; Anvil job 22561140): heavy collision weighting does not lower collisions.**
+
+  | Speed | Default (B0): PDMS / collision scenes | E1 (penalty 2) | E2 (penalty 10) |
+  |---|---|---|---|
+  | 100% | 90.98 / 220 | 91.27 / 205 | 90.71 / 224 |
+  | 97% | 91.31 / 182 | 91.44 / 180 | 91.06 / 186 |
+  | 94% | 91.43 / 156 | 91.43 / 154 (-0.02 pp, -0.11 to +0.08) | 91.14 / 165 (-0.28 PDMS, -0.47 to -0.10) |
+  | 90% | 91.28 / 136 | 91.35 / 134 | 91.06 / 140 |
+
+  - E1 follows the default's speed curve, and E2 lies below it. A heavier penalty makes things worse, not safer.
+  - On navdev_all, E1 at 94% scored 87.82 PDMS with 42 collision scenes (default 88.07, 40).
+  - As on Dec 2, collisions follow the speed, not the reward weighting. E3 (penalty 10 plus the safety credit) is still running.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
