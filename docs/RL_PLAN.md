@@ -278,6 +278,10 @@ The researcher, Dec 4: "I could train a small CNN or something to look for braki
 - **Rule (iteration 9's):** a variant is a deployable candidate if, on navdev_all against the default at 94%, it has fewer collision scenes with PDMS not lower by more than 0.1.
   - The better candidate (fewer collision scenes, then higher PDMS) gets its NAVSIM test once (Anvil, navtest frames from iteration 10).
   - Accuracy against iteration 8's specification is reported alongside: speed to about 0.3 m/s, braking to about 1 m/s^2.
+- **Amendment (2026-12-05 03:32, before any training):**
+  - Held scenes (any fraction under 0.99) are rare, so they carry as much total weight in the fraction loss as the other scenes. Plain L1 would learn to hold nothing.
+  - The loss is fractions + 0.2 x presence + 0.2 x car-ahead facts. The best save is the epoch with the lowest weighted held-out fraction loss.
+  - Tool: `pilot_sft/heads/hold_cnn.py` (labels, train, predict).
 - **Expectation, written now:** better than iteration 10's frozen-feature probe (whose noise added collisions), because the CNN sees raw pixel motion and learns the decision rather than the states. Far from the oracle's 17, because a 0.5-s, 640-px baseline limits speed estimates. Its cost (one ResNet-18 on three small frames, a few ms) fits the 2 Hz loop.
 
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
