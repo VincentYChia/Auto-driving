@@ -228,8 +228,10 @@ The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if i
   | Mini | dev-v2 ADE / FDE (m) | navdev_all PDMS | Collision scenes | Off-road scenes |
   |---|---|---|---|---|
   | N = 1 (control; 2026-12-04 22:59) | 0.819 / 2.144 | 80.14 | 44 | 205 |
-  | N = 2 | running | | | |
-  | N = 3 | queued | | | |
+  | N = 2 (2026-12-05 00:45) | 0.787 / 2.051 | 79.80 | 39 | 219 |
+  | N = 3 | running | | | |
+
+  - **N = 2 against the control:** paths 4% closer on dev-v2 (ADE 0.787 m against 0.819 m), 5 fewer collision scenes (39 against 44), but 0.34 PDMS lower (more off-road scenes, 219 against 205). That is just outside the rule's 0.3-PDMS window, so N = 2 does not qualify yet. N = 3 decides.
 
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).

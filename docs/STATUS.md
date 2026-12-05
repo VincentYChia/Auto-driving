@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-05 00:21 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-05 00:50 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **00:50 Dec 5, D2's 2-frame mini done:** dev ADE 0.787 m (control 0.819), navdev_all 79.80 PDMS with 39 collision scenes (control 80.14 / 44). It has fewer collisions, but its PDMS is 0.34 lower, just outside the rule's 0.3 window. The 3-frame mini started at 00:45. Step F's selector scoring stalled at 13,952 of 101,466 scenes: a scoring worker died at about 00:25. It was stopped and requeued, and it resumes from there.
 - **00:21 Dec 5, step F's selector data:** all four writers' paths on the 101,466 RL scenes are written. The layout step failed once with a TypeError that did not repeat when rerun alone. The rerun's output matches the slowed predictions exactly (2,000 scenes checked per model). PDM scoring is now running (about 265 paths/s, about 26 min). The 2-frame D2 mini is at 33,120 of 40,000 samples.
 - **23:19 Dec 4, D2's control mini (1 frame, 40,000 samples) done:** dev ADE 0.819 m; its text paths score 80.14 PDMS on navdev_all with 44 collision scenes. The 2-frame mini started at 22:59 and the 3-frame one follows. Step F's selector data: the default's and E1's paths on the RL scenes are written; E2 and E3 next, then scoring.
 - **22:26 Dec 4, step F's learned selector queued (registered in RL_PLAN first):** the desktop's CPU now predicts the four RL'd writers' paths on the 101,466 RL scenes and scores them (job 510f, about 3 h). The selector trains on the GPU after D2's three minis (job 508s, about 1 h), then picks on navdev_all. It is adopted only with fewer collision scenes than the default and PDMS no lower than 88.07.

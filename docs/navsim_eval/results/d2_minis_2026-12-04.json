@@ -14,6 +14,19 @@
     "scenes": 1990
    },
    "finished": "2026-12-04 22:59"
+  },
+  "f2": {
+   "frames": 2,
+   "run": "~/navsim_workspace/exp/pilot_sft/d2-mini-f2",
+   "dev_ade_m": 0.787,
+   "dev_fde_m": 2.051,
+   "navdev_all": {
+    "pdms": 79.8,
+    "collision_scenes": 39,
+    "off_road_scenes": 219,
+    "scenes": 1990
+   },
+   "finished": "2026-12-05 00:45"
   }
  }
 }
