@@ -577,4 +577,5 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
   4. **Run:** H1's exact settings: 4 epochs, batch 4, accumulation 4, lr 2e-4, LoRA rank 32 / alpha 64, ego dropout 0.5, full vision at lr 2e-5, seed 0.
      - On the 4090 after the reasoner: about 30 h (H1 took 29.3 h).
      - Its text paths on navdev_all, with and without lines, come first. The feature cache, path writer and RL follow (registered when the run ends).
+  5. **Correction (2026-12-05 17:23):** the job lacked H1's `--snapshot-epochs` (a saving setting, not a training one), so the epoch-1 adapter was not kept. The run was stopped right after its step-15,800 checkpoint and resumed from it with the flag (training unchanged; at most 50 steps repeated). Epochs 2 and 3 will be kept.
 
