@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-05 07:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-05 09:53 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,15 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:53 Dec 5, models saved and an Anvil scratch purge risk.**
+  - **Started:** the narrating driver at 09:26 (21,892 labelled samples, 9.3%; about 29 h, ends around 15:00 Dec 6).
+  - **Saved:** tonight's models are copied to Anvil with matching checksums and listed in `pilot_sft/MODELS.md`: step E's three RL runs, step F's selector, step H's CNN, D2's three minis, the reasoner.
+  - **Purge risk (MODELS.md asked for this check by today):** some Anvil scratch files are past the 30-day purge age (last read Nov 4).
+    - In `training_data`: v1.0-large's extracted images (102k files), the downloaded HF archives (`v1.0-large/archives_hf`, 405 files), `pilot_v1/v1-pilot` (47k), and the v1.0-pool / v1.0-xl splits.
+    - Logs and adapters of 13 old pilot runs. Their adapters are on the desktop (MODELS.md).
+    - The desktop holds the packed views (v1-large, v1-pilot, v1-xl-nd and the p12 views), but not the extracted images or the archives.
+    - Refreshing timestamps to dodge the purge would break the cluster's rules, so nothing was touched.
+    - The researcher's call: copy the archives to the desktop or a project space, or accept a rebuild if they are purged.
 - **07:19 Dec 5, the reasoner (Gemma 4 E4B, lightly fine-tuned) is trained and scored.** On dev-v2's 2,000 frames, against the recordings' lines: 64.7% exact. Pedestrians and bikes are right three times in four. A car ahead is caught 84% of the time, but half of the cars it names are just outside the cue's narrow corridor. Motion is missed: "braking" is right 16% of the time, and "slower car ahead" and "cut-in" are never said. That is the same limit as every camera result. Its lines for the training set are being written (about 2.3 h); then the narrating driver's run (about 30 h) starts.
 - **05:51 Dec 5, the narrating driver is queued (CONTEXT_PLAN 6, amended first).** H1's exact recipe on H1's view (one frame, since D2 stopped), with the reasoner's own line as an `Instructor:` line and `Narration: ...` after the path on the labelled 10% (`narr_view.py`). Job 510d starts when the reasoner's lines are written, about 30 h on the 4090. Its text paths are then scored on navdev_all with and without lines. The reasoner is at step 540 of 835.
 - **04:38 Dec 5, step H's NAVSIM test: the CNN's navdev_all gain does not carry over.** With the CNN guard, the default scores 91.30 PDMS with 155 collision scenes, against 91.43 and 156 (-0.12, -0.28 to +0.03). The CNN imitates the teacher equally on both splits: about 55% of its holds are right, it catches about half of the teacher's, and its speed error is about 1 m/s. On navdev_all's 11 drives that happened to remove 10 collisions. Even the teacher (perfect knowledge, holding back for every road user) cuts navtest collisions to 88 but scores 91.38 (-0.05): the hold-back costs progress. Iteration 5's car-ahead guard alone stays the best (+0.28 / 121), and it needs lidar-grade speeds. Not adopted. The reasoner has been training since 04:03.
