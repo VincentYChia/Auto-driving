@@ -1,0 +1,19 @@
+{
+ "plan": "docs/RL_PLAN.md D2 minis (40,000 samples each, seed 0, desktop 4090)",
+ "measure": "text paths of the SFT model (no path writer), 100% speed; navdev_all via NAVSIM run_pdm_score",
+ "minis": {
+  "f1": {
+   "frames": 1,
+   "run": "~/navsim_workspace/exp/pilot_sft/d2-mini-f1",
+   "dev_ade_m": 0.819,
+   "dev_fde_m": 2.144,
+   "navdev_all": {
+    "pdms": 80.14,
+    "collision_scenes": 44,
+    "off_road_scenes": 205,
+    "scenes": 1990
+   },
+   "finished": "2026-12-04 22:59"
+  }
+ }
+}

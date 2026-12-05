@@ -223,6 +223,14 @@ The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if i
   4. Step B's RL and the 94% step.
   5. navdev_all, then the NAVSIM test once against the default.
 
+- **Mini results (record `docs/navsim_eval/results/d2_minis_2026-12-04.json`; text paths at 100%, no path writer):**
+
+  | Mini | dev-v2 ADE / FDE (m) | navdev_all PDMS | Collision scenes | Off-road scenes |
+  |---|---|---|---|---|
+  | N = 1 (control; 2026-12-04 22:59) | 0.819 / 2.144 | 80.14 | 44 | 205 |
+  | N = 2 | running | | | |
+  | N = 3 | queued | | | |
+
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
 - **Why:** R29's penalty (0.5) changed nothing, and step B's safety rewards mostly taught a slow-down. The question now is how low collisions go when they are weighted heavily, and at what cost.
