@@ -156,6 +156,25 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
   - On navdev_all, E1 at 94% scored 87.82 PDMS with 42 collision scenes (default 88.07, 40).
   - As on Dec 2, collisions follow the speed, not the reward weighting. E3 (penalty 10 plus the safety credit) is still running.
 
+- **Result, all three arms (2026-12-04 21:58; Anvil jobs 22561140, 22561461; record `docs/navsim_eval/results/rl_step_e_navtest_2026-12-04.json`): collision-first RL learns to slow down, and plain slowing does as well or better.**
+
+  | Speed | E3 (penalty 10 + safety credit): PDMS / collision scenes / off-road | The default at a matching collision count |
+  |---|---|---|
+  | 100% | 90.81 / 152 / 165 | 94%: 91.43 / 156 / 193 |
+  | 97% | 90.79 / 139 / 148 | 90%: 91.28 / 136 / 174 |
+  | 94% | 90.58 / 123 / 132 | 85%: 90.93 / 118 / 151 |
+  | 90% | 90.26 / 104 / 121 | 80%: 90.26 / 104 / 137 |
+
+  - E3 moves along the default's speed curve and sits below it. At 90% it matches the default at 80% exactly (90.26 / 104).
+  - It leaves the road less often (fewer off-road scenes at every point), but that does not raise the score.
+  - **On navdev_all:**
+    - E1 at 94%: 87.82 / 42.
+    - E2: 87.66 / 45.
+    - E3: 86.68 / 30.
+    - The default: 88.07 / 40.
+  - **How low collisions go at PDMS ≥ 90:** about 104 collision scenes (0.86%), whether by the speed step (80%) or by E3 at 90%. Below that the score falls under 90.
+  - **The answer to the researcher's question:** weighting collisions in the RL reward does not find safer driving than slowing down. The model cannot see what it would need to avoid them (A2: in its collision scenes, nearly all of its samples collide). This is the case for D2 (past frames) and the reasoner.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.

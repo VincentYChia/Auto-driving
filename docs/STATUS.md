@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 21:04 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 21:58 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **21:58 Dec 4, step E done (collision-first RL, NAVSIM test): it learns to slow down, and plain slowing does as well or better.** E3 (penalty 10 + safety credit) has 123 collision scenes at 90.58 PDMS (94%) and 104 at 90.26 (90%); the default slowed to 85% gives 118 at 90.93 and to 80% exactly 104 at 90.26. E1 and E2 sit on or below the default. The collision floor at PDMS ≥ 90 is about 104 scenes (0.86%) either way. Next: step F (picking among the models, running on the desktop CPU), D2's minis (the 4090), then the reasoner.
 - **21:04 Dec 4, step E (collision-first RL) on the NAVSIM test, E1 and E2: heavy collision weighting does not lower collisions.** At 94%: E1 (penalty 2) 91.43 PDMS / 154 collision scenes and E2 (penalty 10) 91.14 / 165, against the default's 91.43 / 156. E1 tracks the default's speed curve at every speed, and E2 sits below it. Collisions follow speed, not the reward's weighting (as on Dec 2). E3 finishes about 21:30; then step F (picking among the models).
 - **19:19 Dec 4, both smoke tests passed (desktop):** 3-frame driver training works (peak 14.9 GB). Gemma 4 E4B trains but peaks at 24.0 GB, the 4090's limit, at about 1 sample/s, so the reasoner's run is now 1 epoch at batch 1 (about 3.7 h; CONTEXT_PLAN 6 amended). Step E3 runs now (until about 21:30), then the D2 minis, then the reasoner.
 - **17:19 Dec 4, step E1 measured (collision penalty 2; navdev_all, desktop):** at 94% speed 87.82 PDMS with 42 collision scenes, against the default's 88.07 and 40 there: no better so far. At 90%: 87.56 / 36. E2 (penalty 10) runs now, then E3; the full step E curve and the NAVSIM test come after E3 (about 21:45). Reasoner dataset: 13,346 training examples (10,946 from the recordings, 2,400 hand), on the desktop; its smoke test and full run are queued.
