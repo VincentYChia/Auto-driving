@@ -1,0 +1,69 @@
+{
+ "candidates": {
+  "default": "/home/vincent/navsim_workspace/exp/heads/context_1202/p0/paths/steps2/single_s094",
+  "e1": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e1/navdev_avg_3000_5000/steps2/single_s094",
+  "e2": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e2/navdev_avg_3000_5000/steps2/single_s094",
+  "e3": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e3/navdev_avg_3000_5000/steps2/single_s094"
+ },
+ "scenes": 2000,
+ "spread_m": 2.0,
+ "picked_from": {
+  "consensus": {
+   "default": 995,
+   "e1": 327,
+   "e2": 600,
+   "e3": 78
+  },
+  "caution": {
+   "default": 761,
+   "e1": 0,
+   "e2": 3,
+   "e3": 1236
+  }
+ },
+ "candidates_measures": {
+  "default": {
+   "pdms": 88.07,
+   "collision_scenes": 40,
+   "off_road_scenes": 74,
+   "scenes": 1990
+  },
+  "e1": {
+   "pdms": 87.82,
+   "collision_scenes": 42,
+   "off_road_scenes": 81,
+   "scenes": 1990
+  },
+  "e2": {
+   "pdms": 87.66,
+   "collision_scenes": 45,
+   "off_road_scenes": 76,
+   "scenes": 1990
+  },
+  "e3": {
+   "pdms": 86.68,
+   "collision_scenes": 30,
+   "off_road_scenes": 69,
+   "scenes": 1990
+  }
+ },
+ "oracle_best_of_n": {
+  "pdms": 89.89,
+  "collision_scenes": 27,
+  "scenes": 1990
+ },
+ "rules": {
+  "consensus": {
+   "pdms": 87.85,
+   "collision_scenes": 40,
+   "off_road_scenes": 76,
+   "scenes": 1990
+  },
+  "caution": {
+   "pdms": 86.65,
+   "collision_scenes": 38,
+   "off_road_scenes": 68,
+   "scenes": 1990
+  }
+ }
+}

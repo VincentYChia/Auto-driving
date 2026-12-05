@@ -175,6 +175,21 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
   - **How low collisions go at PDMS ≥ 90:** about 104 collision scenes (0.86%), whether by the speed step (80%) or by E3 at 90%. Below that the score falls under 90.
   - **The answer to the researcher's question:** weighting collisions in the RL reward does not find safer driving than slowing down. The model cannot see what it would need to avoid them (A2: in its collision scenes, nearly all of its samples collide). This is the case for D2 (past frames) and the reasoner.
 
+- **Step F, navdev_all result (2026-12-04 22:19; desktop; record `docs/navsim_eval/results/rl_step_f_dev094_2026-12-04.json`):**
+
+  | Candidates and picks, 94% (1,990 scenes) | PDMS | Collision scenes |
+  |---|---|---|
+  | Default (B0) | 88.07 | 40 |
+  | E1 / E2 / E3 | 87.82 / 87.66 / 86.68 | 42 / 45 / 30 |
+  | **Oracle best-of-4 (uses the future)** | **89.89** | **27** |
+  | Consensus rule | 87.85 | 40 |
+  | Caution rule | 86.65 | 38 |
+
+  - Consensus mostly took the default (picks: {'default': 995, 'e1': 327, 'e2': 600, 'e3': 78}); caution took E3 where the paths disagree (picks: {'default': 761, 'e1': 0, 'e2': 3, 'e3': 1236}).
+  - **By the rule:** neither rule has PDMS at least the default's, so neither goes to navtest.
+  - The oracle gap (+1.82 PDMS, 13 fewer collision scenes, 32%) passes the registered trigger, so a learned selector follows. It uses R14's design (per-candidate sub-score heads on the stored features). It is trained on the four models' candidates for the RL scenes, where all four were RL-trained (R9's in-fold setting, the only one available: every filter-passing training scene is an RL scene).
+  - **Honest prior:** R14's selectors never beat their own generator after RL, and the selector sees the same single-frame features that cannot show the car ahead's motion.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
