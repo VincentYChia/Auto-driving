@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 23:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-05 00:21 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **00:21 Dec 5, step F's selector data:** all four writers' paths on the 101,466 RL scenes are written. The layout step failed once with a TypeError that did not repeat when rerun alone. The rerun's output matches the slowed predictions exactly (2,000 scenes checked per model). PDM scoring is now running (about 265 paths/s, about 26 min). The 2-frame D2 mini is at 33,120 of 40,000 samples.
 - **23:19 Dec 4, D2's control mini (1 frame, 40,000 samples) done:** dev ADE 0.819 m; its text paths score 80.14 PDMS on navdev_all with 44 collision scenes. The 2-frame mini started at 22:59 and the 3-frame one follows. Step F's selector data: the default's and E1's paths on the RL scenes are written; E2 and E3 next, then scoring.
 - **22:26 Dec 4, step F's learned selector queued (registered in RL_PLAN first):** the desktop's CPU now predicts the four RL'd writers' paths on the 101,466 RL scenes and scores them (job 510f, about 3 h). The selector trains on the GPU after D2's three minis (job 508s, about 1 h), then picks on navdev_all. It is adopted only with fewer collision scenes than the default and PDMS no lower than 88.07.
 - **22:19 Dec 4, step F on navdev_all (94%):** the oracle best-of-4 among the default and step E's arms reaches 89.89 PDMS with 27 collision scenes (default 88.07, 40), but the no-future rules do not beat the default (consensus 87.85 / 40, caution 86.65 / 38). The oracle gap passes the registered trigger, so a learned selector (R14's design) follows; it needs the four models' candidates on the RL scenes, scored (CPU), and a short GPU training. D2's first mini is at 26,080 of 40,000 samples.
