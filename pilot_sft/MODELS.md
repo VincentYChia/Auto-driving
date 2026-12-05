@@ -291,6 +291,29 @@ Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/RL_PLAN.m
 | `c-r152-l12-18-24-s2-soup-b1` | B1, safety-first credit and failure replay | 89.53 (8); 29 | 2.2 | rl_5000 `e782e424232b8649`, avg `5bb0699d4609521d` | yes | yes |
 | `c-r152-l12-18-24-s2-soup-b2` | B2, B1 plus the 2-s margin penalty (Lagrange weight) | 89.37 (8); 32 | 2.2 | rl_5000 `4a88263072bb6903`, avg `a7c4422b66dc9661` | yes | yes |
 
+### RL_PLAN step E: collision-first RL on the default (2026-12-04)
+
+Each arm continues R28's soup for 5,000 updates on R27's scenes with B0's recipe plus a collision penalty (`docs/RL_PLAN.md` step E); `avg_3000_5000.pt` is its candidate. Copied to Anvil 2026-12-05 09:55.
+
+| Run | Arm | NAVSIM test at 94%: PDMS / collision scenes | GB | SHA-256 of avg_3000_5000.pt (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `c-r152-l12-18-24-s2-soup-e1` | E1, collision penalty 2 | 91.43 / 154 | 2.2 | `ae0510c13a074922` | yes | yes |
+| `c-r152-l12-18-24-s2-soup-e2` | E2, collision penalty 10 | 91.14 / 165 | 2.2 | `185de4440efe03cb` | yes | yes |
+| `c-r152-l12-18-24-s2-soup-e3` | E3, penalty 10 + safety credit and replay | 90.58 / 123 | 2.2 | `95c7bb07ff9bcc19` | yes | yes |
+
+### Dec 4-5: step F's selector, step H's CNN, D2's minis, the reasoner
+
+Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match on both machines.
+
+| Run (exp/...) | What | Kept | Result | SHA-256 (first 16) | Desktop | Anvil |
+|---|---|---|---|---|---|---|
+| `heads/stepF/selector` | RL_PLAN step F's learned selector (R14 design) over the default and E1-E3 | epoch_1-20, checkpoint | navdev_all 87.88 / 45, not adopted | epoch_14 `371a2709df654193` | yes | yes |
+| `heads/stepH/cnn` | RL_PLAN step H's CNN (ResNet-18, 3 front frames) imitating the recordings-fed guards | epoch_1-6, best (epoch 3) | NAVSIM test 91.30 / 155, not adopted | best `228ced3f90e6984e` | yes | yes |
+| `pilot_sft/d2-mini-f1` | D2 mini, 1 frame (control), 40,000 samples | adapter | navdev_all text paths 80.14 / 44 | `918ac67eb277921a` | yes | yes |
+| `pilot_sft/d2-mini-f2` | D2 mini, 2 frames | adapter | 79.80 / 39 | `89a617657bdbda65` | yes | yes |
+| `pilot_sft/d2-mini-f3` | D2 mini, 3 frames | adapter | 79.43 / 44 | `3cf12e63c6fa466c` | yes | yes |
+| `reasoner/gemma4-e4b-lora-v1` | CONTEXT_PLAN 6's reasoner, Gemma 4 E4B LoRA rank 16, 1 epoch | adapter (149 MB) | dev-v2 64.7% exact | `ae63fe4fa1271249` | yes | yes |
+
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 
 The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and the path generator, trained together for 3,000 updates from R28's soup (`docs/RL_PLAN.md` step C); `rl_3000.pt` (the generator) with `lora_rl_3000/` (the pilot's LoRA) is its final save. Copied to Anvil without its feature folders (they are recomputed from the LoRA); 25 weight files checked by SHA-256 (2026-12-02 23:12).
