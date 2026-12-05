@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-04 17:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-04 19:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **19:19 Dec 4, both smoke tests passed (desktop):** 3-frame driver training works (peak 14.9 GB). Gemma 4 E4B trains but peaks at 24.0 GB, the 4090's limit, at about 1 sample/s, so the reasoner's run is now 1 epoch at batch 1 (about 3.7 h; CONTEXT_PLAN 6 amended). Step E3 runs now (until about 21:30), then the D2 minis, then the reasoner.
 - **17:19 Dec 4, step E1 measured (collision penalty 2; navdev_all, desktop):** at 94% speed 87.82 PDMS with 42 collision scenes, against the default's 88.07 and 40 there: no better so far. At 90%: 87.56 / 36. E2 (penalty 10) runs now, then E3; the full step E curve and the NAVSIM test come after E3 (about 21:45). Reasoner dataset: 13,346 training examples (10,946 from the recordings, 2,400 hand), on the desktop; its smoke test and full run are queued.
 - **16:58 Dec 4, the past-frame view is built and on the desktop:** v1-hard-pf-p12, 294,716 images (14 GB), none missing. Copying in each archive's stored order took 3 min; the first try read in random order at about 20 images/s and was cancelled. The three D2 minis (desktop jobs 508m1-m3) are queued after step E3, with a 3-frame smoke test right after E2. E1 has finished and is being evaluated (CPU). The reasoner's dataset is building on Anvil.
 - **16:19 Dec 4:** the rebalanced labels are built: 21,892 training samples (9.3%) with a line, 10,946 one-second anchors, 68.6% of them about the car ahead, a cut-in or a bike/pedestrian, and 7,892 narrations with a reason. Gemma 4 E4B is on the desktop (15 GB). Still running: step E1 (4090); the past-frame view (Anvil, writing its image archive); the reasoner's dataset waits for both. Step E's evaluation job waits on the desktop's CPU queue.

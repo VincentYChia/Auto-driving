@@ -540,6 +540,7 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
   - **Input:** the three frames (-1.0, -0.5, 0 s), the ego state and the route (the driver's prompt).
   - **Output:** the line.
   - **Training data:** the training anchors plus the 800 hand-written lines (`docs/training_data/cues_v0`, three times each), 2 epochs, on an Anvil H100.
+  - **Amended 2026-12-04 19:19, before the run:** it runs on the 4090 because Anvil's GPU queues are closed. The smoke test peaked at 24.0 GB (the 4090's limit) at about 1 sample/s, so the run is 1 epoch at batch 1 with 16-step accumulation, the "light" fine-tune the researcher asked for: about 3.7 h.
   - **Measured on dev-v2 against the recordings' lines:** accuracy per cue type (car ahead and its state, cut-in, bike or pedestrian), and how often it names a road user that is not there.
 - **Driver:** D2's pick (frame count) with H1's recipe.
   - **Input:** on the labelled 10%, the reasoner's own line for that sample (so training matches use) as an `Instructor:` line in the prompt.
