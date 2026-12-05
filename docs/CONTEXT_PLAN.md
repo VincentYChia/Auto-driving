@@ -551,3 +551,13 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
   - **Narration accuracy:** its "what" against the executed path; its "why" by N1's masking test.
   - **The line's use:** edit the line ("car ahead braking" to "nothing notable") and measure the path's change.
   - Then the path writer and RL (step B's recipe) on top, and the NAVSIM test once.
+- **Amendments (2026-12-05 05:51, before the driver's run):**
+  1. **Frames:** D2 stopped at one frame (RL_PLAN D2's outcome), so the driver is H1's input, view `v1-hard-p12`. The reasoner keeps its three frames.
+  2. **View:** built by `pilot_sft/heads/narr_view.py` from the reasoner's `train_lines.jsonl`. A follower sample (0.5 s after its anchor) gets its anchor's line.
+  3. **Dev:**
+     - Every dev-v2 item gets the reasoner's line written at that frame. Dev-v2 has no consecutive frames, so the 0.5-s staleness is not simulated there, a mildly optimistic setting.
+     - `dev_nolines.jsonl` holds the same items without the line, for the "same driver without lines" measure.
+  4. **Run:** H1's exact settings: 4 epochs, batch 4, accumulation 4, lr 2e-4, LoRA rank 32 / alpha 64, ego dropout 0.5, full vision at lr 2e-5, seed 0.
+     - On the 4090 after the reasoner: about 30 h (H1 took 29.3 h).
+     - Its text paths on navdev_all, with and without lines, come first. The feature cache, path writer and RL follow (registered when the run ends).
+
