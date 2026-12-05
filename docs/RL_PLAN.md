@@ -204,6 +204,17 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
     - If it qualifies, its NAVSIM test runs once on the four writers' navtest paths at 94% (features from H1's navtest cache).
     - If not, step F ends: picking among these four models does not beat the default without the future.
 
+- **Step F's selector data (2026-12-05 01:19; desktop job 510f; 101,466 RL scenes, 4 candidates each, 0 scoring errors):**
+
+  | Candidate at 94% (in-fold: all four were RL-trained on these scenes) | PDMS | Collision scenes |
+  |---|---|---|
+  | Default (own pick) | 95.50 | 185 |
+  | E1 / E2 / E3 | 95.50 / 95.39 / 94.16 | 137 / 120 / 95 |
+  | Oracle best-of-4 | 96.30 | 50 |
+
+  - In-fold, the four writers are near their ceiling. The oracle's gap is +0.8 PDMS here against +1.8 on navdev_all. The selector learns from a thin slice of the scenes, where the candidates differ in outcome.
+  - The selector trains on the GPU after D2's 3-frame mini (job 508s).
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
