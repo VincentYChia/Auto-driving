@@ -290,6 +290,22 @@ The researcher, Dec 4: "I could train a small CNN or something to look for braki
   - The loss is fractions + 0.2 x presence + 0.2 x car-ahead facts. The best save is the epoch with the lowest weighted held-out fraction loss.
   - Tool: `pilot_sft/heads/hold_cnn.py` (labels, train, predict).
 - **The teacher's ceiling (desktop, read 03:52):** on navdev_all the teacher's own guarded paths score 89.18 PDMS with 17 collision scenes, against the default's 88.07 and 40. This matches iteration 16's 89.15 and 17. The teacher holds back 226 of the 1,990 plans, and 10,803 of the 101,466 RL scenes (10.6%). The CNN (job 509h) started at 03:52.
+- **Result on navdev_all (desktop job 509h, 03:52-04:03; read 04:22): a deployable candidate by the rule.**
+
+  | navdev_all, 94% (1,990 scenes) | PDMS | Collision scenes | Against the default (88.07 / 40), paired, 95% drive interval |
+  |---|---|---|---|
+  | **The CNN, always applied (386 plans changed)** | **88.95** | **30** | +0.89 PDMS (+0.11 to +2.04); -10 collision scenes (-26 to 0): 10 removed, none added |
+  | The CNN, only where the 4-s fraction is below 0.9 (161 changed) | 88.95 | 30 | the same (-0.0006 PDMS) |
+  | The teacher (recordings, the ceiling) | 89.18 | 17 | +1.11 (+0.22 to +2.38); -23 (-42 to -8) |
+
+  - **Training:** 93,240 scenes, with 8,226 on 10 held-out drives; the best save is epoch 3 of 6. On the held-out drives, its 4-s holds are right 73% of the time (precision) and catch 41% of the teacher's (recall).
+  - **Its car-ahead facts:** speed error 0.82 m/s (iteration 10's frozen-feature probe: 0.77 on its held-out logs, 1.51 on navtest), braking 0.43 m/s^2, distance 1.38 m.
+  - **Choice by the rule:** "always applied" has the higher PDMS (by 0.0006), so it goes to the NAVSIM test once.
+- **Amendment (04:22, before the NAVSIM test):**
+  - The navtest prediction runs on the desktop's CPU (float32), because the GPU is training the reasoner. The navdev_all results above came from the GPU (bfloat16).
+  - The same job first repeats the navdev_all prediction on the CPU and scores it, so any difference is measured.
+  - Inputs: navtest's raw CAM_F0, resized as the views are; iteration 10's earlier frames; ego vectors from the navtest feature cache; the default's 94% navtest paths (`rlb-b0-speed094`, 91.43 / 156).
+  - The guarded paths are scored on Anvil, as in iterations 5-10.
 - **Expectation, written now:** better than iteration 10's frozen-feature probe (whose noise added collisions), because the CNN sees raw pixel motion and learns the decision rather than the states. Far from the oracle's 17, because a 0.5-s, 640-px baseline limits speed estimates. Its cost (one ResNet-18 on three small frames, a few ms) fits the 2 Hz loop.
 
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
