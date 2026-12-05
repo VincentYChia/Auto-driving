@@ -234,6 +234,29 @@ The researcher, Dec 4: "after the multiple past frames, if that still doesn't he
   - If at least 60% of the default's navdev_all collisions are front collisions with a vehicle moving our way (relative heading under 30 degrees), a detector of the car ahead's closing and braking from two frames is the target. That is the researcher's small CNN. Its accuracy goal comes from CONTEXT_PLAN iteration 8 (speed about 0.3 m/s, braking about 1 m/s^2). Its plan is registered after this result.
   - Otherwise the largest other class sets the next target (cut-ins, crossing road users, objects outside the front camera).
 
+- **Result (desktop job 511g, 03:23-03:26; read 03:27; record `docs/navsim_eval/results/rl_step_g_collision_types_2026-12-05.json`):**
+
+  | Collisions at 94% | Default, navdev_all | E3, navdev_all | Default, RL scenes (in-fold) |
+  |---|---|---|---|
+  | Collision scenes | 40 | 30 | 185 |
+  | NAVSIM type: front / stopped object / lateral / rear | 23 / 13 / 4 / 0 | 18 / 7 / 5 / 0 | 85 / 81 / 18 / 1 |
+  | Object: vehicle / pedestrian / bicycle / other | 37 / 2 / 1 / 0 | 28 / 1 / 1 / 0 | 148 / 27 / 8 / 2 |
+  | Its heading: same direction / crossing / oncoming | 22 / 11 / 7 | 15 / 8 / 7 | 91 / 47 / 47 |
+  | Where: ahead in our lane / beside / behind | 33 / 7 / 0 | 24 / 5 / 1 | 100 / 71 / 14 |
+  | Hit object stopped / slow / moving | 13 / 14 / 13 | 7 / 8 / 15 | 91 / 44 / 50 |
+  | Collision at 3-4 s of the plan | 30 | 22 | 153 |
+  | Ego starts at a standstill or crawl (under 1 m/s) | 18 | 12 | 50 |
+  | The logged human path also collides | 8 | 6 | 0 |
+
+  - **By the registered rule:** front collisions with a same-direction vehicle are 22 of 40 (55%), under the 60% line. So the largest other class, crossing road users (11 of 40), sets the next target, not a car-ahead braking detector alone.
+  - **E3 against the default:** the two collide in 26 common scenes. E3 removes 14 of the default's collisions, mostly stopped and slow vehicles ahead (stopped-object type 13 to 7), and adds 4.
+  - **Post hoc (read after the result, descriptive):**
+    - The common thread across classes is pulling away. 18 of the 40 start at a standstill or crawl; the human waits in 17 of them.
+    - Of those 17: 10 run into a car ahead that is barely moving (≤ 1.7 m/s), and 7 into crossing traffic or pedestrians at intersections.
+    - Collisions happen late: 30 of 40 at 3-4 s.
+    - The default's moving collisions are oncoming vehicles passed about 2 m to the side at 5-12 m/s (7), and stopped or slower vehicles ahead (about 9).
+    - A speed step keyed to the current speed was tried on Dec 2 and removed nothing (above, "A speed step that depends on the scene"). The pull-away needs to know whether the scene ahead is moving and clear.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
