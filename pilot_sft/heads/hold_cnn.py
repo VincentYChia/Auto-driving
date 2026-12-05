@@ -137,19 +137,57 @@ def view_rows(view: str, split: str) -> Dict[str, dict]:
     return out
 
 
-class Frames:
-    """Reads and stacks a scene's three frames from the view's images.zip (one handle per worker)."""
+def navtest_rows(inputs: str, past_dir: str, meta: str) -> Dict[str, dict]:
+    """NAVSIM test scenes: the current CAM_F0 (``inputs``: navtest_inputs.json records), the frames 0.5 s and 1.0 s
+    earlier (``past_frames.py navtest``: ``past_map.json``, ``cam_f0/<token>.jpg``; a past frame that is itself a
+    navtest scene comes from ``inputs``; a missing one repeats the current) and the ego vector the driver saw
+    (the navtest feature cache's ``meta.jsonl``). Frames are absolute paths to raw camera images."""
+    recs = json.load(open(inputs, encoding="utf-8"))
+    img = {r["id"]: r["image"] for r in recs}
+    pmap = json.load(open(os.path.join(past_dir, "past_map.json"), encoding="utf-8"))
+    ego = {}
+    with open(meta, encoding="utf-8") as f:
+        for line in f:
+            m = json.loads(line)
+            ego[m["id"].rsplit("/", 1)[-1]] = m["ego"]
 
-    def __init__(self, view: str):
-        self.path, self.zf = os.path.join(view, "images.zip"), None
+    def path(p):
+        if p is None:
+            return None
+        if p in img:
+            return img[p]
+        f = os.path.join(past_dir, "cam_f0", f"{p}.jpg")
+        return f if os.path.exists(f) else None
+
+    out = {}
+    for t, cur in img.items():
+        p05, p10 = (pmap.get(t) or [None, None])[:2]
+        out[t] = {"id": t, "frames": [path(p10) or cur, path(p05) or cur, cur], "ego": ego[t]}
+    return out
+
+
+class Frames:
+    """Reads and stacks a scene's three frames (one zip handle per worker): names inside the view's images.zip, or
+    absolute paths to raw camera images, first resized as the views are (``pilot_view.resize_bytes``, 640 px wide)."""
+
+    def __init__(self, view: Optional[str]):
+        self.path, self.zf = (os.path.join(view, "images.zip") if view else None), None
+
+    def read(self, n: str) -> bytes:
+        if os.path.isabs(n):
+            sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+            from data_pipeline.v1 import pilot_view
+            with open(n, "rb") as f:
+                return pilot_view.resize_bytes(f.read())
+        if self.zf is None:
+            self.zf = zipfile.ZipFile(self.path)
+        return self.zf.read(n)
 
     def __call__(self, names: List[str]) -> np.ndarray:
         from PIL import Image
-        if self.zf is None:
-            self.zf = zipfile.ZipFile(self.path)
         arrs = []
         for n in names:
-            im = Image.open(io.BytesIO(self.zf.read(n))).convert("RGB").resize((W, H), Image.BILINEAR)
+            im = Image.open(io.BytesIO(self.read(n))).convert("RGB").resize((W, H), Image.BILINEAR)
             arrs.append(np.asarray(im, dtype=np.uint8))
         return np.concatenate(arrs, axis=2).transpose(2, 0, 1)  # [9, H, W]
 
@@ -290,14 +328,14 @@ def cmd_train(a) -> None:
     json.dump(run, open(os.path.join(a.out, "run.json"), "w"), indent=1)
 
 
-def run_model(model, loader):
+def run_model(model, loader, device: str = "cuda"):
     import torch
     model.eval()
     fr, pr, ld = [], [], []
     with torch.no_grad():
         for b in loader:
-            b = {k: v.to("cuda", non_blocking=True) for k, v in b.items()}
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            b = {k: v.to(device, non_blocking=True) for k, v in b.items()}
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=device == "cuda"):
                 f, p, l = model(b["img"], b["ego"], b["plan"])
             fr.append(f.float().cpu().numpy())
             pr.append(torch.sigmoid(p.float()).cpu().numpy())
@@ -329,14 +367,18 @@ def evaluate(model, loader, labels, toks, held_weight) -> dict:
 
 def cmd_predict(a) -> None:
     import torch
-    rows = view_rows(a.view, a.split)
+    device = "cuda" if torch.cuda.is_available() else "cpu"  # CPU: float32 (the GPU runs bfloat16)
+    if a.navtest_inputs:
+        rows = navtest_rows(a.navtest_inputs, a.past_dir, a.meta)
+    else:
+        rows = view_rows(a.view, a.split)
     plans = read_plans(a.plans)
     toks = [t for t in plans if t in rows]
-    model = build_model().to("cuda")
-    ck = torch.load(os.path.join(a.run, a.weights), map_location="cuda")
+    model = build_model().to(device)
+    ck = torch.load(os.path.join(a.run, a.weights), map_location=device)
     model.load_state_dict(ck["model"])
     loader = make_loader(rows, toks, plans, None, a.view, a.batch, False, a.workers)
-    fr, pr, ld = run_model(model, loader)
+    fr, pr, ld = run_model(model, loader, device)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "predictions.jsonl"), "w", encoding="utf-8") as f:
         for i, t in enumerate(toks):
@@ -376,7 +418,10 @@ def main() -> None:
     s.add_argument("--workers", type=int, default=12)
     s.add_argument("--seed", type=int, default=0)
     s = sub.add_parser("predict")
-    s.add_argument("--view", required=True)
+    s.add_argument("--view", default=None, help="a view (with --split); or the three --navtest-* inputs below")
+    s.add_argument("--navtest-inputs", default=None, help="navtest_inputs.json (current CAM_F0 per scene)")
+    s.add_argument("--past-dir", default=None, help="past_frames.py navtest output (past_map.json, cam_f0/)")
+    s.add_argument("--meta", default=None, help="the navtest feature cache's meta.jsonl (ego vectors)")
     s.add_argument("--split", default="dev")
     s.add_argument("--plans", required=True)
     s.add_argument("--run", required=True)

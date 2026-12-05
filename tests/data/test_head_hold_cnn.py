@@ -58,3 +58,16 @@ def test_labels_command(tmp_path):
     assert d["scenes"]["b"]["frac"] == [1.0] * 8 and d["scenes"]["a"]["lead"] == [14.0, 0.0, None]
     rows = [json.loads(x) for x in (tmp_path / "teacher" / hc.SHARD).read_text().splitlines()]
     assert [r["token"] for r in rows] == ["a", "b"] and rows[1]["waypoints"] == STRAIGHT and rows[0]["waypoints"][-1][0] < 6.0
+
+
+def test_navtest_rows(tmp_path):
+    (tmp_path / "past" / "cam_f0").mkdir(parents=True)
+    (tmp_path / "past" / "cam_f0" / "p1.jpg").write_bytes(b"x")
+    inputs = [{"id": "a", "image": "/img/a.jpg"}, {"id": "b", "image": "/img/b.jpg"}]
+    (tmp_path / "inputs.json").write_text(json.dumps(inputs))
+    # a: 0.5 s earlier is navtest scene b, 1.0 s earlier only in the past folder; b: no past frames
+    (tmp_path / "past" / "past_map.json").write_text(json.dumps({"a": ["b", "p1"], "b": [None, None]}))
+    (tmp_path / "meta.jsonl").write_text(json.dumps({"id": "a", "ego": [1.0] * 19}) + "\n" + json.dumps({"id": "b", "ego": [2.0] * 19}) + "\n")
+    rows = hc.navtest_rows(str(tmp_path / "inputs.json"), str(tmp_path / "past"), str(tmp_path / "meta.jsonl"))
+    assert rows["a"]["frames"] == [str(tmp_path / "past" / "cam_f0" / "p1.jpg"), "/img/b.jpg", "/img/a.jpg"]
+    assert rows["b"]["frames"] == ["/img/b.jpg"] * 3 and rows["b"]["ego"] == [2.0] * 19
