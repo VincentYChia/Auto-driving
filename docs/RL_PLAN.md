@@ -215,6 +215,25 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
   - In-fold, the four writers are near their ceiling. The oracle's gap is +0.8 PDMS here against +1.8 on navdev_all. The selector learns from a thin slice of the scenes, where the candidates differ in outcome.
   - The selector trains on the GPU after D2's 3-frame mini (job 508s).
 
+### Step G. What kind of collisions remain (registered 2026-12-05 03:21, before its runs; analysis only)
+The researcher, Dec 4: "after the multiple past frames, if that still doesn't help, then we can look into the exact type of collision. For example if its from the side, front, etc. I could train a small CNN or something to look for braking with past images." D2 did not help (above), so this follows.
+- **What is known:**
+  - Dec 2 (14 navdev scenes, the R28 single model): every collision was with a vehicle, late in the plan (2.8-3.9 s), the ego closing on a slower or stopped vehicle ahead.
+  - NARRATION_PLAN N1 (the default's 40 dev-v2 collisions at 94%): about a quarter involve objects the front camera could not see at planning time.
+- **New here:**
+  - NAVSIM's own collision type (`get_collision_type`: front, lateral, rear, stopped ego, stopped object) for every at-fault collision.
+  - What was hit, its speed, its heading relative to ours (same direction, crossing, oncoming), where it was, when the collision happens and the ego's speed.
+  - The logged human path in the same scenes.
+  - The default against E3 (collision-first RL): which kinds RL removed.
+- **Scenes:**
+  - (1) navdev_all (1,990): the default and E3 at 94%, step F's folders.
+  - (2) The RL scenes (101,466): the default at 94%, step F's selector data. These are in-fold (the default trained on them), but there are 185 collisions instead of 40.
+  - Never navtest (`collision_study.py`'s rule).
+- **Tool:** `collision_study.py` on the desktop's CPU, with its description extended by the object's relative heading.
+- **What follows, decided now:**
+  - If at least 60% of the default's navdev_all collisions are front collisions with a vehicle moving our way (relative heading under 30 degrees), a detector of the car ahead's closing and braking from two frames is the target. That is the researcher's small CNN. Its accuracy goal comes from CONTEXT_PLAN iteration 8 (speed about 0.3 m/s, braking about 1 m/s^2). Its plan is registered after this result.
+  - Otherwise the largest other class sets the next target (cut-ins, crossing road users, objects outside the front camera).
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
