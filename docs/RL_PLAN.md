@@ -190,6 +190,20 @@ The researcher, ~15:10 Dec 4: "Given our generation time we could comfortable ge
   - The oracle gap (+1.82 PDMS, 13 fewer collision scenes, 32%) passes the registered trigger, so a learned selector follows. It uses R14's design (per-candidate sub-score heads on the stored features). It is trained on the four models' candidates for the RL scenes, where all four were RL-trained (R9's in-fold setting, the only one available: every filter-passing training scene is an RL scene).
   - **Honest prior:** R14's selectors never beat their own generator after RL, and the selector sees the same single-frame features that cannot show the car ahead's motion.
 
+- **Step F's learned selector (registered 2026-12-04 22:25, before its runs):**
+  - **Candidates:** the default (B0) as the own pick plus E1, E2 and E3, all at 94% (`candidate_layout.py`: `single`, `sample_0..2`).
+    - Training: their paths on the 101,466 RL scenes (`rl_tokens_filtered.txt`), scored with the PDM scoring service on the RL metric caches. This runs on the desktop's CPU (job 510f), next to D2's minis.
+    - Every writer was RL-trained on these scenes (in-fold for all four alike).
+  - **Selector:** R14's defaults with `train_selector.py`:
+    - Width 256, depth 4, sub-score targets, 20 epochs.
+    - The generator statistics are B0's.
+    - The epoch and own-pick margin are chosen on 10 held-out training drives, with no navdev.
+    - GPU job 508s runs after D2's three minis and before the reasoner (about an hour; 2.8 GB of GPU memory).
+  - **navdev_all:** `apply_selector.py` picks among step F's four navdev_all folders, and NAVSIM's scorer scores the picks.
+  - **Adoption (step F's rule):** the fewest navdev_all collision scenes, with PDMS no lower than the default's 88.07.
+    - If it qualifies, its NAVSIM test runs once on the four writers' navtest paths at 94% (features from H1's navtest cache).
+    - If not, step F ends: picking among these four models does not beat the default without the future.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
