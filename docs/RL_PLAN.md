@@ -306,6 +306,28 @@ The researcher, Dec 4: "I could train a small CNN or something to look for braki
   - The same job first repeats the navdev_all prediction on the CPU and scores it, so any difference is measured.
   - Inputs: navtest's raw CAM_F0, resized as the views are; iteration 10's earlier frames; ego vectors from the navtest feature cache; the default's 94% navtest paths (`rlb-b0-speed094`, 91.43 / 156).
   - The guarded paths are scored on Anvil, as in iterations 5-10.
+- **NAVSIM test (Anvil job 22563507, 04:33-04:37; read 04:38; record `docs/navsim_eval/results/rl_step_h_cnn_navtest_2026-12-05.json`): the gain does not carry over, so it is not a candidate.**
+
+  | NAVSIM test, 94% | PDMS | Collision scenes | Off-road | Against the default (paired, 95% drive interval) |
+  |---|---|---|---|---|
+  | Default | 91.43 | 156 | 193 | |
+  | **The CNN-guarded default** | **91.30** | **155** | 190 | -0.12 PDMS (-0.28 to +0.03); collisions -0.01 pp (-0.13 to +0.10) |
+  | The teacher (recordings; reference only) | 91.38 | 88 | 200 | -0.05 (-0.32 to +0.24); -0.56 pp (-0.84 to -0.31) |
+  | Iteration 5's car-ahead guard alone (recordings) | 91.71 | 121 | 191 | +0.28 (+0.11 to +0.48) |
+  | Iteration 10's frozen-feature probe guard | 90.27 | 205 | 193 | -1.16 |
+
+  - **Why:** the CNN imitates the teacher about equally well on both splits.
+    - Its 4-s holds are right 54% of the time on navdev_all and 58% on navtest, and catch 57% and 45% of the teacher's holds.
+    - Its car-ahead speed error is 1.16 and 0.95 m/s, against iteration 8's need of about 0.3 m/s.
+    - Half of its holds are false (they cost progress), and it misses half of the needed ones. On navdev_all's 11 drives, that happened to remove 10 collisions (interval -26 to 0). On navtest's 12,146 scenes it removes one.
+  - **The teacher itself:**
+    - Holding back for every road user (iteration 16's overlap guard on top of iteration 5's) cuts collision scenes from 156 to 88 on navtest, but costs as much progress and off-road as it gains. PDMS is -0.05, below iteration 5's car-ahead guard alone (+0.28).
+    - So even perfect knowledge gives at most about +0.3 PDMS through a hold-back rule. Most of the collision gain costs score.
+  - **Reading:**
+    - The researcher's idea works partly: a small camera-only CNN does learn when to hold back, and it is far better than iteration 10's frozen-feature probe (which added 49 collision scenes).
+    - Three frames 0.5 s apart from one camera give speeds to about 1 m/s. That is not enough for a hold-back rule to pay.
+    - Closing that gap would take more of the past (a tracked history), a larger view or a stronger detector. Its payoff is bounded by the teacher's: 88 collision scenes at the same PDMS.
+
 - **Expectation, written now:** better than iteration 10's frozen-feature probe (whose noise added collisions), because the CNN sees raw pixel motion and learns the decision rather than the states. Far from the oracle's 17, because a 0.5-s, 640-px baseline limits speed estimates. Its cost (one ResNet-18 on three small frames, a few ms) fits the 2 Hz loop.
 
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
