@@ -257,6 +257,29 @@ The researcher, Dec 4: "after the multiple past frames, if that still doesn't he
     - The default's moving collisions are oncoming vehicles passed about 2 m to the side at 5-12 m/s (7), and stopped or slower vehicles ahead (about 9).
     - A speed step keyed to the current speed was tried on Dec 2 and removed nothing (above, "A speed step that depends on the scene"). The pull-away needs to know whether the scene ahead is moving and clear.
 
+### Step H. The researcher's small CNN: when to hold back, from the last three camera frames (registered 2026-12-05 03:29, before its runs)
+The researcher, Dec 4: "I could train a small CNN or something to look for braking with past images (if past images maybe causes latency issues as well)." Step G sets the target: the default's remaining collisions are mostly pull-aways and late closings on vehicles ahead or crossing (step G), the situations where the recordings-fed guards (CONTEXT_PLAN iterations 5 and 16) hold the plan back. Those guards, with perfect knowledge of every road user at t <= 0, take navdev_all from 88.07 / 40 to 89.15 / 17. Camera only: the CNN learns to imitate their decision from pixels.
+- **Teacher (labels, from the recordings at t <= 0 only):**
+  - Iteration 5's car-ahead guard (tau 0.5), then iteration 16's overlap guard (every road user, constant velocity), applied to the default's own plan at 94%.
+  - The target is the held-back fraction of the plan's distance at each of the 8 waypoint times (1 where nothing is held).
+  - Auxiliary targets: iteration 9's car-ahead facts (present in our lane; distance, speed, braking). They give the "braking detector" reading of the researcher's idea.
+- **Data:**
+  - The 101,466 RL scenes, with the default's 94% plans (step F's selector data) and the front camera at -1.0, -0.5 and 0 s (D2's view; a missing past frame repeats the current one).
+  - Road users' states from the trainval logs (`lead_guard.py states`, on Anvil's CPU).
+  - 10 drives are held out to choose the save. dev-v2 (navdev_all) is the test bed. Never navtest for training or choosing.
+- **Model:**
+  - ResNet-18 (ImageNet weights; first convolution widened to the 3 stacked frames) at 320 x 180 per frame.
+  - The ego vector (speed, acceleration, yaw rate, 4 past poses, route command) and the plan's 8 waypoints join after pooling.
+  - Heads: 8 held-back fractions (sigmoid, L1), car-ahead presence (BCE), and distance, speed and acceleration where present (L1).
+  - AdamW, lr 3e-4 (backbone 1e-4), 6 epochs, batch 64, on the 4090 after the reasoner.
+- **Use:** the plan's distance at each time is multiplied by the predicted fraction (kept non-decreasing, path geometry kept). Two variants, fixed now:
+  - (a) Always applied.
+  - (b) Applied only where the predicted 4-s fraction is below 0.9.
+- **Rule (iteration 9's):** a variant is a deployable candidate if, on navdev_all against the default at 94%, it has fewer collision scenes with PDMS not lower by more than 0.1.
+  - The better candidate (fewer collision scenes, then higher PDMS) gets its NAVSIM test once (Anvil, navtest frames from iteration 10).
+  - Accuracy against iteration 8's specification is reported alongside: speed to about 0.3 m/s, braking to about 1 m/s^2.
+- **Expectation, written now:** better than iteration 10's frozen-feature probe (whose noise added collisions), because the CNN sees raw pixel motion and learns the decision rather than the states. Far from the oracle's 17, because a 0.5-s, 640-px baseline limits speed estimates. Its cost (one ResNet-18 on three small frames, a few ms) fits the 2 Hz loop.
+
 ### D2 now: past camera frames (registered 2026-12-04 14:48, before its runs)
 The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if it boosts, take these to RL as well." Camera only. No model had been trained with past frames before; CONTEXT_PLAN iteration 10 only probed H1 run frame by frame.
 - **Data:** view `v1-hard-pf-p12`.
