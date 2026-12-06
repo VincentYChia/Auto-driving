@@ -578,6 +578,18 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - On the 4090 after the reasoner: about 30 h (H1 took 29.3 h).
      - Its text paths on navdev_all, with and without lines, come first. The feature cache, path writer and RL follow (registered when the run ends).
   5. **Correction (2026-12-05 17:23):** the job lacked H1's `--snapshot-epochs` (a saving setting, not a training one), so the epoch-1 adapter was not kept. The run was stopped right after its step-15,800 checkpoint and resumed from it with the flag (training unchanged; at most 50 steps repeated). Epochs 2 and 3 will be kept.
+- **The narrating driver's text paths (desktop job 510d, 29.4 h of training, ended 15:16; read 15:20; record `docs/navsim_eval/results/narrating_driver_text_2026-12-06.json`): the reasoner's lines do not help.**
+
+  | navdev_all (1,990 scenes), the 0.8B's own text paths | PDMS | Collision scenes | Off-road | dev-v2 ADE |
+  |---|---|---|---|---|
+  | With the reasoner's lines | 84.11 | 40 | 131 | 0.793 m |
+  | Without lines | 84.21 | 35 | 135 | 0.729 m |
+
+  - **Lines minus no lines, paired (95% drive interval):** PDMS -0.09 (-0.59 to +0.37), collision scenes +5 (-1 to +12).
+  - With its line, the driver's paths are further from the human's on dev (ADE +0.06 m).
+  - The reasoner's lines are often wrong about motion (section 6's reasoner result). The driver either ignores them or follows their noise, as the learned branches of iterations 1-4 did with perfect lines.
+  - **Reference:** H1's text paths have ADE 0.771 m on its 1,000-sample dev check. The narration data did not harm the driver's paths without lines.
+  - The path writer and RL comparison (amendment 6, job 511n) runs as registered. It measures the same question through the path writer.
   6. **The path writer and RL, made like for like (2026-12-06 09:50, before those runs):** the default's own path writer comes from a long lineage (a soup of several RL runs, then step B), which cannot be replayed quickly. So the comparison uses one of H1's recipes, as D2 registered, run on the narrating driver's features and set against H1's own run of it.
      - **Features:** `cache_features.py` with the driver's final adapter, layers 12/18/24, on its view's train split (236,133 rows, the `Instructor:` lines on the labelled 10%). Its dev splits: `dev` with the reasoner's lines and `dev_nolines`.
      - **Path writer:** C6, H1's `c-r152-l12-18-24` recipe (`train_head.py --kind flow --layers 12,18,24 --epochs 20 --seed 0 --time-sampling beta`).

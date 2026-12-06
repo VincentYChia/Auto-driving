@@ -1,0 +1,42 @@
+{
+ "plan": "docs/CONTEXT_PLAN.md section 6, the narrating driver (H1's recipe + the reasoner's lines and narration on 9.3% of training samples)",
+ "run": "~/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4",
+ "elapsed_s": 105964.2,
+ "samples_seen": 944576,
+ "text_paths_navdev_all": {
+  "with_lines": {
+   "pdms": 84.11,
+   "collision_scenes": 40,
+   "off_road_scenes": 131,
+   "ego_progress": 76.88
+  },
+  "without_lines": {
+   "pdms": 84.21,
+   "collision_scenes": 35,
+   "off_road_scenes": 135,
+   "ego_progress": 76.48
+  }
+ },
+ "paired_lines_minus_nolines": {
+  "d_pdms": -0.09,
+  "ci": [
+   -0.59,
+   0.37
+  ],
+  "d_collision_scenes": 5,
+  "ci_collisions": [
+   -0.9,
+   12.3
+  ],
+  "method": "95% drive-level bootstrap over navdev_all's 11 drives, 5,000 resamples"
+ },
+ "dev_v2_ade_m": {
+  "with_lines": 0.793,
+  "without_lines": 0.729,
+  "h1_reference_1000_samples": 0.771
+ },
+ "parse_failures": {
+  "with_lines": 1,
+  "without_lines": 0
+ }
+}
