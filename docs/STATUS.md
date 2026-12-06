@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-05 17:23 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-06 09:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:52 Dec 6, the narrating driver's next step is registered and prepared** (CONTEXT_PLAN 6, amendments 6-7).
+  - **The step:** H1's C6 path writer + RL6 recipe on the driver's features, compared like for like with H1's own run of that recipe on navdev_all at 94%, with and without the reasoner's lines. NAVSIM test only if it wins.
+  - **Disk:** the desktop lacks room for a second 600-GB feature cache, so H1's training cache is being copied to Anvil (started 09:51, about 80 min). It will be removed from the desktop after the copy is checked. The driver is at 781,760 of 944,000 samples (epochs 2 and 3 saved on both machines) and ends around 15:00.
 - **17:23 Dec 5, the narrating driver was restarted to keep its epoch snapshots.** My job had left out H1's `--snapshot-epochs`, so the epoch-1 adapter was not saved. The run resumed from its step-15,800 checkpoint with the flag (training unchanged). Epochs 2 and 3 will be kept; epoch 1 is lost. It still ends around 15:00 Dec 6.
 - **09:53 Dec 5, models saved and an Anvil scratch purge risk.**
   - **Started:** the narrating driver at 09:26 (21,892 labelled samples, 9.3%; about 29 h, ends around 15:00 Dec 6).
