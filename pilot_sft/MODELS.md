@@ -313,6 +313,9 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 | `pilot_sft/d2-mini-f2` | D2 mini, 2 frames | adapter | 79.80 / 39 | `89a617657bdbda65` | yes | yes |
 | `pilot_sft/d2-mini-f3` | D2 mini, 3 frames | adapter | 79.43 / 44 | `3cf12e63c6fa466c` | yes | yes |
 | `reasoner/gemma4-e4b-lora-v1` | CONTEXT_PLAN 6's reasoner, Gemma 4 E4B LoRA rank 16, 1 epoch | adapter (149 MB) | dev-v2 64.7% exact | `ae63fe4fa1271249` | yes | yes |
+| `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | CONTEXT_PLAN 6's narrating driver (H1's recipe + the reasoner's lines and narration on 9.3%) | adapter | navdev_all text paths 84.11 / 40 with lines, 84.21 / 35 without | `f514742395c2e1de` | yes | yes |
+| `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 2 snapshot (epoch 1 not kept: CONTEXT_PLAN 6 amendment 5) | epoch_2 | | `ab4c0fb31182688d` | yes | yes |
+| `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 3 snapshot | epoch_3 | | `5da0c89f96f4483d` | yes | yes |
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 
