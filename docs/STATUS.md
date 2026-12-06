@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-06 09:52 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-06 11:21 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **11:21 Dec 6, H1's training feature cache is safely on Anvil** (567 GB in 5,199 s; sizes and sampled checksums match). The narrating driver's chain is queued after it (job 511n). That job frees H1's copy from the desktop when it starts, then builds the driver's features, then runs C6 + RL6 and the navdev_all comparison at 94%: with lines, without lines, and H1's own run of the same recipe. That is about 7-8 h after the driver ends (about 15:00). The driver is at 829,600 of 944,000 samples.
 - **09:52 Dec 6, the narrating driver's next step is registered and prepared** (CONTEXT_PLAN 6, amendments 6-7).
   - **The step:** H1's C6 path writer + RL6 recipe on the driver's features, compared like for like with H1's own run of that recipe on navdev_all at 94%, with and without the reasoner's lines. NAVSIM test only if it wins.
   - **Disk:** the desktop lacks room for a second 600-GB feature cache, so H1's training cache is being copied to Anvil (started 09:51, about 80 min). It will be removed from the desktop after the copy is checked. The driver is at 781,760 of 944,000 samples (epochs 2 and 3 saved on both machines) and ends around 15:00.
