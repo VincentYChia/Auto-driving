@@ -211,6 +211,10 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
 - **The 20-s replay of the default with narrator (built 16:55; local page `navsim_demo_renders/replay_v2_default_with_narrator.html`, camera images, not published):** the default's 94% plans at all 410 re-plans of the 10 replay drives, each with N5a's line (`narr_forced.py --navtest`, desktop job 517r, 44 s; `replay_demo.py page --narration-label`).
   - Its "what" matches the executed plan in 91.2% of re-plans; 139 lines give a reason (e.g. "Slow down: car ahead braking.", "Stay stopped: car ahead stopped, close.").
   - The page's t = 0 view uses NAVSIM's scorer for the default at 94% (`navsim_t0_default094_narrator.json`), which reproduces every CSV.
+- **N5b started on Anvil (17:42, job 22590091 on an H100 in ai; read 17:49).**
+  - The scheduler gave it a 3 h 57 min slot through backfill, well before its Dec 30 estimate. It runs at about 3.1 samples/s, so one epoch needs about 21 h.
+  - Five resume jobs are chained after it (22600905-22600909, each `--dependency afterany`, the same run folder; `train_lora.py --resume` continues from its checkpoint).
+  - When it ends, its adapter is checked on the 4090 with the same tests as N5a (`narr_forced.py`, `narr_why_mask.py --forced`, `--model Qwen/Qwen3.5-2B`).
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
