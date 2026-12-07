@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-06 21:59 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-07 09:10 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **09:10 Dec 7, "default with narrator" is the system (the researcher's call, NARRATION_PLAN N5).**
+  - **The narration's "why" holds on the default's own paths:** of 103 scenes whose narration names a car ahead, 6 still do with the car masked, against 100 with a control patch masked.
+  - **Running:** Anvil job 22590090 labels every training sample with its narration. Then the 0.8B narrator trains on the 4090 from H1's weights (no reasoner needed), and a 2B narrator on Anvil ai (job 22590091; ai estimates a start around Dec 30).
+  - **Purge:** the small one-of-a-kind split and verify files (565 MB) are copied to Anvil home and checked. The extracted images and HF archives can be rebuilt from the public download.
+  - **Report:** a new report is being written.
 - **21:59 Dec 6, the narration can sit on top of the default system.** With the default's own 94% path written into the narrating driver's answer, its narration's "what" matches that path in 87.0% of dev-v2 items (92.5% on its own paths). So the default's driving (91.43 / 156) can be kept, with a faithful narration from a second 0.8B pass. Every Dec 4 change is now measured. The GPU and Anvil are idle; next steps are the researcher's call.
 - **21:55 Dec 6, the narration's "why" is causal.** In 97 dev-v2 scenes where the narrating driver names a car ahead as its reason, masking that car removes the reason in 89 of 95 answers. Masking an equal patch elsewhere removes it in 2. Its path lengthens by 2.2 m when the car is gone (+0.1 m for the control). Same with the line set to "nothing notable" (80 to 1, against 79). Section 6 is complete: the narration is faithful ("what" 92.5%, "why" causal), and the reasoner's lines do not improve driving. The GPU and Anvil are idle.
 - **21:49 Dec 6, the narrating driver's line-editing test:** the driver reads the instructor's line, weakly. Replacing every dev line with "car ahead braking" shortens 210 of 1,999 paths by more than 1 m (mean -0.45 m). "Nothing notable" barely changes them (mean +0.04 m), even where the reasoner had said a car ahead is stopped or braking (+0.24 m). Its stated reasons partly come from the image: told "nothing notable", it still names a stopped or braking car ahead in 135 answers. Left: the "why" masking test.

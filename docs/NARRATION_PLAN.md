@@ -188,6 +188,10 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
 - **Pick, fixed now:** the narrator of "default with narrator" is the one with the highest forced-path "what" accuracy whose "why" passes the masking reading (the car's mask removes the reason at least twice as often as the control's).
   - A narrator without the reasoner is adopted over the Dec 6 setup (87.0%, with the reasoner's line) if it is no more than 1 point lower. Dropping the reasoner removes a 4B model.
 - **Then:** a 20-s replay of the default with narrator (the demo renderer), and the new report.
+- **Baseline, the Dec 6 narrator (with the reasoner's line) on the default's forced paths (desktop job 515w, 09:09; read 09:10; record `docs/navsim_eval/results/narrator_dec6_why_forced_default_2026-12-07.json`):**
+  - "What" 87.0% (CONTEXT_PLAN 6).
+  - "Why" passes: of the 103 scenes whose forced narration names a car ahead, it still does with the car masked in 6, and with its control masked in 100.
+  - This is the bar N5a and N5b must reach without the reasoner.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
