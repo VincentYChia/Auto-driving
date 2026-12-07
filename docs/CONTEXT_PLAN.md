@@ -617,6 +617,10 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
     - The narration is faithful: its "what" matches its own path in 92.5% of answers, and its "why" is causal for the car ahead.
     - The reasoner's lines do not improve driving: text paths -0.09 PDMS, and the path writer's chain -0.48 against H1's like for like.
     - One flaw: it narrates only when given a line.
+- **"Use" measured, specified (2026-12-06 21:56, before its run; `pilot_sft/heads/narr_forced.py`):** section 6's "Use" puts the path writer's path into the answer and lets the 0.8B decode the narration after it.
+  - **Setup:** the default system's 94% dev-v2 paths (`context_1202/p0`, 88.07 / 40) are written into the narrating driver's answer (with the reasoner's line), and its narration is decoded greedily.
+  - **Measure:** the share of narrations whose "what" matches `narr_what.describe` of that forced path, against the 92.5% it reaches on its own text paths.
+  - **What it would give:** the default system's driving with a faithful narration on top, the product section 6 aims at.
 - **The line's use (desktop job 512e, 21:21-21:44; read 21:49; record `docs/navsim_eval/results/narrating_driver_line_edit_2026-12-06.json`): the driver reads the line, weakly.** Every dev-v2 line was replaced, and the paths compared with those under the reasoner's own lines.
 
   | Every line replaced by | Mean change of the 4-s distance | Paths changed by more than 1 m | Narration "what" changed | Narration "why" changed |
