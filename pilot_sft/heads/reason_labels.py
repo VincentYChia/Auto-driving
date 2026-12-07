@@ -14,6 +14,7 @@
 - **Narration** (the driver's output after its path): what the logged path does next (``narr_what.describe``) and,
   when it slows, stops or stays stopped and a road user cue is present, that cue as the reason.
 - Dev: every item gets its line (no staleness) and narration, for the reasoner's and the driver's evaluation.
+- ``--all`` (NARRATION_PLAN N5, the narrator): the training items are labelled the same way as dev, every one of them.
 
 Writes ``labels.json`` ({split: {id: {line, anchor, stale_s, narration, cues}}}), ``reasoner_train.jsonl`` (the anchors:
 id and line), ``stats.json`` and ``preview.txt`` (200 seeded samples for review by hand).
@@ -65,6 +66,8 @@ def main() -> None:
     p.add_argument("--key", type=float, default=0.70, help="share of anchors with a car-ahead, cut-in or bike/pedestrian cue")
     p.add_argument("--side", type=float, default=0.15, help="share of anchors with only cars alongside")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--all", action="store_true",
+                   help="NARRATION_PLAN N5: every training item gets its line and narration at its own frame (no anchors)")
     a = p.parse_args()
     rng = random.Random(a.seed)
     out, stats = {}, {}
@@ -88,7 +91,7 @@ def main() -> None:
                         abs((frames[i + 1]["timestamp"] - frames[i]["timestamp"]) / 1e6 - 0.5) < 0.1:
                     nxt[f"openscene/{log}/{t}"] = f"openscene/{log}/{frames[i + 1]['token']}"
         rows = {}
-        if split == "dev":
+        if split == "dev" or a.all:  # --all (NARRATION_PLAN N5): every training item too, each at its own frame
             for iid, c in cue_of.items():
                 rows[iid] = {"line": C.cue_text(c, "all"), "anchor": iid, "stale_s": 0.0,
                              "narration": narration(by_id[iid], c), "cues": c}

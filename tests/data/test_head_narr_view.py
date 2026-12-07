@@ -55,3 +55,20 @@ def test_with_line_and_reading(tmp_path):
     assert nv.instructor("car ahead stopped.") == "Instructor: car ahead stopped."
     out = nv.with_line(item("a"), None, None)
     assert out == item("a")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="symbolic links need extra rights on Windows")
+def test_build_narrator(tmp_path):
+    v = tmp_path / "view"
+    v.mkdir()
+    write_jsonl(v / "train.jsonl", [item("a"), item("b")])
+    write_jsonl(v / "dev.jsonl", [item("x")])
+    (v / "images.zip").write_bytes(b"zip")
+    (v / "view.json").write_text("{}")
+    labels = {"train": {"a": {"narration": "Narration: stop: car ahead stopped."}},
+              "dev": {"x": {"narration": "Narration: hold speed."}}}
+    (tmp_path / "labels.json").write_text(json.dumps(labels))
+    st = nv.build_narrator(str(v), str(tmp_path / "labels.json"), str(tmp_path / "out"))
+    assert st == {"train": {"items": 2, "narrated": 1}, "dev": {"items": 1, "narrated": 1}}
+    tr = [json.loads(x) for x in (tmp_path / "out" / "train.jsonl").read_text().splitlines()]
+    assert len(tr) == 1 and tr[0]["prompt"] == PROMPT and tr[0]["target"].endswith("\nNarration: stop: car ahead stopped.")

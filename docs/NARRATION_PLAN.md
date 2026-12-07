@@ -168,6 +168,27 @@ control); change-tracking over the 20-s re-planning replays (`replan-replay`), w
 
 - **N4c result (13:01; record `docs/navsim_eval/results/narration_n4c_2026-12-04.json`): no gain.** Agreement 65.1% (N4: 65.4%), coverage 33.2% (38.8%). It proposes a car ahead in our lane in more scenes (531 against 466), but the split pieces mask only part of a car. **N4 stays the lidar narrator.** Telling cars apart in queues probably needs a learned detector, the same one the second guard needs (CONTEXT_PLAN iterations 17-20).
 
+### N5. The default with narrator (registered 2026-12-07 09:06, before its runs)
+The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN section 6): "Go ahead, I like your plan. Why don't we have the narration be a system called 'default with narrator' ... We could even explore using larger models so we can guarantee the effectiveness of narration. Use Anvil for training though." The 0.8B narrator's retrain on the 4090 was approved, collision work with the camera alone is on hold, and a new report was asked for.
+- **The system, "default with narrator":** the default drives unchanged: H1 0.8B (one prefill, no text), B0's path writer, the 94% speed step. NAVSIM test 91.43 PDMS with 156 collision scenes.
+  - A narrator then reads the same frame and prompt, with the final path written into its answer, and decodes one line: `Narration: <what>[: <why>]`. It never changes the path.
+  - As measured on Dec 6, the narrator is the narrating driver: a separately trained 0.8B, with the reasoner's line in its prompt. Its "what" matches the default's forced path in 87.0% of dev-v2 items. The reasoner is needed only because that narrator narrates only when given a line.
+- **Labels:** `reason_labels.py --all` on H1's view `v1-hard-p12`. Every training item (236,133) and dev-v2 item gets its narration at its own frame: what the logged path does (`narr_what`), and the recordings' road-user cue as the reason when it slows or stops. Anvil CPU.
+- **The narrator's view:** `narr_view.py --narrator`. Every item's target is its path, then `Narration: ...`, with no `Instructor:` line. The narrator works without the reasoner.
+- **N5a, the 0.8B narrator (desktop 4090):**
+  - Continues H1's own adapter (`train_lora.py --init-adapter`; H1's settings: rank 32, alpha 64, full vision at lr 2e-5, lr 2e-4, batch 4 x 4, ego dropout 0.5) for 1 epoch on the narrator's view. About 7.5 h.
+  - It shares H1's 0.8B base, as a second adapter beside H1's. The driving path still comes from H1's adapter and B0, unchanged.
+- **N5b, a larger narrator (Anvil, as the researcher asked):** Qwen3.5-2B from its base weights (a fresh LoRA, same settings), 1 epoch on the same view.
+  - Anvil's GPU partitions currently estimate the start for Dec 30 (ai) or Feb 1 (gpu); the job is submitted to ai.
+  - Its start is reported, and the researcher may move it to the 4090 after N5a if Anvil stays closed.
+- **Measures (dev-v2, no line in the prompt):**
+  1. **"What":** the default's own 94% paths are written into the answer (`narr_forced.py`). The share of narrations whose "what" matches `narr_what.describe` of that path, exactly and per part.
+  2. **"Why":** N1's masking test on the same forced paths. Scenes whose narration names a car ahead; the car masked against its control. The share still naming a car ahead.
+  3. The reasons given, by kind.
+- **Pick, fixed now:** the narrator of "default with narrator" is the one with the highest forced-path "what" accuracy whose "why" passes the masking reading (the car's mask removes the reason at least twice as often as the control's).
+  - A narrator without the reasoner is adopted over the Dec 6 setup (87.0%, with the reasoner's line) if it is no more than 1 point lower. Dropping the reasoner removes a 4B model.
+- **Then:** a 20-s replay of the default with narrator (the demo renderer), and the new report.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
