@@ -192,6 +192,10 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - "What" 87.0% (CONTEXT_PLAN 6).
   - "Why" passes: of the 103 scenes whose forced narration names a car ahead, it still does with the car masked in 6, and with its control masked in 100.
   - This is the bar N5a and N5b must reach without the reasoner.
+- **Labels built (Anvil job 22590090, 09:15; read 09:19):** all 236,133 training and 2,000 dev-v2 items are narrated, and the narrator's view `v1-hard-narr-p12` is on both machines (desktop copy checksum-matched).
+  - Training narrations: slow down 23%, speed up 14%, hold speed 6% (plus nudges and turns); 46,285 (20%) give a reason. v1-hard is the hard-scene set.
+  - Dev: hold speed 28%; 212 (10.6%) give a reason.
+  - N5a (desktop job 516n) starts now. N5b (Anvil 22590091) waits in the ai queue.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
