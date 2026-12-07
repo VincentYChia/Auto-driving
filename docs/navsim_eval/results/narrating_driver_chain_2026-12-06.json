@@ -1,0 +1,71 @@
+{
+ "plan": "docs/CONTEXT_PLAN.md section 6, amendment 6 (registered 2026-12-06 09:5x)",
+ "job": "desktop 511n, 15:16-21:08",
+ "navdev_all_s094": {
+  "h1_c6_rl6_avg3000_5000": {
+   "pdms": 85.78,
+   "collision_scenes": 50,
+   "off_road": 88,
+   "ep": 79.11
+  },
+  "driver_c6_rl6_with_lines": {
+   "pdms": 85.3,
+   "collision_scenes": 61,
+   "off_road": 93,
+   "ep": 78.58,
+   "vs_h1": {
+    "d_pdms": -0.48,
+    "ci": [
+     -2.02,
+     0.89
+    ],
+    "d_coll": 11,
+    "ci_coll": [
+     -3.2,
+     26.7
+    ]
+   }
+  },
+  "driver_c6_rl6_without_lines": {
+   "pdms": 85.2,
+   "collision_scenes": 62,
+   "off_road": 93,
+   "ep": 78.68,
+   "vs_h1": {
+    "d_pdms": -0.57,
+    "ci": [
+     -2.0,
+     0.82
+    ],
+    "d_coll": 12,
+    "ci_coll": [
+     -1.7,
+     27.4
+    ]
+   }
+  },
+  "lines_minus_nolines": {
+   "d_pdms": 0.09,
+   "ci": [
+    -0.17,
+    0.39
+   ],
+   "d_coll": -1,
+   "ci_coll": [
+    -6.5,
+    3.6
+   ]
+  },
+  "default_reference": {
+   "pdms": 88.07,
+   "collision_scenes": 40
+  }
+ },
+ "c6_dev_ade": {
+  "driver_epoch10": 0.7634,
+  "h1_epoch10": 0.7388,
+  "driver_epoch20": 0.7348,
+  "h1_epoch20": 0.7195
+ },
+ "outcome": "not better than H1's like-for-like run: no NAVSIM test (the registered condition)"
+}

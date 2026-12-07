@@ -597,4 +597,17 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - **Compared on navdev_all at 94%:** the new chain with the reasoner's lines and without them, against H1's `c-r152-l12-18-24-rlfull6` `avg_3000_5000` at 94% (same recipe, H1's features). Paired 95% drive intervals; PDMS and collision scenes. The default (88.07 / 40) is shown for reference.
      - **NAVSIM test:** only if the new chain with lines beats H1's like-for-like run on navdev_all (more PDMS with no more collision scenes, or fewer collision scenes with PDMS within 0.1). It needs the reasoner's lines on navtest first (about 2 h on the 4090, with iteration 10's earlier frames).
   7. **Disk (2026-12-06 09:51):** a training-split feature cache is about 600 GB, and the desktop has 106 GB free. H1's training split (567 GB, rebuildable from H1's adapter in about 1.2 h) is copied to Anvil scratch first. After the copy is checked (sizes, and checksums of `meta.jsonl`, `lengths.i32` and 1 GB samples of each feature file), it is removed from the desktop to make room for the narrating driver's cache. It is copied back when a later step needs it.
+- **The like-for-like path writer result (desktop job 511n, 15:16-21:08; read 21:19; record `docs/navsim_eval/results/narrating_driver_chain_2026-12-06.json`): no better than H1's, so no NAVSIM test.**
+
+  | navdev_all at 94%, H1's C6 + RL6 recipe (`avg_3000_5000`) | PDMS | Collision scenes | Against H1's own run (paired, 95% drive interval) |
+  |---|---|---|---|
+  | On H1's features | 85.78 | 50 | |
+  | On the narrating driver's features, with the reasoner's lines | 85.30 | 61 | -0.48 (-2.02 to +0.89); +11 collision scenes (-3 to +27) |
+  | The same, without lines | 85.20 | 62 | -0.57 (-2.00 to +0.82); +12 (-2 to +27) |
+  | The default (reference: a longer lineage) | 88.07 | 40 | |
+
+  - Lines minus no lines: +0.09 PDMS (-0.17 to +0.39), one fewer collision scene.
+  - The C6 path writer on the driver's features also fits dev slightly worse (ADE 0.763 against 0.739 m at epoch 10).
+  - **Reading:** adding the reasoner's lines and narration to 10% of the training data did not give the driver better features for driving, and the lines themselves add nothing at test time. The reasoner sees what one frame shows, and the driver already sees that.
+  - **What remains of section 6:** the narration itself, how accurate it is (registered: its "what" against the executed path, and its "why" by masking). That is separate from the score.
 
