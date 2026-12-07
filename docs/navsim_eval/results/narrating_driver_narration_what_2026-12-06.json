@@ -1,0 +1,42 @@
+{
+ "plan": "docs/CONTEXT_PLAN.md section 6, measure 'narration accuracy: its what against the executed path'",
+ "source": "the driver's dev-v2 answers (dev_eval.json, with the reasoner's lines; dev_nolines_eval.json)",
+ "rule": "narr_what.describe on the driver's own parsed path and the item's current speed; the narration's text before ':' is the 'what', after ':' the 'why'",
+ "with_lines": {
+  "answers": 2000,
+  "with_narration": 1999,
+  "what_exact_own_path_pct": 92.5,
+  "longitudinal_pct": 95.6,
+  "lateral_pct": 96.7,
+  "what_matches_logged_path_label_pct": 64.8,
+  "gives_reason": 303,
+  "reason_repeats_line": 169,
+  "reason_differs": 134,
+  "top_longitudinal_confusions": [
+   [
+    "slow down",
+    "hold speed",
+    26
+   ],
+   [
+    "speed up",
+    "hold speed",
+    26
+   ],
+   [
+    "hold speed",
+    "slow down",
+    12
+   ],
+   [
+    "stop",
+    "stay stopped",
+    10
+   ]
+  ]
+ },
+ "without_lines": {
+  "answers": 2000,
+  "with_narration": 0
+ }
+}

@@ -597,6 +597,13 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - **Compared on navdev_all at 94%:** the new chain with the reasoner's lines and without them, against H1's `c-r152-l12-18-24-rlfull6` `avg_3000_5000` at 94% (same recipe, H1's features). Paired 95% drive intervals; PDMS and collision scenes. The default (88.07 / 40) is shown for reference.
      - **NAVSIM test:** only if the new chain with lines beats H1's like-for-like run on navdev_all (more PDMS with no more collision scenes, or fewer collision scenes with PDMS within 0.1). It needs the reasoner's lines on navtest first (about 2 h on the 4090, with iteration 10's earlier frames).
   7. **Disk (2026-12-06 09:51):** a training-split feature cache is about 600 GB, and the desktop has 106 GB free. H1's training split (567 GB, rebuildable from H1's adapter in about 1.2 h) is copied to Anvil scratch first. After the copy is checked (sizes, and checksums of `meta.jsonl`, `lengths.i32` and 1 GB samples of each feature file), it is removed from the desktop to make room for the narrating driver's cache. It is copied back when a later step needs it.
+- **The narration's "what" against the executed path (CPU, from the stored dev answers; read 21:20; record `docs/navsim_eval/results/narrating_driver_narration_what_2026-12-06.json`): faithful to the driver's own path.**
+  - **With the reasoner's line (the deployed setting):** 1,999 of 2,000 answers narrate.
+    - The "what" matches `narr_what.describe` of the driver's own path in 92.5% of answers (longitudinal 95.6%, lateral 96.7%). It matches the logged human path in only 64.8%, so it describes what this driver does, not what a human would do.
+    - The main errors are "slow down" or "speed up" said where its own path holds speed (26 each).
+    - A reason is given in 303 answers: 169 repeat the instructor's line, 134 name something else.
+  - **Without a line it never narrates** (0 of 2,000). Training paired narration with the `Instructor:` line, since only the labelled 10% had both. A narrator that works without the reasoner needs narration on samples without a line too.
+  - Still registered: the "why" by N1's masking test, and the line-editing test (change "car ahead braking" to "nothing notable" and measure the path's change). Both need the GPU, which is free.
 - **The like-for-like path writer result (desktop job 511n, 15:16-21:08; read 21:19; record `docs/navsim_eval/results/narrating_driver_chain_2026-12-06.json`): no better than H1's, so no NAVSIM test.**
 
   | navdev_all at 94%, H1's C6 + RL6 recipe (`avg_3000_5000`) | PDMS | Collision scenes | Against H1's own run (paired, 95% drive interval) |
