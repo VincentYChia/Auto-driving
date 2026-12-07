@@ -316,6 +316,7 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 | `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | CONTEXT_PLAN 6's narrating driver (H1's recipe + the reasoner's lines and narration on 9.3%) | adapter | navdev_all text paths 84.11 / 40 with lines, 84.21 / 35 without | `f514742395c2e1de` | yes | yes |
 | `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 2 snapshot (epoch 1 not kept: CONTEXT_PLAN 6 amendment 5) | epoch_2 | | `ab4c0fb31182688d` | yes | yes |
 | `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 3 snapshot | epoch_3 | | `5da0c89f96f4483d` | yes | yes |
+| `pilot_sft/qwen35-0.8b-narrator-n5a` | NARRATION_PLAN N5a: the narrator of "default with narrator" (H1's adapter + 1 epoch of narration on every training sample, no reasoner) | adapter | "what" 91.7% on the default's paths; "why" passes masking | `e29d4c7ad90a065b` | yes | yes |
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 

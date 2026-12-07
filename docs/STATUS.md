@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-07 16:49 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-07 16:55 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **16:55 Dec 7, the 20-s replay of the default with narrator is built** (local, `navsim_demo_renders/replay_v2_default_with_narrator.html`): one narration line at every re-plan of the 10 replay drives (410 lines, "what" right in 91.2%). The report `default_with_narrator_2026-12-07.html` is updated with the new narrator and the replay. The 4090 is free; the 2B narrator waits in Anvil's ai queue (estimated start around Dec 30).
 - **16:49 Dec 7, the narrator without the reasoner works better (NARRATION_PLAN N5a, picked).** Trained from H1's own adapter (7.4 h), it narrates the default's own paths with a correct "what" in 91.7% of dev-v2 scenes (the Dec 6 narrator with the reasoner's line: 87.0%). Its "why" passes the masking test: masking the named car removes the reason in 78 of 79, a control patch in 4. So "default with narrator" is the default's driving plus this narrator, with no reasoner. Next: the 20-s replay. The 2B narrator still waits in Anvil's ai queue.
 - **09:19 Dec 7, the narration labels are ready:** all 236,133 training samples are narrated (20% with a reason). The 0.8B narrator (N5a) is training on the 4090 from H1's adapter, about 7.5 h, then its "what" and "why" checks. The 2B narrator (N5b) waits in Anvil's ai queue. The new report is at `navsim_demo_renders/default_with_narrator_2026-12-07.html` (local).
 - **09:10 Dec 7, "default with narrator" is the system (the researcher's call, NARRATION_PLAN N5).**

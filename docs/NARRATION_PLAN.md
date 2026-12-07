@@ -208,6 +208,9 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - **By the pick fixed at registration:** N5a has the higher "what" (+4.7 points) and passes the "why" test (the car's mask removes the reason in 78 of 79, the control's in 4). It needs no reasoner.
   - **"Default with narrator" is now:** H1 0.8B + B0 + 94% for driving (unchanged), plus N5a, a second adapter on the same 0.8B base, for the narration. No reasoner.
   - N5b (2B, Anvil) is still queued; it is compared on the same tests when it runs. Next: the 20-s replay with N5a's narration.
+- **The 20-s replay of the default with narrator (built 16:55; local page `navsim_demo_renders/replay_v2_default_with_narrator.html`, camera images, not published):** the default's 94% plans at all 410 re-plans of the 10 replay drives, each with N5a's line (`narr_forced.py --navtest`, desktop job 517r, 44 s; `replay_demo.py page --narration-label`).
+  - Its "what" matches the executed plan in 91.2% of re-plans; 139 lines give a reason (e.g. "Slow down: car ahead braking.", "Stay stopped: car ahead stopped, close.").
+  - The page's t = 0 view uses NAVSIM's scorer for the default at 94% (`navsim_t0_default094_narrator.json`), which reproduces every CSV.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
