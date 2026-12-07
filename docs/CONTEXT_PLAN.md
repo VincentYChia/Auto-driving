@@ -597,6 +597,16 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - **Compared on navdev_all at 94%:** the new chain with the reasoner's lines and without them, against H1's `c-r152-l12-18-24-rlfull6` `avg_3000_5000` at 94% (same recipe, H1's features). Paired 95% drive intervals; PDMS and collision scenes. The default (88.07 / 40) is shown for reference.
      - **NAVSIM test:** only if the new chain with lines beats H1's like-for-like run on navdev_all (more PDMS with no more collision scenes, or fewer collision scenes with PDMS within 0.1). It needs the reasoner's lines on navtest first (about 2 h on the 4090, with iteration 10's earlier frames).
   7. **Disk (2026-12-06 09:51):** a training-split feature cache is about 600 GB, and the desktop has 106 GB free. H1's training split (567 GB, rebuildable from H1's adapter in about 1.2 h) is copied to Anvil scratch first. After the copy is checked (sizes, and checksums of `meta.jsonl`, `lengths.i32` and 1 GB samples of each feature file), it is removed from the desktop to make room for the narrating driver's cache. It is copied back when a later step needs it.
+- **The line's use (desktop job 512e, 21:21-21:44; read 21:49; record `docs/navsim_eval/results/narrating_driver_line_edit_2026-12-06.json`): the driver reads the line, weakly.** Every dev-v2 line was replaced, and the paths compared with those under the reasoner's own lines.
+
+  | Every line replaced by | Mean change of the 4-s distance | Paths changed by more than 1 m | Narration "what" changed | Narration "why" changed |
+  |---|---|---|---|---|
+  | "nothing notable." | +0.04 m | 53 of 1,999 (36 longer, 17 shorter) | 73 | 105 |
+  | "car ahead braking." | -0.45 m | 218 (210 shorter, 8 longer) | 161 | 117 |
+
+  - In the 388 scenes whose own line said a car ahead is braking or stopped, "nothing notable" lengthens the path by only 0.24 m on average (by more than 1 m in 29). The line moves the path a little; the image decides most of it.
+  - Its reasons partly come from the image, not only the line: told "nothing notable", it still names a car ahead stopped (73) or braking (62) as the reason.
+  - This is consistent with the score: the lines change about 3-10% of paths by more than a metre and do not change PDMS or collisions measurably (above).
 - **The narration's "what" against the executed path (CPU, from the stored dev answers; read 21:20; record `docs/navsim_eval/results/narrating_driver_narration_what_2026-12-06.json`): faithful to the driver's own path.**
   - **With the reasoner's line (the deployed setting):** 1,999 of 2,000 answers narrate.
     - The "what" matches `narr_what.describe` of the driver's own path in 92.5% of answers (longitudinal 95.6%, lateral 96.7%). It matches the logged human path in only 64.8%, so it describes what this driver does, not what a human would do.

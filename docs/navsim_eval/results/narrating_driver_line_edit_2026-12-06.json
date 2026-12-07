@@ -1,0 +1,63 @@
+{
+ "dev_edit_nothing": {
+  "scenes": 1999,
+  "mean_change_4s_distance_m": 0.043,
+  "median": 0.0,
+  "changed_over_1m": 53,
+  "shorter_by_over_1m": 17,
+  "longer_by_over_1m": 36,
+  "narration_what_changed": 73,
+  "narration_why_changed": 105,
+  "why_given_top": [
+   [
+    null,
+    1745
+   ],
+   [
+    "car ahead stopped",
+    73
+   ],
+   [
+    "car ahead braking",
+    62
+   ],
+   [
+    "car ahead stopped, close",
+    34
+   ]
+  ]
+ },
+ "dev_edit_braking": {
+  "scenes": 1999,
+  "mean_change_4s_distance_m": -0.451,
+  "median": 0.0,
+  "changed_over_1m": 218,
+  "shorter_by_over_1m": 210,
+  "longer_by_over_1m": 8,
+  "narration_what_changed": 161,
+  "narration_why_changed": 117,
+  "why_given_top": [
+   [
+    null,
+    1664
+   ],
+   [
+    "car ahead stopped",
+    97
+   ],
+   [
+    "car ahead braking",
+    84
+   ],
+   [
+    "slower car ahead",
+    53
+   ]
+  ]
+ },
+ "own_line_braking_or_stopped_told_nothing": {
+  "scenes": 388,
+  "mean_change_m": 0.242,
+  "longer_over_1m": 29
+ }
+}
