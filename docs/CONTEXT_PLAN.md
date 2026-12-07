@@ -597,6 +597,12 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - **Compared on navdev_all at 94%:** the new chain with the reasoner's lines and without them, against H1's `c-r152-l12-18-24-rlfull6` `avg_3000_5000` at 94% (same recipe, H1's features). Paired 95% drive intervals; PDMS and collision scenes. The default (88.07 / 40) is shown for reference.
      - **NAVSIM test:** only if the new chain with lines beats H1's like-for-like run on navdev_all (more PDMS with no more collision scenes, or fewer collision scenes with PDMS within 0.1). It needs the reasoner's lines on navtest first (about 2 h on the 4090, with iteration 10's earlier frames).
   7. **Disk (2026-12-06 09:51):** a training-split feature cache is about 600 GB, and the desktop has 106 GB free. H1's training split (567 GB, rebuildable from H1's adapter in about 1.2 h) is copied to Anvil scratch first. After the copy is checked (sizes, and checksums of `meta.jsonl`, `lengths.i32` and 1 GB samples of each feature file), it is removed from the desktop to make room for the narrating driver's cache. It is copied back when a later step needs it.
+  8. **The "why" by N1's masking test, specified (2026-12-06 21:51, before its run; `pilot_sft/heads/narr_why_mask.py`):**
+     - **Scenes:** dev-v2 scenes whose answer names a car ahead as the reason and whose N1 object list has the cue rule's car ahead with a mask rectangle.
+     - **Per scene, two line settings:** the reasoner's own line, and "nothing notable." (so the reason cannot come from the line).
+     - **Three fresh answers per setting:** the frame unchanged; the car ahead masked (N1's fill); its control rectangle masked.
+     - **Measures:** how often the answer still names a car ahead, and the change of the path's 4-s distance.
+     - **Reading, fixed now:** the "why" refers to the car in the picture if masking the car removes the reason clearly more often than masking the control does (at least twice the drop).
 - **The line's use (desktop job 512e, 21:21-21:44; read 21:49; record `docs/navsim_eval/results/narrating_driver_line_edit_2026-12-06.json`): the driver reads the line, weakly.** Every dev-v2 line was replaced, and the paths compared with those under the reasoner's own lines.
 
   | Every line replaced by | Mean change of the 4-s distance | Paths changed by more than 1 m | Narration "what" changed | Narration "why" changed |
