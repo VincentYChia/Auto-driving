@@ -196,6 +196,18 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - Training narrations: slow down 23%, speed up 14%, hold speed 6% (plus nudges and turns); 46,285 (20%) give a reason. v1-hard is the hard-scene set.
   - Dev: hold speed 28%; 212 (10.6%) give a reason.
   - N5a (desktop job 516n) starts now. N5b (Anvil 22590091) waits in the ai queue.
+- **N5a result (desktop job 516n, trained 7.4 h, ended 16:45; read 16:49; record `docs/navsim_eval/results/narrator_n5a_2026-12-07.json`): the narrator without the reasoner is better, so it is picked.**
+
+  | On the default's own 94% paths, dev-v2 | The Dec 6 narrator (needs the reasoner's line) | **N5a (no reasoner)** |
+  |---|---|---|
+  | "What" matches the path exactly | 87.0% | **91.7%** (speed part 94.0%, steering 97.8%) |
+  | Names a car ahead as its reason: frame unchanged / car masked / control masked | 103 / 6 / 100 of 103 | 79 / **1** / 75 of 80 |
+  | Gives a reason | 279 of 2,000 | 224 of 2,000 (the labels: 212) |
+
+  - Its reasons: car ahead 190, pedestrian 26, bike 7, other 1. In 158 of 224 (70.5%) the recordings' cue rule has that kind of road user. The rule's car-ahead corridor is narrow (0-40 m, within 1.8 m), so a car just outside it counts as a miss. The masking test shows the car it names is the one it sees.
+  - **By the pick fixed at registration:** N5a has the higher "what" (+4.7 points) and passes the "why" test (the car's mask removes the reason in 78 of 79, the control's in 4). It needs no reasoner.
+  - **"Default with narrator" is now:** H1 0.8B + B0 + 94% for driving (unchanged), plus N5a, a second adapter on the same 0.8B base, for the narration. No reasoner.
+  - N5b (2B, Anvil) is still queued; it is compared on the same tests when it runs. Next: the 20-s replay with N5a's narration.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

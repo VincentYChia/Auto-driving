@@ -1,0 +1,60 @@
+{
+ "what": {
+  "items": 2000,
+  "what_exact_pct": 91.7,
+  "longitudinal_pct": 94.0,
+  "lateral_pct": 97.8,
+  "gives_reason": 224
+ },
+ "why": {
+  "scenes": 80,
+  "forced": {
+   "live": {
+    "names_car_ahead": 79,
+    "of": 80,
+    "share": 0.988,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "lead": {
+    "names_car_ahead": 1,
+    "of": 80,
+    "share": 0.013,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "ctrl": {
+    "names_car_ahead": 75,
+    "of": 80,
+    "share": 0.938,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   }
+  }
+ },
+ "run": {
+  "train_samples": 236133,
+  "elapsed_s": 26543.1,
+  "samples_seen": 236144,
+  "peak_gpu_gb": 9.59
+ },
+ "plan": "docs/NARRATION_PLAN.md N5a",
+ "reasons": {
+  "given": 224,
+  "car_ahead": 190,
+  "pedestrian": 26,
+  "bike": 7,
+  "other": 1,
+  "kind_present_in_recordings": 158,
+  "share": 0.705
+ },
+ "bar_dec6_narrator_with_line": {
+  "what_exact_pct": 87.0,
+  "why": {
+   "live": "103/103",
+   "lead": "6/103",
+   "ctrl": "100/103"
+  }
+ },
+ "pick": "N5a is the narrator of 'default with narrator' (no reasoner)"
+}
