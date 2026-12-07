@@ -55,13 +55,48 @@ def score(rows: List[dict]) -> dict:
             "lateral_pct": round(100 * lat_ok / max(1, n), 1), "gives_reason": why}
 
 
+def line_text(narration: str) -> str:
+    """A narration continuation as one display line for the replay page: ``Slow down: car ahead stopped.``"""
+    t = narration.strip().split(NL)[0].strip().rstrip(".")
+    return (t[:1].upper() + t[1:] + ".") if t else ""
+
+
+class FileImages:
+    """Absolute camera-file paths opened as the views store them (``pilot_view.resize_bytes``, 640 px wide)."""
+
+    def open(self, name: str):
+        import io
+
+        from PIL import Image
+        sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+        from data_pipeline.v1 import pilot_view
+        with open(name, "rb") as f:
+            return Image.open(io.BytesIO(pilot_view.resize_bytes(f.read())))
+
+
+def navtest_items(records_path: str, adapter: str) -> List[dict]:
+    """NAVSIM-format records (navtest, or the replay frames) as items in the adapter's prompt version."""
+    import math
+
+    import predict_navsim
+    version = predict_navsim.run_prompt_version(adapter)
+    out = []
+    for r in json.load(open(records_path, encoding="utf-8")):
+        it = predict_navsim.item(r, version)
+        it.update(image=r["image"], meta={"speed": math.hypot(*r["navsim"]["ego_velocity"][:2])})
+        out.append(it)
+    return out
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--view", required=True)
+    p.add_argument("--view", default=None, help="a view with dev.jsonl (or --navtest)")
+    p.add_argument("--navtest", default=None, help="NAVSIM-format records instead of a view (e.g. the replay frames)")
     p.add_argument("--adapter", required=True)
     p.add_argument("--model", default="Qwen/Qwen3.5-0.8B")
     p.add_argument("--paths", required=True)
     p.add_argument("--batch", type=int, default=16)
+    p.add_argument("--lines-out", default=None, help="also write {token: display line} (replay_demo.py page --narration)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     from evaluate import HF
@@ -72,9 +107,14 @@ def main() -> None:
             if line.strip():
                 r = json.loads(line)
                 paths[r["token"]] = r["waypoints"]
-    items = [json.loads(l) for l in open(os.path.join(a.view, "dev.jsonl"), encoding="utf-8") if l.strip()]
+    if a.navtest:
+        items = navtest_items(a.navtest, a.adapter)
+    else:
+        items = [json.loads(l) for l in open(os.path.join(a.view, "dev.jsonl"), encoding="utf-8") if l.strip()]
     items = [it for it in items if it["id"].rsplit("/", 1)[-1] in paths]
-    hf = HF(a.model, a.adapter, a.view)
+    hf = HF(a.model, a.adapter, a.view or os.path.dirname(os.path.abspath(a.paths)))
+    if a.navtest:
+        hf.images = FileImages()
     os.makedirs(a.out, exist_ok=True)
     rows = []
     with open(os.path.join(a.out, "narrations.jsonl"), "w", encoding="utf-8") as f:
@@ -95,6 +135,9 @@ def main() -> None:
     summary = score(rows)
     with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
+    if a.lines_out:
+        with open(a.lines_out, "w", encoding="utf-8") as f:
+            json.dump({r["id"].rsplit("/", 1)[-1]: line_text(r["narration"]) for r in rows}, f, indent=1)
     print(json.dumps(summary))
 
 

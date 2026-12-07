@@ -20,3 +20,8 @@ def test_split_and_score():
             {"path": straight, "speed": 4.0, "narration": "slow down: car ahead stopped."}]
     s = nf.score(rows)
     assert s["items"] == 2 and s["what_exact_pct"] == 50.0 and s["gives_reason"] == 1 and s["lateral_pct"] == 100.0
+
+
+def test_line_text():
+    assert nf.line_text(" slow down: car ahead stopped.\nx") == "Slow down: car ahead stopped."
+    assert nf.line_text("") == ""
