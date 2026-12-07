@@ -1,0 +1,49 @@
+{
+ "scenes": 97,
+ "own": {
+  "live": {
+   "names_car_ahead": 95,
+   "of": 97,
+   "share": 0.979,
+   "mean_change_4s_m": 0.0,
+   "longer_over_1m": 0
+  },
+  "lead": {
+   "names_car_ahead": 6,
+   "of": 97,
+   "share": 0.062,
+   "mean_change_4s_m": 2.235,
+   "longer_over_1m": 58
+  },
+  "ctrl": {
+   "names_car_ahead": 93,
+   "of": 97,
+   "share": 0.959,
+   "mean_change_4s_m": 0.12,
+   "longer_over_1m": 4
+  }
+ },
+ "nothing": {
+  "live": {
+   "names_car_ahead": 80,
+   "of": 97,
+   "share": 0.825,
+   "mean_change_4s_m": 0.0,
+   "longer_over_1m": 0
+  },
+  "lead": {
+   "names_car_ahead": 1,
+   "of": 97,
+   "share": 0.01,
+   "mean_change_4s_m": 2.27,
+   "longer_over_1m": 62
+  },
+  "ctrl": {
+   "names_car_ahead": 79,
+   "of": 97,
+   "share": 0.814,
+   "mean_change_4s_m": 0.181,
+   "longer_over_1m": 7
+  }
+ }
+}

@@ -603,6 +603,20 @@ The researcher, Dec 4 ~14:30-14:55: reasoning and narration in some of the train
      - **Three fresh answers per setting:** the frame unchanged; the car ahead masked (N1's fill); its control rectangle masked.
      - **Measures:** how often the answer still names a car ahead, and the change of the path's 4-s distance.
      - **Reading, fixed now:** the "why" refers to the car in the picture if masking the car removes the reason clearly more often than masking the control does (at least twice the drop).
+- **The "why" result (desktop job 513w, 21:51-22:0x; read 21:55; record `docs/navsim_eval/results/narrating_driver_why_mask_2026-12-06.json`): the reason is the car in the picture.** 97 dev-v2 scenes.
+
+  | Answers naming a car ahead as the reason | Frame unchanged | Car ahead masked | Its control masked |
+  |---|---|---|---|
+  | With the reasoner's own line | 95 of 97 | 6 | 93 |
+  | Line set to "nothing notable." | 80 of 97 | 1 | 79 |
+  | The path's 4-s distance against the unchanged frame | | +2.24 m (58 longer by over 1 m) | +0.12 m (4) |
+
+  - Masking the car removes the reason in 89 of 95 answers. Masking an equal patch elsewhere removes it in 2. The path lengthens by 2.2 m when the car is gone and stays put when the control is masked.
+  - **By the reading fixed before the run, the narration's "why" refers to the car in the picture.** It follows what the driver sees, even against its line: with its own line saying a car ahead is stopped or braking, the reason still disappears with the car.
+  - **Section 6's registered measures are complete:**
+    - The narration is faithful: its "what" matches its own path in 92.5% of answers, and its "why" is causal for the car ahead.
+    - The reasoner's lines do not improve driving: text paths -0.09 PDMS, and the path writer's chain -0.48 against H1's like for like.
+    - One flaw: it narrates only when given a line.
 - **The line's use (desktop job 512e, 21:21-21:44; read 21:49; record `docs/navsim_eval/results/narrating_driver_line_edit_2026-12-06.json`): the driver reads the line, weakly.** Every dev-v2 line was replaced, and the paths compared with those under the reasoner's own lines.
 
   | Every line replaced by | Mean change of the 4-s distance | Paths changed by more than 1 m | Narration "what" changed | Narration "why" changed |
