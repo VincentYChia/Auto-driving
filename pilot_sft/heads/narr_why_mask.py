@@ -12,6 +12,10 @@ with ``narr_mask.fill_rects``) and ``ctrl`` (its control rectangle filled). Writ
 per setting and variant, how often the answer still names a car ahead as its reason, and the mean change of the path's
 4-s distance against ``live``. The reason refers to the car in the picture when masking the car removes it far more
 often than masking the control does.
+
+``--forced <narr_forced.py narrations.jsonl>`` (NARRATION_PLAN N5): the narrator's own setting. The same forced path is
+written into every answer and only the narration is decoded; the scenes are those whose forced narration names a car
+ahead; the prompt is used as it is (one setting, ``forced``).
 """
 from __future__ import annotations
 
@@ -83,14 +87,22 @@ def main() -> None:
     p.add_argument("--adapter", required=True)
     p.add_argument("--model", default="Qwen/Qwen3.5-0.8B")
     p.add_argument("--scenes", required=True)
-    p.add_argument("--answers", required=True, help="the driver's dev_eval.json (answers with the reasoner's lines)")
+    p.add_argument("--answers", default=None, help="the driver's dev_eval.json (answers with the reasoner's lines)")
+    p.add_argument("--forced", default=None,
+                   help="NARRATION_PLAN N5: a narr_forced.py narrations.jsonl; the same forced paths are written into "
+                        "every answer and only the narration is decoded (the prompt is used as it is: no line setting)")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--out", required=True)
     a = p.parse_args()
     from evaluate import HF, parse_path
+    from narr_forced import path_text
 
     scenes = json.load(open(a.scenes, encoding="utf-8"))["scenes"]
-    stored = {r["id"]: r["answer"] for r in json.load(open(a.answers, encoding="utf-8"))["answers"]}
+    if a.forced:
+        forced = {r["id"]: r for r in map(json.loads, open(a.forced, encoding="utf-8")) if r}
+        stored = {i: "Narration: " + r["narration"] for i, r in forced.items()}
+    else:
+        stored = {r["id"]: r["answer"] for r in json.load(open(a.answers, encoding="utf-8"))["answers"]}
     items = {json.loads(l)["id"]: json.loads(l) for l in open(os.path.join(a.view, "dev.jsonl"), encoding="utf-8") if l.strip()}
     chosen = []
     for iid, ans in stored.items():
@@ -100,19 +112,35 @@ def main() -> None:
             chosen.append((iid, lead[0]))
     hf = HF(a.model, a.adapter, a.view)
     hf.images = MaskedImages(hf.images)
+    settings = (("forced", None),) if a.forced else (("own", None), ("nothing", "Instructor: nothing notable."))
     runs = []
     for iid, lead in chosen:
         it = items[iid]
-        for setting, prompt in (("own", it["prompt"]), ("nothing", with_line(it["prompt"], "Instructor: nothing notable."))):
+        for setting, line in settings:
+            prompt = it["prompt"] if line is None else with_line(it["prompt"], line)
             for variant, image in (("live", it["image"]), ("lead", masked_name(it["image"], lead["rect"])),
                                    ("ctrl", masked_name(it["image"], lead["ctrl"]))):
                 runs.append((iid, setting, variant, dict(it, prompt=prompt, image=image)))
+
+    def answer(chunk_items):
+        if not a.forced:
+            return hf.answer(chunk_items)
+        prompts = [hf.train_lora.prompt_text(hf.processor, it) + path_text(forced[it["id"]]["path"]) + NL + "Narration:"
+                   for it in chunk_items]
+        images = [hf.images.open(n).convert("RGB") for it in chunk_items for n in hf.train_lora.item_images(it)]
+        batch = hf.processor(text=prompts, images=images, padding=True, return_tensors="pt").to(hf.device)
+        with hf.torch.no_grad():
+            out = hf.model.generate(**batch, max_new_tokens=24, do_sample=False, eos_token_id=hf.stop_ids,
+                                    pad_token_id=hf.pad_id)
+        texts = hf.processor.batch_decode(out[:, batch["input_ids"].shape[1]:], skip_special_tokens=True)
+        return [path_text(forced[it["id"]]["path"]) + NL + "Narration: " + t.strip() for it, t in zip(chunk_items, texts)]
+
     os.makedirs(a.out, exist_ok=True)
     rows = []
     with open(os.path.join(a.out, "answers.jsonl"), "w", encoding="utf-8") as f:
         for s in range(0, len(runs), a.batch):
             chunk = runs[s:s + a.batch]
-            for (iid, setting, variant, _), ans in zip(chunk, hf.answer([r[3] for r in chunk])):
+            for (iid, setting, variant, _), ans in zip(chunk, answer([r[3] for r in chunk])):
                 row = {"id": iid, "setting": setting, "variant": variant, "answer": ans}
                 rows.append(row)
                 f.write(json.dumps(row) + NL)
@@ -120,7 +148,7 @@ def main() -> None:
     for r in rows:
         by.setdefault((r["id"], r["setting"]), {})[r["variant"]] = r["answer"]
     summary: Dict[str, dict] = {"scenes": len(chosen)}
-    for setting in ("own", "nothing"):
+    for setting, _ in settings:
         out = {}
         for variant in ("live", "lead", "ctrl"):
             named, dd = 0, []
