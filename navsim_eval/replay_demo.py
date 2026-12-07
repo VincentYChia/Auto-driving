@@ -496,6 +496,7 @@ def page(args) -> None:
     payload = {"name": args.name, "drives": drives, "styles": data["styles"], "step": STEP,
                "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                "navtest_pdms": args.navtest_pdms,
+               "narration_label": getattr(args, "narration_label", None),
                "compare": None if compare is None else {"name": args.compare_name,
                                                         "navtest_pdms": args.compare_pdms}}
     html = build_html(payload)
@@ -531,6 +532,8 @@ def main() -> None:
                    help="the model's name in the drive labels' t = 0 note (default: its name in --navsim)")
     g.add_argument("--compare-short-name", default=None, help="the second model's name there")
     g.add_argument("--narration", default=None, help="NARRATION_PLAN N3: a JSON {frame token: narration line}")
+    g.add_argument("--narration-label", default=None,
+                   help="the label shown before each narration line (default: the N3 template's 'Narration (checked by masking)')")
     g.add_argument("--html", required=True)
     g.add_argument("--cam-px", type=int, default=640)
     g.add_argument("--cam-quality", type=int, default=75)

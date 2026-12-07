@@ -161,7 +161,7 @@ kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; borde
     <div><dt>Moved since the last plan</dt><dd id="f-change"></dd></div>
     <div><dt>Map</dt><dd id="f-map"></dd></div>
     <div id="f-navsim-wrap" hidden><dt>NAVSIM's score of the t = 0 plan</dt><dd id="f-navsim"></dd></div>
-    <div id="f-narr-wrap" hidden style="flex-basis: 100%"><dt>Narration (checked by masking)</dt><dd id="f-narr"></dd></div>
+    <div id="f-narr-wrap" hidden style="flex-basis: 100%"><dt id="f-narr-label">Narration (checked by masking)</dt><dd id="f-narr"></dd></div>
   </dl>
 
   <div class="stage">
@@ -617,6 +617,7 @@ kbd { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; borde
     $("f-change").textContent = chText(f.change) + (CMP ? " (" + CMP.name + ": " + chText(f.cmp_change) + ")" : "");
     $("f-narr-wrap").hidden = !f.narr;
     if (f.narr) $("f-narr").textContent = f.narr;
+    if (f.narr && D.narration_label) $("f-narr-label").textContent = D.narration_label;
     if (f.cam) { $("cam").src = f.cam; $("cam").alt = "Front camera at " + signed(f.t) + " s"; }
     $("cam-cap").textContent = "Front camera at " + signed(f.t) + " s: the image the plan on the right was made from" +
       (Math.abs(f.t) < 1e-6 ? " (the moment NAVSIM scores)." : ".");
