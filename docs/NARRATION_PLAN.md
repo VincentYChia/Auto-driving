@@ -252,6 +252,7 @@ The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explaina
   - How it moves the plan: held back 2,110, drew forward 462, sideways 59.
   - Who: the car ahead 1,586, cars on the left or right 796, another car ahead in our lane 153, pedestrians 81, bikes 7.
   - **A wording issue for the next round:** "speed up: holding back for the car ahead" (204) and "start off: holding back for ..." (161) mean the plan speeds up less than it would without that car, but read as a contradiction. Wording for degree ("speed up gently, held back by the car ahead") is a candidate improvement.
+- **Labels built (13:19; desktop job 518i, 10:23-12:56: 492,095 re-runs of the default on 39,851 training frames):** 15985 frames (40%) have a main cause. Held back 12678, drew forward 2887, sideways 420. Who: the car ahead 9534, the car on the left 3108, the car on the right 1880, the car ahead in our lane 901, the pedestrian on the right 184, the pedestrian on the left 165, the pedestrian ahead in our lane 138, the bike ahead in our lane 41. The narrator (desktop job 519n) is training.
 - **Measures on dev-v2 (the default's paths; no line, no reasoner):**
   1. "What" against `narr_what` of that path, as N5.
   2. Driver-faithfulness, N2a's measure against N1's truth: right, invented, wrong, missed.
