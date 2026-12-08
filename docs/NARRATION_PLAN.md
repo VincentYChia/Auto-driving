@@ -215,6 +215,20 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - The scheduler gave it a 3 h 57 min slot through backfill, well before its Dec 30 estimate. It runs at about 3.1 samples/s, so one epoch needs about 21 h.
   - Five resume jobs are chained after it (22600905-22600909, each `--dependency afterany`, the same run folder; `train_lora.py --resume` continues from its checkpoint).
   - When it ends, its adapter is checked on the 4090 with the same tests as N5a (`narr_forced.py`, `narr_why_mask.py --forced`, `--model Qwen/Qwen3.5-2B`).
+- **Is the narrator's "why" what the driver reacted to? (2026-12-08 10:12; CPU, `narr_n2.py --narrations`; record `docs/navsim_eval/results/narration_n5_driver_faithful_2026-12-08.json`.)**
+  - N5's "why" test showed the reason refers to the car the narrator sees. This measure is stricter, N2a's: is the named road user the one the default system's plan actually depends on (N1's masking of the driver's own input, amended verdicts, 1,710 dev-v2 scenes)?
+  - The narrators' reasons are mapped to N1's listed objects: the car ahead, or the nearest pedestrian or bike.
+
+  | Narrator (on the default's paths) | Right (95% drive interval) | Names a road user the driver did not react to (invented + wrong) | Silent while the driver reacted (missed) | Right when a road user is the cause |
+  |---|---|---|---|---|
+  | **N5a (no reasoner)** | 66.4% (57.7-72.8) | 26 + 25 | 519 of 716 | 23.3% |
+  | Dec 6 narrator (with the reasoner's line) | 66.7% (58.6-72.4) | 44 + 37 | 482 | 26.5% |
+  | N2a's model narrators (asked why) | 13-25% | 900-990 + 400+ | few | 22-59% |
+  | N2b's live region masks | 57.5% | 172 | - | 22.6% |
+  | Plausible story (the car ahead, else none) | 72.9% | 128 + 52 | 264 | 53.2% |
+
+  - **Reading:** when N5a names a road user, it is the cause in about 75% of cases (167 of 223), and it almost never invents one (26), unlike any model asked for a reason. But it is silent in 519 of the 716 scenes where the driver does react to a road user. It gives a reason only when slowing or stopping (its labels did so), while the driver mostly follows or holds back for the car ahead without slowing outright.
+  - Its "why" is precise but rarely spoken. Training it on what the driver itself reacts to, with how much ("holding back for the car ahead", "following the car ahead"), is the way to raise that coverage.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
