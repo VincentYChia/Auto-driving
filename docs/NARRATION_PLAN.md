@@ -230,6 +230,28 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - **Reading:** when N5a names a road user, it is the cause in about 75% of cases (167 of 223), and it almost never invents one (26), unlike any model asked for a reason. But it is silent in 519 of the 716 scenes where the driver does react to a road user. It gives a reason only when slowing or stopping (its labels did so), while the driver mostly follows or holds back for the car ahead without slowing outright.
   - Its "why" is precise but rarely spoken. Training it on what the driver itself reacts to, with how much ("holding back for the car ahead", "following the car ahead"), is the way to raise that coverage.
 
+### N6. A single-model narrator that explains what the driver reacts to (registered 2026-12-08 10:17, before its runs)
+The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explainability ... expand the capability for the explainability." Priorities, in order: (1) explain what the driver reacts to, "improve it as much as possible"; (2) more kinds of reasons; (3) verification of each reason, "not live, verify in post". On the design: "Ideally we aim for single model."
+- **Why:** N5a's reasons are precise but rarely spoken. When it names a road user it is the driver's cause in about 75% of cases, but it is silent in 519 of the 716 dev-v2 scenes where the driver reacts to one. Its labels came from the human's path and a fixed rule, not from what this driver does.
+- **Single model:** the default's 0.8B (H1's adapter, frozen) reads the frame once, and B0 drives from those features as now. The same model then continues from that reading: the final path is written in as text, and a small narration LoRA is active only on those answer tokens (the path and `Narration: ...`). The prompt and image are processed with H1's weights alone, in training as in use. Driving is unchanged bit for bit, and there is one model and one reading of the image.
+- **Labels from the driver itself (N1's method on training frames):**
+  - 40,000 v1-hard training frames (seeded sample).
+  - Their road users come from the recordings at t <= 0 (`narr_scenes.py`; Anvil CPU), used only to make labels.
+  - On the desktop, the default system is re-run on each frame with each road user masked and with its control masked (`narr_interventions.py`, about 4 h).
+  - Per frame: the default's own path at 94%, from which the "what" is read. The main cause is N1's amended verdict, the causal road user whose mask moves the 4-s point most, with its direction and size.
+- **Narration targets (templates, fixed now):**
+  - `<what>` when no road user is causal.
+  - `<what>: holding back for <the road user>` when it holds the plan back.
+  - `<what>: following <the road user>` when it draws the plan forward.
+  - The road user is named by class and place, as N3 did ("the car ahead", "the pedestrian on the right").
+- **Measures on dev-v2 (the default's paths; no line, no reasoner):**
+  1. "What" against `narr_what` of that path, as N5.
+  2. Driver-faithfulness, N2a's measure against N1's truth: right, invented, wrong, missed.
+  3. The "why" masking test (`narr_why_mask.py --forced`).
+- **Pick:** it replaces N5a in "default with narrator" if its driver-faithfulness beats N5a's 66.4% (the interval may overlap) and it invents no more causes than N5a (51 invented or wrong), with "what" at most 1 point lower.
+- **Verification in post (priority 3):** every narrated reason in the replays and evaluations is checked offline with N1's masking test and marked verified or not. Nothing is checked live.
+- **Then (priority 2):** more kinds of reasons: traffic lights, stop lines, crosswalks, the route, lateral moves and speeding up. Registered after this result.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
