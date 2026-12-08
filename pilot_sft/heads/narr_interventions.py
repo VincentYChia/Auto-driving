@@ -178,6 +178,10 @@ def main() -> None:
     p.add_argument("--grid", action="store_true", help="N2b: the 16 region masks instead of the object masks")
     p.add_argument("--timing", action="store_true")
     p.add_argument("--out", required=True)
+    p.add_argument("--split", default="dev", help="the view's split to read (N6: train)")
+    p.add_argument("--chunk", type=int, default=0,
+                   help="N6: run the scenes in chunks of this many, each saved as parts/paths_<k>.json (a stopped run "
+                        "resumes at the first missing chunk); paths.json is written from all chunks at the end")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
     with open(a.scenes, encoding="utf-8") as f:
@@ -194,7 +198,7 @@ def main() -> None:
             it["file"] = r["image"]
             items_by_token[r["id"]] = it
     else:
-        dev_items = train_lora.read_jsonl(os.path.join(a.view, "dev.jsonl"))
+        dev_items = train_lora.read_jsonl(os.path.join(a.view, f"{a.split}.jsonl"))
         items_by_token = {it["id"].rsplit("/", 1)[-1]: it for it in dev_items}
     if a.limit:
         scenes = dict(list(scenes.items())[: a.limit])
@@ -216,7 +220,22 @@ def main() -> None:
             json.dump({"grid": GRID, "paths": paths}, f)
         print(json.dumps({"grid_scenes": len(paths)}), flush=True)
         return
-    paths = run(drv, items_by_token, scenes, a.bs)
+    if a.chunk:
+        toks = [t for t in scenes if t in items_by_token]
+        os.makedirs(os.path.join(a.out, "parts"), exist_ok=True)
+        paths = {}
+        for k in range(0, len(toks), a.chunk):
+            fn = os.path.join(a.out, "parts", f"paths_{k // a.chunk:04d}.json")
+            if not os.path.exists(fn):
+                part = run(drv, items_by_token, {t: scenes[t] for t in toks[k : k + a.chunk]}, a.bs)
+                with open(fn + ".part", "w", encoding="utf-8") as f:
+                    json.dump(part, f)
+                os.replace(fn + ".part", fn)
+                print(json.dumps({"chunk": k // a.chunk, "scenes_done": min(k + a.chunk, len(toks)), "of": len(toks)}), flush=True)
+            with open(fn, encoding="utf-8") as f:
+                paths.update(json.load(f))
+    else:
+        paths = run(drv, items_by_token, scenes, a.bs)
     with open(os.path.join(a.out, "paths.json"), "w", encoding="utf-8") as f:
         json.dump(paths, f)
     check = {"scenes": len(paths), "scenes_not_in_view": len(missing),
