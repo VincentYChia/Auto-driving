@@ -91,6 +91,8 @@ def main() -> None:
     p.add_argument("--forced", default=None,
                    help="NARRATION_PLAN N5: a narr_forced.py narrations.jsonl; the same forced paths are written into "
                         "every answer and only the narration is decoded (the prompt is used as it is: no line setting)")
+    p.add_argument("--single", default=None,
+                   help="NARRATION_PLAN N6: a narr_single.py run (with --forced); --adapter is then H1's adapter")
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--out", required=True)
     a = p.parse_args()
@@ -110,8 +112,15 @@ def main() -> None:
         lead = [o for o in scenes.get(tok, {}).get("objects", []) if o.get("lead") and o.get("rect") and o.get("ctrl")]
         if names_car_ahead(ans) and lead and iid in items:
             chosen.append((iid, lead[0]))
-    hf = HF(a.model, a.adapter, a.view)
-    hf.images = MaskedImages(hf.images)
+    if a.single:
+        import narr_single
+        from view_images import ViewImages
+
+        nar = narr_single.Narrator(a.model, a.adapter, os.path.join(a.single, "adapter"))
+        masked_images = MaskedImages(ViewImages(a.view))
+    else:
+        hf = HF(a.model, a.adapter, a.view)
+        hf.images = MaskedImages(hf.images)
     settings = (("forced", None),) if a.forced else (("own", None), ("nothing", "Instructor: nothing notable."))
     runs = []
     for iid, lead in chosen:
@@ -123,6 +132,10 @@ def main() -> None:
                 runs.append((iid, setting, variant, dict(it, prompt=prompt, image=image)))
 
     def answer(chunk_items):
+        if a.single:  # N6: the single-model narrator continues after the same forced path
+            wps = [forced[it["id"]]["path"] for it in chunk_items]
+            pics = [masked_images.open(n).convert("RGB") for it in chunk_items for n in nar.train_lora.item_images(it)]
+            return [path_text(w) + NL + "Narration: " + t for w, t in zip(wps, nar.narrate(chunk_items, pics, wps))]
         if not a.forced:
             return hf.answer(chunk_items)
         prompts = [hf.train_lora.prompt_text(hf.processor, it) + path_text(forced[it["id"]]["path"]) + NL + "Narration:"
