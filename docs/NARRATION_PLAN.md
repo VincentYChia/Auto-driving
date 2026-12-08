@@ -247,6 +247,11 @@ The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explaina
 - **Amendment (10:25, before any training):**
   - A main cause whose mask moves the 4-s point more sideways than along (N1's `sideways`) gets `<what>: steering around <the road user>`. The two registered templates did not cover it.
   - Label builder: `pilot_sft/heads/n6_labels.py`. Training runs at batch 4 with accumulation 4, because a batch of 8 nearly fills the 4090 with the vocabulary's logits.
+- **Early label check (10:49; the first 6,000 of 39,851 frames; nothing trained):**
+  - 2,631 frames (44%) have a main cause (dev-v2: 42% of scenes with road users).
+  - How it moves the plan: held back 2,110, drew forward 462, sideways 59.
+  - Who: the car ahead 1,586, cars on the left or right 796, another car ahead in our lane 153, pedestrians 81, bikes 7.
+  - **A wording issue for the next round:** "speed up: holding back for the car ahead" (204) and "start off: holding back for ..." (161) mean the plan speeds up less than it would without that car, but read as a contradiction. Wording for degree ("speed up gently, held back by the car ahead") is a candidate improvement.
 - **Measures on dev-v2 (the default's paths; no line, no reasoner):**
   1. "What" against `narr_what` of that path, as N5.
   2. Driver-faithfulness, N2a's measure against N1's truth: right, invented, wrong, missed.
