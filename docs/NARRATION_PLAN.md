@@ -328,6 +328,29 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
 - **Pick, as N6:** a narrator replaces N5a if its driver-faithfulness beats 66.4%, it names no more road users the driver did not react to (invented + wrong cause at most 51), and its "what" is at most 1 point below 91.7%.
   - Candidates: N6 + gate, and N6b + gate. N6b without the gate is reported.
   - If both pass, the one with the higher driver-faithfulness.
+- **Calibration frames' re-runs (desktop job 521c, 14:43-14:50):** 5,067 frames, 4,666 with road users. N6 narrates them with "what" right in 95.1%.
+- **First result, N6 + gate (desktop job 522g, 14:50-15:00; read 15:05; record `docs/navsim_eval/results/narration_n6_gate_2026-12-08.json`): it passes the pick, so it replaces N5a.**
+  - **Threshold from calibration: 0.582.** There, invented + wrong cause falls from 10.6% to 2.98% while "right" moves from 75.6% to 75.0%.
+  - On dev it drops 322 of N6's 651 reasons; the narrations are otherwise identical to N6's first run (2,000 of 2,000).
+
+  | dev-v2, the default's paths, no line | N5a (now replaced) | N6 | **N6 + gate** |
+  |---|---|---|---|
+  | "What" matches the path | 91.7% | 94.3% | **94.3%** |
+  | Driver-faithful "why" (N2a's measure) | 66.4% (57.7-72.8) | 72.8% (69.6-76.5) | **72.6% (67.7-76.7)** |
+  | Names a road user the driver did not react to (invented + wrong cause) | 26 + 25 = 51 | 129 + 105 = 234 | **25 + 22 = 47** |
+  | Right when a road user is the cause | 23.3% (167) | 53.1% (380) | **38.1% (273)** |
+  | Silent although the driver reacted (missed) | 519 | 201 | **413** |
+  | Of the road users it names, the driver's real cause | 75% (167 of 223) | 70% | **83% (273 of 328)** |
+
+  - **By the pick fixed at registration:** driver-faithfulness 72.6% beats 66.4%; 47 invented or wrong is at most 51; "what" is 2.6 points higher. **N6 + gate is the narrator of "default with narrator".**
+  - The threshold carried over: dev's invented + wrong share is 2.75%, against calibration's 2.98%.
+  - The post-hoc dev curve (not used for the choice) peaks at 74.1% near a threshold of 0.35, with 7.5% invented or wrong.
+  - **"Default with narrator" is now one model:** H1's 0.8B weights read the frame; B0 and the 94% step drive from that reading, unchanged. A 42 MB narration LoRA, active only on the answer tokens, writes the line, and a reason is spoken only above the threshold. No second adapter on the prompt, no reasoner. (Our tests run the narrator's reading separately; the weights on the prompt are H1's, so one reading serves both.)
+  - **Where it still falls short:**
+    - The gate kept most of N6's car-ahead reasons (held back: right in 265 of 347; N6 320). It removed nearly all reasons about other cars: right in 4 of 297 (N6 31), so 265 are now silences.
+    - Pedestrians: 0 of 24.
+    - Other cars and pedestrians are where N6b's ordinal names and 54,726 more frames must help.
+  - **Next:** the 20-s replay with N6 + gate, each reason marked offline as verified or not by N1's masking re-runs of the replay frames (N3's; priority 3). Then N6b (training after the new frames' re-runs, about 18:45).
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
