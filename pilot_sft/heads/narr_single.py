@@ -117,7 +117,7 @@ class Narrator:
         self.stop_ids = sorted({i for i in (tok.convert_tokens_to_ids(end), tok.eos_token_id) if isinstance(i, int) and i >= 0})
         self.pad_id = tok.pad_token_id if tok.pad_token_id is not None else self.stop_ids[0]
 
-    def narrate(self, items, pictures, paths, max_new_tokens: int = 24) -> List[str]:
+    def narrate(self, items, pictures, paths, max_new_tokens: int = 40) -> List[str]:
         return [t for t, _ in self.narrate_scored(items, pictures, paths, max_new_tokens)]
 
     def _mark_ids(self):
