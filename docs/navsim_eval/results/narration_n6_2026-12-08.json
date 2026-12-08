@@ -1,0 +1,635 @@
+{
+ "what": {
+  "items": 2000,
+  "what_exact_pct": 94.3,
+  "longitudinal_pct": 96.2,
+  "lateral_pct": 98.0,
+  "gives_reason": 651
+ },
+ "why_mask": {
+  "scenes": 202,
+  "forced": {
+   "live": {
+    "names_car_ahead": 202,
+    "of": 202,
+    "share": 1.0,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "lead": {
+    "names_car_ahead": 8,
+    "of": 202,
+    "share": 0.04,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "ctrl": {
+    "names_car_ahead": 188,
+    "of": 202,
+    "share": 0.931,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   }
+  }
+ },
+ "faithful": {
+  "scenes": 1710,
+  "truth": {
+   "main cause is a road user": 716,
+   "none causal": 994
+  },
+  "narrators": {
+   "plausible story (car ahead, else none)": {
+    "right_pct": 72.9,
+    "right_interval": [
+     68.2,
+     77.0
+    ],
+    "outcomes": {
+     "right": 1247,
+     "missed": 264,
+     "invented": 128,
+     "wrong cause": 52,
+     "another causal road user": 19
+    },
+    "right_when_the_cause_is_a_road_user_pct": 53.2,
+    "right_when_nothing_listed_is_causal_pct": 87.1,
+    "right_by_what_pct": {
+     "hold speed": 67.2,
+     "slow down": 69.9,
+     "speed up": 72.5,
+     "start off": 83.4,
+     "stay stopped": 100.0,
+     "stop": 89.9
+    }
+   },
+   "nearest road user": {
+    "right_pct": 13.4,
+    "right_interval": [
+     10.2,
+     17.0
+    ],
+    "outcomes": {
+     "invented": 994,
+     "wrong cause": 436,
+     "right": 229,
+     "another causal road user": 51
+    },
+    "right_when_the_cause_is_a_road_user_pct": 32.0,
+    "right_when_nothing_listed_is_causal_pct": 0.0,
+    "right_by_what_pct": {
+     "hold speed": 9.9,
+     "slow down": 15.1,
+     "speed up": 9.5,
+     "start off": 13.7,
+     "stay stopped": 45.5,
+     "stop": 39.3
+    }
+   },
+   "n6_single": {
+    "right_pct": 72.8,
+    "right_interval": [
+     69.6,
+     76.5
+    ],
+    "outcomes": {
+     "right": 1245,
+     "missed": 201,
+     "invented": 129,
+     "wrong cause": 105,
+     "another causal road user": 30
+    },
+    "right_when_the_cause_is_a_road_user_pct": 53.1,
+    "right_when_nothing_listed_is_causal_pct": 87.0,
+    "right_by_what_pct": {
+     "hold speed": 63.9,
+     "slow down": 67.9,
+     "speed up": 76.6,
+     "start off": 84.4,
+     "stay stopped": 97.0,
+     "stop": 92.1
+    }
+   },
+   "n5a": {
+    "right_pct": 66.4,
+    "right_interval": [
+     57.7,
+     72.8
+    ],
+    "outcomes": {
+     "right": 1135,
+     "missed": 519,
+     "invented": 26,
+     "another causal road user": 5,
+     "wrong cause": 25
+    },
+    "right_when_the_cause_is_a_road_user_pct": 23.3,
+    "right_when_nothing_listed_is_causal_pct": 97.4,
+    "right_by_what_pct": {
+     "hold speed": 59.2,
+     "slow down": 59.9,
+     "speed up": 74.5,
+     "start off": 63.9,
+     "stay stopped": 100.0,
+     "stop": 85.4
+    }
+   }
+  }
+ },
+ "analysis": {
+  "scenes": 1710,
+  "truth_classes": {
+   "none": 994,
+   "another car (drew forward)": 132,
+   "the car ahead (held back)": 347,
+   "another car (held back)": 165,
+   "another car (sideways)": 12,
+   "the car ahead (drew forward)": 30,
+   "a pedestrian (drew forward)": 9,
+   "a pedestrian (held back)": 15,
+   "a bike (drew forward)": 1,
+   "the car ahead (sideways)": 4,
+   "a bike (held back)": 1
+  },
+  "narrators": {
+   "n6_single": {
+    "by_truth": {
+     "a bike (drew forward)": {
+      "missed": 1
+     },
+     "a bike (held back)": {
+      "right": 1
+     },
+     "a pedestrian (drew forward)": {
+      "wrong cause": 3,
+      "missed": 4,
+      "another causal road user": 2
+     },
+     "a pedestrian (held back)": {
+      "missed": 10,
+      "wrong cause": 2,
+      "another causal road user": 2,
+      "right": 1
+     },
+     "another car (drew forward)": {
+      "missed": 81,
+      "wrong cause": 37,
+      "another causal road user": 5,
+      "right": 9
+     },
+     "another car (held back)": {
+      "missed": 78,
+      "right": 22,
+      "another causal road user": 17,
+      "wrong cause": 48
+     },
+     "another car (sideways)": {
+      "missed": 4,
+      "wrong cause": 2,
+      "right": 5,
+      "another causal road user": 1
+     },
+     "none": {
+      "right": 865,
+      "invented": 129
+     },
+     "the car ahead (drew forward)": {
+      "wrong cause": 2,
+      "missed": 8,
+      "right": 20
+     },
+     "the car ahead (held back)": {
+      "right": 320,
+      "missed": 14,
+      "another causal road user": 2,
+      "wrong cause": 11
+     },
+     "the car ahead (sideways)": {
+      "missed": 1,
+      "another causal road user": 1,
+      "right": 2
+     }
+    },
+    "verb_when_right": {
+     "matches": 346,
+     "said drew forward, was held back": 11,
+     "said held back, was drew forward": 16,
+     "said drew forward, was sideways": 1,
+     "said sideways, was drew forward": 2,
+     "said sideways, was held back": 1,
+     "said held back, was sideways": 3
+    },
+    "silent_by_what": {
+     "hold speed": 99,
+     "speed up": 55,
+     "start off": 14,
+     "slow down": 32,
+     "stop": 1
+    },
+    "invented_by_what": {
+     "speed up": 36,
+     "hold speed": 51,
+     "start off": 9,
+     "slow down": 31,
+     "stop": 2
+    },
+    "examples": {
+     "missed": [
+      {
+       "token": "00a6d044b5a45060",
+       "truth": "another car (drew forward)",
+       "narration": "hold speed."
+      },
+      {
+       "token": "01fcea8b88d654ce",
+       "truth": "another car (held back)",
+       "narration": "slow down."
+      },
+      {
+       "token": "022fdabb80515420",
+       "truth": "another car (drew forward)",
+       "narration": "speed up."
+      },
+      {
+       "token": "03e71fedfeeb58a9",
+       "truth": "another car (sideways)",
+       "narration": "speed up, turn right."
+      },
+      {
+       "token": "061c2c71928a5c8c",
+       "truth": "another car (held back)",
+       "narration": "hold speed."
+      },
+      {
+       "token": "0638bb68b1d15dac",
+       "truth": "another car (held back)",
+       "narration": "hold speed."
+      },
+      {
+       "token": "07a3c68339b355ba",
+       "truth": "another car (drew forward)",
+       "narration": "hold speed, nudge right."
+      },
+      {
+       "token": "0a00a3fd74be5b02",
+       "truth": "another car (drew forward)",
+       "narration": "hold speed, nudge left."
+      }
+     ],
+     "invented": [
+      {
+       "token": "01a988bbb7f55d1d",
+       "truth": "none",
+       "narration": "speed up: holding back for the car ahead."
+      },
+      {
+       "token": "039258d2d73858f6",
+       "truth": "none",
+       "narration": "hold speed: holding back for the car on the left."
+      },
+      {
+       "token": "03b892464f735079",
+       "truth": "none",
+       "narration": "start off, nudge left: holding back for the car ahead."
+      },
+      {
+       "token": "05d0c404dafa5371",
+       "truth": "none",
+       "narration": "hold speed: following the car on the right."
+      },
+      {
+       "token": "072dab1e0f865478",
+       "truth": "none",
+       "narration": "slow down: holding back for the car ahead."
+      },
+      {
+       "token": "09931a21360d5323",
+       "truth": "none",
+       "narration": "start off: holding back for the car ahead."
+      },
+      {
+       "token": "0a9574284f8151d6",
+       "truth": "none",
+       "narration": "slow down: holding back for the car ahead in our lane."
+      },
+      {
+       "token": "0b1a2d56d0e35732",
+       "truth": "none",
+       "narration": "hold speed: holding back for the car ahead."
+      }
+     ],
+     "wrong cause": [
+      {
+       "token": "03f8ab308c955d20",
+       "truth": "the car ahead (drew forward)",
+       "narration": "hold speed: following the car on the left."
+      },
+      {
+       "token": "05fd6a9617735243",
+       "truth": "another car (sideways)",
+       "narration": "hold speed, nudge right: holding back for the car ahead."
+      },
+      {
+       "token": "0a435b92c1fa51ef",
+       "truth": "another car (held back)",
+       "narration": "stop: holding back for the car on the left."
+      },
+      {
+       "token": "104c03430210529d",
+       "truth": "another car (held back)",
+       "narration": "hold speed: following the car on the right."
+      },
+      {
+       "token": "12b64943ee19577a",
+       "truth": "another car (held back)",
+       "narration": "slow down: following the car on the right."
+      },
+      {
+       "token": "140d2a7cf0f55877",
+       "truth": "another car (held back)",
+       "narration": "slow down: holding back for the car on the left."
+      },
+      {
+       "token": "17d8938fa6045036",
+       "truth": "another car (held back)",
+       "narration": "slow down: holding back for the car ahead in our lane."
+      },
+      {
+       "token": "192bdbbc4f1d5b0a",
+       "truth": "a pedestrian (drew forward)",
+       "narration": "speed up, nudge right: following the car ahead."
+      }
+     ],
+     "another causal road user": [
+      {
+       "token": "0a25f17183e95243",
+       "truth": "another car (held back)",
+       "narration": "slow down, nudge left: holding back for the car on the left."
+      },
+      {
+       "token": "0c3e5d784b095760",
+       "truth": "another car (held back)",
+       "narration": "hold speed: holding back for the car ahead in our lane."
+      },
+      {
+       "token": "14ce88e733105f36",
+       "truth": "another car (held back)",
+       "narration": "stop: holding back for the car ahead."
+      },
+      {
+       "token": "15ceddfdc31b5e02",
+       "truth": "the car ahead (held back)",
+       "narration": "hold speed, nudge left: holding back for the car on the left."
+      },
+      {
+       "token": "15d181a699d253e5",
+       "truth": "the car ahead (held back)",
+       "narration": "slow down: holding back for the car ahead in our lane."
+      },
+      {
+       "token": "26f35253df355aa6",
+       "truth": "another car (held back)",
+       "narration": "hold speed: holding back for the car ahead."
+      },
+      {
+       "token": "2b06b34cef095cc4",
+       "truth": "another car (drew forward)",
+       "narration": "speed up: holding back for the car ahead."
+      },
+      {
+       "token": "45580c89f51f54d0",
+       "truth": "another car (held back)",
+       "narration": "slow down: holding back for the car ahead."
+      }
+     ]
+    }
+   },
+   "n5a": {
+    "by_truth": {
+     "a bike (drew forward)": {
+      "missed": 1
+     },
+     "a bike (held back)": {
+      "right": 1
+     },
+     "a pedestrian (drew forward)": {
+      "missed": 8,
+      "another causal road user": 1
+     },
+     "a pedestrian (held back)": {
+      "missed": 11,
+      "another causal road user": 1,
+      "right": 3
+     },
+     "another car (drew forward)": {
+      "missed": 125,
+      "another causal road user": 1,
+      "wrong cause": 6
+     },
+     "another car (held back)": {
+      "missed": 151,
+      "another causal road user": 2,
+      "wrong cause": 12
+     },
+     "another car (sideways)": {
+      "missed": 12
+     },
+     "none": {
+      "right": 968,
+      "invented": 26
+     },
+     "the car ahead (drew forward)": {
+      "missed": 25,
+      "wrong cause": 1,
+      "right": 4
+     },
+     "the car ahead (held back)": {
+      "missed": 182,
+      "right": 159,
+      "wrong cause": 6
+     },
+     "the car ahead (sideways)": {
+      "missed": 4
+     }
+    },
+    "verb_when_right": {
+     "said None, was held back": 163,
+     "said None, was drew forward": 4
+    },
+    "silent_by_what": {
+     "hold speed": 235,
+     "start off": 74,
+     "speed up": 123,
+     "slow down": 82,
+     "stop": 5
+    },
+    "invented_by_what": {
+     "slow down": 23,
+     "hold speed": 1,
+     "stop": 2
+    },
+    "examples": {
+     "missed": [
+      {
+       "token": "00a6d044b5a45060",
+       "truth": "another car (drew forward)",
+       "narration": "hold speed."
+      },
+      {
+       "token": "014bb3d3ac495ff9",
+       "truth": "the car ahead (held back)",
+       "narration": "start off."
+      },
+      {
+       "token": "01897f8b27d05e5d",
+       "truth": "the car ahead (held back)",
+       "narration": "start off."
+      },
+      {
+       "token": "01ed630fa14c5a99",
+       "truth": "the car ahead (held back)",
+       "narration": "start off."
+      },
+      {
+       "token": "01fcea8b88d654ce",
+       "truth": "another car (held back)",
+       "narration": "hold speed."
+      },
+      {
+       "token": "022fdabb80515420",
+       "truth": "another car (drew forward)",
+       "narration": "speed up."
+      },
+      {
+       "token": "029bc3ea2141547f",
+       "truth": "the car ahead (held back)",
+       "narration": "slow down."
+      },
+      {
+       "token": "02e655e7d9c25cbc",
+       "truth": "the car ahead (held back)",
+       "narration": "speed up."
+      }
+     ],
+     "invented": [
+      {
+       "token": "05ba7e722b2a5e0d",
+       "truth": "none",
+       "narration": "slow down, turn left: pedestrian ahead."
+      },
+      {
+       "token": "16058a276acf543e",
+       "truth": "none",
+       "narration": "slow down: car ahead stopped."
+      },
+      {
+       "token": "40b92040938e568c",
+       "truth": "none",
+       "narration": "slow down: slower car ahead."
+      },
+      {
+       "token": "533baa0339fd56f5",
+       "truth": "none",
+       "narration": "slow down, nudge right: bike ahead."
+      },
+      {
+       "token": "616928cf206757f7",
+       "truth": "none",
+       "narration": "slow down: pedestrian on right."
+      },
+      {
+       "token": "61d93ada58c65b54",
+       "truth": "none",
+       "narration": "slow down: pedestrian on right."
+      },
+      {
+       "token": "7a384191e2e054f7",
+       "truth": "none",
+       "narration": "stop, turn left: bike on left."
+      },
+      {
+       "token": "888f360c979257b2",
+       "truth": "none",
+       "narration": "slow down, nudge right: car ahead stopped."
+      }
+     ],
+     "another causal road user": [
+      {
+       "token": "14ce88e733105f36",
+       "truth": "another car (held back)",
+       "narration": "stop, turn left: car ahead stopped."
+      },
+      {
+       "token": "2f37731e98765ad9",
+       "truth": "another car (drew forward)",
+       "narration": "slow down, nudge right: car ahead stopped."
+      },
+      {
+       "token": "5f1a64512fc55968",
+       "truth": "a pedestrian (held back)",
+       "narration": "stop: pedestrian ahead."
+      },
+      {
+       "token": "7cda0a4598df5e8e",
+       "truth": "another car (held back)",
+       "narration": "slow down, turn left: car ahead stopped."
+      },
+      {
+       "token": "bed3b29a907756d2",
+       "truth": "a pedestrian (drew forward)",
+       "narration": "slow down: pedestrian on right."
+      }
+     ],
+     "wrong cause": [
+      {
+       "token": "2f61750d60485719",
+       "truth": "another car (held back)",
+       "narration": "slow down: car ahead stopped."
+      },
+      {
+       "token": "3e99a66a9c70564b",
+       "truth": "the car ahead (held back)",
+       "narration": "stop, turn left: bike on left."
+      },
+      {
+       "token": "4e65ae8b71be55d1",
+       "truth": "another car (drew forward)",
+       "narration": "slow down: pedestrian on right."
+      },
+      {
+       "token": "5009243629345ff8",
+       "truth": "another car (held back)",
+       "narration": "slow down: pedestrian on right."
+      },
+      {
+       "token": "570c0676463c5324",
+       "truth": "the car ahead (drew forward)",
+       "narration": "slow down: bike on right."
+      },
+      {
+       "token": "5c9602b193985563",
+       "truth": "another car (drew forward)",
+       "narration": "slow down: car ahead braking."
+      },
+      {
+       "token": "61985080b1d15407",
+       "truth": "the car ahead (held back)",
+       "narration": "slow down: bike on right."
+      },
+      {
+       "token": "622f683c32ee5bd1",
+       "truth": "another car (held back)",
+       "narration": "stop, turn left: car ahead stopped."
+      }
+     ]
+    }
+   }
+  }
+ },
+ "run": {
+  "train_frames": 39851,
+  "steps": 2491,
+  "gated_layers": 186,
+  "elapsed_s": 4380.4
+ }
+}

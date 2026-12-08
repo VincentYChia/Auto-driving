@@ -258,6 +258,27 @@ The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explaina
   2. Driver-faithfulness, N2a's measure against N1's truth: right, invented, wrong, missed.
   3. The "why" masking test (`narr_why_mask.py --forced`).
 - **Pick:** it replaces N5a in "default with narrator" if its driver-faithfulness beats N5a's 66.4% (the interval may overlap) and it invents no more causes than N5a (51 invented or wrong), with "what" at most 1 point lower.
+- **N6 result (desktop job 519n: trained 1.2 h on 39,851 frames, 186 gated layers; read 14:20; record `docs/navsim_eval/results/narration_n6_2026-12-08.json`): far more of the driver's real causes, but more invented ones, so by the rule it does not replace N5a yet.**
+
+  | dev-v2, the default's paths, no line | N5a | **N6 (single model)** |
+  |---|---|---|
+  | "What" matches the path | 91.7% | **94.3%** (speed part 96.2%, steering 98.0%) |
+  | Driver-faithful "why" (N2a's measure) | 66.4% (57.7-72.8) | **72.8% (69.6-76.5)** |
+  | Right when a road user is the cause | 23.3% | **53.1%** |
+  | Silent although the driver reacted (missed) | 519 | **201** |
+  | Names a road user the driver did not react to (invented + wrong) | **26 + 25** | 129 + 105 |
+  | "Why" masking test (car ahead named; masked / control) | passes | passes (8 / 188 of 202) |
+
+  - **By cause:**
+    - The car ahead holding the driver back: right in 320 of 347 (N5a 159). Following the car ahead: 20 of 30 (N5a 4).
+    - Other cars, held back or drawing forward: right in only 31 of 297, wrong in 85, silent in 159.
+    - Pedestrians: 1 of 24.
+    - When the right road user is named, the verb matches the direction in 346 of 380.
+  - **The pick rule fails on invention:** 234 invented or wrong, against N5a's 51. So N6 is not adopted yet, and the next round must cut invented causes while keeping the coverage.
+  - **Reading:**
+    1. Invented causes (129): the narrator names a road user the masking test does not call causal, often one that moves the plan just under the 1-m threshold. The narrator cannot see that threshold, so its confidence should decide whether it speaks.
+    2. Wrong causes and silences concentrate on cars beside us. It often knows that a car matters but not which one: it needs more examples, and a sense of where.
+    3. "Speed up: holding back for the car ahead" still reads as a contradiction; wording with the counterfactual would fix it.
 - **Verification in post (priority 3):** every narrated reason in the replays and evaluations is checked offline with N1's masking test and marked verified or not. Nothing is checked live.
 - **Then (priority 2):** more kinds of reasons: traffic lights, stop lines, crosswalks, the route, lateral moves and speeding up. Registered after this result.
 

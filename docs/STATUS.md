@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-08 13:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-08 14:20 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **14:20 Dec 8, N6 (single-model narrator) first result:** it names what the driver really reacted to far more often. Driver-faithful 72.8% against N5a's 66.4%; right in 53% of the scenes where a road user is the cause (N5a 23%); 201 silences against 519. Its "what" improves (94.3% against 91.7%), and its "why" passes the masking test. But it names causes the driver did not react to in 234 scenes (N5a 51), so by the rule it is not adopted yet. Next round (N6b): speak a reason only when confident, more training frames, and a counterfactual wording.
 - **13:19 Dec 8, N6's labels are built from the default's own reactions** (492,095 masked re-runs on 39,851 training frames, 40% with a cause, mostly the car ahead). The single-model narrator is training (ends about 14:15); its dev checks and analysis follow automatically. The 2B narrator is at 210k of 236k samples.
 - **10:24 Dec 8, NARRATION_PLAN N6 is running.** The goal: a single-model narrator that explains what the driver actually reacts to.
   - **Running now (4090, about 2.7 h):** the default system re-run on 39,851 training frames with each road user (and its control) masked, the labels' source.
