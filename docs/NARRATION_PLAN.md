@@ -351,6 +351,18 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
     - Pedestrians: 0 of 24.
     - Other cars and pedestrians are where N6b's ordinal names and 54,726 more frames must help.
   - **Next:** the 20-s replay with N6 + gate, each reason marked offline as verified or not by N1's masking re-runs of the replay frames (N3's; priority 3). Then N6b (training after the new frames' re-runs, about 18:45).
+- **The new frames' re-runs (desktop job 523i, 15:00-18:30):** 54,726 frames.
+- **The 20-s replay with N6 + gate, every reason verified in post (desktop job 523r, 18:30-18:31; page built 18:32, local `navsim_demo_renders/replay_v2_default_with_narrator_n6.html`, camera images, not published):**
+  - The default's 94% plans at all 410 re-plans of the 10 replay drives; "what" matches the plan in 97.1%.
+  - The gate keeps 167 of 247 reasons. `narr_verify.py` checks each against N3's masking re-runs of that frame:
+    - **verified 159** (95%): every one is "holding back for the car ahead"; masking it moves the plan by at least 1 m;
+    - **not confirmed 6:** cars to the side named while changing lanes or nudging; their masks move the plan 0.04-0.8 m;
+    - **not checkable 2:** "the car ahead" named where the recordings list no car ahead.
+  - Each line on the page carries its tag, e.g. "Slow down: holding back for the car ahead. [verified in post: masking it moves the plan 6.3 m]".
+  - Measured against the replay frames' re-runs (post hoc, as N2a): right 73.5% with the gate against 76.7% without; invented or wrong 2.0% against 12.9%.
+  - **The same check on dev-v2:** 281 of 329 reasons verified (85%), 41 not confirmed, 7 not checkable.
+  - This is priority 3 in working form: nothing runs live, and every reason in a replay or evaluation gets its tag afterwards.
+- **N6b's labels and training (desktop job 524n) started 18:31.**
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
