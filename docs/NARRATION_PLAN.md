@@ -244,6 +244,9 @@ The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explaina
   - `<what>: holding back for <the road user>` when it holds the plan back.
   - `<what>: following <the road user>` when it draws the plan forward.
   - The road user is named by class and place, as N3 did ("the car ahead", "the pedestrian on the right").
+- **Amendment (10:25, before any training):**
+  - A main cause whose mask moves the 4-s point more sideways than along (N1's `sideways`) gets `<what>: steering around <the road user>`. The two registered templates did not cover it.
+  - Label builder: `pilot_sft/heads/n6_labels.py`. Training runs at batch 4 with accumulation 4, because a batch of 8 nearly fills the 4090 with the vocabulary's logits.
 - **Measures on dev-v2 (the default's paths; no line, no reasoner):**
   1. "What" against `narr_what` of that path, as N5.
   2. Driver-faithfulness, N2a's measure against N1's truth: right, invented, wrong, missed.
