@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-08 14:20 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-08 14:40 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -70,6 +70,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Record: `docs/navsim_eval/results/heads_r22_final_pick_2026-12-01.json`. Every model is kept twice.
 
 ## Running now
+- **14:40 Dec 8, the 2B narrator (N5b) matches the 0.8B, and round N6b is running.** On the same tests the 2B narrator gives "what" 92.7% (N5a 91.7%), driver-faithful 66.1% (N5a 66.4%), 49 invented or wrong causes (N5a 51), and it passes the masking test. Size does not change what a narrator explains; its labels do (N6, 0.8B with labels from the driver: 72.8%). Kept, on Anvil and the desktop. N6b (registered in NARRATION_PLAN before its runs): a confidence gate whose threshold is set on 5,067 frames from 97 held-out drives; ordinal names (44 of N6's 135 wrong picks named the right kind of road user but the nearest one, not the second); a counterfactual ("; without it, 6 m farther"); and 54,726 more training frames. Desktop: calibration re-runs (now), N6 + gate (about 15:10), the new frames' re-runs (to about 18:45), then N6b's training and checks (to about 22:00). N6's narrator now has its second copy on Anvil.
 - **14:20 Dec 8, N6 (single-model narrator) first result:** it names what the driver really reacted to far more often. Driver-faithful 72.8% against N5a's 66.4%; right in 53% of the scenes where a road user is the cause (N5a 23%); 201 silences against 519. Its "what" improves (94.3% against 91.7%), and its "why" passes the masking test. But it names causes the driver did not react to in 234 scenes (N5a 51), so by the rule it is not adopted yet. Next round (N6b): speak a reason only when confident, more training frames, and a counterfactual wording.
 - **13:19 Dec 8, N6's labels are built from the default's own reactions** (492,095 masked re-runs on 39,851 training frames, 40% with a cause, mostly the car ahead). The single-model narrator is training (ends about 14:15); its dev checks and analysis follow automatically. The 2B narrator is at 210k of 236k samples.
 - **10:24 Dec 8, NARRATION_PLAN N6 is running.** The goal: a single-model narrator that explains what the driver actually reacts to.

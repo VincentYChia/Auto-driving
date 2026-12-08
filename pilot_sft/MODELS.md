@@ -317,6 +317,8 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 | `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 2 snapshot (epoch 1 not kept: CONTEXT_PLAN 6 amendment 5) | epoch_2 | | `ab4c0fb31182688d` | yes | yes |
 | `pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4` | the same, epoch 3 snapshot | epoch_3 | | `5da0c89f96f4483d` | yes | yes |
 | `pilot_sft/qwen35-0.8b-narrator-n5a` | NARRATION_PLAN N5a: the narrator of "default with narrator" (H1's adapter + 1 epoch of narration on every training sample, no reasoner) | adapter | "what" 91.7% on the default's paths; "why" passes masking | `e29d4c7ad90a065b` | yes | yes |
+| `pilot_sft/qwen35-2b-narrator-n5b` | NARRATION_PLAN N5b: the 2B narrator (Qwen3.5-2B, fresh LoRA rank 32, 1 epoch on the narrator view, Anvil ai) | adapter (782 MB) | "what" 92.7%; driver-faithful 66.1%; "why" passes masking | `dc57b73722b3c462` | yes | yes |
+| `heads/narration/n6/narrator` | NARRATION_PLAN N6: the single-model narrator (narration LoRA rank 16 on H1's merged 0.8B, gated to the answer; 39,851 frames labelled by the default's own reactions) | adapter (42 MB) + checkpoint.pt | "what" 94.3%; driver-faithful 72.8%; 234 invented or wrong | `b64459d80fdb32d8` | yes | yes |
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 

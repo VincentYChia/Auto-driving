@@ -215,6 +215,17 @@ The researcher, 2026-12-07 ~09:00, after the Dec 4-6 results (CONTEXT_PLAN secti
   - The scheduler gave it a 3 h 57 min slot through backfill, well before its Dec 30 estimate. It runs at about 3.1 samples/s, so one epoch needs about 21 h.
   - Five resume jobs are chained after it (22600905-22600909, each `--dependency afterany`, the same run folder; `train_lora.py --resume` continues from its checkpoint).
   - When it ends, its adapter is checked on the 4090 with the same tests as N5a (`narr_forced.py`, `narr_why_mask.py --forced`, `--model Qwen/Qwen3.5-2B`).
+- **N5b result (trained 8.9 h on Anvil H100s over backfill slots, ended Dec 8; checked on the 4090, desktop job 520b, 14:22-14:26; record `docs/navsim_eval/results/narrator_n5b_2b_2026-12-08.json`): the 2B narrator is as good as the 0.8B, not better.**
+
+  | dev-v2, the default's paths, no line | N5a (0.8B) | **N5b (2B)** | N6 (0.8B single model, labels from the driver) |
+  |---|---|---|---|
+  | "What" matches the path | 91.7% | **92.7%** | 94.3% |
+  | Driver-faithful "why" | 66.4% (57.7-72.8) | **66.1% (57.5-72.7)** | 72.8% (69.6-76.5) |
+  | Invented + wrong cause / missed | 26 + 25 / 519 | **25 + 24 / 524** | 129 + 105 / 201 |
+  | "Why" masking test (car ahead named; masked / control) | 1 / 75 of 80 | **1 / 75 of 76** | 8 / 188 of 202 |
+
+  - **Reading:** 2.5 times the parameters buys one point of "what" and nothing in "why". What the narrator explains is set by its labels: N5a and N5b learned the human's path with a fixed cue rule and stay silent where the driver reacts. N6, the same 0.8B as N5a with labels from the driver's own reactions, finds more than twice as many of the real causes.
+  - Kept (the researcher, Dec 8: "keep the 2B for now"). Its adapter is on Anvil and the desktop (`dc57b73722b3c462`).
 - **Is the narrator's "why" what the driver reacted to? (2026-12-08 10:12; CPU, `narr_n2.py --narrations`; record `docs/navsim_eval/results/narration_n5_driver_faithful_2026-12-08.json`.)**
   - N5's "why" test showed the reason refers to the car the narrator sees. This measure is stricter, N2a's: is the named road user the one the default system's plan actually depends on (N1's masking of the driver's own input, amended verdicts, 1,710 dev-v2 scenes)?
   - The narrators' reasons are mapped to N1's listed objects: the car ahead, or the nearest pedestrian or bike.

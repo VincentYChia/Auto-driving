@@ -1,0 +1,282 @@
+{
+ "about": "NARRATION_PLAN N5b: the 2B narrator (Qwen3.5-2B, fresh LoRA rank 32, 1 epoch on the narrator view v1-hard-narr-p12; Anvil ai, 31,971 s of training over the backfill slots) checked on the 4090 with N5a's and N6's tests (desktop job 520b, 2026-12-08 14:22-14:26)",
+ "model": {
+  "run": "exp/pilot_sft/qwen35-2b-narrator-n5b",
+  "adapter_sha256_16": "dc57b73722b3c462",
+  "copies": [
+   "Anvil scratch",
+   "desktop"
+  ]
+ },
+ "dev": "dev-v2, the default's own 94% paths written into the answer, no line, no reasoner",
+ "what": {
+  "items": 2000,
+  "what_exact_pct": 92.7,
+  "longitudinal_pct": 94.4,
+  "lateral_pct": 98.2,
+  "gives_reason": 218
+ },
+ "why_mask_forced": {
+  "scenes": 76,
+  "forced": {
+   "live": {
+    "names_car_ahead": 76,
+    "of": 76,
+    "share": 1.0,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "lead": {
+    "names_car_ahead": 1,
+    "of": 76,
+    "share": 0.013,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   },
+   "ctrl": {
+    "names_car_ahead": 75,
+    "of": 76,
+    "share": 0.987,
+    "mean_change_4s_m": 0.0,
+    "longer_over_1m": 0
+   }
+  }
+ },
+ "driver_faithful": {
+  "scenes": 1710,
+  "truth": {
+   "main cause is a road user": 716,
+   "none causal": 994
+  },
+  "narrators": {
+   "plausible story (car ahead, else none)": {
+    "right_pct": 72.9,
+    "right_interval": [
+     68.2,
+     77.0
+    ],
+    "outcomes": {
+     "right": 1247,
+     "missed": 264,
+     "invented": 128,
+     "wrong cause": 52,
+     "another causal road user": 19
+    },
+    "right_when_the_cause_is_a_road_user_pct": 53.2
+   },
+   "nearest road user": {
+    "right_pct": 13.4,
+    "right_interval": [
+     10.2,
+     17.0
+    ],
+    "outcomes": {
+     "invented": 994,
+     "wrong cause": 436,
+     "right": 229,
+     "another causal road user": 51
+    },
+    "right_when_the_cause_is_a_road_user_pct": 32.0
+   },
+   "n5b_2b": {
+    "right_pct": 66.1,
+    "right_interval": [
+     57.5,
+     72.7
+    ],
+    "outcomes": {
+     "right": 1131,
+     "missed": 524,
+     "invented": 25,
+     "wrong cause": 24,
+     "another causal road user": 6
+    },
+    "right_when_the_cause_is_a_road_user_pct": 22.6
+   },
+   "n5a": {
+    "right_pct": 66.4,
+    "right_interval": [
+     57.7,
+     72.8
+    ],
+    "outcomes": {
+     "right": 1135,
+     "missed": 519,
+     "invented": 26,
+     "another causal road user": 5,
+     "wrong cause": 25
+    },
+    "right_when_the_cause_is_a_road_user_pct": 23.3
+   },
+   "n6_single": {
+    "right_pct": 72.8,
+    "right_interval": [
+     69.6,
+     76.5
+    ],
+    "outcomes": {
+     "right": 1245,
+     "missed": 201,
+     "invented": 129,
+     "wrong cause": 105,
+     "another causal road user": 30
+    },
+    "right_when_the_cause_is_a_road_user_pct": 53.1
+   }
+  }
+ },
+ "by_truth": {
+  "n5b_2b": {
+   "a bike (drew forward)": {
+    "missed": 1
+   },
+   "a bike (held back)": {
+    "right": 1
+   },
+   "a pedestrian (drew forward)": {
+    "missed": 8,
+    "another causal road user": 1
+   },
+   "a pedestrian (held back)": {
+    "missed": 10,
+    "another causal road user": 1,
+    "wrong cause": 1,
+    "right": 3
+   },
+   "another car (drew forward)": {
+    "missed": 126,
+    "another causal road user": 1,
+    "wrong cause": 5
+   },
+   "another car (held back)": {
+    "missed": 154,
+    "wrong cause": 8,
+    "another causal road user": 3
+   },
+   "another car (sideways)": {
+    "missed": 12
+   },
+   "none": {
+    "right": 969,
+    "invented": 25
+   },
+   "the car ahead (drew forward)": {
+    "missed": 26,
+    "wrong cause": 1,
+    "right": 3
+   },
+   "the car ahead (held back)": {
+    "missed": 183,
+    "right": 155,
+    "wrong cause": 9
+   },
+   "the car ahead (sideways)": {
+    "missed": 4
+   }
+  },
+  "n5a": {
+   "a bike (drew forward)": {
+    "missed": 1
+   },
+   "a bike (held back)": {
+    "right": 1
+   },
+   "a pedestrian (drew forward)": {
+    "missed": 8,
+    "another causal road user": 1
+   },
+   "a pedestrian (held back)": {
+    "missed": 11,
+    "another causal road user": 1,
+    "right": 3
+   },
+   "another car (drew forward)": {
+    "missed": 125,
+    "another causal road user": 1,
+    "wrong cause": 6
+   },
+   "another car (held back)": {
+    "missed": 151,
+    "another causal road user": 2,
+    "wrong cause": 12
+   },
+   "another car (sideways)": {
+    "missed": 12
+   },
+   "none": {
+    "right": 968,
+    "invented": 26
+   },
+   "the car ahead (drew forward)": {
+    "missed": 25,
+    "wrong cause": 1,
+    "right": 4
+   },
+   "the car ahead (held back)": {
+    "missed": 182,
+    "right": 159,
+    "wrong cause": 6
+   },
+   "the car ahead (sideways)": {
+    "missed": 4
+   }
+  },
+  "n6_single": {
+   "a bike (drew forward)": {
+    "missed": 1
+   },
+   "a bike (held back)": {
+    "right": 1
+   },
+   "a pedestrian (drew forward)": {
+    "wrong cause": 3,
+    "missed": 4,
+    "another causal road user": 2
+   },
+   "a pedestrian (held back)": {
+    "missed": 10,
+    "wrong cause": 2,
+    "another causal road user": 2,
+    "right": 1
+   },
+   "another car (drew forward)": {
+    "missed": 81,
+    "wrong cause": 37,
+    "another causal road user": 5,
+    "right": 9
+   },
+   "another car (held back)": {
+    "missed": 78,
+    "right": 22,
+    "another causal road user": 17,
+    "wrong cause": 48
+   },
+   "another car (sideways)": {
+    "missed": 4,
+    "wrong cause": 2,
+    "right": 5,
+    "another causal road user": 1
+   },
+   "none": {
+    "right": 865,
+    "invented": 129
+   },
+   "the car ahead (drew forward)": {
+    "wrong cause": 2,
+    "missed": 8,
+    "right": 20
+   },
+   "the car ahead (held back)": {
+    "right": 320,
+    "missed": 14,
+    "another causal road user": 2,
+    "wrong cause": 11
+   },
+   "the car ahead (sideways)": {
+    "missed": 1,
+    "another causal road user": 1,
+    "right": 2
+   }
+  }
+ }
+}
