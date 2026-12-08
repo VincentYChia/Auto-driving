@@ -87,6 +87,15 @@ def narration_pick(narration: str, objs: list):
     why = line.partition(":")[2].strip().lower()
     if not why:
         return None
+    # N6 names road users as N3 does ("holding back for the car on the left"): match that name exactly first
+    from narr_replay import noun
+    for verb in ("holding back for ", "following ", "steering around "):
+        if why.startswith(verb):
+            named = why[len(verb):].strip()
+            exact = [o for o in objs if noun(o) == named]
+            if exact:
+                return exact[0]["track"]
+            break
     if "car ahead" in why or "slower car" in why:
         lead = [o for o in objs if o.get("lead")]
         return lead[0]["track"] if lead else "unlisted"
