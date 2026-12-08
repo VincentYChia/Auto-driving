@@ -80,6 +80,23 @@ def grid_narrator(grid_file: str, scenes: dict, T: dict):
     return picks, dict(res)
 
 
+def narration_pick(narration: str, objs: list):
+    """NARRATION_PLAN N5: the road user a trained narrator's reason names, as one of N1's listed objects (nearest of its
+    class first), None when it gives no reason, or "unlisted" when nothing listed fits the reason."""
+    line = narration.strip().split(chr(10))[0].strip().rstrip(".")
+    why = line.partition(":")[2].strip().lower()
+    if not why:
+        return None
+    if "car ahead" in why or "slower car" in why:
+        lead = [o for o in objs if o.get("lead")]
+        return lead[0]["track"] if lead else "unlisted"
+    for key, name in (("pedestrian", "pedestrian"), ("bike", "bicycle"), ("cut", "vehicle")):
+        if key in why:
+            c = [o for o in objs if o["name"] == name and not (key == "cut" and o.get("lead"))]
+            return c[0]["track"] if c else "unlisted"
+    return "unlisted"
+
+
 def outcome(pick, t: dict) -> str:
     if pick == t["main"]:
         return "right"
@@ -106,6 +123,7 @@ def main() -> None:
     p.add_argument("--paths", required=True)
     p.add_argument("--answers", default="", help="label=file,... from narr_vlm.py")
     p.add_argument("--grid", default=None, help="N2b: paths_grid.json from narr_interventions.py --grid")
+    p.add_argument("--narrations", default="", help="N5: label=narrations.jsonl,... (narr_forced.py rows: id, narration)")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     with open(a.scenes, encoding="utf-8") as f:
@@ -120,6 +138,11 @@ def main() -> None:
         with open(fn, encoding="utf-8") as f:
             ans = json.load(f)["answers"]
         picks[label] = {t: ans[t]["letters"][ans[t]["pick"]] for t in T if t in ans}
+    for spec in [x for x in a.narrations.split(",") if x]:
+        label, fn = spec.split("=", 1)
+        with open(fn, encoding="utf-8") as f:
+            rows = {json.loads(l)["id"].rsplit("/", 1)[-1]: json.loads(l)["narration"] for l in f if l.strip()}
+        picks[label] = {t: narration_pick(rows[t], scenes[t]["objects"]) for t in T if t in rows}
     grid_regions = None
     if a.grid:
         gp, grid_regions = grid_narrator(a.grid, scenes, T)
