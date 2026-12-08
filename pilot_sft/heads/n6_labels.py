@@ -10,6 +10,11 @@ Per training frame (``narr_interventions.py`` runs of the default with each road
   ``drew forward`` gives "following X", ``sideways`` gives "steering around X" (amendment, before any training). X is
   named as N3 did (``narr_replay.noun``: "the car ahead", "the pedestrian on the right", ...).
 Writes ``{"settings", "scenes": {token: {"path", "narration", "cause"}}}`` and prints the counts.
+
+``--wording v2`` (N6b, registered before its runs): a cause that is not the nearest road user with its name gets an
+ordinal ("the second car on the left"), and the reason ends with the masking re-run's counterfactual at the 4-s point
+("; without it, 6 m farther" / "N m shorter" / "N m more to the left"), N the rounded move, at least 1. Several
+``--scenes``/``--paths`` pairs (comma-separated) are merged; ``--exclude`` drops listed tokens (the calibration drives).
 """
 from __future__ import annotations
 
@@ -26,17 +31,36 @@ from narr_replay import noun  # noqa: E402
 from speed_pick import slow_path  # noqa: E402
 
 VERB = {"held back": "holding back for", "drew forward": "following", "sideways": "steering around"}
+ORDINAL = ["", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
 SPEED = 0.94
 
 
+def ordinal_name(name: str, k: int) -> str:
+    """``the car on the left`` -> ``the second car on the left`` for the (k+1)-th nearest with that name (k >= 1)."""
+    if k <= 0:
+        return name
+    word = ORDINAL[k] if k < len(ORDINAL) else f"{k + 1}th"
+    return "the " + word + " " + name[len("the "):] if name.startswith("the ") else f"{word} {name}"
+
+
+def counterfactual(how: str, along: float, across: float) -> str:
+    """What the masking re-run measured at the 4-s point, as the plan without the road user."""
+    if how == "sideways":
+        return f"without it, {max(1, int(round(abs(across))))} m more to the {'left' if across > 0 else 'right'}"
+    if how == "held back":
+        return f"without it, {max(1, int(round(along)))} m farther"
+    return f"without it, {max(1, int(round(-along)))} m shorter"
+
+
 def narration(what: str, cause) -> str:
-    """``Narration: <what>.`` or ``Narration: <what>: <verb> <road user>.``"""
+    """``Narration: <what>.`` or ``Narration: <what>: <verb> <road user>[; <counterfactual>].``"""
     if cause is None:
         return f"Narration: {what}."
-    return f"Narration: {what}: {VERB[cause['how']]} {cause['noun']}."
+    tail = f"; {cause['counterfactual']}" if cause.get("counterfactual") else ""
+    return f"Narration: {what}: {VERB[cause['how']]} {cause['noun']}{tail}."
 
 
-def build(scenes: dict, paths: dict) -> dict:
+def build(scenes: dict, paths: dict, wording: str = "v1") -> dict:
     table = ne.summarize(scenes, paths)["objects_table"]
     by = {}
     for o in table:
@@ -53,6 +77,11 @@ def build(scenes: dict, paths: dict) -> dict:
             m = max(causal, key=lambda o: o["move_m"])
             obj = rec["objects"][m["i"]]
             cause = {"track": m["track"], "how": m["how"], "move_m": m["move_m"], "noun": noun(obj), "name": obj["name"]}
+            if wording == "v2":
+                same = [o["track"] for o in rec["objects"] if noun(o) == cause["noun"]]
+                cause["noun"] = ordinal_name(cause["noun"], same.index(m["track"]) if m["track"] in same else 0)
+                cause.update(along_m=m["along_m"], across_m=m["across_m"],
+                             counterfactual=counterfactual(m["how"], m["along_m"], m["across_m"]))
         out[tok] = {"path": path, "narration": narration(what, cause), "cause": cause}
     return out
 
@@ -62,16 +91,23 @@ def main() -> None:
     p.add_argument("--scenes", required=True)
     p.add_argument("--paths", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--wording", default="v1", choices=["v1", "v2"])
+    p.add_argument("--exclude", default=None, help="a file of tokens to leave out (one per line)")
     a = p.parse_args()
-    scenes = json.load(open(a.scenes, encoding="utf-8"))["scenes"]
-    paths = json.load(open(a.paths, encoding="utf-8"))
-    labels = build(scenes, paths)
+    labels = {}
+    for sf, pf in zip(a.scenes.split(","), a.paths.split(",")):
+        scenes = json.load(open(sf, encoding="utf-8"))["scenes"]
+        paths = json.load(open(pf, encoding="utf-8"))
+        labels.update(build(scenes, paths, a.wording))
+    if a.exclude:
+        drop = set(open(a.exclude, encoding="utf-8").read().split())
+        labels = {t: v for t, v in labels.items() if t not in drop}
     causes = [v["cause"] for v in labels.values() if v["cause"]]
     stats = {"frames": len(labels), "with_cause": len(causes),
              "how": dict(Counter(c["how"] for c in causes)), "who": dict(Counter(c["noun"] for c in causes).most_common(8)),
              "top_narrations": Counter(v["narration"] for v in labels.values()).most_common(12)}
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"settings": {"rule": "docs/NARRATION_PLAN.md N6", "speed": SPEED, **{k: v for k, v in stats.items() if k != "top_narrations"}},
+        json.dump({"settings": {"rule": "docs/NARRATION_PLAN.md N6/N6b", "speed": SPEED, "wording": a.wording, **{k: v for k, v in stats.items() if k != "top_narrations"}},
                    "scenes": labels}, f)
     print(json.dumps(stats, indent=1))
 

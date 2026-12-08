@@ -282,6 +282,42 @@ The researcher, 2026-12-08 ~10:00: "I want to shift towards focusing on explaina
 - **Verification in post (priority 3):** every narrated reason in the replays and evaluations is checked offline with N1's masking test and marked verified or not. Nothing is checked live.
 - **Then (priority 2):** more kinds of reasons: traffic lights, stop lines, crosswalks, the route, lateral moves and speeding up. Registered after this result.
 
+### N6b. Speak a reason only when sure, name it without ambiguity, more frames, and a counterfactual (registered 2026-12-08 14:30, before its runs)
+The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze it and improve it." N6 found far more of the driver's real causes than N5a, but named 234 road users the driver did not react to (N5a 51). The 2B narrator (N5b) is kept and checked on the same tests in parallel (desktop job 520b).
+- **A finding before this round (dev-v2, N6's narrations):**
+  - 44 of N6's 135 wrong picks (wrong cause or another causal road user) use the same name as the true cause: "the car on the left" when the cause is the second car on the left.
+  - In N6's training labels, 2,011 of 15,985 causes (12.6%) are not the nearest road user with their name. The scorer maps a name to the nearest, so these labels teach a name it cannot verify.
+- **Four changes:**
+  1. **Confidence gate (no retraining):**
+     - At the narration's decision point (the token after `<what>`), p(reason) is the probability of `:` against `.`. The reason's own probability is the product of its tokens' probabilities up to the counterfactual.
+     - Confidence = p(reason) × the reason's probability. A reason below the threshold is dropped (`<what>.`); the gate never adds one.
+     - **Threshold, fixed now:** chosen on calibration frames, never on dev. It is the lowest one at which calibration's invented + wrong-cause share is at most N5a's dev share (51 of 1,710 = 2.98%).
+     - The dev curve over all thresholds is reported as well, labelled post hoc.
+  2. **Calibration frames:**
+     - The seed-0 shuffle of v1-hard's training ids is continued past N6's 40,000 (ids 40,000-99,999: 60,000 new frames).
+     - Whole drives (logs, seed-1 shuffle) are set aside until they hold at least 5,000 new frames. Their truth is N1's masking re-runs, as for training labels.
+     - They are never trained on; N6's frames from those drives are dropped from N6b's training. N6 itself was trained on other frames of the same drives, so its gate is slightly optimistic there.
+  3. **More training frames:** the other new frames (about 55,000) join N6's, for about 90,000 in all (N6: 39,851).
+  4. **Labels, wording v2 (`n6_labels.py --wording v2`):**
+     - **Unambiguous names:** a cause that is not the nearest road user with its name gets an ordinal, e.g. "the second car on the left". The scorer (`narr_n2.narration_pick`) reads the ordinal. N5a and N6 never produce one, so their scores do not change.
+     - **Counterfactual:** the reason ends with what the masking re-run measured at the 4-s point.
+       - Held back: "slow down: holding back for the car ahead; without it, 6 m farther".
+       - Drew forward: "...; without it, N m shorter".
+       - Sideways: "...; without it, N m more to the left / right".
+       - N is the rounded move, at least 1. This also reads the old "speed up: holding back for ..." correctly, as a matter of degree.
+- **Runs:**
+  - Anvil CPU: the road users of the 60,000 new frames (`narr_scenes.py`, as N6).
+  - Desktop:
+    1. Masking re-runs of the calibration frames first, then the new training frames (`narr_interventions.py`).
+    2. N6 with the gate (calibration, then dev).
+    3. N6b trained (`narr_single.py train`, the same settings as N6: rank 16, 1 epoch, batch 4 × 4).
+    4. N6b with its own gate.
+- **Measures (dev-v2, the default's paths, as N6):** "what"; driver-faithfulness (N2a's measure: right, invented, wrong, missed); the "why" masking test.
+  - New, descriptive: the counterfactual's N against the measured move, where the cause is right (median error, share within 50%).
+- **Pick, as N6:** a narrator replaces N5a if its driver-faithfulness beats 66.4%, it names no more road users the driver did not react to (invented + wrong cause at most 51), and its "what" is at most 1 point below 91.7%.
+  - Candidates: N6 + gate, and N6b + gate. N6b without the gate is reported.
+  - If both pass, the one with the higher driver-faithfulness.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

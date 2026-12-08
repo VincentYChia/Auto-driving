@@ -118,6 +118,23 @@ class Narrator:
         self.pad_id = tok.pad_token_id if tok.pad_token_id is not None else self.stop_ids[0]
 
     def narrate(self, items, pictures, paths, max_new_tokens: int = 24) -> List[str]:
+        return [t for t, _ in self.narrate_scored(items, pictures, paths, max_new_tokens)]
+
+    def _mark_ids(self):
+        """Vocabulary ids whose text starts with ``:`` (a reason follows) or ``.`` (the line ends)."""
+        if not hasattr(self, "_marks"):
+            tok = self.processor.tokenizer
+            pieces = tok.batch_decode([[i] for i in range(len(tok))])
+            self._marks = ([i for i, x in enumerate(pieces) if x.strip().startswith(":")],
+                           [i for i, x in enumerate(pieces) if x.strip().startswith(".")])
+        return self._marks
+
+    def narrate_scored(self, items, pictures, paths, max_new_tokens: int = 40):
+        """[(text after ``Narration:``, {"p_reason", "reason_logp", "conf"})] (NARRATION_PLAN N6b's gate).
+
+        p_reason: at the first generated token holding ``:`` or ``.`` (the end of ``<what>``), the probability of
+        ``:`` against ``.``. reason_logp: the summed log-probability of the reason's tokens after it, up to the
+        counterfactual (``;``) or the end. conf = p_reason * exp(reason_logp); None when no reason is given."""
         import torch
         prompts = [self.train_lora.prompt_text(self.processor, it) for it in items]
         heads = [p + path_text(w) + NL + "Narration:" for p, w in zip(prompts, paths)]
@@ -128,10 +145,32 @@ class Narrator:
         try:
             with torch.no_grad():
                 out = self.model.generate(**batch, max_new_tokens=max_new_tokens, do_sample=False,
-                                          eos_token_id=self.stop_ids, pad_token_id=self.pad_id)
+                                          eos_token_id=self.stop_ids, pad_token_id=self.pad_id,
+                                          output_logits=True, return_dict_in_generate=True)
         finally:
             GATE["mask"] = None
-        return [t.strip() for t in self.processor.batch_decode(out[:, batch["input_ids"].shape[1]:], skip_special_tokens=True)]
+        colon, period = self._mark_ids()
+        gen = out.sequences[:, batch["input_ids"].shape[1]:]
+        logp = torch.stack([x.float().log_softmax(-1) for x in out.logits], 1)  # [B, T, V], raw logits
+        texts = self.processor.batch_decode(gen, skip_special_tokens=True)
+        res = []
+        for b in range(gen.shape[0]):
+            ids = gen[b].tolist()
+            pieces = [self.processor.tokenizer.decode([i]) for i in ids]
+            info = {"p_reason": None, "reason_logp": None, "conf": None}
+            d = next((j for j, x in enumerate(pieces) if ":" in x or "." in x or ";" in x), None)
+            if d is not None:
+                pr = logp[b, d].exp()
+                pc, pp = float(pr[colon].sum()), float(pr[period].sum())
+                info["p_reason"] = round(pc / max(pc + pp, 1e-12), 6)
+                if ":" in pieces[d]:
+                    e = next((j for j in range(d + 1, len(ids)) if ";" in pieces[j] or "." in pieces[j]
+                              or ids[j] in self.stop_ids), len(ids))
+                    lp = float(sum(logp[b, j, ids[j]] for j in range(d + 1, e)))
+                    info["reason_logp"] = round(lp, 6)
+                    info["conf"] = round(info["p_reason"] * math.exp(lp), 6)
+            res.append((texts[b].strip(), info))
+        return res
 
 
 def cmd_train(a) -> None:
@@ -206,11 +245,14 @@ def cmd_train(a) -> None:
 def cmd_narrate(a) -> None:
     import narr_forced as nf
     paths = {}
-    with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                r = json.loads(line)
-                paths[r["token"]] = r["waypoints"]
+    if a.labels:  # N6b calibration: the frames of a labels file, with their 94% paths
+        paths = {t: v["path"] for t, v in json.load(open(a.labels, encoding="utf-8"))["scenes"].items()}
+    else:
+        with open(os.path.join(a.paths, "shard_000_of_001.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    paths[r["token"]] = r["waypoints"]
     if a.navtest:
         items = nf.navtest_items(a.navtest, a.h1)
         images = nf.FileImages()
@@ -227,8 +269,8 @@ def cmd_narrate(a) -> None:
             chunk = items[s:s + a.batch]
             wps = [paths[it["id"].rsplit("/", 1)[-1]] for it in chunk]
             pics = [images.open(n).convert("RGB") for it in chunk for n in nar.train_lora.item_images(it)]
-            for it, w, t in zip(chunk, wps, nar.narrate(chunk, pics, wps)):
-                row = {"id": it["id"], "speed": it["meta"]["speed"], "path": w, "narration": t}
+            for it, w, (t, info) in zip(chunk, wps, nar.narrate_scored(chunk, pics, wps)):
+                row = {"id": it["id"], "speed": it["meta"]["speed"], "path": w, "narration": t, **info}
                 rows.append(row)
                 f.write(json.dumps(row) + NL)
     summary = nf.score(rows)
@@ -259,7 +301,8 @@ def main() -> None:
     s.add_argument("--view", default=None)
     s.add_argument("--split", default="dev")
     s.add_argument("--navtest", default=None)
-    s.add_argument("--paths", required=True)
+    s.add_argument("--paths", default=None, help="a folder with shard_000_of_001.jsonl (the default's paths)")
+    s.add_argument("--labels", default=None, help="or a labels file: its frames and 94%% paths (N6b calibration)")
     s.add_argument("--run", required=True)
     s.add_argument("--h1", required=True)
     s.add_argument("--model", default="Qwen/Qwen3.5-0.8B")

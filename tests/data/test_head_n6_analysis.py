@@ -33,3 +33,25 @@ def test_narrated_verb_and_analyse():
     assert r["by_truth"]["the car ahead (held back)"] == {"right": 1}
     assert r["by_truth"]["none"] == {"invented": 1} and r["by_truth"]["another car (drew forward)"] == {"missed": 1}
     assert r["verb_when_right"] == {"matches": 1} and r["silent_by_what"] == {"hold speed": 1}
+
+
+def test_n6b_ordinals_and_counterfactual_suffix():
+    objs = OBJS + [{"track": "c3", "name": "vehicle", "lead": False, "x": 20.0, "y": 4.0}]
+    assert n2.narration_pick("hold speed: following the car on the left; without it, 3 m shorter.", objs) == "c2"
+    assert n2.narration_pick("hold speed: following the second car on the left; without it, 3 m shorter.", objs) == "c3"
+    assert n2.narration_pick("hold speed: following the third car on the left.", objs) == "unlisted"
+    assert n2.narration_pick("slow down: holding back for the car ahead; without it, 6 m farther.", objs) == "c1"
+
+
+def test_counterfactual_measure():
+    assert na.counterfactual("slow down: holding back for the car ahead; without it, 6 m farther.") == (6, "farther")
+    assert na.counterfactual("keep speed: steering around the car on the left; without it, 2 m more to the left.") == \
+        (2, "more to the left")
+    assert na.counterfactual("slow down: holding back for the car ahead.") is None
+    t = {"main": "c1", "causal": {"c1"}, "what": "slow down", "cls": "the car ahead", "how": "held back",
+         "along_m": 5.0, "across_m": 0.3}
+    assert na.measured(t) == (5.0, "farther")
+    assert na.measured(dict(t, how="sideways", across_m=-2.2)) == (2.2, "more to the right")
+    r = na.analyse({"a": t}, {"a": {"objects": OBJS}}, {"a": "slow down: holding back for the car ahead; without it, 6 m farther."})
+    cf = r["counterfactual_when_right"]
+    assert cf["n"] == 1 and cf["kind_matches_pct"] == 100.0 and cf["median_abs_error_m"] == 1.0 and cf["within_50pct_pct"] == 100.0

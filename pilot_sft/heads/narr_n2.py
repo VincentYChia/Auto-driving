@@ -84,17 +84,25 @@ def narration_pick(narration: str, objs: list):
     """NARRATION_PLAN N5: the road user a trained narrator's reason names, as one of N1's listed objects (nearest of its
     class first), None when it gives no reason, or "unlisted" when nothing listed fits the reason."""
     line = narration.strip().split(chr(10))[0].strip().rstrip(".")
-    why = line.partition(":")[2].strip().lower()
+    why = line.partition(":")[2].partition(";")[0].strip().lower()  # N6b: "; without it, ..." follows the reason
     if not why:
         return None
-    # N6 names road users as N3 does ("holding back for the car on the left"): match that name exactly first
+    # N6 names road users as N3 does ("holding back for the car on the left"): match that name exactly first.
+    # N6b: "the second car on the left" is the second nearest with that name.
     from narr_replay import noun
+    ordinals = ("second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth")
     for verb in ("holding back for ", "following ", "steering around "):
         if why.startswith(verb):
-            named = why[len(verb):].strip()
+            named, k = why[len(verb):].strip(), 0
+            for j, w in enumerate(ordinals, start=1):
+                if named.startswith(f"the {w} "):
+                    named, k = "the " + named[len(f"the {w} "):], j
+                    break
             exact = [o for o in objs if noun(o) == named]
-            if exact:
-                return exact[0]["track"]
+            if len(exact) > k:
+                return exact[k]["track"]
+            if k:
+                return "unlisted"
             break
     if "car ahead" in why or "slower car" in why:
         lead = [o for o in objs if o.get("lead")]
