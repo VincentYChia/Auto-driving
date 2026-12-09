@@ -29,14 +29,19 @@ import narr_n2 as n2  # noqa: E402
 
 N_BOX, N_CTRL = 6, 8  # as narr_interventions.BOX_GROW and N_CTRL
 HALVES = {"all": (range(N_BOX), range(N_CTRL)), "A": ((0, 1, 2), (0, 2, 4, 6)), "B": ((3, 4, 5), (1, 3, 5, 7))}
+DET_HALVES = {"all": range(4), "A": (0, 1), "B": (2, 3)}  # N9: the matched detection's versions (obj<i>d<k>)
 
 
-def judge_object(moves: list, ctrl_moves: list, area: int, bands, k: float = 1.0) -> dict:
+def judge_object(moves: list, ctrl_moves: list, area: int, bands, k: float = 1.0, det_moves=None) -> dict:
     """moves: [(d, along, across)] over the removal's versions; ctrl_moves: [d] over the controls. ``k`` (N8c): the
     module's speaking margin, both thresholds multiplied by it (the truth uses 1)."""
     d = np.array([m[0] for m in moves])
     eff = float(np.median(d))
     al, ac = float(np.median([m[1] for m in moves])), float(np.median([m[2] for m in moves]))
+    if det_moves:  # N9: the two box shapes count equally (mean of their medians)
+        eff = (eff + float(np.median([m[0] for m in det_moves]))) / 2
+        al = (al + float(np.median([m[1] for m in det_moves]))) / 2
+        ac = (ac + float(np.median([m[2] for m in det_moves]))) / 2
     if ctrl_moves:
         noise = float(np.median(ctrl_moves))
         causal = eff >= k * ne.CAUSAL_M and eff >= k * ne.CTRL_RATIO * noise
@@ -48,7 +53,7 @@ def judge_object(moves: list, ctrl_moves: list, area: int, bands, k: float = 1.0
             "how": ne.how(al, ac), "along_m": round(al, 3), "across_m": round(ac, 3)}
 
 
-def truth(scenes: dict, paths: dict, bands, half: str = "all", k: float = 1.0) -> dict:
+def truth(scenes: dict, paths: dict, bands, half: str = "all", k: float = 1.0, union: bool = False) -> dict:
     """token -> {"main", "causal", "what", "objects": {track: judgement}} (narr_n2.truth's format, plus details)."""
     import narr_what as nw
     boxes, ctrls = HALVES[half]
@@ -60,11 +65,12 @@ def truth(scenes: dict, paths: dict, bands, half: str = "all", k: float = 1.0) -
         live = P["live"]
         objs = {}
         for i, o in enumerate(rec["objects"]):
-            moves = [ne.end_move(live, P[f"obj{i}b{k}"]) for k in boxes if f"obj{i}b{k}" in P]
+            moves = [ne.end_move(live, P[f"obj{i}b{b}"]) for b in boxes if f"obj{i}b{b}" in P]
+            dm = [ne.end_move(live, P[f"obj{i}d{b}"]) for b in DET_HALVES[half] if f"obj{i}d{b}" in P] if union else None
             if not moves:
                 continue
             cm = [ne.end_move(live, P[f"ctrl{i}c{j}"])[0] for j in ctrls if f"ctrl{i}c{j}" in P]
-            objs[o["track"]] = judge_object(moves, cm, ne.area(o["rect"]), bands, k)
+            objs[o["track"]] = judge_object(moves, cm, ne.area(o["rect"]), bands, k, dm)
         causal = {t: j for t, j in objs.items() if j["causal"]}
         main = max(causal, key=lambda t: causal[t]["effect_m"]) if causal else None
         out[tok] = {"main": main, "causal": set(causal), "what": nw.describe(live, rec["ego_speed"])["text"], "objects": objs}
@@ -128,6 +134,7 @@ def main() -> None:
     p.add_argument("--det-consensus-paths", default=None,
                    help="N8b: narr_interventions.py --consensus on the detections; the module's verdict is their consensus")
     p.add_argument("--module-margin", type=float, default=None, help="N8c: also score the module with this margin")
+    p.add_argument("--union", action="store_true", help="N9: the truth also removes each road user's matched detection box")
     p.add_argument("--choose-margin", type=float, default=None,
                    help="N8c (calibration frames): choose the module's margin for this invented + wrong share; writes --out")
     p.add_argument("--out", required=True)
@@ -136,7 +143,7 @@ def main() -> None:
     paths = json.load(open(a.paths, encoding="utf-8"))
     braw = json.load(open(a.bands, encoding="utf-8"))
     bands = ne.fixed_bands(braw)
-    T = truth(scenes, paths, bands)
+    T = truth(scenes, paths, bands, union=a.union)
     if a.choose_margin is not None:
         ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
         res = choose_margin(T, ds, json.load(open(a.det_consensus_paths, encoding="utf-8")), scenes, bands, a.choose_margin)
@@ -144,10 +151,10 @@ def main() -> None:
             json.dump(dict(res, rule="docs/NARRATION_PLAN.md N8c", scenes=len(T)), f, indent=1)
         print(json.dumps({k: v for k, v in res.items() if k != "curve"}))
         return
-    TA, TB = truth(scenes, paths, bands, "A"), truth(scenes, paths, bands, "B")
+    TA, TB = truth(scenes, paths, bands, "A", union=a.union), truth(scenes, paths, bands, "B", union=a.union)
     stable = {t for t in T if t in TA and t in TB and TA[t]["main"] == TB[t]["main"]}
     halves = score(TA, {t: TB[t]["main"] for t in TB}, scenes)
-    out = {"rule": "docs/NARRATION_PLAN.md N8", "scenes": len(T),
+    out = {"rule": "docs/NARRATION_PLAN.md N8/N9", "union": a.union, "scenes": len(T),
            "truth": {"main cause is a road user": sum(1 for t in T.values() if t["main"]),
                      "none causal": sum(1 for t in T.values() if t["main"] is None)},
            "repeatability": {"half_B_scored_against_half_A": halves,

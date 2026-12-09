@@ -117,6 +117,18 @@ def consensus_variants(rec: dict) -> list:
     return out
 
 
+DET_GROW = (0, 4, -4, 2)  # N9: versions of the matched detection's box (halves 0-1 and 2-3)
+
+
+def consensus3_variants(rec: dict) -> list:
+    """N9: N8's variants plus the matched detection's box (``det_rect``) in ``DET_GROW`` versions (obj<i>d<k>)."""
+    out = consensus_variants(rec)
+    for i, o in enumerate(rec["objects"]):
+        if o.get("det_rect"):
+            out += [(f"obj{i}d{k}", [grown(o["det_rect"], g)]) for k, g in enumerate(DET_GROW)]
+    return out
+
+
 class Driver:
     """The default system from a frame: the 0.8B prefill, then the path writer."""
 
@@ -245,6 +257,7 @@ def main() -> None:
     p.add_argument("--fill", default="border", choices=["border", "gray"], help="N7: the mask fill (default N1's)")
     p.add_argument("--nuisance", action="store_true", help="N7: boxes grown 4 px and second controls (repeatability)")
     p.add_argument("--consensus", action="store_true", help="N8: 6 versions of each removal and up to 8 controls")
+    p.add_argument("--consensus3", action="store_true", help="N9: N8's variants plus the matched detection's box")
     a = p.parse_args()
     if a.fill == "gray":
         FILL["fn"] = nm.fill_gray
@@ -285,7 +298,8 @@ def main() -> None:
             json.dump({"grid": GRID, "paths": paths}, f)
         print(json.dumps({"grid_scenes": len(paths)}), flush=True)
         return
-    make = consensus_variants if a.consensus else nuisance_variants if a.nuisance else None
+    make = (consensus3_variants if a.consensus3 else consensus_variants if a.consensus else
+            nuisance_variants if a.nuisance else None)
     if a.chunk:
         toks = [t for t in scenes if t in items_by_token]
         os.makedirs(os.path.join(a.out, "parts"), exist_ok=True)

@@ -47,3 +47,17 @@ def test_margin_silences_borderline_causes():
     j1 = nt.judge_object([(1.3, 1.3, 0.0)] * 3, [0.5, 0.5, 0.6], 50, bands)
     j2 = nt.judge_object([(1.3, 1.3, 0.0)] * 3, [0.5, 0.5, 0.6], 50, bands, k=1.5)
     assert j1["causal"] and not j2["causal"]
+
+
+def test_union_adds_the_detection_versions():
+    rec = {"ego_speed": 4.0, "log": "x_1_2", "objects": [{"track": "a", "lead": True, "rect": [0, 0, 10, 10]}]}
+    P = {"live": LIVE}
+    for k in range(6):
+        P[f"obj0b{k}"] = moved(0.5)  # the recordings' box hides too little
+    for k in range(4):
+        P[f"obj0d{k}"] = moved(5.0)  # the detection's box removes it
+    for j in range(8):
+        P[f"ctrl0c{j}"] = moved(0.1)
+    bands = ne.fixed_bands({"edges": [], "p90": {"0": 1.0}})
+    assert nt.truth({"t": rec}, {"t": P}, bands)["t"]["main"] is None
+    assert nt.truth({"t": rec}, {"t": P}, bands, union=True)["t"]["main"] == "a"  # mean of the two shapes: (0.5 + 5.0) / 2

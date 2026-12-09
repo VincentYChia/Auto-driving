@@ -40,7 +40,7 @@ def camera(frame) -> dict:
             "K": np.asarray(cam["cam_intrinsic"], dtype=float)}
 
 
-def scene_objects(frames, cur: int) -> dict:
+def scene_objects(frames, cur: int, x_range=X_RANGE, max_objects: int = MAX_OBJECTS) -> dict:
     """The scene's record for N1 (see the module docstring)."""
     f = frames[cur]
     hist = [cue_gen.frame_dict(frames[k]) for k in range(max(0, cur - 2), cur + 1)]
@@ -62,13 +62,13 @@ def scene_objects(frames, cur: int) -> dict:
     objs = []
     for i, (t, name) in enumerate(zip(tracks, names)):
         a = by_track.get(t)
-        if name not in ROAD_USERS or t not in rects or a is None or not (X_RANGE[0] < a["x"] < X_RANGE[1]):
+        if name not in ROAD_USERS or t not in rects or a is None or not (x_range[0] < a["x"] < x_range[1]):
             continue
         objs.append({"track": t, "name": name, "x": round(a["x"], 2), "y": round(a["y"], 2),
                      "speed": round(a["speed"], 2), "accel": None if a["accel"] is None else round(a["accel"], 2),
                      "lead": t == lead, "rect": rects[t]})
     objs.sort(key=lambda o: math.hypot(o["x"], o["y"]))
-    objs = objs[:MAX_OBJECTS]
+    objs = objs[:max_objects]
     all_rects = list(rects.values())
     for o in objs:
         o["ctrl"] = nm.control_rect(o["rect"], all_rects)
@@ -80,7 +80,7 @@ def scene_objects(frames, cur: int) -> dict:
             continue
         users.append({"track": t, "name": name, "x": round(a["x"], 1), "y": round(a["y"], 1),
                       "speed": round(a["speed"], 1), "in_camera": t in rects,
-                      "in_range": X_RANGE[0] < a["x"] < X_RANGE[1], "masked": t in kept})
+                      "in_range": x_range[0] < a["x"] < x_range[1], "masked": t in kept})
     return {"ego_speed": round(ego_speed, 2), "objects": objs, "users": users, "visible_road_users": sum(
         1 for t, n in zip(tracks, names) if n in ROAD_USERS and t in rects), "lead_track": lead,
         "lead_visible": any(o["lead"] for o in objs)}
@@ -92,6 +92,8 @@ def main() -> None:
     p.add_argument("--logs", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--limit", type=int, default=None)
+    p.add_argument("--x-max", type=float, default=X_RANGE[1], help="N9: farthest road user kept (m ahead)")
+    p.add_argument("--max-objects", type=int, default=MAX_OBJECTS, help="N9: road users kept per scene")
     a = p.parse_args()
     from omegaconf import OmegaConf
     from navsim.common.dataclasses import SceneFilter
@@ -108,7 +110,7 @@ def main() -> None:
     cur = sf.num_history_frames - 1
     out = {}
     for tok in tokens:
-        rec = scene_objects(scenes[tok], cur)
+        rec = scene_objects(scenes[tok], cur, (X_RANGE[0], a.x_max), a.max_objects)
         rec["log"] = scenes[tok][cur].get("log_name")
         out[tok] = rec
     n_obj = [len(r["objects"]) for r in out.values()]

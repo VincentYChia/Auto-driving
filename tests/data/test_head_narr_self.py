@@ -75,3 +75,11 @@ def test_box_map_and_fit():
     r = nd.map_box([100, 100, 140, 130], "car", m)
     assert abs((r[2] - r[0]) - 55) < 1e-6 and abs(r[3] - 134) < 1e-6
     assert nd.map_box([1, 2, 3, 4], "car", None) == [1, 2, 3, 4]
+
+
+def test_attach_pairs_each_detection_once():
+    truth = {"t": {"objects": [{"name": "vehicle", "rect": [100, 100, 140, 130]}, {"name": "vehicle", "rect": [102, 100, 142, 130]},
+                               {"name": "pedestrian", "rect": [300, 100, 310, 130]}]}}
+    det = {"t": {"objects": [{"name": "vehicle", "rect": [101, 100, 141, 130]}, {"name": "vehicle", "rect": [400, 0, 410, 10]}]}}
+    assert nd.attach(truth, det) == 1
+    assert sum("det_rect" in o for o in truth["t"]["objects"]) == 1

@@ -559,6 +559,23 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
     - list every recorded road user in view in the truth, with no cap of 8;
     - judge each physical road user with both box shapes in the truth, so that it no longer depends on one way of drawing the box.
 
+### N9. A truth over every road user in view, removed with both box shapes (registered 2026-12-09 13:21, before its runs)
+The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving explainability. You can use Anvil or the 4090 as much as you would like."
+- **Why (N8c's error analysis on dev):** of the module's 158 causes the consensus does not confirm, 47 are road users the truth never lists, and 65 are listed road users whose truth box moves the plan less than 1 m while the module's box moves it more.
+  - The truth lists only the 8 nearest recorded road users within 60 m (4.9 per scene, of 9.8 in view).
+  - Its boxes are the recordings' projected boxes, one way of drawing a road user among several.
+- **Changes to the truth (N8's consensus otherwise):**
+  1. **Every recorded road user in view:** projected box at least 6 px each way, -5 to 100 m ahead, up to 16 per scene (`narr_scenes.py --x-max 100 --max-objects 16`).
+  2. **Both box shapes:** each road user is matched to the best-overlapping raw detection of its class (score at least 0.3, IoU at least 0.3, each detection used once; `narr_detect.py attach`).
+     - With a match, the effect is the mean of two medians: over the recordings' box versions (as is, +-2, +-4, +6 px) and over the detection box versions (as is, +4, -4, +2 px).
+     - Without a match, as N8.
+     - Halves: A = recordings' 0/+4/-4 and detection 0/+4; B = the rest.
+  3. Controls, thresholds and the size-band fallback as N8.
+- **Reported side by side from the same run:** the truth with the recordings' boxes only (N8's rule on the wider list) and the two-shape truth; each one's halves agreement and ceiling.
+- **Scored against both:** N6b + gate (adopted), N6b ungated, N5a, N1's single run, and the self-explaining module (N8c at margin 1 and 1.7).
+- **Pick, as N8c's:** a narrator replaces N6b + gate if, against the two-shape truth, it agrees more and names no more road users the driver did not react to, on dev and then on navtest.
+- **Caution, stated now:** the two-shape truth shares one box shape with the module (detections, though raw rather than reshaped). This brings the truth closer to the module by design. Hence both truths are reported, and the halves agreement must hold for each.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

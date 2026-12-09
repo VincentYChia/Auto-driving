@@ -155,6 +155,36 @@ def cmd_fit(a) -> None:
     print(json.dumps({k: v for k, v in res.items() if k != "H"}))
 
 
+def attach(truth_scenes: dict, det_scenes: dict, min_iou: float = 0.3) -> int:
+    """N9: each recorded road user gets ``det_rect``, the best-overlapping detection of its class (IoU >= min_iou);
+    returns how many got one. Each detection is used once, best overlaps first."""
+    import narr_self as ns
+    n = 0
+    for tok, rec in truth_scenes.items():
+        dets = det_scenes.get(tok, {}).get("objects", [])
+        pairs = sorted(((ns.iou(o["rect"], d["rect"]), i, j) for i, o in enumerate(rec["objects"])
+                        for j, d in enumerate(dets) if d["name"] == o["name"]), reverse=True)
+        used_o, used_d = set(), set()
+        for v, i, j in pairs:
+            if v < min_iou:
+                break
+            if i in used_o or j in used_d:
+                continue
+            rec["objects"][i]["det_rect"] = dets[j]["rect"]
+            used_o.add(i), used_d.add(j)
+            n += 1
+    return n
+
+
+def cmd_attach(a) -> None:
+    ts = json.load(open(a.truth_scenes, encoding="utf-8"))
+    det = json.load(open(a.det, encoding="utf-8"))["scenes"]
+    n = attach(ts["scenes"], det)
+    ts["settings"] = dict(ts.get("settings", {}), det_attached=n, det_source=os.path.abspath(a.det))
+    json.dump(ts, open(a.out, "w", encoding="utf-8"))
+    print(json.dumps({"objects": sum(len(r["objects"]) for r in ts["scenes"].values()), "with_detection": n}))
+
+
 def cmd_fit_boxes(a) -> None:
     det = json.load(open(a.det, encoding="utf-8"))["scenes"]
     truth = json.load(open(a.truth_scenes, encoding="utf-8"))["scenes"]
@@ -243,8 +273,12 @@ def main() -> None:
     s.add_argument("--det", required=True)
     s.add_argument("--truth-scenes", required=True)
     s.add_argument("--out", required=True)
+    s = sub.add_parser("attach")
+    s.add_argument("--truth-scenes", required=True)
+    s.add_argument("--det", required=True, help="raw detections (no box map)")
+    s.add_argument("--out", required=True)
     a = p.parse_args()
-    {"fit": cmd_fit, "detect": cmd_detect, "fit-boxes": cmd_fit_boxes}[a.cmd](a)
+    {"fit": cmd_fit, "detect": cmd_detect, "fit-boxes": cmd_fit_boxes, "attach": cmd_attach}[a.cmd](a)
 
 
 if __name__ == "__main__":
