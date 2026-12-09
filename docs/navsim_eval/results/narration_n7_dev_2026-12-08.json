@@ -1,0 +1,153 @@
+{
+ "about": "NARRATION_PLAN N7 on dev-v2: the driver explains itself (RT-DETR v2 detections, each masked with N1's control, the default re-run; desktop jobs 528d/529s/529sz, 23:32-23:52), scored against N1's truth; plus the truth's agreement with itself (grey fill: inter-method; nuisance: boxes grown 4 px and second controls)",
+ "n7_dev": {
+  "rule": "docs/NARRATION_PLAN.md N7",
+  "module": {
+   "scenes": 1710,
+   "right_pct": 75.4,
+   "right_interval": [
+    70.6,
+    79.4
+   ],
+   "outcomes": {
+    "invented": 138,
+    "right": 1289,
+    "wrong cause": 74,
+    "missed": 166,
+    "another causal road user": 43
+   },
+   "right_when_the_cause_is_a_road_user_pct": 60.5,
+   "named": 688,
+   "named_unlisted": 38,
+   "named_and_causal_in_truth": 476
+  },
+  "recall": {
+   "truth_main_causes": 716,
+   "detected": 667,
+   "detected_pct": 93.2,
+   "detected_and_causal": 475,
+   "detected_and_causal_pct": 66.3
+  },
+  "recall_iou05": {
+   "truth_main_causes": 716,
+   "detected": 627,
+   "detected_pct": 87.6,
+   "detected_and_causal": 455,
+   "detected_and_causal_pct": 63.5
+  },
+  "frames_narrated": 2000,
+  "variants_per_frame_mean": 10.51,
+  "truth_agreement": {
+   "grey_fill": {
+    "scenes": 1710,
+    "right_pct": 75.1,
+    "right_interval": [
+     70.9,
+     79.0
+    ],
+    "outcomes": {
+     "right": 1284,
+     "invented": 131,
+     "wrong cause": 70,
+     "missed": 184,
+     "another causal road user": 41
+    },
+    "right_when_the_cause_is_a_road_user_pct": 58.8,
+    "named": 663,
+    "named_unlisted": 0,
+    "named_and_causal_in_truth": 462,
+    "ceiling_if_independent_pct": 85.4
+   },
+   "nuisance": {
+    "scenes": 1710,
+    "right_pct": 76.7,
+    "right_interval": [
+     73.6,
+     79.8
+    ],
+    "outcomes": {
+     "invented": 127,
+     "right": 1312,
+     "wrong cause": 77,
+     "missed": 161,
+     "another causal road user": 33
+    },
+    "right_when_the_cause_is_a_road_user_pct": 62.2,
+    "named": 682,
+    "named_unlisted": 0,
+    "named_and_causal_in_truth": 478,
+    "ceiling_if_independent_pct": 86.5
+   }
+  },
+  "unlisted_causes": {
+   "n": 39,
+   "median_move_m": 2.01
+  }
+ },
+ "n7_ground": {
+  "H": [
+   [
+    -0.00024980805291776134,
+    0.005587473264919509,
+    0.3832785518758344
+   ],
+   [
+    -0.002707494508566329,
+    -5.1373522021045474e-05,
+    0.8867686718666737
+   ],
+   [
+    1.6795996425928666e-05,
+    0.0014346192729066678,
+    -0.2582599473900531
+   ]
+  ],
+  "points": 177002,
+  "kept": 118079,
+  "median_error_m": 1.72,
+  "p90_error_m": 4.42,
+  "median_error_within_30m": 1.38,
+  "source": "/home/vincent/navsim_workspace/exp/heads/narration/n6/train_scenes.json",
+  "rule": "docs/NARRATION_PLAN.md N7"
+ },
+ "n7_bands": {
+  "edges": [
+   589.0,
+   1025.0,
+   1705.0,
+   3264.0
+  ],
+  "p90": {
+   "0": 0.297,
+   "1": 0.41140000000000004,
+   "2": 0.491,
+   "3": 0.671,
+   "4": 1.2389999999999997
+  },
+  "source": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/calib_interv/paths.json"
+ },
+ "n7_det_dev_settings": {
+  "detector": "PekingU/rtdetr_v2_r50vd",
+  "frames": 2000,
+  "detections": 20278,
+  "objects": 8438,
+  "objects_per_frame_mean": 4.22,
+  "frames_with_objects": 1643,
+  "lead": 557,
+  "controls_missing": 1105,
+  "seconds": 27.5,
+  "rule": "docs/NARRATION_PLAN.md N7"
+ },
+ "n7_det_navtest_settings": {
+  "detector": "PekingU/rtdetr_v2_r50vd",
+  "frames": 12146,
+  "detections": 116357,
+  "objects": 51847,
+  "objects_per_frame_mean": 4.27,
+  "frames_with_objects": 10072,
+  "lead": 5020,
+  "controls_missing": 5696,
+  "seconds": 353.4,
+  "rule": "docs/NARRATION_PLAN.md N7"
+ }
+}

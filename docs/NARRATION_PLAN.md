@@ -394,6 +394,20 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
   - A narrator passes on navtest if its driver-faithfulness beats N5a's there, it invents or names wrong road users no more often than N5a there, and its "what" is at most 1 point below N5a's.
   - Of those that pass, the one with the higher driver-faithfulness is the narrator of "default with narrator". If neither passes, N6 + gate stays (adopted on dev) and the result is reported.
 - **Then:** priority 2, more kinds of reasons, starting with the route. Swapping the route command in the prompt and re-running the default tells whether a turn follows the route or the road.
+- **N6c result (desktop jobs 525n, 529t and 529u, 21:38-23:53; read 23:58; record `docs/navsim_eval/results/narration_n6c_navtest_2026-12-08.json`): both gated narrators pass on navtest. By the rule, N6b + gate becomes the narrator of "default with narrator".**
+
+  | navtest, 10,489 frames with road users (5,391 with a road-user cause) | N5a | N6 + gate | **N6b + gate** | N6b without the gate |
+  |---|---|---|---|---|
+  | "What" matches the path (12,146) | 91.5% | 94.6% | **95.6%** | 95.6% |
+  | Driver-faithful "why" | 68.7% (65.3-72.3) | 74.4% (71.9-76.9) | **75.6% (73.4-77.9)** | 77.1% (75.2-79.2) |
+  | Invented + wrong cause | 315 + 305 = 620 | 223 + 170 = 393 | **237 + 178 = 415** | 539 + 582 = 1,121 |
+  | Right when a road user is the cause | 44.9% | 54.2% | **57.0%** | 65.5% |
+  | Reasons verified in post (`narr_verify.py`) | 2,517 of 3,137 | 3,025 of 3,418 (88.5%) | **3,175 of 3,590 (88.4%)** | |
+
+  - **Rule:** both beat N5a's 68.7%, both name fewer road users the driver did not react to (393 and 415 against 620), and both keep "what" within a point. N6b + gate has the higher driver-faithfulness.
+  - **The counterfactual on navtest:** where the right road user is named (3,073), the kind is right in 99.3%. The median error is 1.03 m on moves of median 4.2 m.
+  - The calibration thresholds carry over: on navtest, invented + wrong is 4.0% (N6b) and 3.7% (N6) of frames, against 3% targeted.
+  - **Still silent on other cars:** held back by another car, right in 105 of 1,132 and silent in 815. Pedestrians: right in 1 of 101.
 
 ### N7. A narrator module of the driving system: the driver explains itself (registered 2026-12-08 22:05, before its runs)
 The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much higher. Something closer to a 90% faithful narration. I want a narrator module of the driving system essentially ... I would rather have a model more faithful to the driver than to the scenario. For example, if no car is seen and then there is a collision this is preferred over a car being mentioned."
@@ -424,6 +438,45 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
   - The path writer starts from zero noise on every call (`cue_branch.generate`), so there is no seed noise between the unmasked, masked and control runs.
   - Detector recall is also reported at IoU 0.5.
   - **Ideas held for the next round**, from the search: several matched controls instead of one; masking groups (a queue ahead); a second removal fill or dropping the road user's tokens in the vision encoder; a consensus truth across these variants.
+- **N7 result on dev-v2 (desktop jobs 528d, 529s and 529sz, 23:32-23:52; read 23:58; record `docs/navsim_eval/results/narration_n7_dev_2026-12-08.json`): the self-masking module scores 75.4%, and the truth agrees with itself only 76.7%. The truth, not the narrator, is now the limit.**
+
+  | dev-v2 (1,710 scenes), against N1's truth | Right | Invented + wrong | Missed | Right when a road user is the cause |
+  |---|---|---|---|---|
+  | N6 + gate (adopted then) | 72.6% | 47 | 413 | 38.1% |
+  | N6b + gate | 73.6% | 55 | 388 | 41.5% |
+  | **N7, the driver explains itself (detections)** | **75.4% (70.6-79.4)** | 138 + 74 | 166 | 60.5% |
+  | N1 re-run, grey fill (an occluder, not a removal) | 75.1% | 131 + 70 | 184 | 58.8% |
+  | **N1 re-run, same removal, boxes grown 4 px and second controls** | **76.7% (73.6-79.8)** | 127 + 77 | 161 | 62.2% |
+
+  - **The truth is not repeatable enough for 90%.**
+    - Re-running N1's own test with arbitrary choices changed (box edges 4 px larger, a second control place) changes the verdict in 23% of scenes. It invents 127 causes and names 77 wrong ones against the first run.
+    - If the two runs' errors are independent, each errs on about 13.5% of scenes. So no narrator can score above about 86.5% against one run, and 90% against this truth is out of reach.
+    - The invention bound of 51 is below the truth's own noise: a second run of the truth names 204 road users the first does not.
+  - **N7 is as faithful as a re-run of the truth.** It agrees with N1 (75.4%) almost as well as N1 agrees with itself (76.7%), with no recordings: camera detections, 10.5 re-runs per frame.
+    - The detector finds 93.2% of N1's main causes (IoU 0.3; 87.6% at 0.5).
+    - Masking the detector's box judges that cause causal in 66.3%: box differences flip borderline verdicts, as the truth's own repeatability shows.
+    - By the pick (invented + wrong at most 51) it is not adopted. That bound is unreachable for any narrator that speaks about the driver's reactions as often as they happen.
+  - **The learned narrators are close to the same level** (73-77% on dev and navtest). Part of their remaining "error" is the truth's own noise.
+  - **What 90% needs:** a truth that repeats itself at 90% or more. That means a consensus over several removals and controls, with borderline cases marked, before any narrator can be judged at that level. That is N8.
+
+### N8. A truth that repeats itself: the consensus of several removals and controls (registered 2026-12-09 23:55, before its runs)
+- **Why:** N7 showed that N1's truth agrees with itself in only 76.7% of dev-v2 scenes when arbitrary choices change. A 90% target needs a truth that repeats at 90% or more. The literature's remedies are several location-matched controls instead of one, several versions of the removal, and a consensus (`reports/Faithful driving self explanations.md`).
+- **The consensus truth (dev-v2, N1's road users and boxes):**
+  - **Removal versions:** each road user's box as is, grown by 2, 4 and 6 px, and shrunk by 2 and 4 px (6 versions, N1's border-colour fill). Its effect is the median move of the 4-s point over the versions.
+  - **Controls:** up to 8 same-size places on the same rows:
+    - N1's own control first (free of every road user);
+    - then the nearest free shifts that avoid the listed road users and each other.
+    - The noise level is the median move over the controls.
+  - **Causal:** effect at least 1 m and at least twice the noise level. Where N1 found no free control, the size-band fallback with the calibration bands (as N7).
+  - **Main cause:** the causal road user with the largest effect; its direction from the median move.
+- **Repeatability, built in:** two halves of the variants, each a consensus of its own:
+  - half A: boxes as is, +4 px, -4 px; controls 1, 3, 5, 7;
+  - half B: boxes +2, -2, +6 px; controls 2, 4, 6, 8.
+  - Their agreement on the main cause gives the repeatability and the ceiling (1 - e). A scene is **stable** when the two halves agree.
+- **Narrators scored against the consensus** (all scenes, and the stable ones): N5a, N6 + gate, N6b + gate (adopted), N6b ungated, N7 (one run on detections), and N1's single run itself.
+- **Target:** a narrator at 90% or more on the stable scenes, with the consensus repeating at 90% or more.
+- **Pick:** a narrator replaces N6b + gate if it agrees more with the consensus, and names no more road users the driver did not react to (against the consensus) than N6b + gate does.
+- **Then, if the consensus repeats well:** N7 run with the same consensus procedure on its detections (about 60 re-runs per frame), and the consensus on the navtest frames.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
