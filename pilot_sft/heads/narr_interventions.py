@@ -78,6 +78,45 @@ def nuisance_variants(rec: dict, grow: int = 4) -> list:
     return out
 
 
+BOX_GROW = (0, 4, -4, 2, -2, 6)  # NARRATION_PLAN N8: the removal's versions (px on every side); halves 0-2 and 3-5
+N_CTRL = 8
+
+
+def grown(rect, g: int):
+    """``rect`` grown by ``g`` px on every side (shrunk if negative, never below 2 px across)."""
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    hw, hh = max(1.0, (x1 - x0) / 2.0 + g), max(1.0, (y1 - y0) / 2.0 + g)
+    return [int(round(cx - hw)), int(round(cy - hh)), int(round(cx + hw)), int(round(cy + hh))]
+
+
+def controls(o: dict, avoid: list, n: int = N_CTRL) -> list:
+    """N8: up to ``n`` same-size control places on the object's rows: N1's own control first (free of every road user),
+    then the nearest free shifts avoiding the listed road users and the controls already chosen. None if N1 had none."""
+    if not o.get("ctrl"):
+        return []
+    out = [o["ctrl"]]
+    while len(out) < n:
+        c = nm.control_rect(o["rect"], avoid + out)
+        if c is None:
+            break
+        out.append(c)
+    return out
+
+
+def consensus_variants(rec: dict) -> list:
+    """N8: each road user removed in ``BOX_GROW`` versions (obj<i>b<k>) and its up to 8 controls (ctrl<i>c<j>)."""
+    objs = rec["objects"]
+    avoid = [o["rect"] for o in objs]
+    out = [("live", [])]
+    for i, o in enumerate(objs):
+        for k, g in enumerate(BOX_GROW):
+            out.append((f"obj{i}b{k}", [grown(o["rect"], g)]))
+        for j, c in enumerate(controls(o, avoid)):
+            out.append((f"ctrl{i}c{j}", [c]))
+    return out
+
+
 class Driver:
     """The default system from a frame: the 0.8B prefill, then the path writer."""
 
@@ -205,6 +244,7 @@ def main() -> None:
                         "resumes at the first missing chunk); paths.json is written from all chunks at the end")
     p.add_argument("--fill", default="border", choices=["border", "gray"], help="N7: the mask fill (default N1's)")
     p.add_argument("--nuisance", action="store_true", help="N7: boxes grown 4 px and second controls (repeatability)")
+    p.add_argument("--consensus", action="store_true", help="N8: 6 versions of each removal and up to 8 controls")
     a = p.parse_args()
     if a.fill == "gray":
         FILL["fn"] = nm.fill_gray
@@ -245,6 +285,7 @@ def main() -> None:
             json.dump({"grid": GRID, "paths": paths}, f)
         print(json.dumps({"grid_scenes": len(paths)}), flush=True)
         return
+    make = consensus_variants if a.consensus else nuisance_variants if a.nuisance else None
     if a.chunk:
         toks = [t for t in scenes if t in items_by_token]
         os.makedirs(os.path.join(a.out, "parts"), exist_ok=True)
@@ -252,7 +293,7 @@ def main() -> None:
         for k in range(0, len(toks), a.chunk):
             fn = os.path.join(a.out, "parts", f"paths_{k // a.chunk:04d}.json")
             if not os.path.exists(fn):
-                part = run(drv, items_by_token, {t: scenes[t] for t in toks[k : k + a.chunk]}, a.bs)
+                part = run(drv, items_by_token, {t: scenes[t] for t in toks[k : k + a.chunk]}, a.bs, make)
                 with open(fn + ".part", "w", encoding="utf-8") as f:
                     json.dump(part, f)
                 os.replace(fn + ".part", fn)
@@ -260,7 +301,7 @@ def main() -> None:
             with open(fn, encoding="utf-8") as f:
                 paths.update(json.load(f))
     else:
-        paths = run(drv, items_by_token, scenes, a.bs, nuisance_variants if a.nuisance else None)
+        paths = run(drv, items_by_token, scenes, a.bs, make)
     with open(os.path.join(a.out, "paths.json"), "w", encoding="utf-8") as f:
         json.dump(paths, f)
     check = {"scenes": len(paths), "scenes_not_in_view": len(missing),
