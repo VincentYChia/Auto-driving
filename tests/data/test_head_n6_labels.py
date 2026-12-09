@@ -54,3 +54,21 @@ def test_build_v2_names_the_second_car_on_the_left():
     assert out["cause"]["track"] == "b"
     assert out["narration"].endswith(": holding back for the second car on the left; without it, 4 m farther.")
     assert nl.build(scenes, paths)["t"]["narration"].endswith(": holding back for the car on the left.")
+
+
+def test_build_consensus_labels():
+    short = [[1.0 * (k + 1), 0.0] for k in range(8)]
+    far = short[:7] + [[13.0, 0.0]]
+    scenes = {"t": {"ego_speed": 4.0, "objects": [
+        {"track": "a", "name": "vehicle", "lead": True, "x": 10.0, "y": 0.0, "rect": [0, 0, 10, 10]},
+        {"track": "b", "name": "vehicle", "lead": False, "x": 12.0, "y": 3.0, "rect": [50, 0, 60, 10]}]}}
+    P = {"live": short}
+    for k in range(6):
+        P[f"obj0b{k}"] = far       # the car ahead: 5 m farther without it, in every version
+        P[f"obj1b{k}"] = short
+    for j in range(8):
+        P[f"ctrl0c{j}"] = short
+        P[f"ctrl1c{j}"] = short
+    out = nl.build_consensus(scenes, {"t": P}, {"edges": [], "p90": {"0": 1.0}})["t"]
+    assert out["cause"]["track"] == "a"
+    assert out["narration"].endswith(": holding back for the car ahead; without it, 5 m farther.")

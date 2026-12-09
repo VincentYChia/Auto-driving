@@ -592,6 +592,40 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
 - **Scored against both:** N6b + gate (adopted), N6b ungated, N5a, N1's single run, and the self-explaining module (N8c at margin 1 and 1.7).
 - **Pick, as N8c's:** a narrator replaces N6b + gate if, against the two-shape truth, it agrees more and names no more road users the driver did not react to, on dev and then on navtest.
 - **Caution, stated now:** the two-shape truth shares one box shape with the module (detections, though raw rather than reshaped). This brings the truth closer to the module by design. Hence both truths are reported, and the halves agreement must hold for each.
+- **N9 result on dev (desktop jobs 536s, 537d and 538t, 13:22-14:53; read 15:19; record `docs/navsim_eval/results/narration_n9_dev_2026-12-09.json`): the wider truth does not close the gap, so the hypothesis behind N9 is not supported.**
+  - The truth now lists 8.0 road users per scene (N8: 4.9); 1,754 scenes have road users.
+    - With the recordings' boxes only, the halves agree in 83.6% (ceiling 91.0%).
+    - With both box shapes, they agree in 85.8% (ceiling 92.3%).
+
+  | dev, 1,754 scenes: all / stable / invented + wrong | Recordings' boxes only | Both box shapes | Both shapes: names only road users the driver reacts to (post hoc) |
+  |---|---|---|---|
+  | Module (N8c) at margin 1 | 78.2% / 85.5% / 139 | 78.4% / 85.1% / 159 | 82.9% |
+  | Module (N8c) at margin 1.7 | 73.8% / 80.8% / 44 | 75.5% / 82.3% / 43 | 78.4% |
+  | N6b without the gate | 72.4% / 78.6% / 177 | 72.6% / 79.6% / 187 | 75.9% |
+  | N6b + gate (adopted) | 68.2% / 74.7% / 27 | 69.7% / 76.1% / 30 | 70.7% |
+  | Plausible story | 69.6% / 76.5% / 135 | 70.3% / 76.8% / 143 | 73.0% |
+  | N5a | 59.6% / 65.2% / 44 | 61.3% / 66.7% / 44 | 61.8% |
+
+  - **Reading:**
+    - The module agrees as much as against N8's truth (78.2-78.4%, against 80.4%). Listing every road user removes the unlisted category, but makes the main cause harder to pick: "another causal road user" rises to 78-88 scenes.
+    - The two-shape truth repeats slightly better (85.8% against 83.6%) and changes the scores by about a point.
+    - By the pick: against the two-shape truth, the module at 1.7 agrees more (75.5% against 69.7%) but names 43 road users against 30. Not adopted on dev.
+  - **A secondary measure, post hoc and labelled:** counting any road user the driver reacts to as right (not only the main one), the module reaches the last column. That measure matches the researcher's "faithful to the driver" (it never names a road user the driver ignores) but is not the registered one.
+  - **The navtest run of N9 is stopped:** it would cost about 7 GPU hours for a truth that dev shows changes little. The compute goes to N10. Desktop job 539n was stopped after its first shard; the Anvil shards are cancelled.
+
+### N10. The single-model narrator trained on the consensus (registered 2026-12-09 15:20, before its runs)
+- **Why:**
+  - The researcher would ideally keep a single model.
+  - The self-explaining module is more faithful (navtest: 84.5% at margin 1, 79.2% calibrated) but needs a detector and about 70 re-runs per frame.
+  - N6b, the single model, learned from N1's single runs, which repeat only 76.7%.
+  - The literature says a learned explainer trained on unbiased labels can exceed its labels (`reports/Faithful driving self explanations.md`). Consensus labels repeat at 85-89%.
+- **Labels:** N8's consensus (recordings' boxes, 6 removal versions, up to 8 controls) on 20,000 training frames.
+  - The frames are a seed-2 sample of N6b's 91,375 labelled frames; the calibration drives were already excluded.
+  - Wording v2 (`n6_labels.py --consensus-bands`): main cause by consensus effect, direction and counterfactual from the median move.
+- **Narrator:** N6b's adapter as the start (`narr_single.py train --init`), 1 epoch on the 20,000 consensus-labelled frames, N6b's settings otherwise (lr 2e-4, rank 16, batch 4 x 4).
+- **Gate:** N6b's rule against the consensus truth of the calibration frames (N8c's runs): the lowest threshold with invented + wrong at most 2.05% (`n6_gate.py --consensus-bands`).
+- **Measures:** dev against N8's consensus and navtest against N8c's navtest consensus; all and stable scenes; invented + wrong; missed. Next to N6b + gate and the module.
+- **Pick:** N10 + gate replaces N6b + gate if it agrees more with the consensus and names no more road users the driver did not react to, on dev and on navtest.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

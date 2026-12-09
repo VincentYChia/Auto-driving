@@ -185,6 +185,17 @@ def cmd_train(a) -> None:
     items = [r for r in rows if r["id"].rsplit("/", 1)[-1] in lab]
     random.Random(a.seed).shuffle(items)
     processor, model, n_hooks = load(a.model, a.h1, "cuda", rank=a.rank, alpha=a.alpha)
+    if a.init:  # N10: start from a trained narration adapter (same rank and targets)
+        import torch as _t
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+        w = load_file(os.path.join(a.init, "adapter_model.safetensors"))
+        before = {k: v.detach().clone() for k, v in model.state_dict().items() if "lora_B" in k}
+        set_peft_model_state_dict(model, w)
+        changed = sum(1 for k, v in model.state_dict().items() if k in before and not _t.equal(v, before[k]))
+        print(json.dumps({"init": a.init, "tensors_in_file": len(w), "lora_B_changed": changed, "lora_B": len(before)}), flush=True)
+        if changed == 0:
+            raise SystemExit("--init loaded nothing")
     processor.tokenizer.padding_side = "right"
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.enable_input_require_grads()
@@ -297,6 +308,7 @@ def main() -> None:
     s.add_argument("--alpha", type=int, default=32)
     s.add_argument("--save-every", type=int, default=100)
     s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--init", default=None, help="N10: a narration adapter folder to start from")
     s = sub.add_parser("narrate")
     s.add_argument("--view", default=None)
     s.add_argument("--split", default="dev")

@@ -74,10 +74,17 @@ def main() -> None:
     p.add_argument("--dev-scenes", default=None)
     p.add_argument("--dev-paths", default=None)
     p.add_argument("--max-bad", type=float, default=MAX_BAD)
+    p.add_argument("--consensus-bands", default=None, help="N10: the paths are consensus runs; the truth is N8's consensus")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     cs = json.load(open(a.calib_scenes, encoding="utf-8"))["scenes"]
-    ct = n2.truth(cs, json.load(open(a.calib_paths, encoding="utf-8")))
+    tr = n2.truth
+    if a.consensus_bands:
+        import narr_eval as ne
+        import narr_truth2 as nt
+        bands = ne.fixed_bands(json.load(open(a.consensus_bands, encoding="utf-8")))
+        tr = lambda sc, pa: nt.truth(sc, pa, bands)
+    ct = tr(cs, json.load(open(a.calib_paths, encoding="utf-8")))
     crows = read_rows(a.calib_narrations)
     cal = curve(ct, cs, crows, thresholds_of(crows))
     th = choose(cal, a.max_bad)
@@ -93,7 +100,7 @@ def main() -> None:
            "dev_rows": len(drows), "calibration_curve": cal[:: max(1, len(cal) // 200)]}
     if a.dev_scenes and a.dev_paths:
         ds = json.load(open(a.dev_scenes, encoding="utf-8"))["scenes"]
-        dt = n2.truth(ds, json.load(open(a.dev_paths, encoding="utf-8")))
+        dt = tr(ds, json.load(open(a.dev_paths, encoding="utf-8")))
         grid = [0.0] + [round(x / 100, 2) for x in range(5, 100, 5)] + [th]
         res["dev_curve_post_hoc"] = curve(dt, ds, drows, sorted(set(grid)))
     with open(os.path.join(a.out, "gate.json"), "w", encoding="utf-8") as f:

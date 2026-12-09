@@ -86,6 +86,32 @@ def build(scenes: dict, paths: dict, wording: str = "v1", bands=None) -> dict:
     return out
 
 
+def build_consensus(scenes: dict, paths: dict, bands: dict) -> dict:
+    """NARRATION_PLAN N10: wording v2 labels from N8's consensus verdicts (``narr_interventions.py --consensus`` runs):
+    the main cause is the causal road user with the largest consensus effect; its direction and the counterfactual come
+    from the median move over the removal's versions."""
+    import narr_truth2 as nt
+    T = nt.truth(scenes, paths, ne.fixed_bands(bands))
+    out = {}
+    for tok, rec in scenes.items():
+        P = paths.get(tok)
+        if not P or "live" not in P:
+            continue
+        path = slow_path(P["live"], SPEED)
+        what = nw.describe(path, rec["ego_speed"])["text"]
+        cause = None
+        t = T.get(tok)
+        if t and t["main"]:
+            j = t["objects"][t["main"]]
+            obj = next(o for o in rec["objects"] if o["track"] == t["main"])
+            same = [o["track"] for o in rec["objects"] if noun(o) == noun(obj)]
+            cause = {"track": t["main"], "how": j["how"], "move_m": j["effect_m"], "name": obj["name"],
+                     "noun": ordinal_name(noun(obj), same.index(t["main"])), "along_m": j["along_m"], "across_m": j["across_m"],
+                     "counterfactual": counterfactual(j["how"], j["along_m"], j["across_m"])}
+        out[tok] = {"path": path, "narration": narration(what, cause), "cause": cause}
+    return out
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--scenes", required=True)
@@ -93,12 +119,16 @@ def main() -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--wording", default="v1", choices=["v1", "v2"])
     p.add_argument("--exclude", default=None, help="a file of tokens to leave out (one per line)")
+    p.add_argument("--consensus-bands", default=None, help="N10: --paths are consensus runs; labels from N8's consensus")
     a = p.parse_args()
     labels = {}
     for sf, pf in zip(a.scenes.split(","), a.paths.split(",")):
         scenes = json.load(open(sf, encoding="utf-8"))["scenes"]
         paths = json.load(open(pf, encoding="utf-8"))
-        labels.update(build(scenes, paths, a.wording))
+        if a.consensus_bands:
+            labels.update(build_consensus(scenes, paths, json.load(open(a.consensus_bands, encoding="utf-8"))))
+        else:
+            labels.update(build(scenes, paths, a.wording))
     if a.exclude:
         drop = set(open(a.exclude, encoding="utf-8").read().split())
         labels = {t: v for t, v in labels.items() if t not in drop}
