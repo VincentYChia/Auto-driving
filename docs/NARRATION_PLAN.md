@@ -485,6 +485,29 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
 - **Target:** a narrator at 90% or more on the stable scenes, with the consensus repeating at 90% or more.
 - **Pick:** a narrator replaces N6b + gate if it agrees more with the consensus, and names no more road users the driver did not react to (against the consensus) than N6b + gate does.
 - **Then, if the consensus repeats well:** N7 run with the same consensus procedure on its detections (about 60 re-runs per frame), and the consensus on the navtest frames.
+- **N8 result (desktop job 531t: 105,555 re-runs, 00:38-01:11; read 01:20; record `docs/navsim_eval/results/narration_n8_consensus_2026-12-09.json`): the consensus repeats far better (halves agree 84.9%, against 76.7% for single runs), so 90% can now be measured. No narrator is near it yet.**
+  - **Repeatability:** the two halves name the same main cause in 84.9% (82.4-87.5) of the 1,710 scenes.
+    - That is the ceiling for one half: 91.8%. The full consensus uses both halves and is more reliable than either.
+    - 1,452 scenes (85%) are stable (both halves agree).
+  - The consensus finds a road-user cause in 796 scenes (N1's single run: 716).
+
+  | dev-v2, against the consensus | All 1,710 scenes | Stable 1,452 | Invented + wrong | Missed |
+  |---|---|---|---|---|
+  | N1's single run (recordings' boxes), scored as a narrator | 86.4% (84.4-88.6) | 91.2% | 71 | 125 |
+  | **N7, one run on camera detections** | **75.1% (71.2-78.6)** | **81.5%** | 158 | 201 |
+  | N6b without the gate | 73.6% | 79.2% | 196 | 216 |
+  | Plausible story (car ahead, else none) | 72.3% | 78.4% | 127 | 310 |
+  | **N6b + gate (adopted)** | 70.4% (66.1-74.6) | 76.3% | **35** | 458 |
+  | N6 + gate | 68.9% | 74.6% | 33 | 487 |
+  | N5a | 61.9% | 66.7% | 48 | 598 |
+
+  - The halves score 99.6% on the stable scenes by definition (a stable scene is one where they agree), so that row is not shown.
+  - **Reading:**
+    1. A single run of the test with the recordings' boxes agrees with the consensus in 86.4%. That is the cost of one control and one box.
+    2. N7 on camera detections is 11 points lower than the same single run on the recordings' boxes. That gap is the detection boxes: tight around the visible part, against the recordings' full projected boxes.
+    3. The adopted narrator almost never names a road user the driver did not react to (35), as the researcher prefers, but it is silent in 458 scenes where the driver reacts.
+  - **By N8's pick:** N7 agrees more (75.1%) but names 158 road users against N6b + gate's 35, so N6b + gate stays.
+- **N8b (the registered next step, started 01:20):** N7 with the consensus procedure on its own detections. Each detection is removed in 6 versions (as is, grown 2/4/6 px, shrunk 2/4) against up to 8 controls; the module's cause is the consensus verdict. It is scored against the consensus truth as above. About 60 re-runs per frame.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

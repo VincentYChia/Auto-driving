@@ -96,6 +96,8 @@ def main() -> None:
     p.add_argument("--narrations", default="", help="label=narrations.jsonl,...")
     p.add_argument("--det-scenes", default=None)
     p.add_argument("--det-paths", default=None)
+    p.add_argument("--det-consensus-paths", default=None,
+                   help="N8b: narr_interventions.py --consensus on the detections; the module's verdict is their consensus")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     scenes = json.load(open(a.scenes, encoding="utf-8"))["scenes"]
@@ -131,6 +133,17 @@ def main() -> None:
         ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
         labels = nl.build(ds, json.load(open(a.det_paths, encoding="utf-8")), wording="v2", bands=braw)
         picks["N7 (one run on detections)"] = ns.picks(labels, ds, scenes)
+    if a.det_scenes and a.det_consensus_paths:
+        import narr_self as ns
+        ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
+        TD = truth(ds, json.load(open(a.det_consensus_paths, encoding="utf-8")), bands)
+        rect = {t: {o["track"]: o["rect"] for o in ds[t]["objects"]} for t in TD}
+        picks["N8b (consensus on detections)"] = {
+            t: (None if TD[t]["main"] is None else ns.match(rect[t][TD[t]["main"]], scenes[t]["objects"]) or "unlisted")
+            for t in TD if t in scenes}
+        for t in scenes:  # frames where the detector kept nothing: the module stays silent
+            if t in T and t not in picks["N8b (consensus on detections)"]:
+                picks["N8b (consensus on detections)"][t] = None
     for label, pk in picks.items():
         out["narrators"][label] = {"all": score(T, pk, scenes), "stable": score(T, pk, scenes, stable)}
     detail = {t: {"main": v["main"], "stable": t in stable,
