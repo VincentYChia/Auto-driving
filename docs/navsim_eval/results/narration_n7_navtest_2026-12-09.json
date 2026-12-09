@@ -1,0 +1,72 @@
+{
+ "about": "NARRATION_PLAN N7 on the navtest frames (desktop job 530s, 23:52-00:37), scored against N6c's single-run truth; and the adopted narrator N6b + gate on the 20-s replay (job 531a), each reason verified in post",
+ "n7_navtest": {
+  "rule": "docs/NARRATION_PLAN.md N7",
+  "module": {
+   "scenes": 10489,
+   "right_pct": 77.7,
+   "right_interval": [
+    75.8,
+    79.8
+   ],
+   "outcomes": {
+    "right": 8151,
+    "missed": 1222,
+    "wrong cause": 291,
+    "another causal road user": 293,
+    "invented": 532
+   },
+   "right_when_the_cause_is_a_road_user_pct": 66.5,
+   "named": 4701,
+   "named_unlisted": 159,
+   "named_and_causal_in_truth": 3878
+  },
+  "recall": {
+   "truth_main_causes": 5391,
+   "detected": 5107,
+   "detected_pct": 94.7,
+   "detected_and_causal": 3815,
+   "detected_and_causal_pct": 70.8
+  },
+  "recall_iou05": {
+   "truth_main_causes": 5391,
+   "detected": 4858,
+   "detected_pct": 90.1,
+   "detected_and_causal": 3677,
+   "detected_and_causal_pct": 68.2
+  },
+  "frames_narrated": 12146,
+  "variants_per_frame_mean": 10.71,
+  "unlisted_causes": {
+   "n": 173,
+   "median_move_m": 1.56
+  }
+ },
+ "n6b_replay": {
+  "what": {
+   "items": 410,
+   "what_exact_pct": 97.3,
+   "longitudinal_pct": 97.8,
+   "lateral_pct": 99.5,
+   "gives_reason": 241
+  },
+  "verify": {
+   "rule": "docs/NARRATION_PLAN.md (priority 3: verification in post)",
+   "rows": 410,
+   "tags": {
+    "no reason": 238,
+    "verified": 169,
+    "not checkable": 2,
+    "not confirmed": 1
+   },
+   "verified_share_of_reasons_pct": 98.3,
+   "counterfactual": {
+    "n": 169,
+    "kind_matches_pct": 100.0,
+    "median_abs_error_m": 1.19,
+    "within_50pct_pct": 80.5,
+    "median_measured_m": 4.05
+   }
+  }
+ }
+}

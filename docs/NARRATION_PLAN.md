@@ -458,6 +458,14 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
     - By the pick (invented + wrong at most 51) it is not adopted. That bound is unreachable for any narrator that speaks about the driver's reactions as often as they happen.
   - **The learned narrators are close to the same level** (73-77% on dev and navtest). Part of their remaining "error" is the truth's own noise.
   - **What 90% needs:** a truth that repeats itself at 90% or more. That means a consensus over several removals and controls, with borderline cases marked, before any narrator can be judged at that level. That is N8.
+- **N7 on the navtest frames (desktop job 530s, 23:52-00:37; read 00:50; record `docs/navsim_eval/results/narration_n7_navtest_2026-12-09.json`):** 77.7% (75.8-79.8) against N6c's single-run truth, the highest of any narrator there (N6b + gate 75.6%).
+  - It names 532 + 291 = 823 road users the single run does not call the cause (N5a 620), so by N6c's rule it is not adopted.
+  - The detector finds 94.7% of the truth's main causes (IoU 0.3; 90.1% at 0.5). Masking the detection judges 70.8% of them causal.
+  - Cost: 10.7 re-runs per frame.
+- **The 20-s replay with the adopted narrator, N6b + gate (desktop job 531a, 00:37-00:38; page built 00:50, local `navsim_demo_renders/replay_v2_default_with_narrator_n6b.html`, camera images, not published):**
+  - "What" matches the plan in 97.3% of the 410 re-plans.
+  - Of its 172 reasons, 169 are verified in post by masking (98.3%); 1 is not confirmed and 2 cannot be checked.
+  - Each counterfactual has the right kind (169 of 169), with a median error of 1.2 m, e.g. "Slow down: holding back for the car ahead; without it, 11 m farther. [verified in post: ...]".
 
 ### N8. A truth that repeats itself: the consensus of several removals and controls (registered 2026-12-09 23:55, before its runs)
 - **Why:** N7 showed that N1's truth agrees with itself in only 76.7% of dev-v2 scenes when arbitrary choices change. A 90% target needs a truth that repeats at 90% or more. The literature's remedies are several location-matched controls instead of one, several versions of the removal, and a consensus (`reports/Faithful driving self explanations.md`).
