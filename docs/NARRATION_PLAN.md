@@ -550,6 +550,14 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
   - The reshaped boxes and the extra proposals cut silences by a third (116 against 176) but add road users the consensus does not confirm (158 against 114).
   - The calibrated margin lands at 3.2% invented or wrong on dev, against 1.82% on calibration. So by the pick, N8c does not replace N6b + gate on dev (54 against 35), although it agrees more (76.5% against 70.4%).
   - The navtest test (job 535n, running since 06:28) decides as registered.
+  - **Where N8c's 158 unconfirmed causes come from (dev, margin 1; read 09:08):**
+    - **47 (30%) the truth cannot judge:** detections matching no listed road user. The truth lists only the 8 nearest recorded road users within 60 m.
+    - **65:** listed road users whose truth effect stays under 1 m, while the module's reshaped box moves the plan by at least 1 m.
+    - **46:** listed road users with a truth effect of at least 1 m that fail the control rule.
+    - The module's effect on these is near the threshold (median 1.39 m for the invented ones).
+  - **Candidates for the next round (not registered yet):**
+    - list every recorded road user in view in the truth, with no cap of 8;
+    - judge each physical road user with both box shapes in the truth, so that it no longer depends on one way of drawing the box.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
