@@ -134,8 +134,7 @@ def cmd_detect(a) -> None:
         items = []
         for r in json.load(open(a.navtest, encoding="utf-8")):
             it = predict_navsim.item(r, version)
-            it["file"] = r["image"]
-            it["id"] = r["id"]
+            it.update(file=r["image"], id=r["id"], meta={"speed": math.hypot(*r["navsim"]["ego_velocity"][:2])})
             items.append(it)
     else:
         items = train_lora.read_jsonl(os.path.join(a.view, f"{a.split}.jsonl"))
