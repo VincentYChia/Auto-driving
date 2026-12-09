@@ -59,7 +59,7 @@ def solve_h(uv: np.ndarray, xy: np.ndarray) -> np.ndarray:
     for (u, v, _), (x, y, _) in zip(a, b):
         rows.append([-u, -v, -1, 0, 0, 0, x * u, x * v, x])
         rows.append([0, 0, 0, -u, -v, -1, y * u, y * v, y])
-    _, _, vt = np.linalg.svd(np.asarray(rows))
+    _, _, vt = np.linalg.svd(np.asarray(rows), full_matrices=False)
     H = np.linalg.inv(Tb) @ vt[-1].reshape(3, 3) @ Ta
     H = H / np.linalg.norm(H)
     c = np.r_[uv.mean(0), 1.0]
