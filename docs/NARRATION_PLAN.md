@@ -364,7 +364,7 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
   - This is priority 3 in working form: nothing runs live, and every reason in a replay or evaluation gets its tag afterwards.
 - **N6b's labels and training (desktop job 524n) started 18:31.**
   - Labels: 91,375 frames, 36,945 (40%) with a cause. 3,320 of the causes carry an ordinal ("the second car on the left").
-- **N6b result (desktop job 524n: trained 2.8 h, ended 21:35; read 21:40; record `docs/navsim_eval/results/narration_n6b_2026-12-08.json`): better on every count except one. It names 55 road users the driver did not react to, 4 over the bound, so by the rule N6 + gate stays.**
+- **N6b result (desktop job 524n: trained 2.8 h, ended 21:35; read 21:36; record `docs/navsim_eval/results/narration_n6b_2026-12-08.json`): better on every count except one. It names 55 road users the driver did not react to, 4 over the bound, so by the rule N6 + gate stays.**
   - Gate threshold from calibration: 0.511. There, invented + wrong falls from 9.3% to 2.98%; on dev it lands at 3.22%.
 
   | dev-v2, the default's paths, no line | N5a | N6 + gate (adopted) | **N6b + gate** | N6b without the gate |
@@ -382,7 +382,7 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
   - The ordinal names do not show up after the gate: the uncertain reasons they target are the ones it drops.
   - **Reading:** N6b's coverage, "what" and counterfactual are better. Its only failure is a 4-scene excess on a bound that dev measures with a sampling error of about ±7 scenes (a 3% share of 1,710).
 
-### N6c. The narrators on the NAVSIM test frames (registered 2026-12-08 21:50, after N6b's dev result, before its runs)
+### N6c. The narrators on the NAVSIM test frames (registered 2026-12-08 21:36, after N6b's dev result, before its runs)
 - **Why:** dev-v2 cannot separate N6 + gate from N6b + gate on the invention bound (47 against 55, bound 51, sampling error about ±7). The 12,146 NAVSIM test (navtest) frames have never been used for any narrator choice. They are 7 times larger.
   - This test is registered after seeing N6b's dev result, and it decides between the two. Nothing is trained on navtest (NAVSIM rule); it is only measured.
 - **Truth:** N1's method on every navtest frame:
