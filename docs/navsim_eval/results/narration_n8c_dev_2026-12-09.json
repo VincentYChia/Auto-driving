@@ -1,0 +1,920 @@
+{
+ "about": "NARRATION_PLAN N8c on dev and the calibration frames (desktop jobs 533d 02:22-02:31, 533e 02:31-03:09, 534m 03:09-06:28): calibrated boxes, score 0.3, the margin chosen on calibration (k = 1.7); 'N8b (consensus on detections)' in dev_k1 / dev_margin is the N8c module at margin 1",
+ "box_map": {
+  "map": {
+   "vehicle": {
+    "w": 1.209,
+    "h": 1.208,
+    "dy": 5.0,
+    "pairs": 16821
+   },
+   "pedestrian": {
+    "w": 1.826,
+    "h": 1.105,
+    "dy": 2.0,
+    "pairs": 2597
+   }
+  },
+  "det": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/det_calib_raw.json",
+  "truth": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/calib_scenes.json",
+  "rule": "docs/NARRATION_PLAN.md N8c"
+ },
+ "margin": {
+  "k": 1.7,
+  "max_bad_pct": 2.05,
+  "curve": [
+   {
+    "k": 1.0,
+    "right_pct": 85.6,
+    "bad_pct": 6.92,
+    "outcomes": {
+     "right": 3994,
+     "missed": 264,
+     "invented": 242,
+     "another causal road user": 85,
+     "wrong cause": 81
+    }
+   },
+   {
+    "k": 1.1,
+    "right_pct": 86.0,
+    "bad_pct": 5.36,
+    "outcomes": {
+     "right": 4013,
+     "missed": 323,
+     "invented": 177,
+     "another causal road user": 80,
+     "wrong cause": 73
+    }
+   },
+   {
+    "k": 1.2,
+    "right_pct": 85.6,
+    "bad_pct": 4.16,
+    "outcomes": {
+     "right": 3994,
+     "missed": 400,
+     "invented": 132,
+     "another causal road user": 78,
+     "wrong cause": 62
+    }
+   },
+   {
+    "k": 1.3,
+    "right_pct": 84.9,
+    "bad_pct": 3.24,
+    "outcomes": {
+     "right": 3961,
+     "missed": 482,
+     "invented": 98,
+     "another causal road user": 72,
+     "wrong cause": 53
+    }
+   },
+   {
+    "k": 1.4,
+    "right_pct": 84.0,
+    "bad_pct": 2.66,
+    "outcomes": {
+     "right": 3920,
+     "missed": 555,
+     "invented": 79,
+     "another causal road user": 67,
+     "wrong cause": 45
+    }
+   },
+   {
+    "k": 1.5,
+    "right_pct": 83.1,
+    "bad_pct": 2.25,
+    "outcomes": {
+     "right": 3878,
+     "missed": 626,
+     "invented": 62,
+     "another causal road user": 57,
+     "wrong cause": 43
+    }
+   },
+   {
+    "k": 1.6,
+    "right_pct": 82.0,
+    "bad_pct": 2.08,
+    "outcomes": {
+     "right": 3824,
+     "missed": 692,
+     "invented": 55,
+     "another causal road user": 53,
+     "wrong cause": 42
+    }
+   },
+   {
+    "k": 1.7,
+    "right_pct": 80.8,
+    "bad_pct": 1.82,
+    "outcomes": {
+     "right": 3772,
+     "missed": 760,
+     "invented": 49,
+     "another causal road user": 49,
+     "wrong cause": 36
+    }
+   },
+   {
+    "k": 1.8,
+    "right_pct": 80.0,
+    "bad_pct": 1.63,
+    "outcomes": {
+     "right": 3734,
+     "missed": 810,
+     "invented": 43,
+     "another causal road user": 46,
+     "wrong cause": 33
+    }
+   },
+   {
+    "k": 1.9,
+    "right_pct": 79.2,
+    "bad_pct": 1.39,
+    "outcomes": {
+     "right": 3694,
+     "missed": 865,
+     "invented": 36,
+     "another causal road user": 42,
+     "wrong cause": 29
+    }
+   },
+   {
+    "k": 2.0,
+    "right_pct": 78.5,
+    "bad_pct": 1.35,
+    "outcomes": {
+     "right": 3661,
+     "missed": 903,
+     "invented": 35,
+     "another causal road user": 39,
+     "wrong cause": 28
+    }
+   },
+   {
+    "k": 2.1,
+    "right_pct": 77.8,
+    "bad_pct": 1.16,
+    "outcomes": {
+     "right": 3632,
+     "missed": 945,
+     "invented": 30,
+     "another causal road user": 35,
+     "wrong cause": 24
+    }
+   },
+   {
+    "k": 2.2,
+    "right_pct": 77.2,
+    "bad_pct": 1.03,
+    "outcomes": {
+     "right": 3600,
+     "missed": 986,
+     "invented": 27,
+     "another causal road user": 32,
+     "wrong cause": 21
+    }
+   },
+   {
+    "k": 2.3,
+    "right_pct": 76.6,
+    "bad_pct": 0.92,
+    "outcomes": {
+     "right": 3574,
+     "missed": 1021,
+     "another causal road user": 28,
+     "invented": 22,
+     "wrong cause": 21
+    }
+   },
+   {
+    "k": 2.4,
+    "right_pct": 75.6,
+    "bad_pct": 0.79,
+    "outcomes": {
+     "right": 3529,
+     "missed": 1072,
+     "another causal road user": 28,
+     "invented": 20,
+     "wrong cause": 17
+    }
+   },
+   {
+    "k": 2.5,
+    "right_pct": 75.0,
+    "bad_pct": 0.69,
+    "outcomes": {
+     "right": 3501,
+     "missed": 1108,
+     "another causal road user": 25,
+     "invented": 19,
+     "wrong cause": 13
+    }
+   },
+   {
+    "k": 2.6,
+    "right_pct": 74.3,
+    "bad_pct": 0.64,
+    "outcomes": {
+     "right": 3469,
+     "missed": 1144,
+     "another causal road user": 23,
+     "invented": 19,
+     "wrong cause": 11
+    }
+   },
+   {
+    "k": 2.7,
+    "right_pct": 73.7,
+    "bad_pct": 0.62,
+    "outcomes": {
+     "right": 3438,
+     "missed": 1179,
+     "another causal road user": 20,
+     "invented": 19,
+     "wrong cause": 10
+    }
+   },
+   {
+    "k": 2.8,
+    "right_pct": 73.3,
+    "bad_pct": 0.62,
+    "outcomes": {
+     "right": 3418,
+     "missed": 1200,
+     "another causal road user": 19,
+     "invented": 19,
+     "wrong cause": 10
+    }
+   },
+   {
+    "k": 2.9,
+    "right_pct": 72.7,
+    "bad_pct": 0.6,
+    "outcomes": {
+     "right": 3393,
+     "missed": 1226,
+     "another causal road user": 19,
+     "invented": 19,
+     "wrong cause": 9
+    }
+   },
+   {
+    "k": 3.0,
+    "right_pct": 72.2,
+    "bad_pct": 0.58,
+    "outcomes": {
+     "right": 3367,
+     "missed": 1252,
+     "another causal road user": 20,
+     "invented": 19,
+     "wrong cause": 8
+    }
+   }
+  ],
+  "rule": "docs/NARRATION_PLAN.md N8c",
+  "scenes": 4666
+ },
+ "det_settings": {
+  "det_calib": {
+   "detector": "PekingU/rtdetr_v2_r50vd",
+   "score_min": 0.3,
+   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "frames": 5067,
+   "detections": 122121,
+   "objects": 31830,
+   "objects_per_frame_mean": 6.28,
+   "frames_with_objects": 4689,
+   "lead": 1902,
+   "controls_missing": 6583,
+   "seconds": 68.4,
+   "rule": "docs/NARRATION_PLAN.md N7"
+  },
+  "det_dev": {
+   "detector": "PekingU/rtdetr_v2_r50vd",
+   "score_min": 0.3,
+   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "frames": 2000,
+   "detections": 40886,
+   "objects": 11170,
+   "objects_per_frame_mean": 5.58,
+   "frames_with_objects": 1741,
+   "lead": 615,
+   "controls_missing": 2472,
+   "seconds": 28.0,
+   "rule": "docs/NARRATION_PLAN.md N7"
+  },
+  "det_navtest": {
+   "detector": "PekingU/rtdetr_v2_r50vd",
+   "score_min": 0.3,
+   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "frames": 12146,
+   "detections": 238652,
+   "objects": 68590,
+   "objects_per_frame_mean": 5.65,
+   "frames_with_objects": 10746,
+   "lead": 5439,
+   "controls_missing": 12924,
+   "seconds": 354.4,
+   "rule": "docs/NARRATION_PLAN.md N7"
+  }
+ },
+ "dev_k1": {
+  "rule": "docs/NARRATION_PLAN.md N8",
+  "scenes": 1710,
+  "truth": {
+   "main cause is a road user": 796,
+   "none causal": 914
+  },
+  "repeatability": {
+   "half_B_scored_against_half_A": {
+    "scenes": 1710,
+    "right_pct": 84.9,
+    "right_interval": [
+     82.4,
+     87.5
+    ],
+    "outcomes": {
+     "invented": 119,
+     "right": 1452,
+     "wrong cause": 43,
+     "missed": 55,
+     "another causal road user": 41
+    },
+    "invented_plus_wrong": 162,
+    "right_when_the_cause_is_a_road_user_pct": 81.8
+   },
+   "ceiling_for_one_half_pct": 91.8,
+   "stable_scenes": 1452
+  },
+  "narrators": {
+   "consensus half A": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 93.3,
+     "right_interval": [
+      91.8,
+      94.9
+     ],
+     "outcomes": {
+      "right": 1595,
+      "another causal road user": 22,
+      "invented": 25,
+      "missed": 57,
+      "wrong cause": 11
+     },
+     "invented_plus_wrong": 36,
+     "right_when_the_cause_is_a_road_user_pct": 88.7
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 99.6,
+     "right_interval": [
+      99.4,
+      99.9
+     ],
+     "outcomes": {
+      "right": 1446,
+      "missed": 5,
+      "another causal road user": 1
+     },
+     "invented_plus_wrong": 0,
+     "right_when_the_cause_is_a_road_user_pct": 99.0
+    }
+   },
+   "consensus half B": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 90.2,
+     "right_interval": [
+      88.7,
+      91.8
+     ],
+     "outcomes": {
+      "invented": 72,
+      "right": 1543,
+      "another causal road user": 35,
+      "missed": 40,
+      "wrong cause": 20
+     },
+     "invented_plus_wrong": 92,
+     "right_when_the_cause_is_a_road_user_pct": 88.1
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 99.6,
+     "right_interval": [
+      99.4,
+      99.9
+     ],
+     "outcomes": {
+      "right": 1446,
+      "missed": 5,
+      "another causal road user": 1
+     },
+     "invented_plus_wrong": 0,
+     "right_when_the_cause_is_a_road_user_pct": 99.0
+    }
+   },
+   "plausible story (car ahead, else none)": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 72.3,
+     "right_interval": [
+      68.8,
+      76.8
+     ],
+     "outcomes": {
+      "right": 1236,
+      "missed": 310,
+      "invented": 94,
+      "another causal road user": 37,
+      "wrong cause": 33
+     },
+     "invented_plus_wrong": 127,
+     "right_when_the_cause_is_a_road_user_pct": 52.3
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 78.4,
+     "right_interval": [
+      75.4,
+      82.3
+     ],
+     "outcomes": {
+      "right": 1139,
+      "missed": 203,
+      "another causal road user": 27,
+      "invented": 65,
+      "wrong cause": 18
+     },
+     "invented_plus_wrong": 83,
+     "right_when_the_cause_is_a_road_user_pct": 60.6
+    }
+   },
+   "n6b_gated": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 70.4,
+     "right_interval": [
+      66.1,
+      74.6
+     ],
+     "outcomes": {
+      "right": 1204,
+      "missed": 458,
+      "another causal road user": 13,
+      "wrong cause": 13,
+      "invented": 22
+     },
+     "invented_plus_wrong": 35,
+     "right_when_the_cause_is_a_road_user_pct": 39.2
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 76.3,
+     "right_interval": [
+      72.5,
+      80.1
+     ],
+     "outcomes": {
+      "right": 1108,
+      "missed": 311,
+      "another causal road user": 11,
+      "wrong cause": 9,
+      "invented": 13
+     },
+     "invented_plus_wrong": 22,
+     "right_when_the_cause_is_a_road_user_pct": 47.5
+    }
+   },
+   "n6b": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 73.6,
+     "right_interval": [
+      70.3,
+      77.5
+     ],
+     "outcomes": {
+      "right": 1258,
+      "missed": 216,
+      "invented": 79,
+      "wrong cause": 117,
+      "another causal road user": 40
+     },
+     "invented_plus_wrong": 196,
+     "right_when_the_cause_is_a_road_user_pct": 53.1
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 79.2,
+     "right_interval": [
+      76.4,
+      82.6
+     ],
+     "outcomes": {
+      "right": 1150,
+      "missed": 137,
+      "invented": 54,
+      "wrong cause": 79,
+      "another causal road user": 32
+     },
+     "invented_plus_wrong": 133,
+     "right_when_the_cause_is_a_road_user_pct": 60.6
+    }
+   },
+   "n5a": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 61.9,
+     "right_interval": [
+      53.2,
+      68.9
+     ],
+     "outcomes": {
+      "right": 1058,
+      "missed": 598,
+      "invented": 25,
+      "another causal road user": 6,
+      "wrong cause": 23
+     },
+     "invented_plus_wrong": 48,
+     "right_when_the_cause_is_a_road_user_pct": 21.2
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 66.7,
+     "right_interval": [
+      57.5,
+      73.9
+     ],
+     "outcomes": {
+      "right": 968,
+      "missed": 441,
+      "invented": 21,
+      "another causal road user": 5,
+      "wrong cause": 17
+     },
+     "invented_plus_wrong": 38,
+     "right_when_the_cause_is_a_road_user_pct": 26.5
+    }
+   },
+   "N8b (consensus on detections)": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 80.4,
+     "right_interval": [
+      77.5,
+      83.9
+     ],
+     "outcomes": {
+      "invented": 107,
+      "right": 1375,
+      "missed": 116,
+      "another causal road user": 61,
+      "wrong cause": 51
+     },
+     "invented_plus_wrong": 158,
+     "right_when_the_cause_is_a_road_user_pct": 71.4
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 87.3,
+     "right_interval": [
+      84.4,
+      89.9
+     ],
+     "outcomes": {
+      "right": 1267,
+      "invented": 67,
+      "missed": 66,
+      "another causal road user": 29,
+      "wrong cause": 23
+     },
+     "invented_plus_wrong": 90,
+     "right_when_the_cause_is_a_road_user_pct": 81.3
+    }
+   }
+  }
+ },
+ "dev_margin": {
+  "rule": "docs/NARRATION_PLAN.md N8",
+  "scenes": 1710,
+  "truth": {
+   "main cause is a road user": 796,
+   "none causal": 914
+  },
+  "repeatability": {
+   "half_B_scored_against_half_A": {
+    "scenes": 1710,
+    "right_pct": 84.9,
+    "right_interval": [
+     82.4,
+     87.5
+    ],
+    "outcomes": {
+     "invented": 119,
+     "right": 1452,
+     "wrong cause": 43,
+     "missed": 55,
+     "another causal road user": 41
+    },
+    "invented_plus_wrong": 162,
+    "right_when_the_cause_is_a_road_user_pct": 81.8
+   },
+   "ceiling_for_one_half_pct": 91.8,
+   "stable_scenes": 1452
+  },
+  "narrators": {
+   "consensus half A": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 93.3,
+     "right_interval": [
+      91.8,
+      94.9
+     ],
+     "outcomes": {
+      "right": 1595,
+      "another causal road user": 22,
+      "invented": 25,
+      "missed": 57,
+      "wrong cause": 11
+     },
+     "invented_plus_wrong": 36,
+     "right_when_the_cause_is_a_road_user_pct": 88.7
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 99.6,
+     "right_interval": [
+      99.4,
+      99.9
+     ],
+     "outcomes": {
+      "right": 1446,
+      "missed": 5,
+      "another causal road user": 1
+     },
+     "invented_plus_wrong": 0,
+     "right_when_the_cause_is_a_road_user_pct": 99.0
+    }
+   },
+   "consensus half B": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 90.2,
+     "right_interval": [
+      88.7,
+      91.8
+     ],
+     "outcomes": {
+      "invented": 72,
+      "right": 1543,
+      "another causal road user": 35,
+      "missed": 40,
+      "wrong cause": 20
+     },
+     "invented_plus_wrong": 92,
+     "right_when_the_cause_is_a_road_user_pct": 88.1
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 99.6,
+     "right_interval": [
+      99.4,
+      99.9
+     ],
+     "outcomes": {
+      "right": 1446,
+      "missed": 5,
+      "another causal road user": 1
+     },
+     "invented_plus_wrong": 0,
+     "right_when_the_cause_is_a_road_user_pct": 99.0
+    }
+   },
+   "plausible story (car ahead, else none)": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 72.3,
+     "right_interval": [
+      68.8,
+      76.8
+     ],
+     "outcomes": {
+      "right": 1236,
+      "missed": 310,
+      "invented": 94,
+      "another causal road user": 37,
+      "wrong cause": 33
+     },
+     "invented_plus_wrong": 127,
+     "right_when_the_cause_is_a_road_user_pct": 52.3
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 78.4,
+     "right_interval": [
+      75.4,
+      82.3
+     ],
+     "outcomes": {
+      "right": 1139,
+      "missed": 203,
+      "another causal road user": 27,
+      "invented": 65,
+      "wrong cause": 18
+     },
+     "invented_plus_wrong": 83,
+     "right_when_the_cause_is_a_road_user_pct": 60.6
+    }
+   },
+   "n6b_gated": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 70.4,
+     "right_interval": [
+      66.1,
+      74.6
+     ],
+     "outcomes": {
+      "right": 1204,
+      "missed": 458,
+      "another causal road user": 13,
+      "wrong cause": 13,
+      "invented": 22
+     },
+     "invented_plus_wrong": 35,
+     "right_when_the_cause_is_a_road_user_pct": 39.2
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 76.3,
+     "right_interval": [
+      72.5,
+      80.1
+     ],
+     "outcomes": {
+      "right": 1108,
+      "missed": 311,
+      "another causal road user": 11,
+      "wrong cause": 9,
+      "invented": 13
+     },
+     "invented_plus_wrong": 22,
+     "right_when_the_cause_is_a_road_user_pct": 47.5
+    }
+   },
+   "n6b": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 73.6,
+     "right_interval": [
+      70.3,
+      77.5
+     ],
+     "outcomes": {
+      "right": 1258,
+      "missed": 216,
+      "invented": 79,
+      "wrong cause": 117,
+      "another causal road user": 40
+     },
+     "invented_plus_wrong": 196,
+     "right_when_the_cause_is_a_road_user_pct": 53.1
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 79.2,
+     "right_interval": [
+      76.4,
+      82.6
+     ],
+     "outcomes": {
+      "right": 1150,
+      "missed": 137,
+      "invented": 54,
+      "wrong cause": 79,
+      "another causal road user": 32
+     },
+     "invented_plus_wrong": 133,
+     "right_when_the_cause_is_a_road_user_pct": 60.6
+    }
+   },
+   "n5a": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 61.9,
+     "right_interval": [
+      53.2,
+      68.9
+     ],
+     "outcomes": {
+      "right": 1058,
+      "missed": 598,
+      "invented": 25,
+      "another causal road user": 6,
+      "wrong cause": 23
+     },
+     "invented_plus_wrong": 48,
+     "right_when_the_cause_is_a_road_user_pct": 21.2
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 66.7,
+     "right_interval": [
+      57.5,
+      73.9
+     ],
+     "outcomes": {
+      "right": 968,
+      "missed": 441,
+      "invented": 21,
+      "another causal road user": 5,
+      "wrong cause": 17
+     },
+     "invented_plus_wrong": 38,
+     "right_when_the_cause_is_a_road_user_pct": 26.5
+    }
+   },
+   "N8b (consensus on detections)": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 80.4,
+     "right_interval": [
+      77.5,
+      83.9
+     ],
+     "outcomes": {
+      "invented": 107,
+      "right": 1375,
+      "missed": 116,
+      "another causal road user": 61,
+      "wrong cause": 51
+     },
+     "invented_plus_wrong": 158,
+     "right_when_the_cause_is_a_road_user_pct": 71.4
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 87.3,
+     "right_interval": [
+      84.4,
+      89.9
+     ],
+     "outcomes": {
+      "right": 1267,
+      "invented": 67,
+      "missed": 66,
+      "another causal road user": 29,
+      "wrong cause": 23
+     },
+     "invented_plus_wrong": 90,
+     "right_when_the_cause_is_a_road_user_pct": 81.3
+    }
+   },
+   "N8c (consensus on detections, margin 1.7)": {
+    "all": {
+     "scenes": 1710,
+     "right_pct": 76.5,
+     "right_interval": [
+      72.5,
+      80.8
+     ],
+     "outcomes": {
+      "invented": 25,
+      "right": 1309,
+      "missed": 309,
+      "another causal road user": 38,
+      "wrong cause": 29
+     },
+     "invented_plus_wrong": 54,
+     "right_when_the_cause_is_a_road_user_pct": 52.8
+    },
+    "stable": {
+     "scenes": 1452,
+     "right_pct": 82.9,
+     "right_interval": [
+      79.0,
+      86.5
+     ],
+     "outcomes": {
+      "right": 1204,
+      "missed": 200,
+      "invented": 13,
+      "another causal road user": 19,
+      "wrong cause": 16
+     },
+     "invented_plus_wrong": 29,
+     "right_when_the_cause_is_a_road_user_pct": 62.7
+    }
+   }
+  }
+ }
+}

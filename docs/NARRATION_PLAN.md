@@ -536,6 +536,20 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
   - the consensus truth and the module's consensus on the 12,146 navtest frames.
 - **Measures:** agreement with the consensus (all and stable scenes), invented + wrong, missed; on dev and then navtest, with every narrator scored on navtest's consensus.
 - **Pick:** the module replaces N6b + gate if, against the consensus, it agrees more and names no more road users the driver did not react to than N6b + gate, on dev and on navtest.
+- **N8c on dev (desktop jobs 533d, 533e and 534m, 02:22-06:28; read 09:07, late: the session was idle overnight; record `docs/navsim_eval/results/narration_n8c_dev_2026-12-09.json`):**
+  - **Box shape (calibration frames, 16,821 vehicle and 2,597 pedestrian pairs):** the recordings' boxes are 1.21 times the detector's for vehicles (bottom 5 px lower), and 1.83 times as wide for pedestrians. Proposals per frame: 5.6 (N8b: 4.2).
+  - **Margin:** on the calibration frames, the module at margin 1 agrees with their consensus in 85.6% with 6.9% invented or wrong. The registered rule picks k = 1.7: 80.8%, 1.82%.
+
+  | dev-v2, against the consensus | All 1,710 | Stable 1,452 | Invented + wrong | Missed |
+  |---|---|---|---|---|
+  | N8b (tight boxes, score 0.5) | 80.0% | 86.0% | 114 | 176 |
+  | **N8c at margin 1** | **80.4% (77.5-83.9)** | **87.3%** | 158 | 116 |
+  | **N8c at margin 1.7 (calibrated)** | 76.5% (72.5-80.8) | 82.9% | 54 | 309 |
+  | N6b + gate (adopted) | 70.4% | 76.3% | 35 | 458 |
+
+  - The reshaped boxes and the extra proposals cut silences by a third (116 against 176) but add road users the consensus does not confirm (158 against 114).
+  - The calibrated margin lands at 3.2% invented or wrong on dev, against 1.82% on calibration. So by the pick, N8c does not replace N6b + gate on dev (54 against 35), although it agrees more (76.5% against 70.4%).
+  - The navtest test (job 535n, running since 06:28) decides as registered.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
