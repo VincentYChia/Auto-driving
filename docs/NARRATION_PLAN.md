@@ -363,6 +363,37 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
   - **The same check on dev-v2:** 281 of 329 reasons verified (85%), 41 not confirmed, 7 not checkable.
   - This is priority 3 in working form: nothing runs live, and every reason in a replay or evaluation gets its tag afterwards.
 - **N6b's labels and training (desktop job 524n) started 18:31.**
+  - Labels: 91,375 frames, 36,945 (40%) with a cause. 3,320 of the causes carry an ordinal ("the second car on the left").
+- **N6b result (desktop job 524n: trained 2.8 h, ended 21:35; read 21:40; record `docs/navsim_eval/results/narration_n6b_2026-12-08.json`): better on every count except one. It names 55 road users the driver did not react to, 4 over the bound, so by the rule N6 + gate stays.**
+  - Gate threshold from calibration: 0.511. There, invented + wrong falls from 9.3% to 2.98%; on dev it lands at 3.22%.
+
+  | dev-v2, the default's paths, no line | N5a | N6 + gate (adopted) | **N6b + gate** | N6b without the gate |
+  |---|---|---|---|---|
+  | "What" matches the path | 91.7% | 94.3% | **96.0%** | 96.0% |
+  | Driver-faithful "why" | 66.4% (57.7-72.8) | 72.6% (67.7-76.7) | **73.6% (69.0-77.3)** | 73.8% (70.3-77.3) |
+  | Invented + wrong cause (bound: 51) | 26 + 25 = 51 | 25 + 22 = 47 | **32 + 23 = 55** | 123 + 121 = 244 |
+  | Real causes named | 167 | 273 | **297** | 373 |
+  | Missed | 519 | 413 | **388** | 180 |
+  | "Why" masking test (car ahead named; masked / control) | 1 / 75 of 80 | 8 / 188 of 202 | **14 / 189 of 196** | |
+
+  - **The new counterfactual works.** Where the right road user is named (297), "without it, N m ..." has the right kind (farther, shorter, left, right) in 98.3%. The median error is 1.2 m on moves of median 5.6 m, and 86% are within half of the measured move.
+  - **The car ahead:** right in 287 of 347 when it holds the driver back (N6 + gate 265), and silent in 60 (81).
+  - **Other cars and pedestrians barely move.** Ungated, N6b is right on other cars holding back in 28 of 165 (N6 22), but the gate removes nearly all of these (5).
+  - The ordinal names do not show up after the gate: the uncertain reasons they target are the ones it drops.
+  - **Reading:** N6b's coverage, "what" and counterfactual are better. Its only failure is a 4-scene excess on a bound that dev measures with a sampling error of about ±7 scenes (a 3% share of 1,710).
+
+### N6c. The narrators on the NAVSIM test frames (registered 2026-12-08 21:50, after N6b's dev result, before its runs)
+- **Why:** dev-v2 cannot separate N6 + gate from N6b + gate on the invention bound (47 against 55, bound 51, sampling error about ±7). The 12,146 NAVSIM test (navtest) frames have never been used for any narrator choice. They are 7 times larger.
+  - This test is registered after seeing N6b's dev result, and it decides between the two. Nothing is trained on navtest (NAVSIM rule); it is only measured.
+- **Truth:** N1's method on every navtest frame:
+  - road users from the recordings at t <= 0 (`narr_scenes.py` with NAVSIM's navtest filter, Anvil CPU);
+  - the default re-run with each one and its control masked (`narr_interventions.py --navtest`, desktop).
+- **Narrators**, on the default's own 94% navtest paths (the ones scored 91.43): N5a, N6 + gate (0.582) and N6b + gate (0.511). The thresholds are the calibration ones, unchanged. The ungated narrators are reported.
+- **Measures:** "what"; driver-faithfulness, invented + wrong cause and missed (N2a's measure, drive intervals); the verification tags (`narr_verify.py`); the counterfactual's accuracy.
+- **Rule, fixed now:**
+  - A narrator passes on navtest if its driver-faithfulness beats N5a's there, it invents or names wrong road users no more often than N5a there, and its "what" is at most 1 point below N5a's.
+  - Of those that pass, the one with the higher driver-faithfulness is the narrator of "default with narrator". If neither passes, N6 + gate stays (adopted on dev) and the result is reported.
+- **Then:** priority 2, more kinds of reasons, starting with the route. Swapping the route command in the prompt and re-running the default tells whether a turn follows the route or the road.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
