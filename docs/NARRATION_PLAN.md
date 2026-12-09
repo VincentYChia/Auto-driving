@@ -508,6 +508,20 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
     3. The adopted narrator almost never names a road user the driver did not react to (35), as the researcher prefers, but it is silent in 458 scenes where the driver reacts.
   - **By N8's pick:** N7 agrees more (75.1%) but names 158 road users against N6b + gate's 35, so N6b + gate stays.
 - **N8b (the registered next step, started 01:20):** N7 with the consensus procedure on its own detections. Each detection is removed in 6 versions (as is, grown 2/4/6 px, shrunk 2/4) against up to 8 controls; the module's cause is the consensus verdict. It is scored against the consensus truth as above. About 60 re-runs per frame.
+- **N8b result (desktop job 532c, 01:21-01:51; read 02:19; record `docs/navsim_eval/results/narration_n8b_2026-12-09.json`): the consensus on its own detections lifts the module to 80.0% (stable scenes 86.0%), the best of any narrator, but short of 90%.**
+
+  | dev-v2, against the consensus | All 1,710 | Stable 1,452 | Invented + wrong | Missed | Another causal road user |
+  |---|---|---|---|---|---|
+  | N7, one run on detections | 75.1% | 81.5% | 158 | 201 | 66 |
+  | **N8b, consensus on detections** | **80.0% (76.4-83.5)** | **86.0%** | 114 | 176 | 52 |
+  | N1's single run (recordings' boxes) | 86.4% | 91.2% | 71 | 125 | 36 |
+  | N6b + gate (adopted) | 70.4% | 76.3% | 35 | 458 | 13 |
+
+  - The consensus removes about a fifth of N7's errors (342 against 423).
+  - What is left, against the single run with the recordings' boxes:
+    - silences (176 against 125), where the detector misses the cause or its tight box hides too little of it;
+    - 43 more road users named that the consensus does not confirm.
+  - By N8's pick it is not adopted (114 invented or wrong against 35).
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
