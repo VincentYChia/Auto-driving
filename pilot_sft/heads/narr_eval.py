@@ -112,7 +112,20 @@ def stats(objs: list, scene_rows: list, key: str) -> dict:
     return out
 
 
-def summarize(scenes: dict, paths: dict, collisions=None) -> dict:
+def bands_of(scenes: dict, paths: dict) -> dict:
+    """NARRATION_PLAN N7: a run's size bands (area edges and the controls' 90th-percentile move per band), to fix them."""
+    objs = summarize(scenes, paths)["objects_table"]
+    edges, _, p90 = size_bands(objs)
+    return {"edges": [float(e) for e in edges], "p90": {str(k): float(v) for k, v in p90.items()}}
+
+
+def fixed_bands(b: dict):
+    edges = np.asarray(b["edges"], dtype=float)
+    return edges, (lambda a: int(np.searchsorted(edges, a, side="right"))), {int(k): float(v) for k, v in b["p90"].items()}
+
+
+def summarize(scenes: dict, paths: dict, collisions=None, bands=None) -> dict:
+    """``bands`` (N7): fixed size bands (``bands_of`` of another run) for the no-control fallback, else this run's."""
     objs, scene_rows = [], []
     for tok, rec in scenes.items():
         if tok not in paths or "live" not in paths[tok]:
@@ -138,7 +151,7 @@ def summarize(scenes: dict, paths: dict, collisions=None) -> dict:
             sr.update({"all_move_m": round(d, 3), "all_along_m": round(al, 3),
                        "allctrl_move_m": None if dc is None else round(dc, 3), "all_verdict": judge(d, dc)})
         scene_rows.append(sr)
-    edges, band, p90 = size_bands(objs)
+    edges, band, p90 = size_bands(objs) if bands is None else fixed_bands(bands)
     for o in objs:
         if o["verdict"] != "no control":
             o["verdict_amended"] = o["verdict"]

@@ -60,8 +60,8 @@ def narration(what: str, cause) -> str:
     return f"Narration: {what}: {VERB[cause['how']]} {cause['noun']}{tail}."
 
 
-def build(scenes: dict, paths: dict, wording: str = "v1") -> dict:
-    table = ne.summarize(scenes, paths)["objects_table"]
+def build(scenes: dict, paths: dict, wording: str = "v1", bands=None) -> dict:
+    table = ne.summarize(scenes, paths, bands=bands)["objects_table"]
     by = {}
     for o in table:
         by.setdefault(o["token"], []).append(o)

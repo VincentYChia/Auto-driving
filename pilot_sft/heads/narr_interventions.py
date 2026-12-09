@@ -95,8 +95,12 @@ class Driver:
         return p.float().cpu().numpy()
 
 
+FILL = {"fn": None}  # N7's repeatability check: --fill gray
+
+
 def run(drv: Driver, items_by_token: dict, scenes: dict, bs: int, make=None) -> dict:
     make = make or variants
+    fill = FILL["fn"] or nm.fill_rects
     jobs = [(tok, name, rects) for tok in scenes if tok in items_by_token for name, rects in make(scenes[tok])]
     out: dict = {}
     frames_cache: dict = {}
@@ -110,7 +114,7 @@ def run(drv: Driver, items_by_token: dict, scenes: dict, bs: int, make=None) -> 
                 frames_cache[tok] = drv.frame(items_by_token[tok])
             base = frames_cache[tok]
             items.append(items_by_token[tok])
-            frames.append(nm.fill_rects(base, rects) if rects else base)
+            frames.append(fill(base, rects) if rects else base)
         paths = drv.paths(items, frames)
         for (tok, name, _), pth in zip(part, paths):
             out.setdefault(tok, {})[name] = np.round(pth, 3).tolist()
@@ -182,7 +186,10 @@ def main() -> None:
     p.add_argument("--chunk", type=int, default=0,
                    help="N6: run the scenes in chunks of this many, each saved as parts/paths_<k>.json (a stopped run "
                         "resumes at the first missing chunk); paths.json is written from all chunks at the end")
+    p.add_argument("--fill", default="border", choices=["border", "gray"], help="N7: the mask fill (default N1's)")
     a = p.parse_args()
+    if a.fill == "gray":
+        FILL["fn"] = nm.fill_gray
     os.makedirs(a.out, exist_ok=True)
     with open(a.scenes, encoding="utf-8") as f:
         scenes = json.load(f)["scenes"]

@@ -81,6 +81,17 @@ def control_rect(rect: Sequence[int], others: Sequence[Sequence[int]], width: in
     return None
 
 
+def fill_gray(img: np.ndarray, rects: Sequence[Sequence[int]]) -> np.ndarray:
+    """NARRATION_PLAN N7's repeatability check: a copy of ``img`` with each rectangle flat mid-grey."""
+    out = np.asarray(img).copy()
+    H, W = out.shape[:2]
+    for x0, y0, x1, y1 in rects:
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+        if x1 > x0 and y1 > y0:
+            out[y0:y1, x0:x1] = 128
+    return out
+
+
 def fill_rects(img: np.ndarray, rects: Sequence[Sequence[int]]) -> np.ndarray:
     """A copy of ``img`` [H, W, 3] with each rectangle filled from its border colours."""
     out = np.asarray(img, dtype=np.float32).copy()

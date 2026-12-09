@@ -395,6 +395,28 @@ The researcher, 2026-12-08: "go autonomously ... If the work comes back, analyze
   - Of those that pass, the one with the higher driver-faithfulness is the narrator of "default with narrator". If neither passes, N6 + gate stays (adopted on dev) and the result is reported.
 - **Then:** priority 2, more kinds of reasons, starting with the route. Swapping the route command in the prompt and re-running the default tells whether a turn follows the route or the road.
 
+### N7. A narrator module of the driving system: the driver explains itself (registered 2026-12-08 22:05, before its runs)
+The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much higher. Something closer to a 90% faithful narration. I want a narrator module of the driving system essentially ... I would rather have a model more faithful to the driver than to the scenario. For example, if no car is seen and then there is a collision this is preferred over a car being mentioned."
+- **The measure already scores this.** N2a's truth is the driver's own masked re-runs, not the scene. A car the driver ignored does not move its plan, so naming it is a failure, even if a collision follows.
+  - Best so far: N6b + gate 73.6%, N6 + gate 72.6% (adopted). Most of the gap is silence while the driver reacts (388-413 of 1,710 scenes). A narrator trained to predict the driver's reactions stalls in the low 70s: 40,000 to 91,000 frames gained 1 point.
+- **Design: the module computes its narration from the driver, not from a second reading of the scene.**
+  - **"What":** `narr_what.describe` of the driver's own path at 94%. Exact by construction.
+  - **"Why":** live self-masking, N1's test run at narration time on camera-only proposals:
+    - A public COCO detector (RT-DETR v2, R50, `PekingU/rtdetr_v2_r50vd`) finds cars, trucks, buses, people, bicycles and motorcycles in the frame as the driver sees it. Scores at least 0.5, boxes at least 6 px each way.
+    - Each box gets a ground position from a homography (box bottom centre to the ground), fitted on N6's training scenes (never dev). That gives N1's range (-5 to 60 m ahead), its 8 nearest, its car ahead and its names.
+    - Each box gets N1's control rectangle.
+    - The default system is re-run with each box masked and with each control masked (N1's variants and fill).
+    - Verdict: N1's rule (at least 1 m and twice the control). For boxes without a control, the size-band fallback with the bands fixed on the calibration frames' truth runs (N6b's held-out drives).
+    - The main cause is the causal box that moves the plan most. The narration is N6b's wording v2, with the counterfactual measured, not predicted: "slow down: holding back for the car ahead; without it, 6 m farther".
+  - Every reason the module speaks is a measured counterfactual of the driver itself. The lidar narrator N4 (65% agreement) failed on its proposals, which merged queued cars; a camera detector separates them.
+  - **Cost:** about 2K + 1 re-runs per frame for K detections (K at most 8): one batched pass of the 0.8B and the path writer. Plus a second model, the detector (about 42M parameters). Not one model: the price of measuring instead of predicting.
+- **Evaluation:**
+  - **Against N1's truth on dev-v2 (N2a's measure):** the module's main cause is matched to the recordings' road user whose box overlaps it most (IoU at least 0.3). No match counts as naming a road user the driver did not react to ("unlisted"; reported separately, since the module did measure it).
+  - **Detector recall:** the share of N1's causal road users with a detection at IoU 0.3 or more.
+  - **The truth's own repeatability (the ceiling):** N1 re-run on dev-v2 with the same boxes but a flat grey fill instead of the border-colour fill. The share of scenes where the two truths name the same main cause bounds what any narrator can score against either.
+  - **Then the navtest frames** (N6c's truth), as for N6c.
+- **Pick:** the module replaces the learned narrator if its dev-v2 driver-faithfulness beats the adopted narrator's (72.6%), with invented + wrong cause at most 51, and it holds on navtest. The researcher's target is about 90%.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
