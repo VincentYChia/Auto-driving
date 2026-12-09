@@ -61,6 +61,23 @@ def variants(rec: dict) -> list:
     return out
 
 
+def nuisance_variants(rec: dict, grow: int = 4) -> list:
+    """NARRATION_PLAN N7's repeatability check: the same removal with other arbitrary choices. Each road user's box grown
+    by ``grow`` px on every side, and a second control (the next free place, avoiding the listed road users and the first
+    controls; none where N1 found no free place, which avoided every road user); names as
+    ``variants`` so ``narr_eval`` reads the run like N1's."""
+    objs = rec["objects"]
+    rects = [o["rect"] for o in objs] + [o["ctrl"] for o in objs if o.get("ctrl")]
+    out = [("live", [])]
+    for i, o in enumerate(objs):
+        x0, y0, x1, y1 = o["rect"]
+        out.append((f"obj{i}", [[x0 - grow, y0 - grow, x1 + grow, y1 + grow]]))
+        c2 = nm.control_rect(o["rect"], rects) if o.get("ctrl") else None  # no free place for N1's: none here either
+        if c2:
+            out.append((f"ctrl{i}", [c2]))
+    return out
+
+
 class Driver:
     """The default system from a frame: the 0.8B prefill, then the path writer."""
 
@@ -187,6 +204,7 @@ def main() -> None:
                    help="N6: run the scenes in chunks of this many, each saved as parts/paths_<k>.json (a stopped run "
                         "resumes at the first missing chunk); paths.json is written from all chunks at the end")
     p.add_argument("--fill", default="border", choices=["border", "gray"], help="N7: the mask fill (default N1's)")
+    p.add_argument("--nuisance", action="store_true", help="N7: boxes grown 4 px and second controls (repeatability)")
     a = p.parse_args()
     if a.fill == "gray":
         FILL["fn"] = nm.fill_gray
@@ -242,7 +260,7 @@ def main() -> None:
             with open(fn, encoding="utf-8") as f:
                 paths.update(json.load(f))
     else:
-        paths = run(drv, items_by_token, scenes, a.bs)
+        paths = run(drv, items_by_token, scenes, a.bs, nuisance_variants if a.nuisance else None)
     with open(os.path.join(a.out, "paths.json"), "w", encoding="utf-8") as f:
         json.dump(paths, f)
     check = {"scenes": len(paths), "scenes_not_in_view": len(missing),

@@ -11,7 +11,9 @@ the calibration frames): the "what" of the driver's path at 94%, the main causal
 counterfactual. Scoring (N2a's measure): the main cause is matched to the recordings' road user whose box overlaps it
 most (IoU >= ``MATCH_IOU``), else it is "unlisted" (counted as naming a road user the driver did not react to, and
 reported apart). Also: detector recall of the truth's main causes, and with ``--truth2-paths`` the truth's own
-repeatability (N1 re-run with another mask fill: how often the two truths name the same main cause).
+agreement with other runs of the same test (``label=paths.json,...``: the grey fill, an inter-method check; the
+nuisance run with grown boxes and second controls, the repeatability) and the ceiling it implies if their errors are
+independent: with agreement a, each run errs at e = (1 - sqrt(2a - 1)) / 2, so no narrator can exceed 1 - e.
 """
 from __future__ import annotations
 
@@ -90,6 +92,15 @@ def recall(T: dict, det_scenes: dict, truth_scenes: dict, det_table: dict) -> di
             "detected_and_causal": causal, "detected_and_causal_pct": round(100 * causal / max(n, 1), 1)}
 
 
+def recall_at(T, ds, ts, table, thr: float) -> dict:
+    global MATCH_IOU
+    old, MATCH_IOU = MATCH_IOU, thr
+    try:
+        return recall(T, ds, ts, table)
+    finally:
+        MATCH_IOU = old
+
+
 def cmd_bands(a) -> None:
     b = ne.bands_of(json.load(open(a.scenes, encoding="utf-8"))["scenes"], json.load(open(a.paths, encoding="utf-8")))
     json.dump(dict(b, source=os.path.abspath(a.paths)), open(a.out, "w"), indent=1)
@@ -106,11 +117,16 @@ def cmd_eval(a) -> None:
     table = {(o["token"], o["track"]): o["verdict_amended"] for o in ne.summarize(ds, dp, bands=bands)["objects_table"]}
     pk = picks(labels, ds, ts)
     out = {"rule": "docs/NARRATION_PLAN.md N7", "module": score(T, pk, ts), "recall": recall(T, ds, ts, table),
-           "frames_narrated": len(labels), "variants_per_frame_mean": round(float(np.mean([len(v) for v in dp.values()])), 2)}
-    if a.truth2_paths:
-        T2 = n2.truth(ts, json.load(open(a.truth2_paths, encoding="utf-8")))
-        out["truth_repeatability"] = {"second_fill_scored_against_first": score(T, {t: T2[t]["main"] for t in T2}, ts),
-                                      "first_fill_scored_against_second": score(T2, {t: T[t]["main"] for t in T}, ts)}
+           "recall_iou05": recall_at(T, ds, ts, table, 0.5), "frames_narrated": len(labels), "variants_per_frame_mean": round(float(np.mean([len(v) for v in dp.values()])), 2)}
+    if a.truth2_paths:  # "label=paths.json,...": other runs of N1's test on the same road users
+        out["truth_agreement"] = {}
+        for spec in a.truth2_paths.split(","):
+            label, _, fn = spec.rpartition("=")
+            T2 = n2.truth(ts, json.load(open(fn, encoding="utf-8")))
+            ag = score(T, {t: T2[t]["main"] for t in T2}, ts)
+            a_ = ag["right_pct"] / 100.0
+            ag["ceiling_if_independent_pct"] = round(100 * (1 - (1 - max(0.0, 2 * a_ - 1) ** 0.5) / 2), 1)
+            out["truth_agreement"][label or "second"] = ag
     unl = [labels[t]["cause"]["move_m"] for t in pk if pk[t] == "unlisted"]
     out["unlisted_causes"] = {"n": len(unl), "median_move_m": round(float(np.median(unl)), 2) if unl else None}
     if a.narrations_out:

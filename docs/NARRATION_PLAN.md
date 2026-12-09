@@ -416,6 +416,14 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
   - **The truth's own repeatability (the ceiling):** N1 re-run on dev-v2 with the same boxes but a flat grey fill instead of the border-colour fill. The share of scenes where the two truths name the same main cause bounds what any narrator can score against either.
   - **Then the navtest frames** (N6c's truth), as for N6c.
 - **Pick:** the module replaces the learned narrator if its dev-v2 driver-faithfulness beats the adopted narrator's (72.6%), with invented + wrong cause at most 51, and it holds on navtest. The researcher's target is about 90%.
+- **Amendment (22:41, after the literature search and before any N7 result; report `reports/Faithful driving self explanations.md`, outside the repo):**
+  - **The grey-fill re-run is not a repeatability check.** A grey box asks "an occluder appears here", not "the road user is gone". It is reported as agreement between two removal methods.
+  - **Repeatability, added:** N1's test re-run with the same removal but other arbitrary choices. Each box is grown by 4 px on every side, and a second control goes at the next free place (`narr_interventions.py --nuisance`).
+    - The agreement a between the two runs implies a ceiling of 1 - e, where e = (1 - sqrt(2a - 1)) / 2, if their errors are independent.
+    - Reaching 90% against one run needs a of at least 0.82.
+  - The path writer starts from zero noise on every call (`cue_branch.generate`), so there is no seed noise between the unmasked, masked and control runs.
+  - Detector recall is also reported at IoU 0.5.
+  - **Ideas held for the next round**, from the search: several matched controls instead of one; masking groups (a queue ahead); a second removal fill or dropping the road user's tokens in the vision encoder; a consensus truth across these variants.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
