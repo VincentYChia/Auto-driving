@@ -31,23 +31,24 @@ N_BOX, N_CTRL = 6, 8  # as narr_interventions.BOX_GROW and N_CTRL
 HALVES = {"all": (range(N_BOX), range(N_CTRL)), "A": ((0, 1, 2), (0, 2, 4, 6)), "B": ((3, 4, 5), (1, 3, 5, 7))}
 
 
-def judge_object(moves: list, ctrl_moves: list, area: int, bands) -> dict:
-    """moves: [(d, along, across)] over the removal's versions; ctrl_moves: [d] over the controls."""
+def judge_object(moves: list, ctrl_moves: list, area: int, bands, k: float = 1.0) -> dict:
+    """moves: [(d, along, across)] over the removal's versions; ctrl_moves: [d] over the controls. ``k`` (N8c): the
+    module's speaking margin, both thresholds multiplied by it (the truth uses 1)."""
     d = np.array([m[0] for m in moves])
     eff = float(np.median(d))
     al, ac = float(np.median([m[1] for m in moves])), float(np.median([m[2] for m in moves]))
     if ctrl_moves:
         noise = float(np.median(ctrl_moves))
-        causal = eff >= ne.CAUSAL_M and eff >= ne.CTRL_RATIO * noise
+        causal = eff >= k * ne.CAUSAL_M and eff >= k * ne.CTRL_RATIO * noise
     else:
         edges, band, p90 = bands
         noise = None
-        causal = eff >= max(ne.CAUSAL_M, p90[band(area)])
+        causal = eff >= k * max(ne.CAUSAL_M, p90[band(area)])
     return {"effect_m": round(eff, 3), "noise_m": None if noise is None else round(noise, 3), "causal": bool(causal),
             "how": ne.how(al, ac), "along_m": round(al, 3), "across_m": round(ac, 3)}
 
 
-def truth(scenes: dict, paths: dict, bands, half: str = "all") -> dict:
+def truth(scenes: dict, paths: dict, bands, half: str = "all", k: float = 1.0) -> dict:
     """token -> {"main", "causal", "what", "objects": {track: judgement}} (narr_n2.truth's format, plus details)."""
     import narr_what as nw
     boxes, ctrls = HALVES[half]
@@ -63,7 +64,7 @@ def truth(scenes: dict, paths: dict, bands, half: str = "all") -> dict:
             if not moves:
                 continue
             cm = [ne.end_move(live, P[f"ctrl{i}c{j}"])[0] for j in ctrls if f"ctrl{i}c{j}" in P]
-            objs[o["track"]] = judge_object(moves, cm, ne.area(o["rect"]), bands)
+            objs[o["track"]] = judge_object(moves, cm, ne.area(o["rect"]), bands, k)
         causal = {t: j for t, j in objs.items() if j["causal"]}
         main = max(causal, key=lambda t: causal[t]["effect_m"]) if causal else None
         out[tok] = {"main": main, "causal": set(causal), "what": nw.describe(live, rec["ego_speed"])["text"], "objects": objs}
@@ -82,6 +83,34 @@ def score(T: dict, picks: dict, scenes: dict, subset=None) -> dict:
             "right_when_the_cause_is_a_road_user_pct": round(100 * float(np.mean(with_cause)), 1) if with_cause else None}
 
 
+def module_picks(ds: dict, dpaths: dict, scenes: dict, T: dict, bands, k: float = 1.0) -> dict:
+    """N8b/N8c: the module's main cause (consensus on its detections, margin k) as the truth's track, "unlisted" or None."""
+    import narr_self as ns
+    TD = truth(ds, dpaths, bands, k=k)
+    out = {}
+    for t in T:
+        if t not in scenes:
+            continue
+        if t not in TD or TD[t]["main"] is None:
+            out[t] = None
+            continue
+        rect = next(o["rect"] for o in ds[t]["objects"] if o["track"] == TD[t]["main"])
+        out[t] = ns.match(rect, scenes[t]["objects"]) or "unlisted"
+    return out
+
+
+def choose_margin(T: dict, ds: dict, dpaths: dict, scenes: dict, bands, max_bad: float, grid=None) -> dict:
+    """N8c: the smallest margin k whose share of invented + wrong causes against the truth is at most ``max_bad``."""
+    grid = grid or [round(1.0 + 0.1 * i, 2) for i in range(21)]
+    curve = []
+    for k in grid:
+        r = score(T, module_picks(ds, dpaths, scenes, T, bands, k), scenes)
+        curve.append({"k": k, "right_pct": r["right_pct"], "bad_pct": round(100 * r["invented_plus_wrong"] / max(r["scenes"], 1), 2),
+                      "outcomes": r["outcomes"]})
+    chosen = next((c["k"] for c in curve if c["bad_pct"] <= 100 * max_bad + 1e-9), grid[-1])
+    return {"k": chosen, "max_bad_pct": round(100 * max_bad, 3), "curve": curve}
+
+
 def ceiling(a: float) -> float:
     """The best agreement with one run when two runs agree at ``a`` and err independently: 1 - e, e = (1 - sqrt(2a - 1)) / 2."""
     return 1 - (1 - max(0.0, 2 * a - 1) ** 0.5) / 2
@@ -98,6 +127,9 @@ def main() -> None:
     p.add_argument("--det-paths", default=None)
     p.add_argument("--det-consensus-paths", default=None,
                    help="N8b: narr_interventions.py --consensus on the detections; the module's verdict is their consensus")
+    p.add_argument("--module-margin", type=float, default=None, help="N8c: also score the module with this margin")
+    p.add_argument("--choose-margin", type=float, default=None,
+                   help="N8c (calibration frames): choose the module's margin for this invented + wrong share; writes --out")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     scenes = json.load(open(a.scenes, encoding="utf-8"))["scenes"]
@@ -105,6 +137,13 @@ def main() -> None:
     braw = json.load(open(a.bands, encoding="utf-8"))
     bands = ne.fixed_bands(braw)
     T = truth(scenes, paths, bands)
+    if a.choose_margin is not None:
+        ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
+        res = choose_margin(T, ds, json.load(open(a.det_consensus_paths, encoding="utf-8")), scenes, bands, a.choose_margin)
+        with open(a.out, "w", encoding="utf-8") as f:
+            json.dump(dict(res, rule="docs/NARRATION_PLAN.md N8c", scenes=len(T)), f, indent=1)
+        print(json.dumps({k: v for k, v in res.items() if k != "curve"}))
+        return
     TA, TB = truth(scenes, paths, bands, "A"), truth(scenes, paths, bands, "B")
     stable = {t for t in T if t in TA and t in TB and TA[t]["main"] == TB[t]["main"]}
     halves = score(TA, {t: TB[t]["main"] for t in TB}, scenes)
@@ -134,16 +173,11 @@ def main() -> None:
         labels = nl.build(ds, json.load(open(a.det_paths, encoding="utf-8")), wording="v2", bands=braw)
         picks["N7 (one run on detections)"] = ns.picks(labels, ds, scenes)
     if a.det_scenes and a.det_consensus_paths:
-        import narr_self as ns
         ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
-        TD = truth(ds, json.load(open(a.det_consensus_paths, encoding="utf-8")), bands)
-        rect = {t: {o["track"]: o["rect"] for o in ds[t]["objects"]} for t in TD}
-        picks["N8b (consensus on detections)"] = {
-            t: (None if TD[t]["main"] is None else ns.match(rect[t][TD[t]["main"]], scenes[t]["objects"]) or "unlisted")
-            for t in TD if t in scenes}
-        for t in scenes:  # frames where the detector kept nothing: the module stays silent
-            if t in T and t not in picks["N8b (consensus on detections)"]:
-                picks["N8b (consensus on detections)"][t] = None
+        dcp = json.load(open(a.det_consensus_paths, encoding="utf-8"))
+        picks["N8b (consensus on detections)"] = module_picks(ds, dcp, scenes, T, bands)
+        if a.module_margin:
+            picks[f"N8c (consensus on detections, margin {a.module_margin})"] = module_picks(ds, dcp, scenes, T, bands, a.module_margin)
     for label, pk in picks.items():
         out["narrators"][label] = {"all": score(T, pk, scenes), "stable": score(T, pk, scenes, stable)}
     detail = {t: {"main": v["main"], "stable": t in stable,

@@ -40,3 +40,10 @@ def test_truth_halves_and_stability():
     assert TA["t"]["main"] == "b" and TB["t"]["main"] == "a"
     assert T["t"]["main"] == "a"  # all six versions: b's median is 3.05 m, a's 5 m
     assert abs(nt.ceiling(0.82) - 0.9) < 1e-3 and abs(nt.ceiling(1.0) - 1.0) < 1e-9
+
+
+def test_margin_silences_borderline_causes():
+    bands = ne.fixed_bands({"edges": [], "p90": {"0": 1.0}})
+    j1 = nt.judge_object([(1.3, 1.3, 0.0)] * 3, [0.5, 0.5, 0.6], 50, bands)
+    j2 = nt.judge_object([(1.3, 1.3, 0.0)] * 3, [0.5, 0.5, 0.6], 50, bands, k=1.5)
+    assert j1["causal"] and not j2["causal"]

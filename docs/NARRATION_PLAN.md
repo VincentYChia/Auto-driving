@@ -523,6 +523,20 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
     - 43 more road users named that the consensus does not confirm.
   - By N8's pick it is not adopted (114 invented or wrong against 35).
 
+### N8c. The self-explaining module with calibrated boxes, more proposals and a speaking margin (registered 2026-12-09 02:21, before its runs)
+- **Why:** N8b agrees with the consensus in 80.0% of dev scenes but is silent in 176 where the driver reacts, and names 114 road users the consensus does not confirm. Its detector boxes are tight around the visible part, while the truth removes the recordings' full projected boxes.
+- **Changes, all fixed on the calibration frames (N6b's 97 held-out drives), never on dev:**
+  1. **Box shape:** detections at score 0.3 on the calibration frames are matched to the recordings' boxes (IoU at least 0.3, same class). Per class, the median width and height ratios and the bottom offset reshape every detection about its bottom centre (`narr_detect.py fit-boxes`, `--box-map`).
+  2. **More proposals:** detection score at least 0.3 (was 0.5), still the 8 nearest.
+  3. **Speaking margin:** the module names its cause only if the consensus effect is at least k × 1 m and at least k × 2 × the controls' median. k is the smallest value on a 0.1 grid from 1.0 whose share of invented + wrong causes on the calibration frames, against their own consensus truth, is at most N6b + gate's dev share against the consensus (35 of 1,710 = 2.05%) (`narr_truth2.py --choose-margin`).
+- **Runs (desktop, overnight):**
+  - detections (calibration, dev, navtest);
+  - the module's consensus on dev (k = 1 first);
+  - the consensus truth and the module's consensus on the 5,067 calibration frames, then the margin;
+  - the consensus truth and the module's consensus on the 12,146 navtest frames.
+- **Measures:** agreement with the consensus (all and stable scenes), invented + wrong, missed; on dev and then navtest, with every narrator scored on navtest's consensus.
+- **Pick:** the module replaces N6b + gate if, against the consensus, it agrees more and names no more road users the driver did not react to than N6b + gate, on dev and on navtest.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

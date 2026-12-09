@@ -65,3 +65,13 @@ def test_fixed_bands_and_gray_fill():
     img = np.zeros((20, 20, 3), dtype=np.uint8)
     out = nm.fill_gray(img, [[2, 3, 6, 8]])
     assert out[5, 4, 0] == 128 and out[0, 0, 0] == 0 and img[5, 4, 0] == 0
+
+
+def test_box_map_and_fit():
+    det = {"t": {"objects": [{"name": "vehicle", "rect": [100, 100, 140, 130]}]}}
+    truth = {"t": {"objects": [{"name": "vehicle", "track": "a", "rect": [95, 96, 150, 134]}]}}
+    m = nd.fit_boxes(det, truth)
+    assert m["vehicle"]["w"] == round(55 / 40, 3) and m["vehicle"]["h"] == round(38 / 30, 3) and m["vehicle"]["dy"] == 4.0
+    r = nd.map_box([100, 100, 140, 130], "car", m)
+    assert abs((r[2] - r[0]) - 55) < 1e-6 and abs(r[3] - 134) < 1e-6
+    assert nd.map_box([1, 2, 3, 4], "car", None) == [1, 2, 3, 4]

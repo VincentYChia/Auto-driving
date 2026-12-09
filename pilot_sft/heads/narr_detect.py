@@ -87,13 +87,49 @@ def fit(scenes: dict) -> dict:
             "median_error_within_30m": round(float(np.median(res[keep & (xy[:, 0] < 30)])), 2)}
 
 
-def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float) -> dict:
+def map_box(r, cls: str, box_map) -> list:
+    """N8c: a detection box reshaped like the recordings' projected boxes: width and height scaled by the class's
+    median ratios and the bottom moved by its median offset, about the bottom centre (``fit_boxes``)."""
+    if not box_map or CLASSES.get(cls) not in box_map:
+        return list(r)
+    m = box_map[CLASSES[cls]]
+    x0, y0, x1, y1 = r
+    cx, w, h, bottom = (x0 + x1) / 2.0, (x1 - x0) * m["w"], (y1 - y0) * m["h"], y1 + m["dy"]
+    return [cx - w / 2.0, bottom - h, cx + w / 2.0, bottom]
+
+
+def fit_boxes(det_scenes: dict, truth_scenes: dict, min_iou: float = 0.3) -> dict:
+    """Per road-user class, the median width and height ratios (recordings' box / detection) and bottom offset over
+    detections matched to a recordings' box (best IoU >= min_iou). Fitted on calibration frames, never dev."""
+    import narr_self as ns
+    acc = {}
+    for tok, rec in det_scenes.items():
+        truth = truth_scenes.get(tok, {}).get("objects", [])
+        for o in rec["objects"]:
+            best = max(truth, key=lambda t: ns.iou(o["rect"], t["rect"]), default=None)
+            if best is None or ns.iou(o["rect"], best["rect"]) < min_iou or best["name"] != o["name"]:
+                continue
+            (a0, b0, a1, b1), (c0, d0, c1, d1) = o["rect"], best["rect"]
+            acc.setdefault(o["name"], []).append(((c1 - c0) / max(a1 - a0, 1), (d1 - d0) / max(b1 - b0, 1), d1 - b1))
+    out = {}
+    for name, v in acc.items():
+        v = np.asarray(v, dtype=float)
+        out[name] = {"w": round(float(np.median(v[:, 0])), 3), "h": round(float(np.median(v[:, 1])), 3),
+                     "dy": round(float(np.median(v[:, 2])), 2), "pairs": int(len(v))}
+    return out
+
+
+def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float, score_min: float = SCORE,
+                 box_map=None) -> dict:
     """N1's record from detections [(class name, score, [x0, y0, x1, y1])] in the view's image."""
     import narr_mask as nm
     objs, all_rects = [], []
     for k, (cls, score, r) in enumerate(dets):
-        x0, y0, x1, y1 = [int(round(v)) for v in r]
-        if cls not in CLASSES or score < SCORE or x1 - x0 < MIN_PX or y1 - y0 < MIN_PX:
+        if cls not in CLASSES or score < score_min:
+            continue
+        x0, y0, x1, y1 = [int(round(v)) for v in map_box(r, cls, box_map)]
+        x0, x1 = max(0, x0), min(639, x1)
+        if x1 - x0 < MIN_PX or y1 - y0 < MIN_PX:
             continue
         all_rects.append([x0, y0, x1, y1])
         g = to_ground(H, (x0 + x1) / 2.0, float(y1))
@@ -119,6 +155,15 @@ def cmd_fit(a) -> None:
     print(json.dumps({k: v for k, v in res.items() if k != "H"}))
 
 
+def cmd_fit_boxes(a) -> None:
+    det = json.load(open(a.det, encoding="utf-8"))["scenes"]
+    truth = json.load(open(a.truth_scenes, encoding="utf-8"))["scenes"]
+    m = fit_boxes(det, truth)
+    json.dump({"map": m, "det": os.path.abspath(a.det), "truth": os.path.abspath(a.truth_scenes), "rule": "docs/NARRATION_PLAN.md N8c"},
+              open(a.out, "w"), indent=1)
+    print(json.dumps(m))
+
+
 def cmd_detect(a) -> None:
     import torch
     from transformers import AutoImageProcessor, RTDetrV2ForObjectDetection
@@ -138,8 +183,12 @@ def cmd_detect(a) -> None:
             items.append(it)
     else:
         items = train_lora.read_jsonl(os.path.join(a.view, f"{a.split}.jsonl"))
+    if a.scenes:  # N8c: only the frames of a scenes file (e.g. the calibration frames of the train split)
+        keep = set(json.load(open(a.scenes, encoding="utf-8"))["scenes"])
+        items = [it for it in items if it["id"].rsplit("/", 1)[-1] in keep]
     if a.limit:
         items = items[: a.limit]
+    box_map = json.load(open(a.box_map, encoding="utf-8"))["map"] if a.box_map else None
     enc = Encoder(a.adapter, a.view)
     _, images = enc.tools()
     proc = AutoImageProcessor.from_pretrained(DETECTOR)
@@ -152,16 +201,16 @@ def cmd_detect(a) -> None:
         inp = proc(images=pics, return_tensors="pt").to("cuda")
         with torch.no_grad():
             res = model(**inp)
-        post = proc.post_process_object_detection(res, target_sizes=[(p.height, p.width) for p in pics], threshold=SCORE)
+        post = proc.post_process_object_detection(res, target_sizes=[(p.height, p.width) for p in pics], threshold=a.score)
         for it, p in zip(chunk, post):
             dets = [(id2label[int(l)], float(sc), b.tolist()) for sc, l, b in zip(p["scores"], p["labels"], p["boxes"])]
             n_det += len(dets)
             tok = it["id"].rsplit("/", 1)[-1]
-            out[tok] = scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y)
+            out[tok] = scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y, a.score, box_map)
         if (s // a.batch) % 50 == 0:
             print(f"{s + len(chunk)}/{len(items)} frames, {time.time() - t0:.0f} s", flush=True)
     n_obj = [len(r["objects"]) for r in out.values()]
-    settings = {"detector": DETECTOR, "frames": len(out), "detections": n_det, "objects": int(sum(n_obj)),
+    settings = {"detector": DETECTOR, "score_min": a.score, "box_map": a.box_map, "frames": len(out), "detections": n_det, "objects": int(sum(n_obj)),
                 "objects_per_frame_mean": round(float(np.mean(n_obj)), 2) if n_obj else 0,
                 "frames_with_objects": sum(1 for n in n_obj if n), "lead": sum(1 for r in out.values() if any(o["lead"] for o in r["objects"])),
                 "controls_missing": sum(1 for r in out.values() for o in r["objects"] if o["ctrl"] is None),
@@ -186,9 +235,16 @@ def main() -> None:
     s.add_argument("--ground", required=True)
     s.add_argument("--batch", type=int, default=16)
     s.add_argument("--limit", type=int, default=None)
+    s.add_argument("--score", type=float, default=SCORE)
+    s.add_argument("--scenes", default=None, help="only these frames (a scenes file's tokens)")
+    s.add_argument("--box-map", default=None, help="N8c: fit-boxes output")
+    s.add_argument("--out", required=True)
+    s = sub.add_parser("fit-boxes")
+    s.add_argument("--det", required=True)
+    s.add_argument("--truth-scenes", required=True)
     s.add_argument("--out", required=True)
     a = p.parse_args()
-    {"fit": cmd_fit, "detect": cmd_detect}[a.cmd](a)
+    {"fit": cmd_fit, "detect": cmd_detect, "fit-boxes": cmd_fit_boxes}[a.cmd](a)
 
 
 if __name__ == "__main__":
