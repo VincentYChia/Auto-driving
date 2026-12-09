@@ -558,6 +558,23 @@ The researcher, 2026-12-08 ~21:55: "Improvements are good, but my goal is much h
   - **Candidates for the next round (not registered yet):**
     - list every recorded road user in view in the truth, with no cap of 8;
     - judge each physical road user with both box shapes in the truth, so that it no longer depends on one way of drawing the box.
+- **N8c on navtest (desktop job 535n: 752,323 re-runs, 06:28-13:46; read 13:47; record `docs/navsim_eval/results/narration_n8c_navtest_2026-12-09.json`): on navtest the module beats the adopted narrator on both counts, but by the registered rule it is not adopted, because it failed dev's bound.**
+  - **The consensus truth on navtest** repeats better than on dev: the halves agree in 89.0% (88.0-90.0), a ceiling of 94.2% for one half. 9,331 of 10,489 scenes are stable.
+
+  | navtest, against the consensus | All 10,489 | Stable 9,331 | Invented + wrong | Missed |
+  |---|---|---|---|---|
+  | N1's single run (recordings' boxes) | 90.6% | 95.0% | 361 | 392 |
+  | **Module (N8c) at margin 1** | **84.5% (83.1-85.8)** | **88.6%** | 727 | 620 |
+  | **Module (N8c) at the calibrated margin 1.7** | 79.2% (77.2-81.4) | 83.5% | **157** | 1,832 |
+  | N6b without the gate | 78.0% | 82.8% | 990 | 1,099 |
+  | N6b + gate (adopted) | 76.1% (73.9-78.4) | 80.6% | 325 | 2,096 |
+  | Plausible story (car ahead, else none) | 72.7% | 76.8% | 1,260 | 1,399 |
+  | N5a | 68.7% | 72.6% | 549 | 2,637 |
+
+  - **Against the pick:**
+    - On navtest the calibrated module agrees more (79.2% against 76.1%) and names half as many road users the driver did not react to (157 against 325).
+    - On dev it named 54 against 35. The rule asks for both, so N6b + gate stays. Navtest is 6 times larger; the dev failure is 19 scenes. This is the researcher's call (see STATUS).
+  - **Toward 90%:** without the margin, the module reaches 88.6% on navtest's stable scenes and 84.5% on all, with no recordings. The single run with the recordings' boxes reaches 95.0% / 90.6%. The rest of the gap is the boxes and the proposals; N9 addresses the truth's side of it.
 
 ### N9. A truth over every road user in view, removed with both box shapes (registered 2026-12-09 13:21, before its runs)
 The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving explainability. You can use Anvil or the 4090 as much as you would like."
