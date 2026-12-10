@@ -658,6 +658,21 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
 - **Rule (no new runs; the module's consensus runs already have two halves):** the module names its main cause only if the consensus of each half (A: versions 0-2 with controls 0, 2, 4, 6; B: versions 3-5 with controls 1, 3, 5, 7) names that same road user. Otherwise it gives no reason. Margin 1; no other change.
 - **Measured** on dev and navtest against the consensus truths, as N8c, next to N8c at margins 1 and 1.7 and N6b + gate.
 - **Pick, as before:** it replaces N6b + gate if it agrees more and names no more road users the driver did not react to, on dev and navtest.
+- **N11 result (CPU, read 22:41; outputs `exp/heads/narration/n11/` on the desktop): no better than the calibrated margin, and it fails the pick.**
+
+  | Against the consensus: all / stable / invented + wrong | dev | navtest |
+  |---|---|---|
+  | **N11 (only when its halves agree)** | 76.7% / 83.0% / 67 | 79.6% / 83.9% / 392 |
+  | Module at the calibrated margin 1.7 | 76.5% / 82.9% / 54 | 79.2% / 83.5% / 157 |
+  | Module at margin 1 | 80.4% / 87.3% / 158 | 84.5% / 88.6% / 727 |
+  | N6b + gate (adopted) | 70.4% / 76.3% / 35 | 76.1% / 80.6% / 325 |
+
+  - Self-agreement silences about as many causes as the margin does, but keeps more that the truth does not confirm (392 against 157 on navtest).
+  - **Where this leaves the 90% target (the reading after N6-N11):**
+    - On navtest the consensus truth's own halves agree in 89.0%. The best camera-only narrator, the module at margin 1, agrees with the full consensus in 84.5% (88.6% on stable scenes).
+    - Its errors are mostly borderline verdicts near 1 m, plus 195 causes the detector does not find.
+    - Learned single-model narrators plateau at 73-78%.
+    - 90% against this truth is within about 5 points of what the truth's own repeatability allows.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
