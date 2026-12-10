@@ -752,6 +752,19 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - **The route:** 77 statements, 68 verified by the exact route test: 38 "following the route" and 30 "following the road". 9 are not confirmed. On the replay, 51 of 410 plans follow the route.
   - Each line carries its tags, e.g. "Speed up, nudge left: following the route. [route: verified, without it the plan moves 2.8 m]".
 
+### N15. A third kind of reason: traffic lights and stop signs (priority 2; registered 2026-12-10 06:21, before its runs)
+- **Why:** after road users (N1-N12) and the route (N13-N14), the next cause a driver reacts to is traffic control. The COCO detector the module already uses also finds traffic lights and stop signs.
+- **Test (camera only):**
+  - Traffic lights and stop signs detected at score 0.3 or more; the 4 largest boxes per frame (`narr_detect.py detect --control`).
+  - Each is removed with N8's consensus: 6 versions of the box, up to 8 controls avoiding every detected box.
+  - A light is causal when the consensus effect on the 4-s point is at least 1 m and twice the controls' median. Elevated objects get no ground position.
+- **Measures (dev-v2, then navtest):**
+  - frames with a light or stop sign detected;
+  - the share whose plan depends on it;
+  - how (held back / drew forward), what the plan does then, and examples.
+  - The light's colour is not read; the narration says "the traffic light".
+- **No pick yet:** this round measures how often traffic control is a cause the driver uses. A narrator that speaks it (labels on the training frames, as N14) is registered after the result.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

@@ -83,3 +83,13 @@ def test_attach_pairs_each_detection_once():
     det = {"t": {"objects": [{"name": "vehicle", "rect": [101, 100, 141, 130]}, {"name": "vehicle", "rect": [400, 0, 410, 10]}]}}
     assert nd.attach(truth, det) == 1
     assert sum("det_rect" in o for o in truth["t"]["objects"]) == 1
+
+
+def test_control_record():
+    dets = [("traffic light", 0.8, [300, 20, 310, 45]), ("car", 0.9, [100, 200, 160, 240]), ("stop sign", 0.2, [50, 50, 60, 60]),
+            ("traffic light", 0.6, [400, 30, 405, 40])]
+    rec = nd.control_record(dets, 5.0, 0.3)
+    assert [o["name"] for o in rec["objects"]] == ["traffic light", "traffic light"]
+    assert rec["objects"][0]["rect"] == [300, 20, 310, 45] and "ctrl" in rec["objects"][0]
+    from narr_replay import noun
+    assert noun(rec["objects"][0]) == "the traffic light"

@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 DETECTOR = "PekingU/rtdetr_v2_r50vd"
 CLASSES = {"car": "vehicle", "truck": "vehicle", "bus": "vehicle", "person": "pedestrian", "bicycle": "bicycle",
            "motorcycle": "bicycle"}
+CONTROL = {"traffic light": "traffic light", "stop sign": "stop sign"}  # N15: traffic control (elevated: no ground)
 SCORE, MIN_PX = 0.5, 6
 X_RANGE, MAX_OBJECTS = (-5.0, 60.0), 8
 
@@ -117,6 +118,27 @@ def fit_boxes(det_scenes: dict, truth_scenes: dict, min_iou: float = 0.3) -> dic
         out[name] = {"w": round(float(np.median(v[:, 0])), 3), "h": round(float(np.median(v[:, 1])), 3),
                      "dy": round(float(np.median(v[:, 2])), 2), "pairs": int(len(v))}
     return out
+
+
+def control_record(dets: list, ego_speed: float, score_min: float, max_objects: int = 4) -> dict:
+    """N15: traffic lights and stop signs (COCO) as N1-format objects, the largest boxes first (no ground position:
+    they are elevated); every detected box is avoided by the controls."""
+    import narr_mask as nm
+    all_rects, objs = [], []
+    for k, (cls, score, r) in enumerate(dets):
+        x0, y0, x1, y1 = [int(round(v)) for v in r]
+        x0, x1 = max(0, x0), min(639, x1)
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            continue
+        all_rects.append([x0, y0, x1, y1])
+        if cls in CONTROL and score >= score_min and (x1 - x0) * (y1 - y0) >= 16:
+            objs.append({"track": f"c{k}", "name": CONTROL[cls], "cls": cls, "score": round(float(score), 3),
+                         "x": 0.0, "y": 0.0, "speed": 0.0, "accel": None, "lead": False, "rect": [x0, y0, x1, y1]})
+    objs.sort(key=lambda o: -(o["rect"][2] - o["rect"][0]) * (o["rect"][3] - o["rect"][1]))
+    objs = objs[:max_objects]
+    for o in objs:
+        o["ctrl"] = nm.control_rect(o["rect"], all_rects)
+    return {"ego_speed": round(float(ego_speed), 2), "objects": objs}
 
 
 def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float, score_min: float = SCORE,
@@ -236,7 +258,8 @@ def cmd_detect(a) -> None:
             dets = [(id2label[int(l)], float(sc), b.tolist()) for sc, l, b in zip(p["scores"], p["labels"], p["boxes"])]
             n_det += len(dets)
             tok = it["id"].rsplit("/", 1)[-1]
-            out[tok] = scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y, a.score, box_map, a.max_objects)
+            out[tok] = (control_record(dets, it["meta"]["speed"], a.score) if a.control else
+                        scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y, a.score, box_map, a.max_objects))
         if (s // a.batch) % 50 == 0:
             print(f"{s + len(chunk)}/{len(items)} frames, {time.time() - t0:.0f} s", flush=True)
     n_obj = [len(r["objects"]) for r in out.values()]
@@ -267,6 +290,7 @@ def main() -> None:
     s.add_argument("--limit", type=int, default=None)
     s.add_argument("--score", type=float, default=SCORE)
     s.add_argument("--max-objects", type=int, default=MAX_OBJECTS, help="N12: detections kept per frame")
+    s.add_argument("--control", action="store_true", help="N15: traffic lights and stop signs instead of road users")
     s.add_argument("--scenes", default=None, help="only these frames (a scenes file's tokens)")
     s.add_argument("--box-map", default=None, help="N8c: fit-boxes output")
     s.add_argument("--out", required=True)

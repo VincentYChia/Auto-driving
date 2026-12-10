@@ -61,3 +61,12 @@ def test_union_adds_the_detection_versions():
     bands = ne.fixed_bands({"edges": [], "p90": {"0": 1.0}})
     assert nt.truth({"t": rec}, {"t": P}, bands)["t"]["main"] is None
     assert nt.truth({"t": rec}, {"t": P}, bands, union=True)["t"]["main"] == "a"  # mean of the two shapes: (0.5 + 5.0) / 2
+
+
+def test_control_summary():
+    import narr_control as nc
+    rec = {"ego_speed": 4.0, "objects": [{"track": "c0", "name": "traffic light", "lead": False, "rect": [300, 20, 310, 45]}]}
+    P = {"live": LIVE, **{f"obj0b{k}": moved(4.0) for k in range(6)}, **{f"ctrl0c{j}": moved(0.1) for j in range(8)}}
+    bands = ne.fixed_bands({"edges": [], "p90": {"0": 1.0}})
+    s, frames = nc.summarize({"t": rec}, {"t": P}, bands)
+    assert s["frames_where_it_moves_the_plan"] == 1 and s["cause_by_class"] == {"traffic light": 1}

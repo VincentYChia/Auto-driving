@@ -31,6 +31,8 @@ WORD = {"vehicle": "car", "pedestrian": "pedestrian", "bicycle": "bike"}
 
 
 def noun(o: dict) -> str:
+    if o["name"] in ("traffic light", "stop sign"):  # N15
+        return f"the {o['name']}"
     w = WORD.get(o["name"], o["name"])
     if o["lead"]:
         return "the car ahead"
