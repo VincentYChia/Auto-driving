@@ -1,0 +1,497 @@
+{
+ "about": "NARRATION_PLAN N13: the default re-run with its route command replaced (desktop job 542r, 23:51-00:16), dev-v2 and navtest",
+ "dev": {
+  "frames": 2000,
+  "follows_route": 260,
+  "follows_route_pct": 13.0,
+  "by_command_pct": {
+   "left": {
+    "frames": 262,
+    "follows_pct": 24.8
+   },
+   "straight": {
+    "frames": 1548,
+    "follows_pct": 8.8
+   },
+   "right": {
+    "frames": 190,
+    "follows_pct": 31.1
+   }
+  },
+  "by_what_pct": {
+   "hold speed": {
+    "frames": 390,
+    "follows_pct": 12.3
+   },
+   "hold speed (change lanes left)": {
+    "frames": 24,
+    "follows_pct": 0.0
+   },
+   "hold speed (change lanes right)": {
+    "frames": 38,
+    "follows_pct": 2.6
+   },
+   "hold speed (nudge left)": {
+    "frames": 113,
+    "follows_pct": 12.4
+   },
+   "hold speed (nudge right)": {
+    "frames": 101,
+    "follows_pct": 17.8
+   },
+   "hold speed (turn left)": {
+    "frames": 20,
+    "follows_pct": 5.0
+   },
+   "hold speed (turn right)": {
+    "frames": 22,
+    "follows_pct": 27.3
+   },
+   "slow down": {
+    "frames": 252,
+    "follows_pct": 10.3
+   },
+   "slow down (nudge left)": {
+    "frames": 27,
+    "follows_pct": 3.7
+   },
+   "slow down (nudge right)": {
+    "frames": 30,
+    "follows_pct": 16.7
+   },
+   "speed up": {
+    "frames": 206,
+    "follows_pct": 8.7
+   },
+   "speed up (change lanes left)": {
+    "frames": 73,
+    "follows_pct": 1.4
+   },
+   "speed up (change lanes right)": {
+    "frames": 61,
+    "follows_pct": 3.3
+   },
+   "speed up (nudge left)": {
+    "frames": 99,
+    "follows_pct": 15.2
+   },
+   "speed up (nudge right)": {
+    "frames": 58,
+    "follows_pct": 10.3
+   },
+   "speed up (turn left)": {
+    "frames": 66,
+    "follows_pct": 28.8
+   },
+   "speed up (turn right)": {
+    "frames": 55,
+    "follows_pct": 41.8
+   },
+   "start off": {
+    "frames": 134,
+    "follows_pct": 3.7
+   },
+   "start off (nudge left)": {
+    "frames": 47,
+    "follows_pct": 46.8
+   },
+   "stay stopped": {
+    "frames": 33,
+    "follows_pct": 0.0
+   },
+   "stop": {
+    "frames": 48,
+    "follows_pct": 0.0
+   },
+   "stop (turn left)": {
+    "frames": 33,
+    "follows_pct": 0.0
+   }
+  },
+  "turn_command_flips_under_the_opposite_pct": 53.5,
+  "examples": [
+   {
+    "token": "01be624d2c5d5ed2",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.351,
+    "along_m": -1.286,
+    "across_m": -0.414,
+    "what": "speed up",
+    "what_without": "speed up, nudge right"
+   },
+   {
+    "token": "01f4eec6e8e7558c",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.061,
+    "along_m": -1.056,
+    "across_m": -0.106,
+    "what": "slow down",
+    "what_without": "slow down"
+   },
+   {
+    "token": "036745eb4c39591a",
+    "command": "left",
+    "follows_route": true,
+    "move_m": 2.034,
+    "along_m": 2.023,
+    "across_m": 0.208,
+    "what": "speed up, change lanes right",
+    "what_without": "speed up, change lanes right"
+   },
+   {
+    "token": "03e71fedfeeb58a9",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 15.167,
+    "along_m": -13.467,
+    "across_m": 6.976,
+    "what": "speed up, turn right",
+    "what_without": "speed up, turn left"
+   },
+   {
+    "token": "0529700db6025a75",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 15.545,
+    "along_m": -8.202,
+    "across_m": 13.205,
+    "what": "hold speed, turn right",
+    "what_without": "hold speed, nudge left"
+   },
+   {
+    "token": "05314f707354511b",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.15,
+    "along_m": -1.15,
+    "across_m": 0.036,
+    "what": "hold speed",
+    "what_without": "hold speed"
+   },
+   {
+    "token": "0ad627ce5bf45764",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 5.392,
+    "along_m": -3.714,
+    "across_m": 3.91,
+    "what": "speed up, turn right",
+    "what_without": "speed up"
+   },
+   {
+    "token": "0c889122d6e8501e",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 2.488,
+    "along_m": -2.463,
+    "across_m": 0.352,
+    "what": "hold speed",
+    "what_without": "slow down"
+   },
+   {
+    "token": "0e1fde93e52b5b04",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.156,
+    "along_m": -1.155,
+    "across_m": 0.047,
+    "what": "speed up",
+    "what_without": "speed up"
+   },
+   {
+    "token": "0e72c73ca98c5485",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 2.558,
+    "along_m": -0.988,
+    "across_m": 2.359,
+    "what": "start off, turn right",
+    "what_without": "start off"
+   },
+   {
+    "token": "0f81e2d01a145ce0",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 3.139,
+    "along_m": -3.117,
+    "across_m": 0.372,
+    "what": "hold speed",
+    "what_without": "hold speed"
+   },
+   {
+    "token": "107cdbfc47b7580f",
+    "command": "left",
+    "follows_route": true,
+    "move_m": 1.325,
+    "along_m": 1.214,
+    "across_m": -0.53,
+    "what": "speed up",
+    "what_without": "speed up"
+   }
+  ],
+  "rule": "docs/NARRATION_PLAN.md N13"
+ },
+ "navtest": {
+  "frames": 12146,
+  "follows_route": 1226,
+  "follows_route_pct": 10.1,
+  "by_command_pct": {
+   "straight": {
+    "frames": 8070,
+    "follows_pct": 6.1
+   },
+   "left": {
+    "frames": 2501,
+    "follows_pct": 14.5
+   },
+   "right": {
+    "frames": 1575,
+    "follows_pct": 23.6
+   }
+  },
+  "by_what_pct": {
+   "hold speed": {
+    "frames": 331,
+    "follows_pct": 14.2
+   },
+   "hold speed (change lanes left)": {
+    "frames": 305,
+    "follows_pct": 5.6
+   },
+   "hold speed (change lanes right)": {
+    "frames": 225,
+    "follows_pct": 2.7
+   },
+   "hold speed (nudge left)": {
+    "frames": 787,
+    "follows_pct": 8.4
+   },
+   "hold speed (nudge right)": {
+    "frames": 368,
+    "follows_pct": 10.6
+   },
+   "hold speed (turn left)": {
+    "frames": 450,
+    "follows_pct": 12.9
+   },
+   "hold speed (turn right)": {
+    "frames": 222,
+    "follows_pct": 21.6
+   },
+   "slow down": {
+    "frames": 2179,
+    "follows_pct": 2.1
+   },
+   "slow down (change lanes left)": {
+    "frames": 32,
+    "follows_pct": 15.6
+   },
+   "slow down (change lanes right)": {
+    "frames": 26,
+    "follows_pct": 3.8
+   },
+   "slow down (nudge left)": {
+    "frames": 316,
+    "follows_pct": 10.1
+   },
+   "slow down (nudge right)": {
+    "frames": 236,
+    "follows_pct": 7.2
+   },
+   "slow down (turn left)": {
+    "frames": 83,
+    "follows_pct": 14.5
+   },
+   "slow down (turn right)": {
+    "frames": 87,
+    "follows_pct": 17.2
+   },
+   "speed up": {
+    "frames": 878,
+    "follows_pct": 15.1
+   },
+   "speed up (change lanes left)": {
+    "frames": 788,
+    "follows_pct": 2.5
+   },
+   "speed up (change lanes right)": {
+    "frames": 582,
+    "follows_pct": 5.8
+   },
+   "speed up (nudge left)": {
+    "frames": 658,
+    "follows_pct": 9.3
+   },
+   "speed up (nudge right)": {
+    "frames": 416,
+    "follows_pct": 19.7
+   },
+   "speed up (turn left)": {
+    "frames": 715,
+    "follows_pct": 22.7
+   },
+   "speed up (turn right)": {
+    "frames": 443,
+    "follows_pct": 35.0
+   },
+   "start off": {
+    "frames": 548,
+    "follows_pct": 10.4
+   },
+   "start off (nudge left)": {
+    "frames": 116,
+    "follows_pct": 21.6
+   },
+   "start off (nudge right)": {
+    "frames": 57,
+    "follows_pct": 71.9
+   },
+   "start off (turn left)": {
+    "frames": 70,
+    "follows_pct": 25.7
+   },
+   "start off (turn right)": {
+    "frames": 42,
+    "follows_pct": 71.4
+   },
+   "stop": {
+    "frames": 518,
+    "follows_pct": 0.0
+   },
+   "stop (turn left)": {
+    "frames": 483,
+    "follows_pct": 0.0
+   },
+   "stop (turn right)": {
+    "frames": 162,
+    "follows_pct": 0.0
+   }
+  },
+  "turn_command_flips_under_the_opposite_pct": 49.1,
+  "examples": [
+   {
+    "token": "000d6961709c5904",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.152,
+    "along_m": -1.148,
+    "across_m": -0.092,
+    "what": "slow down",
+    "what_without": "slow down"
+   },
+   {
+    "token": "00185dab0ba153b9",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 1.46,
+    "along_m": 0.678,
+    "across_m": 1.293,
+    "what": "speed up, nudge right",
+    "what_without": "speed up"
+   },
+   {
+    "token": "0045af58281456a0",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 6.205,
+    "along_m": 0.755,
+    "across_m": 6.159,
+    "what": "speed up, turn right",
+    "what_without": "speed up"
+   },
+   {
+    "token": "005f87dd980253a5",
+    "command": "left",
+    "follows_route": true,
+    "move_m": 4.319,
+    "along_m": -1.182,
+    "across_m": -4.154,
+    "what": "speed up, turn left",
+    "what_without": "speed up"
+   },
+   {
+    "token": "00c893a01244562c",
+    "command": "left",
+    "follows_route": true,
+    "move_m": 5.069,
+    "along_m": 2.253,
+    "across_m": -4.541,
+    "what": "hold speed, turn left",
+    "what_without": "speed up, change lanes left"
+   },
+   {
+    "token": "00f49d71f0eb507b",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 6.826,
+    "along_m": -4.041,
+    "across_m": 5.501,
+    "what": "start off, turn right",
+    "what_without": "start off, turn left"
+   },
+   {
+    "token": "01052f67ec24538c",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.064,
+    "along_m": -1.058,
+    "across_m": -0.105,
+    "what": "hold speed, nudge left",
+    "what_without": "hold speed, nudge left"
+   },
+   {
+    "token": "01167513b5b55ca1",
+    "command": "right",
+    "follows_route": true,
+    "move_m": 1.11,
+    "along_m": -0.769,
+    "across_m": 0.801,
+    "what": "speed up, turn right",
+    "what_without": "speed up, turn right"
+   },
+   {
+    "token": "0116de776d6b5d1b",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.181,
+    "along_m": -1.123,
+    "across_m": 0.367,
+    "what": "start off",
+    "what_without": "start off"
+   },
+   {
+    "token": "01314f10793f5ad7",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 2.338,
+    "along_m": -2.129,
+    "across_m": 0.965,
+    "what": "speed up",
+    "what_without": "speed up, nudge left"
+   },
+   {
+    "token": "013ec5b715635a66",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.776,
+    "along_m": -1.764,
+    "across_m": -0.21,
+    "what": "hold speed, nudge right",
+    "what_without": "hold speed, nudge right"
+   },
+   {
+    "token": "014369205e025f0c",
+    "command": "straight",
+    "follows_route": true,
+    "move_m": 1.754,
+    "along_m": -1.754,
+    "across_m": -0.04,
+    "what": "slow down, nudge left",
+    "what_without": "slow down, nudge left"
+   }
+  ],
+  "rule": "docs/NARRATION_PLAN.md N13"
+ }
+}

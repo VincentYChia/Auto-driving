@@ -698,6 +698,22 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - examples.
 - **The narration it enables** (template; checked live with one extra re-run, or in post): "turn left: following the route (without it, keep straight, 9 m to the right)". It is combined with the road-user cause when both are causal.
 - **No pick yet:** this round measures how often the route is a cause. A narrator that speaks it is registered after the result.
+- **N13 result (desktop job 542r: 70,730 re-runs, 23:51-00:16; read 00:19; record `docs/navsim_eval/results/narration_n13_route_2026-12-10.json`): the default mostly follows the road, not the route.**
+
+  | | dev-v2 (2,000) | navtest (12,146) |
+  |---|---|---|
+  | Removing the route moves the 4-s point by at least 1 m | 13.0% | 10.1% |
+  | ... when the command is "turn left" / "turn right" / "go straight" | 24.8% / 31.1% / 8.8% | 14.5% / 23.6% / 6.1% |
+  | Plans that turn and depend on the route | 64 of 243 (26%) | 498 of 2,757 (18%) |
+  | A turn command replaced by the opposite one moves the plan by at least 1 m | 53.5% | 49.1% |
+
+  - Where the route matters, it mostly changes how far the plan goes, not what it does: median move 1.5-1.6 m; the "what" without the route is usually the same.
+  - **Reading:**
+    - Three quarters of the default's turns follow the road the camera shows, not the command. The command reverses only about half of the turns.
+    - A faithful narration says so: "turn left: following the road" for most turns, and "following the route" only where the re-run shows the route decided it. Narrating a turn as route-driven would be unfaithful in about 75-80% of cases.
+  - **Next (to register):**
+    - the route reason in the module's narration, exact with one extra re-run per frame;
+    - route labels for the single model on the training frames (5 re-runs per frame).
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
