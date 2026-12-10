@@ -1,0 +1,494 @@
+{
+ "about": "NARRATION_PLAN N15: traffic lights and stop signs detected by the camera (RT-DETR v2, COCO, score 0.3), removed with N8's consensus (desktop job 545l, 06:21-08:34), dev-v2 and navtest",
+ "dev": {
+  "frames_with_traffic_control_detected": 1212,
+  "frames_where_it_moves_the_plan": 170,
+  "share_of_detected_pct": 14.0,
+  "cause_by_class": {
+   "traffic light": 113,
+   "stop sign": 57
+  },
+  "cause_by_how": {
+   "held back": 102,
+   "drew forward": 61,
+   "sideways": 7
+  },
+  "what_when_causal": {
+   "hold speed": 68,
+   "slow down": 56,
+   "speed up": 24,
+   "start off": 17,
+   "stop": 4,
+   "stay stopped": 1
+  },
+  "median_effect_m": 1.58,
+  "examples": [
+   {
+    "token": "01897f8b27d05e5d",
+    "what": "start off",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.102,
+     "noise_m": 0.144,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.102,
+     "across_m": 0.02
+    }
+   },
+   {
+    "token": "01ed630fa14c5a99",
+    "what": "start off",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 2.635,
+     "noise_m": 0.048,
+     "causal": true,
+     "how": "held back",
+     "along_m": 2.631,
+     "across_m": -0.152
+    }
+   },
+   {
+    "token": "02a85ae439d65fb7",
+    "what": "hold speed, nudge right",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.542,
+     "noise_m": 0.072,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.54,
+     "across_m": -0.019
+    }
+   },
+   {
+    "token": "03e71fedfeeb58a9",
+    "what": "speed up, turn right",
+    "detected": [
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 1.178,
+     "noise_m": 0.089,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.118,
+     "across_m": 0.377
+    }
+   },
+   {
+    "token": "05ba7e722b2a5e0d",
+    "what": "slow down, turn left",
+    "detected": [
+     "stop sign",
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 4.245,
+     "noise_m": 0.053,
+     "causal": true,
+     "how": "held back",
+     "along_m": 4.245,
+     "across_m": 0.067
+    }
+   },
+   {
+    "token": "06a83828a1375b75",
+    "what": "slow down",
+    "detected": [
+     "stop sign",
+     "stop sign",
+     "stop sign",
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 7.087,
+     "noise_m": 0.052,
+     "causal": true,
+     "how": "held back",
+     "along_m": 6.996,
+     "across_m": 1.13
+    }
+   },
+   {
+    "token": "104c03430210529d",
+    "what": "hold speed",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.343,
+     "noise_m": 0.24,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.342,
+     "across_m": -0.005
+    }
+   },
+   {
+    "token": "10538013e47f5a56",
+    "what": "speed up",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.023,
+     "noise_m": 0.236,
+     "causal": true,
+     "how": "held back",
+     "along_m": 0.846,
+     "across_m": 0.554
+    }
+   },
+   {
+    "token": "13d087486c865e86",
+    "what": "start off",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.366,
+     "noise_m": 0.222,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.356,
+     "across_m": 0.084
+    }
+   },
+   {
+    "token": "15b68682ae7f5532",
+    "what": "stop",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.054,
+     "noise_m": 0.048,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.054,
+     "across_m": -0.006
+    }
+   },
+   {
+    "token": "16058a276acf543e",
+    "what": "slow down",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 2.413,
+     "noise_m": 0.109,
+     "causal": true,
+     "how": "held back",
+     "along_m": 2.412,
+     "across_m": -0.054
+    }
+   },
+   {
+    "token": "1735bd6a081a50a7",
+    "what": "hold speed, nudge right",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.224,
+     "noise_m": 0.164,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.098,
+     "across_m": -0.542
+    }
+   }
+  ],
+  "rule": "docs/NARRATION_PLAN.md N15"
+ },
+ "navtest": {
+  "frames_with_traffic_control_detected": 7780,
+  "frames_where_it_moves_the_plan": 597,
+  "share_of_detected_pct": 7.7,
+  "cause_by_class": {
+   "traffic light": 459,
+   "stop sign": 138
+  },
+  "cause_by_how": {
+   "drew forward": 219,
+   "held back": 361,
+   "sideways": 17
+  },
+  "what_when_causal": {
+   "slow down": 284,
+   "hold speed": 151,
+   "speed up": 122,
+   "start off": 22,
+   "stop": 18
+  },
+  "median_effect_m": 1.4,
+  "examples": [
+   {
+    "token": "00abc794f8ce5195",
+    "what": "slow down",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.03,
+     "noise_m": 0.138,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.03,
+     "across_m": 0.021
+    }
+   },
+   {
+    "token": "00b838c358175255",
+    "what": "hold speed",
+    "detected": [
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 1.872,
+     "noise_m": 0.048,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.867,
+     "across_m": -0.12
+    }
+   },
+   {
+    "token": "00c6aecefec9576c",
+    "what": "stop",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.066,
+     "noise_m": 0.025,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.066,
+     "across_m": -0.024
+    }
+   },
+   {
+    "token": "00ddbc829ecb563e",
+    "what": "speed up",
+    "detected": [
+     "stop sign",
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 1.155,
+     "noise_m": 0.056,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.15,
+     "across_m": 0.14
+    }
+   },
+   {
+    "token": "0146e76ccdba5d9d",
+    "what": "slow down, nudge left",
+    "detected": [
+     "stop sign",
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 5.297,
+     "noise_m": 0.073,
+     "causal": true,
+     "how": "held back",
+     "along_m": 5.266,
+     "across_m": 0.552
+    }
+   },
+   {
+    "token": "0165d0814e905c1c",
+    "what": "slow down",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.115,
+     "noise_m": 0.049,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.114,
+     "across_m": -0.019
+    }
+   },
+   {
+    "token": "019667e138b95ff0",
+    "what": "slow down",
+    "detected": [
+     "stop sign",
+     "stop sign"
+    ],
+    "cause": {
+     "name": "stop sign",
+     "effect_m": 1.821,
+     "noise_m": 0.048,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.821,
+     "across_m": 0.023
+    }
+   },
+   {
+    "token": "01d53ccf583c5a49",
+    "what": "hold speed, nudge left",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.032,
+     "noise_m": 0.051,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.032,
+     "across_m": 0.026
+    }
+   },
+   {
+    "token": "020ba7462c6f52b3",
+    "what": "slow down, turn right",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 2.285,
+     "noise_m": 0.099,
+     "causal": true,
+     "how": "held back",
+     "along_m": 2.283,
+     "across_m": -0.074
+    }
+   },
+   {
+    "token": "024fd1e792395805",
+    "what": "hold speed",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.391,
+     "noise_m": 0.168,
+     "causal": true,
+     "how": "drew forward",
+     "along_m": -1.391,
+     "across_m": 0.006
+    }
+   },
+   {
+    "token": "028613e11f415422",
+    "what": "slow down",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.175,
+     "noise_m": 0.037,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.174,
+     "across_m": -0.041
+    }
+   },
+   {
+    "token": "037b976caae85af5",
+    "what": "hold speed",
+    "detected": [
+     "traffic light",
+     "traffic light",
+     "traffic light"
+    ],
+    "cause": {
+     "name": "traffic light",
+     "effect_m": 1.335,
+     "noise_m": 0.059,
+     "causal": true,
+     "how": "held back",
+     "along_m": 1.335,
+     "across_m": 0.015
+    }
+   }
+  ],
+  "rule": "docs/NARRATION_PLAN.md N15"
+ }
+}

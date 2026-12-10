@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-10 07:20 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-10 09:50 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **09:50 Dec 10, N15 on navtest:** the default's plan depends on a detected traffic light or stop sign in 597 of the 7,780 navtest frames that show one (7.7%; dev 14%), mostly holding back slightly, rarely stopping. (Anvil refused connections 08:20-09:45, so this is recorded late; the job ended 08:34.)
 - **07:20 Dec 10, N15 (traffic lights and stop signs as reasons), dev:** a light or stop sign is detected in 1,212 of 2,000 dev frames, but the default's plan depends on it in only 170 (14%), mostly by holding back a little (median 1.6 m), almost never by stopping. A faithful narrator names it only in those frames. Navtest part running (about 08:30).
 - **06:11 Dec 10, the 20-s replay with N14 + gate** (local `navsim_demo_renders/replay_v2_default_with_narrator_n14.html`): 160 of 163 road-user reasons verified by masking, 68 of 77 route statements verified by the exact route test, each line tagged.
 - **06:07 Dec 10, N14: the narrator now gives two kinds of reason (road users and the route) and replaces N6b + gate.** It says "following the route" or "following the road" for turns, learned from the exact route test on the training frames. Its route statements agree with that test in 92.2% (dev) and 94.0% (navtest) of frames; "following the route" is right 75-78% of the time it is said and covers 55-61% of route-driven plans. Road-user faithfulness is unchanged (navtest 75.3% against 76.1%) with fewer wrong road users (257 against 325). One model, no re-runs.

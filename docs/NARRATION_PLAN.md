@@ -771,6 +771,10 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
     - The plan then is "hold speed" 68, "slow down" 56, "speed up" 24, "start off" 17, "stop" or "stay stopped" 5.
     - Median effect 1.58 m: mostly near the threshold.
   - **Reading:** a narration should name a traffic light only in these frames. Saying "stopping for the red light" whenever a light is red would describe the scene, not this driver. The navtest part is running.
+- **N15 on navtest (job 545l, ended 08:34; read 09:50, after Anvil refused connections 08:20-09:45; record `docs/navsim_eval/results/narration_n15_traffic_control_2026-12-10.json`): rarer still, 7.7% of the frames that show one.**
+  - 7,780 of 12,146 navtest frames show a traffic light or stop sign. In 597 the plan depends on it: 459 lights, 138 stop signs.
+  - Held back 361, drew forward 219, sideways 17. The plan is "slow down" 284, "hold speed" 151, "speed up" 122, "start off" 22, "stop" 18. Median effect 1.4 m.
+  - **Reading:** traffic control is a real but uncommon cause for this driver (about 5% of all navtest frames), comparable to the route (10%). It seldom stops the car by itself; stopping at lights usually follows the car ahead.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
