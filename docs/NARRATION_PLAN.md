@@ -726,6 +726,24 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - The route against N13's exact test on dev and navtest: the precision of "following the route", its recall, how often "following the road" is said of a plan the route decided, and the agreement overall.
   - The road-user faithfulness against the consensus as before, to check it does not drop.
 - **Pick:** N14 + gate replaces N6b + gate if its road-user faithfulness is no lower (consensus, within 1 point on dev and navtest), its invented + wrong is no higher, and its route statements agree with the exact test in at least 90% of frames on both.
+- **N14 result (desktop job 543t, 00:21-06:06; read 06:07; record `docs/navsim_eval/results/narration_n14_2026-12-10.json`): it passes the pick, so N14 + gate is the narrator of "default with narrator". It now gives two kinds of reason.**
+  - **Labels:** of N6b's 91,375 training frames, 4,893 (5.4%) follow the route, and 10,927 turns follow the road.
+  - Gate threshold 0.573 (calibration against the consensus).
+
+  | | dev-v2 | navtest |
+  |---|---|---|
+  | Road users, against the consensus: N14 + gate (N6b + gate) | 69.8% (70.4%) | 75.3% (76.1%) |
+  | Invented + wrong road users: N14 + gate (N6b + gate) | 30 (35) | 257 (325) |
+  | Route statements agree with the exact test | **92.2%** | **94.0%** |
+  | "following the route": said / right when said / found where the route decided | 184 / 78.3% / 55.4% of 260 | 1,002 / 74.9% / 61.2% of 1,226 |
+  | "following the road" said of a plan the route decided | 12 of 142 | 132 of 1,655 |
+  | "What" matches the path | 95.7% | 95.5% |
+
+  - **By the pick:**
+    - Its road-user faithfulness is within 1 point of N6b + gate on both, with fewer road users named that the driver did not react to.
+    - Its route statements agree with the exact test in 92.2% and 94.0% of frames (bound 90%).
+  - **A caution on that last number:** because only 10-13% of plans follow the route, a narrator that never mentions the route would agree in 87.0% (dev) and 89.9% (navtest). The informative numbers are the precision (75-78%) and the recall (55-61%) of "following the route".
+  - Adapter `1cc750107a0c72a9`, on the desktop and Anvil.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

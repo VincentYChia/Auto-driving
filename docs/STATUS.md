@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-10 00:19 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-10 06:07 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **06:07 Dec 10, N14: the narrator now gives two kinds of reason (road users and the route) and replaces N6b + gate.** It says "following the route" or "following the road" for turns, learned from the exact route test on the training frames. Its route statements agree with that test in 92.2% (dev) and 94.0% (navtest) of frames; "following the route" is right 75-78% of the time it is said and covers 55-61% of route-driven plans. Road-user faithfulness is unchanged (navtest 75.3% against 76.1%) with fewer wrong road users (257 against 325). One model, no re-runs.
 - **00:19 Dec 10, N13 (priority 2, the route as a reason): the default mostly follows the road, not the route.** Replacing its route command with "none given" moves the plan by 1 m or more in only 10-13% of frames (navtest/dev), and in only 18-26% of the plans that turn. The opposite command reverses only half of the turns. So a faithful narration says "following the road" for most turns and "following the route" only where the re-run shows it; the check is exact (a text change, one extra re-run).
 - **23:49 Dec 9, N12 (more proposals for the module): no gain on dev** (79.4% at margin 1 against N8c's 80.4%, more unconfirmed causes), so no navtest run. The 4090 is idle. The best narrator remains the module (navtest 84.5%; 79.2% with the calibrated margin); the adopted one remains N6b + gate pending your call.
 - **22:41 Dec 9, N11 (the module speaks only when its two halves agree): no better than the calibrated margin** (navtest 79.6% with 392 unconfirmed causes, against 79.2% with 157). Where 90% stands: the consensus truth repeats at 89.0% on navtest; the best camera-only narrator reaches 84.5% (88.6% on stable scenes). Its errors are mostly borderline verdicts near the 1 m threshold, plus 195 causes the detector misses.
