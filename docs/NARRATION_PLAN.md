@@ -764,6 +764,13 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - how (held back / drew forward), what the plan does then, and examples.
   - The light's colour is not read; the narration says "the traffic light".
 - **No pick yet:** this round measures how often traffic control is a cause the driver uses. A narrator that speaks it (labels on the training frames, as N14) is registered after the result.
+- **N15 on dev (desktop job 545l, dev part 06:21-06:45; read 07:20; outputs `exp/heads/narration/n15/` on the desktop): the default reacts to a detected traffic light or stop sign in only 14% of the frames that show one, and almost never by stopping.**
+  - 1,212 of 2,000 dev frames show a traffic light or stop sign (1.8 per frame).
+  - In 170 (14.0%) the consensus says the plan depends on it: 113 traffic lights and 57 stop signs.
+    - Held back 102, drew forward 61, sideways 7. "Drew forward" means the plan goes less far without it, as if it kept the driver moving.
+    - The plan then is "hold speed" 68, "slow down" 56, "speed up" 24, "start off" 17, "stop" or "stay stopped" 5.
+    - Median effect 1.58 m: mostly near the threshold.
+  - **Reading:** a narration should name a traffic light only in these frames. Saying "stopping for the red light" whenever a light is red would describe the scene, not this driver. The navtest part is running.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
