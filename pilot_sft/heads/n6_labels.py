@@ -86,6 +86,23 @@ def build(scenes: dict, paths: dict, wording: str = "v1", bands=None) -> dict:
     return out
 
 
+TRAFFIC_VERB = {"held back": "holding back for", "drew forward": "going with"}
+
+
+def traffic_clause(cv) -> str:
+    """N16: "holding back for / going with the traffic light (stop sign)" from N15's verdict, else nothing."""
+    c = (cv or {}).get("cause")
+    return f"{TRAFFIC_VERB[c['how']]} the {c['name']}" if c and c["how"] in TRAFFIC_VERB else ""
+
+
+def with_clause(narr: str, clause: str) -> str:
+    """The clause appended after any reason (``; clause``), or as the only reason (``: clause``)."""
+    if not clause:
+        return narr
+    body = narr.rstrip(".")
+    return f"{body}; {clause}." if ":" in body.partition("Narration:")[2] else f"{body}: {clause}."
+
+
 def route_clause(what: str, rv) -> str:
     """N14: "following the route" when removing the route moved the plan by >= 1 m (N13), "following the road" when the
     plan turns but the route did not decide it, else nothing."""
@@ -140,6 +157,8 @@ def main() -> None:
     p.add_argument("--exclude", default=None, help="a file of tokens to leave out (one per line)")
     p.add_argument("--consensus-bands", default=None, help="N10: --paths are consensus runs; labels from N8's consensus")
     p.add_argument("--route", default=None, help="N14: narr_route.py summary.json; adds the route clause")
+    p.add_argument("--control", default=None, help="N16: narr_control.py summary of the same frames; adds the traffic clause")
+    p.add_argument("--control-frames", default=None, help="N16: the detections (det json): frames without one have no clause")
     a = p.parse_args()
     labels = {}
     for sf, pf in zip(a.scenes.split(","), a.paths.split(",")):
@@ -152,6 +171,11 @@ def main() -> None:
     if a.exclude:
         drop = set(open(a.exclude, encoding="utf-8").read().split())
         labels = {t: v for t, v in labels.items() if t not in drop}
+    if a.control:
+        cv = json.load(open(a.control, encoding="utf-8"))["frames"]
+        have = json.load(open(a.control_frames, encoding="utf-8"))["scenes"]
+        labels = {t: dict(v, narration=with_clause(v["narration"], traffic_clause(cv.get(t))), control=cv.get(t))
+                  for t, v in labels.items() if t in have}  # every frame was searched for lights; no detection = no clause
     if a.route:
         rv = json.load(open(a.route, encoding="utf-8"))["frames"]
         labels = {t: dict(v, narration=with_route(v["narration"], v["narration"].partition("Narration:")[2].strip().split(":")[0].rstrip("."), rv.get(t)),

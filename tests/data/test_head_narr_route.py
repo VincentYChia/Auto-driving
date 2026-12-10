@@ -44,3 +44,21 @@ def test_route_clause_and_score():
     rows = {"a": "turn left: following the route.", "b": "turn left: following the road.", "c": "turn left: following the road."}
     r = nr.score_route(V, rows)
     assert r["route_precision_pct"] == 100.0 and r["route_recall_pct"] == 50.0 and r["road_but_route_decided"] == 1
+
+
+def test_traffic_clause_parser_gate_and_score():
+    import n6_gate as ng
+    import n6_labels as nl
+    import narr_control as nc
+    import narr_n2 as n2
+    cv = {"cause": {"how": "held back", "name": "traffic light"}}
+    n = nl.with_clause("Narration: slow down: holding back for the car ahead; without it, 6 m farther.", nl.traffic_clause(cv))
+    assert n == "Narration: slow down: holding back for the car ahead; without it, 6 m farther; holding back for the traffic light."
+    assert nl.with_clause("Narration: slow down.", nl.traffic_clause(cv)) == "Narration: slow down: holding back for the traffic light."
+    assert nl.traffic_clause({"cause": None}) == ""
+    assert n2.narration_pick("slow down: holding back for the traffic light.", []) is None
+    t = "slow down: holding back for the car ahead; without it, 6 m farther; holding back for the traffic light; following the route."
+    assert ng.gated(t, 0.1, 0.5) == "slow down: holding back for the traffic light; following the route."
+    assert nc.said_control(t) == ("held back", "traffic light")
+    r = nc.score_control({"a": cv, "b": {"cause": None}}, {"a": {}, "b": {}}, {"a": t, "b": "hold speed."})
+    assert r["precision_pct"] == 100.0 and r["recall_pct"] == 100.0 and r["agreement_pct"] == 100.0

@@ -776,6 +776,19 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - Held back 361, drew forward 219, sideways 17. The plan is "slow down" 284, "hold speed" 151, "speed up" 122, "start off" 22, "stop" 18. Median effect 1.4 m.
   - **Reading:** traffic control is a real but uncommon cause for this driver (about 5% of all navtest frames), comparable to the route (10%). It seldom stops the car by itself; stopping at lights usually follows the car ahead.
 
+### N16. The single-model narrator with three kinds of reason: road users, the route and traffic control (registered 2026-12-10 09:51, before its runs)
+- **Labels:** N14's 91,375 frames with their road-user and route labels, plus N15's test on the training frames.
+  - Traffic lights and stop signs are detected at score 0.3; each detection is removed with the consensus procedure.
+  - The clause comes after any road-user reason and before the route clause. "holding back for the traffic light (stop sign)" when it holds the plan back; "going with the traffic light (stop sign)" when it draws it forward; nothing otherwise.
+- **Narrator:** from N14's adapter, 1 epoch, N14's settings. The road-user gate as N14; route and traffic clauses are not gated.
+- **Measures:**
+  - the traffic clause against N15's verdicts on dev and navtest (precision, recall, direction);
+  - the road users against the consensus, and the route against N13's exact test, to check they do not drop.
+- **Pick:** N16 + gate replaces N14 + gate if, on dev and navtest:
+  - the traffic clause is right at least 60% of the time it is said and covers at least 30% of the frames where the driver depends on a light or sign;
+  - the road-user faithfulness is within 1 point and its invented + wrong no higher;
+  - the route agreement is within 1 point of N14's.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

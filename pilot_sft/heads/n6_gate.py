@@ -25,19 +25,20 @@ MAX_BAD = 51 / 1710
 BAD = ("invented", "wrong cause")
 
 
-ROUTE = ("following the route", "following the road")
+EXTRA = ("following the route", "following the road", "holding back for the traffic light", "going with the traffic light",
+         "holding back for the stop sign", "going with the stop sign")
 
 
 def gated(text: str, conf, t: float) -> str:
-    """The narration with its road-user reason dropped when its confidence is below ``t``. N14: a route clause
-    ("following the route/road") is not gated and is kept."""
+    """The narration with its road-user reason dropped when its confidence is below ``t``. N14/N16: route and
+    traffic-control clauses are not gated and are kept."""
     line = text.strip().split(chr(10))[0].strip().rstrip(".")
     what, _, why = line.partition(":")
-    why = why.strip()
-    if conf is None or conf >= t or why.lower() in ROUTE:
+    parts = [p.strip() for p in why.split(";") if p.strip()]
+    if conf is None or conf >= t or not parts or parts[0].lower() in EXTRA:
         return text
-    route = next((r for r in ROUTE if r in why.lower()), None)
-    return f"{what.strip()}: {route}." if route else f"{what.strip()}."
+    keep = [p for p in parts if p.lower() in EXTRA]
+    return f"{what.strip()}: {'; '.join(keep)}." if keep else f"{what.strip()}."
 
 
 def read_rows(fn: str) -> dict:

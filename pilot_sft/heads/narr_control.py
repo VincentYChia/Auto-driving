@@ -40,13 +40,55 @@ def summarize(scenes: dict, paths: dict, bands) -> dict:
             "examples": [dict(token=t, **f) for t, f in frames.items() if f["cause"]][:12]}, frames
 
 
+def said_control(narration: str):
+    """("held back" | "drew forward", name) of a narration's traffic clause, or None."""
+    for part in narration.partition(":")[2].split(";"):
+        p = part.strip().rstrip(".").lower()
+        for verb, how in (("holding back for the ", "held back"), ("going with the ", "drew forward")):
+            if p.startswith(verb) and p[len(verb):] in ("traffic light", "stop sign"):
+                return how, p[len(verb):]
+    return None
+
+
+def score_control(frames: dict, detected: dict, rows: dict) -> dict:
+    """N16: against N15's verdicts on frames searched for traffic control (``detected``: the detection file's scenes)."""
+    toks = [t for t in detected if t in rows]
+    said = {t: said_control(rows[t]) for t in toks}
+    cause = {t: (frames.get(t) or {}).get("cause") for t in toks}
+    truth = {t: (c["how"] in ("held back", "drew forward")) if c else False for t, c in cause.items()}
+    s_yes = [t for t in toks if said[t]]
+    t_yes = [t for t in toks if truth[t]]
+    return {"frames": len(toks), "says": len(s_yes), "precision_pct": round(100 * np.mean([truth[t] for t in s_yes]), 1) if s_yes else None,
+            "caused": len(t_yes), "recall_pct": round(100 * np.mean([bool(said[t]) for t in t_yes]), 1) if t_yes else None,
+            "right_direction_when_right": sum(1 for t in s_yes if truth[t] and said[t][0] == cause[t]["how"]),
+            "agreement_pct": round(100 * np.mean([bool(said[t]) == truth[t] for t in toks]), 1) if toks else None}
+
+
+def cmd_score(a) -> None:
+    fr = json.load(open(a.summary, encoding="utf-8"))["frames"]
+    det = json.load(open(a.detected, encoding="utf-8"))["scenes"]
+    out = {}
+    for spec in a.narrations.split(","):
+        label, fn = spec.split("=", 1)
+        rows = {json.loads(l)["id"].rsplit("/", 1)[-1]: json.loads(l)["narration"] for l in open(fn, encoding="utf-8") if l.strip()}
+        out[label] = score_control(fr, det, rows)
+    json.dump(out, open(a.out, "w", encoding="utf-8"), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--scenes", required=True)
-    p.add_argument("--paths", required=True)
-    p.add_argument("--bands", required=True)
+    p.add_argument("--score", action="store_true", help="N16: score narrations (--summary --detected --narrations)")
+    p.add_argument("--summary", default=None)
+    p.add_argument("--detected", default=None)
+    p.add_argument("--narrations", default=None)
+    p.add_argument("--scenes")
+    p.add_argument("--paths")
+    p.add_argument("--bands")
     p.add_argument("--out", required=True)
     a = p.parse_args()
+    if a.score:
+        return cmd_score(a)
     s, frames = summarize(json.load(open(a.scenes, encoding="utf-8"))["scenes"], json.load(open(a.paths, encoding="utf-8")),
                           ne.fixed_bands(json.load(open(a.bands, encoding="utf-8"))))
     json.dump({"summary": dict(s, rule="docs/NARRATION_PLAN.md N15"), "frames": frames}, open(a.out, "w", encoding="utf-8"), indent=1)
