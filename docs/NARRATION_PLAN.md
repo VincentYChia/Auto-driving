@@ -744,6 +744,13 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
     - Its route statements agree with the exact test in 92.2% and 94.0% of frames (bound 90%).
   - **A caution on that last number:** because only 10-13% of plans follow the route, a narrator that never mentions the route would agree in 87.0% (dev) and 89.9% (navtest). The informative numbers are the precision (75-78%) and the recall (55-61%) of "following the route".
   - Adapter `1cc750107a0c72a9`, on the desktop and Anvil.
+- **A fix after the result (gate only, read 06:11):** `n6_gate.gated` dropped the route clause along with a low-confidence road-user reason, although N14 registered the route clause as not gated. It now keeps it.
+  - The route scores above were computed on the ungated lines, and the road-user scores ignore route clauses, so no number changes. Only the gated text does.
+- **The 20-s replay with N14 + gate (desktop job 544r, then the gate and the check re-run with the fix; page built 06:11, local `navsim_demo_renders/replay_v2_default_with_narrator_n14.html`, camera images, not published):**
+  - "What" matches the plan in 97.1% of the 410 re-plans.
+  - **Road users:** 160 of 163 reasons are verified in post by masking.
+  - **The route:** 77 statements, 68 verified by the exact route test: 38 "following the route" and 30 "following the road". 9 are not confirmed. On the replay, 51 of 410 plans follow the route.
+  - Each line carries its tags, e.g. "Speed up, nudge left: following the route. [route: verified, without it the plan moves 2.8 m]".
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
