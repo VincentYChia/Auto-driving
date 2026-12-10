@@ -105,6 +105,22 @@ def module_picks(ds: dict, dpaths: dict, scenes: dict, T: dict, bands, k: float 
     return out
 
 
+def module_picks_agreeing(ds: dict, dpaths: dict, scenes: dict, T: dict, bands) -> dict:
+    """N11: the module's main cause only when its two halves' consensus name the same road user, else None."""
+    import narr_self as ns
+    TA, TB = truth(ds, dpaths, bands, "A"), truth(ds, dpaths, bands, "B")
+    full = module_picks(ds, dpaths, scenes, T, bands)
+    out = {}
+    for t, pk in full.items():
+        a, b = TA.get(t, {}).get("main"), TB.get(t, {}).get("main")
+        if a is None or a != b:
+            out[t] = None
+            continue
+        rect = next(o["rect"] for o in ds[t]["objects"] if o["track"] == a)
+        out[t] = ns.match(rect, scenes[t]["objects"]) or "unlisted"
+    return out
+
+
 def choose_margin(T: dict, ds: dict, dpaths: dict, scenes: dict, bands, max_bad: float, grid=None) -> dict:
     """N8c: the smallest margin k whose share of invented + wrong causes against the truth is at most ``max_bad``."""
     grid = grid or [round(1.0 + 0.1 * i, 2) for i in range(21)]
@@ -185,6 +201,7 @@ def main() -> None:
         picks["N8b (consensus on detections)"] = module_picks(ds, dcp, scenes, T, bands)
         if a.module_margin:
             picks[f"N8c (consensus on detections, margin {a.module_margin})"] = module_picks(ds, dcp, scenes, T, bands, a.module_margin)
+        picks["N11 (module, only when its halves agree)"] = module_picks_agreeing(ds, dcp, scenes, T, bands)
     for label, pk in picks.items():
         out["narrators"][label] = {"all": score(T, pk, scenes), "stable": score(T, pk, scenes, stable)}
     detail = {t: {"main": v["main"], "stable": t in stable,

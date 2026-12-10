@@ -645,6 +645,20 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
     - The only narrator that moves past that is the one that measures the driver: the module, 84.5% on navtest (88.6% on stable scenes).
   - Adapter `f5395f0a27a5f2fc` on the desktop and Anvil.
 
+### N11. The module speaks only when it agrees with itself (registered 2026-12-09 22:38, before any computation)
+- **Why (the module's navtest errors, N8c at margin 1, read 22:38):**
+  - **Silences (620):**
+    - 195: the detector misses the cause;
+    - 285: the module's box moves the plan less than 1 m;
+    - 140: the box moves it at least 1 m but fails the controls.
+  - **Invented (508):** 124 unlisted; 255 where the truth's box moves the plan less than 1 m; 129 that fail the truth's controls.
+  - **Wrong (219):** 48 unlisted, 102 and 69 alike.
+  - **Another causal road user:** 282.
+  - The effects sit near the thresholds: median 1.34 m for the module's invented causes, 1.59 m for the truth's missed ones. Most errors are borderline verdicts on either side.
+- **Rule (no new runs; the module's consensus runs already have two halves):** the module names its main cause only if the consensus of each half (A: versions 0-2 with controls 0, 2, 4, 6; B: versions 3-5 with controls 1, 3, 5, 7) names that same road user. Otherwise it gives no reason. Margin 1; no other change.
+- **Measured** on dev and navtest against the consensus truths, as N8c, next to N8c at margins 1 and 1.7 and N6b + gate.
+- **Pick, as before:** it replaces N6b + gate if it agrees more and names no more road users the driver did not react to, on dev and navtest.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
