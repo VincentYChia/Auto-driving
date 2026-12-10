@@ -85,6 +85,8 @@ def narration_pick(narration: str, objs: list):
     class first), None when it gives no reason, or "unlisted" when nothing listed fits the reason."""
     line = narration.strip().split(chr(10))[0].strip().rstrip(".")
     why = line.partition(":")[2].partition(";")[0].strip().lower()  # N6b: "; without it, ..." follows the reason
+    if why in ("following the route", "following the road"):  # N14: the route clause is not a road user
+        why = ""
     if not why:
         return None
     # N6 names road users as N3 does ("holding back for the car on the left"): match that name exactly first.

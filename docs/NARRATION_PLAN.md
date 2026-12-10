@@ -715,6 +715,18 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
     - the route reason in the module's narration, exact with one extra re-run per frame;
     - route labels for the single model on the training frames (5 re-runs per frame).
 
+### N14. The single-model narrator with a second kind of reason, the route (registered 2026-12-10 00:20, before its runs)
+- **Labels:** N6b's 91,375 training frames get N13's test (route replaced by "none given"; 5 re-runs per frame). The route clause, after any road-user reason (`n6_labels.py --route`):
+  - "following the route" when removing it moves the plan by at least 1 m;
+  - "following the road" when the plan turns but the route did not decide it;
+  - otherwise nothing.
+  - Example: "turn left: following the road." / "slow down: holding back for the car ahead; without it, 6 m farther; following the route."
+- **Narrator:** from N6b's adapter, 1 epoch on these labels (N6b's settings). The road-user gate as N10 (consensus calibration, 2.05%). The route clause is not gated.
+- **Measures:**
+  - The route against N13's exact test on dev and navtest: the precision of "following the route", its recall, how often "following the road" is said of a plan the route decided, and the agreement overall.
+  - The road-user faithfulness against the consensus as before, to check it does not drop.
+- **Pick:** N14 + gate replaces N6b + gate if its road-user faithfulness is no lower (consensus, within 1 point on dev and navtest), its invented + wrong is no higher, and its route statements agree with the exact test in at least 90% of frames on both.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

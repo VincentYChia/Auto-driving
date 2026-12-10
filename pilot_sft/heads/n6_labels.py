@@ -86,6 +86,25 @@ def build(scenes: dict, paths: dict, wording: str = "v1", bands=None) -> dict:
     return out
 
 
+def route_clause(what: str, rv) -> str:
+    """N14: "following the route" when removing the route moved the plan by >= 1 m (N13), "following the road" when the
+    plan turns but the route did not decide it, else nothing."""
+    if not rv:
+        return ""
+    if rv["follows_route"]:
+        return "following the route"
+    return "following the road" if "turn" in what else ""
+
+
+def with_route(narr: str, what: str, rv) -> str:
+    """``Narration: <what>[: <road user reason>...].`` with the route clause appended (after ``:`` if no reason)."""
+    c = route_clause(what, rv)
+    if not c:
+        return narr
+    body = narr.rstrip(".")
+    return f"{body}; {c}." if ":" in body.partition("Narration:")[2] else f"{body}: {c}."
+
+
 def build_consensus(scenes: dict, paths: dict, bands: dict) -> dict:
     """NARRATION_PLAN N10: wording v2 labels from N8's consensus verdicts (``narr_interventions.py --consensus`` runs):
     the main cause is the causal road user with the largest consensus effect; its direction and the counterfactual come
@@ -120,6 +139,7 @@ def main() -> None:
     p.add_argument("--wording", default="v1", choices=["v1", "v2"])
     p.add_argument("--exclude", default=None, help="a file of tokens to leave out (one per line)")
     p.add_argument("--consensus-bands", default=None, help="N10: --paths are consensus runs; labels from N8's consensus")
+    p.add_argument("--route", default=None, help="N14: narr_route.py summary.json; adds the route clause")
     a = p.parse_args()
     labels = {}
     for sf, pf in zip(a.scenes.split(","), a.paths.split(",")):
@@ -132,6 +152,10 @@ def main() -> None:
     if a.exclude:
         drop = set(open(a.exclude, encoding="utf-8").read().split())
         labels = {t: v for t, v in labels.items() if t not in drop}
+    if a.route:
+        rv = json.load(open(a.route, encoding="utf-8"))["frames"]
+        labels = {t: dict(v, narration=with_route(v["narration"], v["narration"].partition("Narration:")[2].strip().split(":")[0].rstrip("."), rv.get(t)),
+                          route=rv.get(t)) for t, v in labels.items() if t in rv}
     causes = [v["cause"] for v in labels.values() if v["cause"]]
     stats = {"frames": len(labels), "with_cause": len(causes),
              "how": dict(Counter(c["how"] for c in causes)), "who": dict(Counter(c["noun"] for c in causes).most_common(8)),

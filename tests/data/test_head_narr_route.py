@@ -27,3 +27,20 @@ def test_verdicts_and_summary():
     s = nr.summarize(V, paths)
     assert s["follows_route"] == 1 and s["by_command_pct"]["left"]["follows_pct"] == 100.0
     assert s["turn_command_flips_under_the_opposite_pct"] == 100.0
+
+
+def test_route_clause_and_score():
+    import n6_labels as nl
+    import narr_n2 as n2
+    rv = {"follows_route": True}
+    assert nl.with_route("Narration: turn left.", "turn left", rv) == "Narration: turn left: following the route."
+    assert nl.with_route("Narration: slow down: holding back for the car ahead; without it, 6 m farther.", "slow down", rv) == \
+        "Narration: slow down: holding back for the car ahead; without it, 6 m farther; following the route."
+    assert nl.with_route("Narration: hold speed, turn left.", "hold speed, turn left", {"follows_route": False}) == \
+        "Narration: hold speed, turn left: following the road."
+    assert nl.with_route("Narration: hold speed.", "hold speed", {"follows_route": False}) == "Narration: hold speed."
+    assert n2.narration_pick("turn left: following the route.", []) is None
+    V = {"a": {"follows_route": True}, "b": {"follows_route": False}, "c": {"follows_route": True}}
+    rows = {"a": "turn left: following the route.", "b": "turn left: following the road.", "c": "turn left: following the road."}
+    r = nr.score_route(V, rows)
+    assert r["route_precision_pct"] == 100.0 and r["route_recall_pct"] == 50.0 and r["road_but_route_decided"] == 1

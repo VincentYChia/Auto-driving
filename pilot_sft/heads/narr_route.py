@@ -90,6 +90,9 @@ def cmd_run(a) -> None:
             it["file"] = it["image"]
     else:
         items = {it["id"].rsplit("/", 1)[-1]: it for it in train_lora.read_jsonl(os.path.join(a.view, f"{a.split}.jsonl"))}
+    if a.tokens:  # N14: only the frames of a labels or scenes file
+        keep = set(json.load(open(a.tokens, encoding="utf-8"))["scenes"])
+        items = {t: it for t, it in items.items() if t in keep}
     if a.limit:
         items = dict(list(items.items())[: a.limit])
     drv = Driver(a.model, a.adapter, a.view, os.path.join(a.writer_run, f"{a.writer_weights}.pt"), a.steps)
@@ -116,6 +119,37 @@ def cmd_run(a) -> None:
     print(json.dumps({"frames": len(out)}))
 
 
+def said_route(narration: str):
+    """"route", "road" or None: what a narration says about the route."""
+    t = narration.lower()
+    return "route" if "following the route" in t else "road" if "following the road" in t else None
+
+
+def score_route(V: dict, rows: dict) -> dict:
+    """N14: against N13's verdicts. Precision of "following the route", its recall over route-driven plans, and how
+    often "following the road" is said of a plan the route did decide."""
+    said = {t: said_route(rows[t]) for t in V if t in rows}
+    route_said = [t for t, x in said.items() if x == "route"]
+    driven = [t for t in said if V[t]["follows_route"]]
+    road_said = [t for t, x in said.items() if x == "road"]
+    agree = sum(1 for t, x in said.items() if (x == "route") == V[t]["follows_route"])
+    return {"frames": len(said), "says_route": len(route_said), "route_precision_pct": round(100 * np.mean([V[t]["follows_route"] for t in route_said]), 1) if route_said else None,
+            "route_driven": len(driven), "route_recall_pct": round(100 * np.mean([said[t] == "route" for t in driven]), 1) if driven else None,
+            "says_road": len(road_said), "road_but_route_decided": sum(1 for t in road_said if V[t]["follows_route"]),
+            "route_agreement_pct": round(100 * agree / max(1, len(said)), 1)}
+
+
+def cmd_score(a) -> None:
+    V = json.load(open(a.summary, encoding="utf-8"))["frames"]
+    out = {}
+    for spec in a.narrations.split(","):
+        label, fn = spec.split("=", 1)
+        rows = {json.loads(l)["id"].rsplit("/", 1)[-1]: json.loads(l)["narration"] for l in open(fn, encoding="utf-8") if l.strip()}
+        out[label] = score_route(V, rows)
+    json.dump(out, open(a.out, "w", encoding="utf-8"), indent=1)
+    print(json.dumps(out, indent=1))
+
+
 def cmd_summarize(a) -> None:
     d = os.path.dirname(a.paths)
     paths = json.load(open(a.paths, encoding="utf-8"))
@@ -139,12 +173,17 @@ def main() -> None:
     s.add_argument("--steps", type=int, default=2)
     s.add_argument("--bs", type=int, default=20)
     s.add_argument("--limit", type=int, default=None)
+    s.add_argument("--tokens", default=None, help="a labels or scenes file: only its frames")
+    s.add_argument("--out", required=True)
+    s = sub.add_parser("score")
+    s.add_argument("--summary", required=True)
+    s.add_argument("--narrations", required=True, help="label=narrations.jsonl,...")
     s.add_argument("--out", required=True)
     s = sub.add_parser("summarize")
     s.add_argument("--paths", required=True)
     s.add_argument("--out", required=True)
     a = p.parse_args()
-    {"run": cmd_run, "summarize": cmd_summarize}[a.cmd](a)
+    {"run": cmd_run, "summarize": cmd_summarize, "score": cmd_score}[a.cmd](a)
 
 
 if __name__ == "__main__":
