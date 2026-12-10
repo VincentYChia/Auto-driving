@@ -626,6 +626,24 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
 - **Gate:** N6b's rule against the consensus truth of the calibration frames (N8c's runs): the lowest threshold with invented + wrong at most 2.05% (`n6_gate.py --consensus-bands`).
 - **Measures:** dev against N8's consensus and navtest against N8c's navtest consensus; all and stable scenes; invented + wrong; missed. Next to N6b + gate and the module.
 - **Pick:** N10 + gate replaces N6b + gate if it agrees more with the consensus and names no more road users the driver did not react to, on dev and on navtest.
+- **N10 result (desktop job 540c: 1.06M consensus re-runs, 0.6 h of training, 15:21-22:35; read 22:37; record `docs/navsim_eval/results/narration_n10_2026-12-09.json`): the consensus labels do not make the single model more faithful.**
+  - Labels: 8,245 of the 20,000 frames (41%) have a consensus cause. Gate threshold 0.640 (calibration: 75.8%, 2.04% invented or wrong).
+
+  | Against the consensus: all / stable / invented + wrong | dev (1,710) | navtest (10,489) |
+  |---|---|---|
+  | **N10 + gate** | 70.1% / 75.8% / 25 | 74.8% / 79.2% / 248 |
+  | N6b + gate (adopted) | 70.4% / 76.3% / 35 | 76.1% / 80.6% / 325 |
+  | N10 without the gate | 73.0% / 79.1% / 219 | 77.5% / 82.3% / 1,139 |
+  | N6b without the gate | 73.6% / 79.2% / 196 | 78.0% / 82.8% / 990 |
+  | The module (N8c) at margin 1 | 80.4% / 87.3% / 158 | 84.5% / 88.6% / 727 |
+  | The module at margin 1.7 | 76.5% / 82.9% / 54 | 79.2% / 83.5% / 157 |
+
+  - "What" stays at 95.0-95.2%.
+  - **By the pick:** N10 + gate names fewer road users the driver did not react to (25 and 248), but agrees slightly less (70.1% and 74.8%). N6b + gate stays.
+  - **Reading:**
+    - Cleaner labels did not help. The single model's limit is not the noise in its labels but how well it can tell, from one reading of the image, which road user the plan depends on. Four rounds of learned narrators (N6, N6b, N10, with and without gates) sit at 73-78% against the consensus.
+    - The only narrator that moves past that is the one that measures the driver: the module, 84.5% on navtest (88.6% on stable scenes).
+  - Adapter `f5395f0a27a5f2fc` on the desktop and Anvil.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

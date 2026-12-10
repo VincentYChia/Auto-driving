@@ -320,6 +320,7 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 | `pilot_sft/qwen35-2b-narrator-n5b` | NARRATION_PLAN N5b: the 2B narrator (Qwen3.5-2B, fresh LoRA rank 32, 1 epoch on the narrator view, Anvil ai) | adapter (782 MB) | "what" 92.7%; driver-faithful 66.1%; "why" passes masking | `dc57b73722b3c462` | yes | yes |
 | `heads/narration/n6/narrator` | NARRATION_PLAN N6: the single-model narrator (narration LoRA rank 16 on H1's merged 0.8B, gated to the answer; 39,851 frames labelled by the default's own reactions) | adapter (42 MB) + checkpoint.pt | "what" 94.3%; driver-faithful 72.8%; 234 invented or wrong | `b64459d80fdb32d8` | yes | yes |
 | `heads/narration/n6b/narrator` | NARRATION_PLAN N6b: the single-model narrator on 91,375 frames, wording v2 (ordinal names, counterfactual) | adapter (42 MB) + checkpoint.pt | "what" 96.0%; driver-faithful 73.6% with the gate (0.511); 55 invented or wrong | `858e6561b0da29dd` | yes | yes |
+| `heads/narration/n10/narrator` | NARRATION_PLAN N10: N6b's narrator + 1 epoch on consensus labels of 20,000 frames | adapter (42 MB) + checkpoint.pt | navtest vs consensus 74.8% gated (0.640), 77.5% ungated | `f5395f0a27a5f2fc` | yes | yes |
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 
