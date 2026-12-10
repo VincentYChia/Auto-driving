@@ -25,12 +25,19 @@ MAX_BAD = 51 / 1710
 BAD = ("invented", "wrong cause")
 
 
+ROUTE = ("following the route", "following the road")
+
+
 def gated(text: str, conf, t: float) -> str:
-    """The narration with its reason dropped when its confidence is below ``t``."""
-    if conf is None or conf >= t:
+    """The narration with its road-user reason dropped when its confidence is below ``t``. N14: a route clause
+    ("following the route/road") is not gated and is kept."""
+    line = text.strip().split(chr(10))[0].strip().rstrip(".")
+    what, _, why = line.partition(":")
+    why = why.strip()
+    if conf is None or conf >= t or why.lower() in ROUTE:
         return text
-    what = text.strip().split(chr(10))[0].partition(":")[0].strip().rstrip(".")
-    return f"{what}."
+    route = next((r for r in ROUTE if r in why.lower()), None)
+    return f"{what.strip()}: {route}." if route else f"{what.strip()}."
 
 
 def read_rows(fn: str) -> dict:

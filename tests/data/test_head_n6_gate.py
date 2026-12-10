@@ -30,3 +30,9 @@ def test_curve_and_choose():
     assert cur[2]["outcomes"] == {"right": 3} and cur[3]["outcomes"] == {"right": 2, "missed": 1}
     assert ng.choose(cur, 0.0) == 0.9
     assert ng.choose(cur, 0.5) == 0.0
+
+
+def test_gate_keeps_the_route_clause():
+    t = "slow down: holding back for the car ahead; without it, 6 m farther; following the route."
+    assert ng.gated(t, 0.2, 0.5) == "slow down: following the route."
+    assert ng.gated("turn left: following the road.", 0.1, 0.5) == "turn left: following the road."
