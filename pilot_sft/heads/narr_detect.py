@@ -120,7 +120,7 @@ def fit_boxes(det_scenes: dict, truth_scenes: dict, min_iou: float = 0.3) -> dic
 
 
 def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float, score_min: float = SCORE,
-                 box_map=None) -> dict:
+                 box_map=None, max_objects: int = MAX_OBJECTS) -> dict:
     """N1's record from detections [(class name, score, [x0, y0, x1, y1])] in the view's image."""
     import narr_mask as nm
     objs, all_rects = [], []
@@ -139,7 +139,7 @@ def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float, 
                      "x": round(g[0], 2), "y": round(g[1], 2), "speed": 0.0, "accel": None, "lead": False,
                      "rect": [x0, y0, x1, y1]})
     objs.sort(key=lambda o: math.hypot(o["x"], o["y"]))
-    objs = objs[:MAX_OBJECTS]
+    objs = objs[:max_objects]
     ahead = [o for o in objs if o["name"] == "vehicle" and 0.0 < o["x"] < lead_x and abs(o["y"]) < lane_y]
     if ahead:
         min(ahead, key=lambda o: o["x"])["lead"] = True
@@ -236,7 +236,7 @@ def cmd_detect(a) -> None:
             dets = [(id2label[int(l)], float(sc), b.tolist()) for sc, l, b in zip(p["scores"], p["labels"], p["boxes"])]
             n_det += len(dets)
             tok = it["id"].rsplit("/", 1)[-1]
-            out[tok] = scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y, a.score, box_map)
+            out[tok] = scene_record(dets, H, it["meta"]["speed"], C.LEAD_X, C.LANE_Y, a.score, box_map, a.max_objects)
         if (s // a.batch) % 50 == 0:
             print(f"{s + len(chunk)}/{len(items)} frames, {time.time() - t0:.0f} s", flush=True)
     n_obj = [len(r["objects"]) for r in out.values()]
@@ -266,6 +266,7 @@ def main() -> None:
     s.add_argument("--batch", type=int, default=16)
     s.add_argument("--limit", type=int, default=None)
     s.add_argument("--score", type=float, default=SCORE)
+    s.add_argument("--max-objects", type=int, default=MAX_OBJECTS, help="N12: detections kept per frame")
     s.add_argument("--scenes", default=None, help="only these frames (a scenes file's tokens)")
     s.add_argument("--box-map", default=None, help="N8c: fit-boxes output")
     s.add_argument("--out", required=True)

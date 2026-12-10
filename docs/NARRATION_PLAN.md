@@ -674,6 +674,12 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
     - Learned single-model narrators plateau at 73-78%.
     - 90% against this truth is within about 5 points of what the truth's own repeatability allows.
 
+### N12. More proposals for the module (registered 2026-12-09 22:42, before its runs)
+- **Why:** on navtest the detector misses 195 of the consensus truth's causes (N11's breakdown).
+- **Change (N8c otherwise: calibrated box shape, the consensus procedure):** detection score at least 0.15 (was 0.3), up to 12 detections per frame (was 8).
+- **Runs:** dev first. Navtest only if dev's agreement at margin 1 rises with no more than 10% more invented + wrong (174 or fewer, against 158).
+- **Measures and pick as N8c:** against the consensus, at margin 1 and at a margin chosen again on the calibration frames.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
