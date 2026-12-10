@@ -679,6 +679,11 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
 - **Change (N8c otherwise: calibrated box shape, the consensus procedure):** detection score at least 0.15 (was 0.3), up to 12 detections per frame (was 8).
 - **Runs:** dev first. Navtest only if dev's agreement at margin 1 rises with no more than 10% more invented + wrong (174 or fewer, against 158).
 - **Measures and pick as N8c:** against the consensus, at margin 1 and at a margin chosen again on the calibration frames.
+- **N12 result on dev (desktop job 541p, 22:42-23:45; read 23:49; record `docs/navsim_eval/results/narration_n12_dev_2026-12-09.json`): no gain, so navtest is not run.**
+  - 9.2 proposals per frame (N8c: 5.6).
+  - At margin 1 the module agrees in 79.4% (N8c: 80.4%), is silent in 118 (116), and names 175 road users the consensus does not confirm (158). That is over the bound of 174 fixed at registration.
+  - At margin 1.7: 76.1% and 64 (N8c: 76.5% and 54).
+  - The extra low-score detections do not recover the missed causes. They add candidates the driver does not depend on.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
