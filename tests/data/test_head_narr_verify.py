@@ -37,3 +37,12 @@ def test_display():
     assert nv.display("slow down: holding back for the car ahead.", v) == \
         "Slow down: holding back for the car ahead. [verified in post: masking it moves the plan 8.0 m]"
     assert nv.display("hold speed.", {"tag": "no reason"}) == "Hold speed."
+
+
+def test_route_tag():
+    rv = {"follows_route": False, "move_m": 0.3}
+    assert nv.route_tag("turn left: following the road.", rv) == {"said": "road", "verified": True, "route_move_m": 0.3}
+    assert nv.route_tag("turn left: following the route.", rv)["verified"] is False
+    assert nv.route_tag("hold speed.", rv) is None
+    v = {"tag": "no reason", "route": {"said": "road", "verified": True, "route_move_m": 0.3}}
+    assert nv.display("turn left: following the road.", v).endswith("[route: verified, without it the plan moves 0.3 m]")
