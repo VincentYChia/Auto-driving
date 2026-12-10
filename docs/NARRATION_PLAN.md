@@ -685,6 +685,20 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - At margin 1.7: 76.1% and 64 (N8c: 76.5% and 54).
   - The extra low-score detections do not recover the missed causes. They add candidates the driver does not depend on.
 
+### N13. A second kind of reason: the route (priority 2; registered 2026-12-10 23:50, before its runs)
+- **Why:** the researcher's priority 2 is more kinds of reasons. Road-user faithfulness now sits within about 5 points of what its own truth can measure (N8c-N12). The route is the most direct further cause: the driver's prompt carries it as one line ("Route command: turn left.").
+- **Test, exact by construction:** the default re-run with that line replaced, as a text intervention with no image change and no sampling noise.
+  - "none given" is the removal ("without the route").
+  - The other two commands give the alternatives.
+- **Verdict:** the plan follows the route when removing it moves the 4-s point by at least 1 m (N1's threshold). Direction and size come from the move; "what" without the route from `narr_what` of that path.
+  - There is no control: the intervention is deterministic and changes only the text.
+- **Measures (dev-v2's 2,000 frames, then navtest's 12,146):**
+  - the share of frames whose plan follows the route, by command and by the plan's "what";
+  - how often the plan goes the opposite way under the opposite command;
+  - examples.
+- **The narration it enables** (template; checked live with one extra re-run, or in post): "turn left: following the route (without it, keep straight, 9 m to the right)". It is combined with the road-user cause when both are causal.
+- **No pick yet:** this round measures how often the route is a cause. A narrator that speaks it is registered after the result.
+
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.
