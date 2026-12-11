@@ -788,6 +788,21 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - the traffic clause is right at least 60% of the time it is said and covers at least 30% of the frames where the driver depends on a light or sign;
   - the road-user faithfulness is within 1 point and its invented + wrong no higher;
   - the route agreement is within 1 point of N14's.
+- **N16 result (desktop job 546n, Dec 10 09:52 - Dec 11 03:50; read 09:31, late: the session was idle overnight; record `docs/navsim_eval/results/narration_n16_2026-12-11.json`): the traffic clause is too unreliable, so by the pick N14 + gate stays.**
+  - **Labels:** 61,736 of the 91,375 training frames show a light or stop sign. In 4,550 (7.4%) the driver depends on it: 2,912 lights, 1,638 stop signs.
+
+  | | dev-v2 | navtest | Pick |
+  |---|---|---|---|
+  | Traffic clause right when said | 59.7% (37 of 62) | 53.8% (71 of 132) | at least 60% |
+  | Traffic clause covers the frames where the driver depends on one | 22.7% of 163 | 12.2% of 580 | at least 30% |
+  | Road users against the consensus: N16 + gate (N14 + gate) | 69.7% (69.8%), 26 (30) | 74.8% (75.3%), 257 (257) | within 1 point, no more invented |
+  | Route agreement with the exact test: N16 (N14) | 92.8% (92.2%) | 94.3% (94.0%) | within 1 point |
+
+  - **Reading:**
+    - Road users and the route hold, and the route even improves a little (recall 65.6% against 61.2% on navtest).
+    - But the traffic clause is rare and uncertain: the driver's dependence on a light is small (median 1.4 m) and seldom visible in the plan's "what". So the narrator learns to say it only occasionally, and is right about half the time.
+    - A traffic reason is better given by measurement (N15's test, about 26 re-runs per frame with a light) than by the one-model narrator.
+  - Adapter `383060699da91abc`, on the desktop and Anvil.
 
 ## Advice integration
 The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention

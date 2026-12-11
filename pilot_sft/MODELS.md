@@ -322,6 +322,7 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 | `heads/narration/n6b/narrator` | NARRATION_PLAN N6b: the single-model narrator on 91,375 frames, wording v2 (ordinal names, counterfactual) | adapter (42 MB) + checkpoint.pt | "what" 96.0%; driver-faithful 73.6% with the gate (0.511); 55 invented or wrong | `858e6561b0da29dd` | yes | yes |
 | `heads/narration/n10/narrator` | NARRATION_PLAN N10: N6b's narrator + 1 epoch on consensus labels of 20,000 frames | adapter (42 MB) + checkpoint.pt | navtest vs consensus 74.8% gated (0.640), 77.5% ungated | `f5395f0a27a5f2fc` | yes | yes |
 | `heads/narration/n14/narrator` | NARRATION_PLAN N14: the narrator of "default with narrator" (Dec 10): N6b's + 1 epoch on labels with the route clause | adapter (42 MB) + checkpoint.pt | navtest: road users 75.3% gated (0.573) vs consensus; route statements 94.0% vs the exact test | `1cc750107a0c72a9` | yes | yes |
+| `heads/narration/n16/narrator` | NARRATION_PLAN N16: N14's + 1 epoch on labels with the traffic clause (not adopted) | adapter (42 MB) + checkpoint.pt | traffic clause precision 54-60%, recall 12-23%; road users and route as N14 | `383060699da91abc` | yes | yes |
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 
