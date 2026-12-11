@@ -3,7 +3,15 @@
 The research direction after the explainability work (paused 2026-12-11; report: local
 `navsim_demo_renders/explainability_report_2026-12-11.html`, plans `docs/NARRATION_PLAN.md` N1-N16).
 
-It answers Jiaru's question of 2026-12-08: "Almost everything that cut collisions did it by slowing down ... Is this indicating an inevitable trade-off between the safety with efficiency ...? Is this a common issue of current autonomous driving systems? If yes, can we avoid this issue by some further design?" Per the researcher, it is the topic Jiaru named a valuable contribution with a complete storyline.
+It answers Jiaru's question of 2026-12-08: "Almost everything that cut collisions did it by slowing down ... Is this indicating an inevitable trade-off between the safety with efficiency ...? Is this a common issue of current autonomous driving systems? If yes, can we avoid this issue by some further design?"
+
+His reply (`correspondence/2026-12-11_jiaru_inline_reply_to_dec8.txt`): "there are indeed some existing empirical papers that claim their safety by some additional loss functions (or other heuristic designs) without solid analysis and proof. Therefore, if we can start from the current hypothesis and finally prove that all current methods (and any methods with the same paradigm, e.g., using only one camera with no lidar) are essentially slowing down everywhere, I believe this will be a valuable contribution. After that, if we can develop some methods (it can be simple but aligns well with the analysis), we will have a complete storyline."
+
+**What "any methods with the same paradigm" requires:** an empirical sample cannot cover every method. The general part has to be an argument about **information**: what a planner cannot observe, no loss or reward can make it react to. WP4 carries it, and the empirical set (WP2-WP3) tests it.
+
+**The paradigm must be drawn by information, not by camera count.** The top one-camera model, AR-WAM (94.0, V), reads 4 past frames, from which the car ahead's motion is observable in principle. So the precise claim is about planners that cannot observe the car ahead's motion (one frame, or history they fail to use).
+
+Models with history are then the decisive test in WP3. Either they also sit on the curve, so the information is there but unused, or they leave it, which supports the cause. Both outcomes are publishable.
 
 His suggested sequence is the frame: targeted literature survey → deeper analysis of the problem → better solution → targeted experimental verification.
 
@@ -47,7 +55,7 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 **WP1. Survey (1 week; literature, no GPU).**
 - **Scope:** NAVSIM (v1 navtest, v2 where relevant) methods that claim fewer collisions or better safety sub-scores (NC, TTC, DAC) through an extra loss, reward, rule or post-processing.
 - **For each:** base model and safety component; reported NC/EP/PDMS with and without it (their own ablation); camera only or not; weights and code released.
-- **Candidates named in the planning note, to verify (not yet checked):** AUGUstus, DriveIK, ReCogDrive (diffusion planner and its RL stage), AutoVLA (SFT and RL), and NAVSIM's camera-only baseline (Latent TransFuser).
+- **Candidates (AUGUstus 2610.16985 and DriveIK 2605.21061 verified in our Dec 4 survey; weights not yet checked):** AUGUstus (2B VLA, 3 cameras x 4 frames, GRPO), DriveIK (0.5B, 3 cameras), ReCogDrive (diffusion planner and its RL stage), AutoVLA (SFT and RL), AR-WAM (one camera, 4 past frames, RL on PDMS), and NAVSIM's camera-only baseline (Latent TransFuser).
   - Others to check: Hydra-MDP (rule-scored selection), DiffusionDrive, WoTE, the PDM-Closed rule planner as a non-learned reference.
 - **Selection rule:** released weights that run on navtest from the front camera or their native sensors. Pairs where both the base and the safety version are released come first.
 - **Deliverable:** `docs/SAFETY_SURVEY.md` (table with V/R marks) and the run list.
