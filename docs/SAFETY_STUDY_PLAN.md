@@ -1,0 +1,107 @@
+# Safety study: do single-camera planners avoid collisions only by slowing down? [proposed, 2026-12-11]
+
+The research direction after the explainability work (paused 2026-12-11; report: local
+`navsim_demo_renders/explainability_report_2026-12-11.html`, plans `docs/NARRATION_PLAN.md` N1-N16).
+
+It answers Jiaru's question of 2026-12-08: "Almost everything that cut collisions did it by slowing down ... Is this indicating an inevitable trade-off between the safety with efficiency ...? Is this a common issue of current autonomous driving systems? If yes, can we avoid this issue by some further design?" Per the researcher, it is the topic Jiaru named a valuable contribution with a complete storyline.
+
+His suggested sequence is the frame: targeted literature survey → deeper analysis of the problem → better solution → targeted experimental verification.
+
+Evidence marks as everywhere: **V** verified (our committed records or a primary source), **R** reported or snippet only, **D** derived. **[proposed]** until the researcher confirms.
+
+## 1. The claim, in one paragraph
+
+On NAVSIM, a single-camera planner's safety methods (extra losses, rewards, rules) reduce collisions mostly by driving slower everywhere, not by slowing where it is risky.
+- **Test:** compare each method with its own base model slowed down uniformly to the same collision count. Almost none beats that.
+- **Reason:** from one frame the model cannot tell whether the car ahead is braking or how fast the gap is closing. Under that uncertainty, hedging by slowing everywhere is the best plan for the score.
+- **Fix:** giving the planner the car ahead's motion moves it off the slowing curve. We show this with oracle motion (done) and then try to recover that motion from the camera alone.
+
+## 2. What we already have (our runs, NAVSIM test unless noted)
+
+| Evidence | Result | Where | Mark |
+|---|---|---|---|
+| The slowing curve of the default system | 100% → 94% speed: 218 → 156 collision scenes, PDMS 90.94 → 91.43 (B0); the full curve on Anvil | `docs/navsim_eval/results/default_speed_curve_anvil_2026-12-03.json`, `docs/CONTEXT_PLAN.md` | V |
+| Collision-aware RL (step B) | below the curve at matched collision counts: B2 −0.23 (−0.48 to +0.04) at 142 scenes, −0.33 (−0.61 to −0.05) at 120; B1 −0.31 to −0.53 | `docs/RL_PLAN.md` step B, STATUS Dec 2 | V |
+| Collision-first RL (step E) | learns to slow down; E3 123 scenes at 90.58, 104 at 90.26 — on the curve, not above | `docs/RL_PLAN.md` step E | V |
+| Past frames (D2), the small CNN over frames (step H), camera probes | no gain, or on the curve | `docs/RL_PLAN.md` steps D2/H, `docs/CONTEXT_PLAN.md` | V |
+| Lidar car-ahead guard (it14), given the car ahead's motion | **off the curve:** 98 scenes at 91.64; at about 110 scenes 91.35 against the speed step's 118 at 90.93 | `docs/CONTEXT_PLAN.md` iterations 12-14 | V |
+| Where the default collides | mostly the car ahead in our lane, late in the plan (2.8-3.9 s), closing on a slower or stopped vehicle | `docs/RL_PLAN.md` | V |
+| A hand-cued branch on navdev | its slowing beat blanket slowing at matched collisions (18-20 against 35 at 90%), but it read the cue as "slow down" (shuffled control) | `docs/CONTEXT_PLAN.md` iteration 3 | V |
+
+The method to measure "off the curve" (matched collision counts, paired drive-bootstrap intervals) exists: `navtest_summary.py`, RL_PLAN's matched comparison.
+
+## 3. Definitions (fixed before any new run)
+
+- **Slowing curve of a model:** its own plans time-scaled to s = 100, 97, 94, 91, 88, 85, 80% (`speed_pick.slow_path`: same path, slower), each scored on navtest. It gives a curve of (collision scenes, PDMS, ego progress).
+- **Matched gap:** method M against its base B slowed to M's collision count, interpolated on B's curve. Measured as ΔPDMS and Δprogress, with a paired 95% drive-bootstrap interval.
+  - M is **above the curve** if the ΔPDMS interval is above 0; **on the curve** if it contains 0; **below** otherwise.
+- **Targeting index (the second measure):** does M slow where it is risky, or everywhere? Per scene, the slowdown is 1 − progress(M) / progress(B) along the plan.
+  - Scenes are split by risk from the recordings (used only to measure):
+    - **risky:** the car ahead brakes or the gap closes within 4 s (time to contact under 4 s at any point);
+    - **calm:** no road user within the planned path's corridor.
+  - Index = mean slowdown in risky scenes / mean slowdown in calm scenes. Uniform slowing scores 1. The lidar guard is the reference for a method that knows the risk.
+- **Representative set:** "all methods" cannot be proven. The claim covers the methods whose weights are released, plus ours, with the selection rule written down (§4).
+
+## 4. Work packages
+
+**WP1. Survey (1 week; literature, no GPU).**
+- **Scope:** NAVSIM (v1 navtest, v2 where relevant) methods that claim fewer collisions or better safety sub-scores (NC, TTC, DAC) through an extra loss, reward, rule or post-processing.
+- **For each:** base model and safety component; reported NC/EP/PDMS with and without it (their own ablation); camera only or not; weights and code released.
+- **Candidates named in the planning note, to verify (not yet checked):** AUGUstus, DriveIK, ReCogDrive (diffusion planner and its RL stage), AutoVLA (SFT and RL), and NAVSIM's camera-only baseline (Latent TransFuser).
+  - Others to check: Hydra-MDP (rule-scored selection), DiffusionDrive, WoTE, the PDM-Closed rule planner as a non-learned reference.
+- **Selection rule:** released weights that run on navtest from the front camera or their native sensors. Pairs where both the base and the safety version are released come first.
+- **Deliverable:** `docs/SAFETY_SURVEY.md` (table with V/R marks) and the run list.
+
+**WP2. The test on our models (2-3 days; scoring on Anvil CPU, data exist).**
+- Slowing curves and matched gaps for every safety variant we trained (steps B, E, H, D2) and for the lidar guard. Targeting index for each.
+- **Expected (D):** all on the curve with index near 1, except the guard (above, index well above 1).
+- **Deliverable:** the first figure of the study: PDMS against collision scenes, curve and points.
+
+**WP3. The test on published models (2-3 weeks; Anvil GPUs for inference).**
+- Run each selected checkpoint on navtest. Build its own slowing curve by time-scaling its plans, the same post-processing for every model.
+- For base/safety pairs: the matched gap. For single checkpoints: the slope of their own curve (how many PDMS points one collision scene costs) and their targeting index against a slowed copy of themselves.
+- **Risks:** environments and weights may not reproduce their reported scores; we report reproduced against reported.
+- **Deliverable:** the main table of the study.
+
+**WP4. Why it happens (1-2 weeks; mostly analysis).**
+- **(a) An information ladder with oracle inputs (recordings, measurement only).** The car-ahead guard is given progressively more:
+  - position only (what one frame shows);
+  - + speed;
+  - + acceleration (braking);
+  - + its future (perfect prediction).
+  - Each gets its slowing curve and targeting index.
+  - **Prediction (D):** position alone stays on the curve; speed and braking leave it. This shows the missing piece is motion, not perception.
+- **(b) A toy model:** an expected-score argument for a plan under unknown lead braking (the score's collision penalty and progress term). It shows uniform slowing is optimal when braking is unobserved, and targeted slowing when it is observed.
+- **(c) The single-frame ceiling:** a probe from the 0.8B's features predicting the car ahead's speed and braking (labels from the recordings). Measured on navdev against chance and against two frames.
+
+**WP5. A camera-only method that fits the analysis (3-4 weeks; the risky step).**
+- Recover the car ahead's motion from the camera frames NAVSIM gives the agent (current plus up to 3 past, at 2 Hz). Then use it as the guard uses lidar.
+- **First candidate, with no learning:** time to contact from looming. Use the car ahead's detected box (RT-DETR, from N7) in the current and past frames. TTC ≈ box scale / rate of scale change; with the ground position from the fitted homography, the closing speed.
+  - It needs no training, so it does not share the failure of learned past frames (D2, step H). Detection and homography exist from N7-N8.
+- **Second candidate:** a small learned estimator of the closing speed from the two boxes and crops, trained with labels from the recordings.
+- **Use:** the guard caps the plan behind the car ahead when TTC is short, as it14 does with lidar.
+- **Test:** WP2's measures. Above the slowing curve, with a targeting index above 1, camera only.
+- **Risk, stated now:** inside NAVSIM there is no re-planning, and late braking by the car ahead may not be visible 1.5 s before. The method may recover only part of the guard's gain; report that fraction.
+
+**WP6. Write-up (2 weeks).**
+- **Storyline:** the trade-off (WP2 and WP3); the cause (WP4); a design that escapes it (WP5); the limits (no re-planning, one camera, oracle against camera).
+
+## 5. Decision points
+
+1. **After WP1:** at least 4 methods with runnable released weights? If fewer, the claim narrows to "methods we could run". Say so in the title.
+2. **After WP2-WP3:** does the representative set mostly sit on the curve? If some published methods sit clearly above it, the story becomes "which designs escape the trade-off, and why". It is still a contribution, with WP4 explaining the difference.
+3. **After WP4(a):** if position-only information already leaves the curve, the explanation is not motion. Revisit before WP5.
+4. **After WP5:** report the fraction of the oracle's gain recovered from the camera. A null result with WP4 still supports the main storyline.
+
+## 6. Compute and data
+
+- Scoring: Anvil CPU (cis220051), as now; slowing curves are post-processing plus scoring.
+- Published-model inference: Anvil GPUs (navtest, about 12k frames per model). The 4090 for development.
+- Recordings (boxes, speeds, accelerations) are used only to label risk and for the oracle ladder, never as inputs of the final camera method.
+- Never train on navtest (NAVSIM rule).
+
+## 7. Open questions for the researcher
+
+- Is the representative set (released weights only) acceptable as the scope of the claim?
+- NAVSIM v1 only, or also v2 (EPDMS) where the published models report it?
+- Should the explainability results (the driver's own reasons, verified in post) appear as a side section ("the planner names the car ahead it slows for"), or stay separate?
