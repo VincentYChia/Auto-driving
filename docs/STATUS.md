@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **18:55 Dec 11, D4 heartbeat:**
+  - D4 is at step 8,918 of 59,036 (4.64 samples/s); it should finish about Dec 13 18:45.
+  - The H100 continuation (22653905) has been pending 7 h. Its estimated start moved up to Dec 12 20:30.
+  - The chain after training is queued on the desktop (548a-548c; `pilot_sft/heads/d4_chain.py`, tested).
+  - Its features need about 570 GB, so finished feature folders (about 700 GB) are being copied to Anvil and checked before 548a frees them (`docs/RL_PLAN.md` D4).
 - **16:00 Dec 11, D4 heartbeat:** the H100 continuation (22653905) is now estimated to start Dec 13 03:15, before the 4090 finishes (about Dec 13 19:00), so a handover is likely; the checkpoint copy runs every 30 min. Chain preparation: navtest four-frame inputs built (14% of navtest scenes have no camera image 1.5 s earlier in NAVSIM's own test data); `cache_features.py --frames` added and tested (`docs/RL_PLAN.md` D4).
 - **13:05 Dec 11, D4 heartbeat:** desktop at step 2,657 of 59,036 (4.63 samples/s, GPU about 90% busy; ends about Dec 13 19:00). The Anvil copy is in sync (checkpoint every 30 min). The resume test ran on Anvil CPU instead of gpu-debug (whose estimate slipped to Dec 17): it resumed exactly (step 2,150, same 236,133 samples and 59,036 steps) and stopped only at the GPU-only attention kernel, so the H100 job (22653905, now estimated Dec 13 15:40) is set. Chain preparation began: the four-frame navtest inputs build on Anvil CPU (job 22654635).
 - **12:00 Dec 11, D4 hedged on Anvil's H100 queue** (researcher): job 22653905 waits (estimate Dec 27; our past H100 waits 8.5-57 h) with the checkpoint copied every 30 min; a gpu-debug test (22653904) checks the resume on Anvil. Whichever starts first trains; the other stops (`docs/RL_PLAN.md` D4).

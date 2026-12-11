@@ -396,6 +396,16 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
 - **Chain preparation (2026-12-11):**
   - Navtest's four-frame inputs: `past_frames.py navtest --steps 3` (Anvil job 22654635, 1.5 min; `exp/heads/d4_past/navtest`, 1.9 GB). Of 12,146 scenes, 10,375 have all three earlier frames, 1,713 lack the 1.5-s one, 29 have only the 0.5-s one and 29 none. Checked on 40 of the 1,713: the frame is in the log but its camera image is not in NAVSIM's test sensor data, so a NAVSIM agent gets three frames there too. D4 repeats the current image for it, as in training.
   - `cache_features.py --frames N` (tests `tests/data/test_head_cache_features_frames.py`): the N-frame input as trained; stored tokens start at the current (last) image, so the rows have H1's layout and the path writer reads them unchanged. Not yet run on a GPU (the 4090 trains D4); the chain's first step runs a short `--limit` extraction first, and the script's own token-count checks stop it at the first batch if the layout is wrong.
+  - **The chain as desktop jobs (`pilot_sft/heads/d4_chain.py`, tests `tests/data/test_head_d4_chain.py`; queued 18:50 Dec 11 behind 547d):**
+    - 548a: features (a 64-row smoke first, then dev-v2, navtest, the training rows).
+    - 548b: the path writer, 20 epochs.
+    - 548c: RL6. At its end it queues 548d-g (the four branches, with RL6's own measured BC weight, as the default's branches used its member's), 548h (soup, then B0) and 548i (navtest paths at 100/94/90%).
+    - Each job carries the default's flags, read from its runs' `run.json`; the tests check them. They run on D4's features (`head_cache/d4_l12-18-24`).
+    - The path writer trains on the same 236,133 rows: the D4 view's ids equal v1-hard's in order, and all 80,626 RL6 scenes are among them.
+  - **Disk plan:** D4's training-row features need about 570 GB (H1's: 567 GB); the desktop has 41 GB free.
+    - Finished feature folders are being copied to Anvil scratch and checked the Dec 6 way (sizes; md5 of small files and of 1 GiB samples at the start, middle and end of each feature file); `~/xv/d4_move_feats.sh`, started 18:45. They are the narrating driver's `rn_l12-18-24` (598 GB) and the cue study's `it4_unseen` and `it10_past`.
+    - 548a frees a desktop folder only if it carries its verified-copy marker (its small files stay in `<folder>_on_anvil`). It stops if less than 600 GB would be free. No model is touched.
+    - Navtest's four-frame inputs are on the desktop (`heads/d4_past/navtest`, copy checked).
 - **Caveat:** the default's choices (RL levels, round counts, which branches) were picked on navdev for H1's features. D4 inherits them untuned, which can only disadvantage it.
 - **Cost (D):** RL about 1.8 s per update on the 4090 (B0: 5,000 in about 2.5 h), so about 55,000 updates is about 28 h; plus features and the path writer. About 2 days after the training ends. The desktop disk had 41 GB free on Dec 11; features may need old feature folders moved to Anvil first (copies checked, never deleted without two copies).
 
