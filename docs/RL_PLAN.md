@@ -380,6 +380,17 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
   - Desktop 4090, about 2.5 days (H1: 29 h at 8.96 samples/s; the 3-frame mini ran at 5.9).
 - **Measures after the training, against H1:** dev-v2 ADE/FDE; navdev_all PDMS and collision scenes of the text paths (D2's measures), with paired drive intervals.
 - **Then (registered when the training ends):** its features, H1's path-writer recipe and RL, the speed step, the NAVSIM test. For the safety study: its slowing curve and targeting index.
+- **The chain after training (registered 2026-12-11 12:10, before any D4 result).** The researcher, 2026-12-11: "After training finishes, flow straight into RL flow matching and other post finetuning steps we did for the final best performing 0.8B model. All that straight into a NavSIM score on Anvil." So D4 gets the default system's whole recipe, with every choice fixed as the default ended up (no screens, no navdev picks redone):
+  1. **Features:** D4's epoch-4 adapter, hidden states at layers 12, 18 and 24, four frames, for the path writer's training rows, R24's RL rows (v1-hard), navdev and navtest. The four-frame navdev and navtest views are built on Anvil (CPU) while D4 trains.
+  2. **Path writer:** `c-r152`'s recipe (flow matching, Beta time sampling), seed 2; epoch 10 is the start of RL, as for the default.
+  3. **RL6:** 15,000 updates (seed 2's three rounds), then the average of saves 13,000-15,000 (the R22 member).
+  4. **Four branches from that member, fixed lengths, RL seed 2:** R23 (informative scenes, 5,000; average 3,000-5,000), R24 (more scenes, 10,000; average 8,000-10,000), R27 (R24's scenes passing navtest's filter, 10,000), R29 (R27 with collision penalty 0.5, 10,000).
+  5. **Soup:** the uniform average of the member and the four branch averages (the default's `soup.json` has exactly these five).
+  6. **B0:** 5,000 updates from the soup on R27's scenes, the average of saves 3,000-5,000.
+  7. **Speed step 94%,** the default's.
+  8. **NAVSIM test on Anvil (CPU, full navtest)** at 100%, 94% and 90% speed, paired with the default (91.43, 156 collision scenes at 94%) by drive. Collision scenes first, then PDMS.
+- **Caveat:** the default's choices (RL levels, round counts, which branches) were picked on navdev for H1's features. D4 inherits them untuned, which can only disadvantage it.
+- **Cost (D):** RL about 1.8 s per update on the 4090 (B0: 5,000 in about 2.5 h), so about 55,000 updates is about 28 h; plus features and the path writer. About 2 days after the training ends. The desktop disk had 41 GB free on Dec 11; features may need old feature folders moved to Anvil first (copies checked, never deleted without two copies).
 
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
