@@ -10,6 +10,13 @@ adapter's prompt version), ending where the answer starts, and the 640 px view i
 into the base model (LoRA and the trained vision tower). For each ``--layers`` index ``l`` it keeps
 ``hidden_states[l]`` (0 = embeddings, 24 = the last layer of the 0.8B) for the tokens from the image on; the
 layout is in ``features.py``. ``--limit`` caps the rows (timing runs). Re-running an unfinished split resumes.
+
+RL_PLAN D4 (four camera frames): ``--frames N`` (default: the adapter's run.json) gives each sample the N-frame input
+it was trained on (``train_lora.with_frames``, oldest first). The stored tokens start at the LAST image, the current
+frame, so a row has the same layout and size as a one-frame pilot's and the path generators read it unchanged; the
+earlier frames act through attention. For navtest, ``--past-map``/``--past-dir`` are ``past_frames.py navtest
+--steps 3``'s output: a past frame that is itself a navtest scene uses that scene's image, the others the built
+``cam_f0`` images, and a frame without an image repeats the current one (as in training). With N = 1 nothing changes.
 """
 
 from __future__ import annotations
@@ -38,16 +45,45 @@ from data_pipeline.v1 import pilot_view  # noqa: E402
 from view_images import ViewImages  # noqa: E402
 
 
+def last_index(ids: List[int], token: int) -> int:
+    """Position of the last ``token`` in ``ids`` (the current frame's <|vision_start|>)."""
+    return len(ids) - 1 - ids[::-1].index(token)
+
+
+def navtest_past_files(records: List[Dict[str, Any]], past_map: Dict[str, list], past_dir: str) -> Dict[str, list]:
+    """{navtest id: [image file of each past frame, oldest first, or None]} from ``past_frames.py navtest``'s output.
+    ``past_map`` lists the frames newest first (0.5 s, 1.0 s, 1.5 s earlier)."""
+    own = {r["id"]: r["image"] for r in records}
+    built = {}
+    path = os.path.join(past_dir, "inputs_past.json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            built = {r["id"]: os.path.join(past_dir, r["image"]) for r in json.load(f)}
+    out = {}
+    for r in records:
+        ps = past_map.get(r["id"]) or []
+        out[r["id"]] = [own.get(p) or built.get(p) if p else None for p in reversed(ps)]
+    return out
+
+
 def load_items(args) -> Tuple[List[Dict[str, Any]], str, str]:
     """The samples in row order, the prompt version, and a description of the source."""
     version = predict_navsim.run_prompt_version(args.adapter)
     if args.navtest:
         with open(args.navtest, encoding="utf-8") as f:
             records = sorted(json.load(f), key=lambda r: r["id"])
+        past = {}
+        if args.frames > 1:
+            if not args.past_map:
+                raise SystemExit("--frames > 1 on navtest needs --past-map (past_frames.py navtest --steps 3)")
+            with open(args.past_map, encoding="utf-8") as f:
+                past = navtest_past_files(records, json.load(f), args.past_dir or os.path.dirname(args.past_map))
         items = []
         for r in records:
             it = predict_navsim.item(r, version)
             it["file"] = r["image"]  # the camera image on disk, resized like the view at load time
+            if args.frames > 1:  # frame names are files here (Encoder.images)
+                it["image"], it["past_images"] = r["image"], past[r["id"]]
             items.append(it)
         source = f"navtest {args.navtest}"
     else:
@@ -57,7 +93,11 @@ def load_items(args) -> Tuple[List[Dict[str, Any]], str, str]:
         if view_version != version:
             raise SystemExit(f"the view has prompt {view_version}, the adapter was trained on {version}")
         source = f"view {args.view} split {args.split}"
-    return items[: args.limit], version, source
+    items = items[: args.limit]
+    if args.frames > 1:
+        items = [train_lora.with_frames(it, args.frames) for it in items]
+        source += f"; {args.frames} frames"
+    return items, version, source
 
 
 class Encoder:
@@ -76,20 +116,24 @@ class Encoder:
             self.local.processor, self.local.images = p, (ViewImages(self.view) if self.view else None)
         return self.local.processor, self.local.images
 
-    def image(self, it: Dict[str, Any], images):
+    def images(self, it: Dict[str, Any], images) -> list:
+        """The sample's images in prompt order (one, or its frames, oldest first)."""
         from PIL import Image
         import io
 
         if "file" in it:
-            with open(it["file"], "rb") as f:
-                return Image.open(io.BytesIO(pilot_view.resize_bytes(f.read()))).convert("RGB")
-        return images.open(it["image"]).convert("RGB")
+            out = []
+            for name in (it.get("frames") or [it["file"]]):
+                with open(name, "rb") as f:
+                    out.append(Image.open(io.BytesIO(pilot_view.resize_bytes(f.read()))).convert("RGB"))
+            return out
+        return [images.open(n).convert("RGB") for n in train_lora.item_images(it)]
 
     def __call__(self, items: List[Dict[str, Any]]):
         processor, images = self.tools()
         texts = [train_lora.prompt_text(processor, it) for it in items]
-        return processor(text=texts, images=[self.image(it, images) for it in items], padding=True,
-                         return_tensors="pt")
+        pictures = [im for it in items for im in self.images(it, images)]  # flat, in prompt order (as training)
+        return processor(text=texts, images=pictures, padding=True, return_tensors="pt")
 
 
 def main() -> None:
@@ -103,6 +147,11 @@ def main() -> None:
     src.add_argument("--view", help="pilot_v1 view folder (with --split)")
     src.add_argument("--navtest", help="navtest_inputs.json (paths rewritten for this machine)")
     parser.add_argument("--split", default="train", choices=("train", "dev"))
+    parser.add_argument("--frames", type=int, default=None,
+                        help="RL_PLAN D4: camera frames per sample (default: the adapter's run.json, else 1)")
+    parser.add_argument("--past-map", default=None, help="navtest with --frames > 1: past_frames.py's past_map.json")
+    parser.add_argument("--past-dir", default=None, help="its folder with inputs_past.json and cam_f0/ (default: "
+                                                         "the past map's folder)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--layers", default="12,18,24", help="hidden_states indices to keep [proposed]")
     parser.add_argument("--batch", type=int, default=16)
@@ -119,6 +168,12 @@ def main() -> None:
                         help="docs/CONTEXT_PLAN.md section 1: quantize the pilot's language model (evaluation only)")
     args = parser.parse_args()
     layers = [int(x) for x in args.layers.split(",")]
+    if args.frames is None:
+        run_json = os.path.join(os.path.dirname(os.path.normpath(args.adapter)), "run.json")
+        args.frames = 1
+        if os.path.exists(run_json):
+            with open(run_json, encoding="utf-8") as f:
+                args.frames = int(json.load(f).get("frames") or 1)
 
     import torch
     from peft import PeftModel
@@ -157,13 +212,16 @@ def main() -> None:
 
     # tokens per row, known before any image is read: the text's tokens from <|vision_start|> on, with the
     # image placeholder expanded to the image's visual tokens (one image size per split, checked per batch)
+    # with N frames the stored tokens start at the last image; the N-1 earlier placeholders expand before it
     probe = encoder(items[:1])
     ids0 = probe["input_ids"][0].tolist()
-    n_visual = sum(1 for i in ids0 if i == tok.convert_tokens_to_ids("<|image_pad|>"))
+    n_images = len(train_lora.item_images(items[0]))
+    n_visual = sum(1 for i in ids0 if i == tok.convert_tokens_to_ids("<|image_pad|>")) // n_images
     texts = [train_lora.prompt_text(processor, it) for it in items]
     text_ids = tok(texts, add_special_tokens=False)["input_ids"]
-    starts = [ids.index(vision_start) for ids in text_ids]
-    expected = np.array([len(ids) - s + n_visual - 1 for ids, s in zip(text_ids, starts)], dtype=np.int64)
+    last = [last_index(ids, vision_start) for ids in text_ids]
+    starts = [i + (n_images - 1) * (n_visual - 1) for i in last]  # positions after the earlier images expand
+    expected = np.array([len(ids) - i + n_visual - 1 for ids, i in zip(text_ids, last)], dtype=np.int64)
     if len(set(starts)) != 1 and not ((args.cue_set or args.cue_lines) and args.cue_place == "system"):
         raise SystemExit(f"the system prefix differs between samples: {sorted(set(starts))[:5]}")
     starts_arr = np.array(starts, dtype=np.int64)  # each row's image start (equal unless the cue is in the system text)
@@ -185,7 +243,8 @@ def main() -> None:
 
     settings = {"model": args.model, "adapter": os.path.abspath(args.adapter), "source": source,
                 "extra_adapter": os.path.abspath(args.extra_adapter) if args.extra_adapter else None,
-                "prompt_version": version, "visual_tokens": n_visual,
+                "prompt_version": version, "visual_tokens": n_visual, "frames": args.frames,
+                "stored_from": "the last image (the current frame)",
                 "prefix_tokens_dropped": starts[0] if len(set(starts)) == 1 else [min(starts), max(starts)],
                 "hidden_states_index": "0 = embeddings, k = output of decoder layer k",
                 "padding": "right", "image_width_px": pilot_view.WIDTH}
@@ -210,7 +269,8 @@ def main() -> None:
             chunk = items[s : s + args.batch]
             batch = batch.to(device)
             ids = batch["input_ids"]
-            row_start = (ids == vision_start).int().argmax(dim=1)
+            pos = torch.arange(ids.shape[1], device=ids.device).expand_as(ids)
+            row_start = torch.where(ids == vision_start, pos, torch.full_like(pos, -1)).max(dim=1).values  # last image
             want = torch.as_tensor(starts_arr[s : s + len(chunk)], device=row_start.device)
             if not bool((row_start == want).all()):
                 raise SystemExit(f"batch at row {s}: image starts at {row_start.tolist()}, expected {want.tolist()}")
