@@ -42,6 +42,10 @@ EXTRA=()
 # SEED=N (default 0) re-draws the LoRA init, the sample order, the ego-dropout draws and the dev-loss subset, for
 # seed replicates of one recipe; eval.json's 1,000 dev samples do not depend on it [proposed 2026-11-11]
 [ -n "${SEED:-}" ] && EXTRA+=(--seed "$SEED")
+# FRAMES=N camera frames per sample (D4: 4, -1.5/-1.0/-0.5 s and now; the view must hold them); PREFETCH=N micro-batches
+# built ahead (with WORKERS) [D4, 2026-12-11]
+[ -n "${FRAMES:-}" ] && EXTRA+=(--frames "$FRAMES")
+[ -n "${PREFETCH:-}" ] && EXTRA+=(--prefetch "$PREFETCH")
 # INIT_ADAPTER=<adapter folder> starts a staged run from a saved adapter (same LORA_RANK, LORA_ALPHA and VISION),
 # e.g. one epoch of navtrain after the 490k set [proposed 2026-11-11]
 [ -n "${INIT_ADAPTER:-}" ] && EXTRA+=(--init-adapter "$INIT_ADAPTER")
