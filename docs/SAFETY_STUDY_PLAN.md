@@ -71,7 +71,7 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 - **Risks:** environments and weights may not reproduce their reported scores; we report reproduced against reported.
 - **Deliverable:** the main table of the study.
 
-**WP4. Why it happens (1-2 weeks; mostly analysis).**
+**WP4. Why it happens (1-2 weeks; mostly analysis; its probe (c) runs first, see §8).**
 - **(a) An information ladder with oracle inputs (recordings, measurement only).** The car-ahead guard is given progressively more:
   - position only (what one frame shows);
   - + speed;
@@ -107,6 +107,44 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 - Published-model inference: Anvil GPUs (navtest, about 12k frames per model). The 4090 for development.
 - Recordings (boxes, speeds, accelerations) are used only to label risk and for the oracle ladder, never as inputs of the final camera method.
 - Never train on navtest (NAVSIM rule).
+
+## 8. Rigor: what can be proven, and how (added 2026-12-11, the researcher: "I'm not entirely sure if we are able to actually get the scientific rigor we need")
+
+"All methods are essentially slowing down everywhere" cannot be shown by running methods. It can be proven as a **conditional statement**, plus a measured quantity, plus a pre-registered empirical test. There are three levels, each standing on its own.
+
+**Level 1: our models (certain; mostly done).** Pre-registered matched comparisons with paired drive-bootstrap intervals (§2). This is descriptive evidence, not proof.
+
+**Level 2: a statement that holds for every method in the paradigm (the core of the rigor).**
+- **The argument:** a planner's plan is a function of its input I. Take two scenes that give the same I but differ in risk (in one the car ahead will brake, in the other it will not). Every method gives them the same plan. A method that cuts collisions in the risky one must therefore slow the calm one by exactly as much.
+  - Within a set of scenes the input cannot tell apart, safety can only be bought by slowing all of them. This holds for any loss, reward or rule, because it is a property of the input, not the training.
+- **Making it quantitative:** inputs rarely make scenes exactly identical, so measure how well the input can tell risky scenes from calm ones.
+  - Train the best classifier we can for "will the gap to the car ahead close dangerously within 4 s" (labels from the recordings).
+  - One version reads one frame, one reads four frames, one reads the oracle state. Each is evaluated on navtest; its AUROC is the input's **risk discriminability**.
+  - Derive the bound: a planner whose risk discriminability is A can concentrate its slowing on risky scenes at most as much as a classifier with AUROC A allows. So the targeting index has a ceiling g(A); the derivation is part of WP4(b).
+- **The falsifiable prediction:**
+  - every single-frame method's targeting index lies below g(A_single);
+  - methods with four frames may reach up to g(A_four);
+  - the oracle guard is near g(A_oracle).
+  - If a single-frame method beats its bound, the argument is wrong. It is a real test.
+- **Limits:**
+  - g depends on the best classifier we can train. A better one raises the ceiling, so the bound is "at least as tight as our best probe allows". It is stated with that caveat and checked with several probe architectures.
+  - The bound is on targeting. The PDMS cost then follows from the scorer's trade between collisions and progress.
+
+**Level 3: published methods (as complete as released weights allow).** The same measures on the checkpoints we can run (WP3). They test the prediction across designs, rather than define the claim.
+
+**Threats to validity, and the answer to each:**
+
+| Threat | Why it matters | Answer |
+|---|---|---|
+| The scorer, not the planner | NAVSIM v1 replays other agents without reaction and scores one plan, so slowing may pay because the log's car ahead brakes regardless | Scope the claim to NAVSIM's protocol; repeat on v2 (EPDMS) where models report it; state it as "under open-loop, non-reactive scoring" |
+| How "slowing" is defined | time-scaling keeps the path; a method might shorten it differently | the matched curve is built from each model's own plans; report path-geometry change separately |
+| Risk labels | thresholds for "dangerous closing" are arbitrary | pre-register one definition; report a sensitivity sweep (TTC 2, 3, 4 s; braking 1, 2, 3 m/s²) |
+| Reproduction of published models | checkpoints may not reach their reported scores | report reproduced against reported; include only those within 1 PDMS, or flag them |
+| Power | collisions are 1-2% of scenes (about 150-250 on navtest) | drive-level bootstrap as before; past intervals were about +-0.25 PDMS at matched collisions, enough to separate the lidar guard (+0.4) from the curve; a power check per model before running |
+| Many comparisons | many models and measures | two primary endpoints fixed now (matched ΔPDMS; targeting index), the rest secondary |
+| History models | the paradigm's boundary | defined by information (§1), tested directly by D4 (our four-frame model) and AR-WAM |
+
+**Verdict on feasibility:** Level 1 is done. Level 3 depends on which weights are released (WP1 answers this in a week). Level 2 is the part that answers Jiaru's "any methods with the same paradigm", and it is feasible: a short derivation plus three probes on data we have. Its strength depends on how low single-frame risk discriminability turns out. If one frame already predicts the risk well (AUROC near 1), the argument has no force, and the study's claim becomes "methods do not use information they have". That is still testable, but a different paper. **So the probe (WP4c) runs first, before WP3's expensive runs:** it decides which storyline the data support.
 
 ## 7. Open questions for the researcher
 
