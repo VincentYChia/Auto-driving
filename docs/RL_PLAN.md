@@ -389,6 +389,10 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
   6. **B0:** 5,000 updates from the soup on R27's scenes, the average of saves 3,000-5,000.
   7. **Speed step 94%,** the default's.
   8. **NAVSIM test on Anvil (CPU, full navtest)** at 100%, 94% and 90% speed, paired with the default (91.43, 156 collision scenes at 94%) by drive. Collision scenes first, then PDMS.
+- **The H100 hedge (researcher, 2026-12-11: "Proceed, monitor it to ensure it runs properly and they do not slow each other down").** The Anvil GPU queues estimate weeks (H100 Dec 27, A100 Jan 16), so D4 keeps training on the 4090 while a continuation waits on the H100 queue (job 22653905, `ai`, 48 h, `--time-min` 4 h; `scripts/anvil/pilot_sft/train_lora.sbatch` with D4's exact flags and `FRAMES=4`). A gpu-debug test (22653904) first resumes a copy to step 1,700 to check the Anvil environment and measure the speed.
+  - **Same run, one place at a time:** while 22653905 is pending, the desktop's checkpoint is copied to Anvil every 30 min (only while the job is still pending; the copy takes about 8 s of reads on the desktop). The checkpoint stores the data order, so the resume draws exactly what the 4090 would have.
+  - **If the H100 job starts first:** the desktop training is stopped at once (its later steps are redone on the H100, at most about 30 min), the 4090 goes to the safety study, and D4's chain runs wherever a GPU is free first.
+  - **If the 4090 finishes first:** 22653905 is cancelled.
 - **Caveat:** the default's choices (RL levels, round counts, which branches) were picked on navdev for H1's features. D4 inherits them untuned, which can only disadvantage it.
 - **Cost (D):** RL about 1.8 s per update on the 4090 (B0: 5,000 in about 2.5 h), so about 55,000 updates is about 28 h; plus features and the path writer. About 2 days after the training ends. The desktop disk had 41 GB free on Dec 11; features may need old feature folders moved to Anvil first (copies checked, never deleted without two copies).
 
