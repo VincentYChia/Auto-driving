@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-11 09:41 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-11 09:53 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **09:53 Dec 11, D4 started: the 0.8B with four camera frames (as AR-WAM), H1's exact recipe** (`docs/RL_PLAN.md` D4). The four-frame view (frames 1.5, 1.0, 0.5 s earlier) is building on Anvil (job 22652610); it is then copied to the desktop, where the training job (547d, 4 epochs, about 2.5 days) waits for it. The safety study plan gains a rigor section (`docs/SAFETY_STUDY_PLAN.md` §8).
 - **09:41 Dec 11, explainability paused; next: the safety study.** Report of the explainability work: local `navsim_demo_renders/explainability_report_2026-12-11.html`. Proposed research plan for "single-camera planners avoid collisions only by slowing down": `docs/SAFETY_STUDY_PLAN.md` (survey, the matched-slowing test with a targeting index, published checkpoints, the information ladder, a camera-only looming estimate of the car ahead's motion). The 30-minute loop is stopped; the 4090 is idle.
 - **09:31 Dec 11, N16 (three kinds of reason in one model): not adopted; N14 + gate stays.** Its traffic-light clause is right 54-60% of the time it is said and covers only 12-23% of the frames where the driver depends on a light (the pick asked 60% and 30%). Road users and the route hold. Recorded late: the job ended 03:50 while the session was idle. Report of Dec 8-11: local `navsim_demo_renders/explainability_report_2026-12-11.html`.
 - **13:38 Dec 10, N16 is running on the 4090 (since 09:52):** the single-model narrator with three kinds of reason (road users, the route, traffic lights and stop signs). The light-removal test on the 61,736 training frames that show a light or sign is at chunk 7 of 31; then training and the dev and navtest scores. Result about 05:00 on Dec 11.
