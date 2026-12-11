@@ -35,13 +35,14 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 STEP_S, TOL_S = 0.5, 0.1
+STEPS = {"n": 2}  # past frames per scene: 2 (D2: -0.5, -1.0 s) or 3 (D4: also -1.5 s), set by --steps
 
 
 def past_tokens(frames, token: str, idx: dict) -> list:
-    """[token 0.5 s earlier, token 1.0 s earlier] in the log (None where missing or not 0.5 s apart)."""
+    """[token 0.5 s earlier, token 1.0 s earlier(, 1.5 s earlier)] in the log (None where missing or not 0.5 s apart)."""
     i = idx.get(token)
     out = []
-    for k in (1, 2):
+    for k in range(1, STEPS["n"] + 1):
         j = None if i is None else i - k
         if j is None or j < 0:
             out.append(None)
@@ -167,7 +168,7 @@ def cmd_view_plan(a) -> None:
             frames = pickle.load(open(os.path.join(a.logs, f"{log}.pkl"), "rb"))
             idx = {fr["token"]: i for i, fr in enumerate(frames)}
             for t in toks:
-                ps = past_with_cams(frames, t, idx) if t in idx else [None, None]
+                ps = past_with_cams(frames, t, idx) if t in idx else [None] * STEPS["n"]
                 row = []
                 for p in ps:
                     if p is None:
@@ -225,7 +226,7 @@ def cmd_view(a) -> None:
         for it in read_ids(os.path.join(a.view, f"{split}.jsonl")):
             need_cur.add(it["image"])
             past = []
-            for x in reversed(rows.get(it["id"], [None, None])):  # oldest first: 1.0 s, then 0.5 s
+            for x in reversed(rows.get(it["id"], [None] * STEPS["n"])):  # oldest first (1.5,) 1.0 s, then 0.5 s
                 if x is None:
                     past.append(None)
                     stats["none"] += 1
@@ -267,7 +268,7 @@ def cmd_view(a) -> None:
                 fo.write(json.dumps(it) + chr(10))
     os.replace(os.path.join(a.out, "images.zip.part"), os.path.join(a.out, "images.zip"))
     view = json.load(open(os.path.join(a.view, "view.json"), encoding="utf-8"))
-    view["past_frames"] = {"offsets_s": [-1.0, -0.5], "field": "past_images (oldest first; null where the log has none)",
+    view["past_frames"] = {"offsets_s": [-0.5 * k for k in range(STEPS["n"], 0, -1)], "field": "past_images (oldest first; null where the log has none)",
                            "built_by": "pilot_sft/heads/past_frames.py view (docs/RL_PLAN.md D2, 2026-12-04)",
                            "from": {"view": os.path.abspath(a.view), "full_view": os.path.abspath(a.full_view)}}
     view["storage"] = "zip"
@@ -288,7 +289,9 @@ def main() -> None:
     p.add_argument("--logs")
     p.add_argument("--sensor")
     p.add_argument("--out", required=True)
+    p.add_argument("--steps", type=int, default=2, choices=(2, 3), help="past frames per scene (3: D4, four frames in all)")
     a = p.parse_args()
+    STEPS["n"] = a.steps
     {"pool": cmd_pool, "navtest": cmd_navtest, "view-plan": cmd_view_plan, "view": cmd_view}[a.step](a)
 
 

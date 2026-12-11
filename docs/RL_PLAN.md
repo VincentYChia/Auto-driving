@@ -368,6 +368,19 @@ The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if i
   - **Caveat:** each mini saw 40,000 samples (17% of one epoch of H1's 4). Whether more training would let the model use the motion cue is untested.
   - **Next, by the researcher's fallback (Dec 4):** "if that still doesn't help, then we can look into the exact type of collision (side, front, etc.)". That analysis runs on the CPU. The reasoner and selector jobs keep the GPU.
 
+### D4. H1's full recipe with four camera frames (registered 2026-12-11 09:51, before its runs)
+The researcher, 2026-12-11: "try training a new model, in basically the exact same way we trained the 0.8B but have four past frames as well, just like AR-WAM. This might take a bit, but we can run it concurrently."
+- **Why:**
+  - The best one-camera model on NAVSIM, AR-WAM (94.0), reads 4 past frames. D2 tested past frames only in minis, at 17% of one epoch, and with at most 3 frames.
+  - It is also the safety study's test: with history, the car ahead's motion is observable. Does a model that sees it leave the slowing curve (`docs/SAFETY_STUDY_PLAN.md`)?
+- **Data:** view `v1-hard-pf4-p12`. It is v1-hard (236,133 training scenes, dev-v2's 2,000) with each scene's frames 1.5, 1.0 and 0.5 s earlier (`past_frames.py --steps 3`, built as D2's).
+  - These are the frames NAVSIM gives an agent (4 frames at 2 Hz). A frame the log lacks repeats the current one.
+- **Model:** H1's recipe exactly: Qwen3.5-0.8B, LoRA rank 32 / alpha 64, full vision at lr 2e-5, lr 2e-4, batch 4 x 4, ego dropout 0.5, 4 epochs, seed 0, epoch snapshots.
+  - Input: four frames, oldest first (`train_lora.py --frames 4`); the prompt's first line names their times.
+  - Desktop 4090, about 2.5 days (H1: 29 h at 8.96 samples/s; the 3-frame mini ran at 5.9).
+- **Measures after the training, against H1:** dev-v2 ADE/FDE; navdev_all PDMS and collision scenes of the text paths (D2's measures), with paired drive intervals.
+- **Then (registered when the training ends):** its features, H1's path-writer recipe and RL, the speed step, the NAVSIM test. For the safety study: its slowing curve and targeting index.
+
 ### Step E. Collision-first RL on the default (registered 2026-12-04 14:31, before its runs)
 The researcher, ~14:40 Dec 4: "On the default, redo the RL for minimizing collisions" (camera only; no lidar, same day).
 - **Why:** R29's penalty (0.5) changed nothing, and step B's safety rewards mostly taught a slow-down. The question now is how low collisions go when they are weighted heavily, and at what cost.

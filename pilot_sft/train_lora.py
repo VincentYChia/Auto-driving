@@ -56,7 +56,8 @@ def sha256(path: str) -> str:
 
 
 FRAME_PAST = {1: [], 2: [0], 3: [0, 1]}  # RL_PLAN D2: the past_images (oldest first: -1.0 s, -0.5 s) an N-frame input uses
-FRAME_TIMES = {2: "-1.0 and 0 s", 3: "-1.0, -0.5 and 0 s"}
+FRAME_PAST3 = {1: [], 2: [1], 3: [1, 2], 4: [0, 1, 2]}  # D4: a view with three past_images (-1.5, -1.0, -0.5 s)
+FRAME_TIMES = {2: "-1.0 and 0 s", 3: "-1.0, -0.5 and 0 s", 4: "-1.5, -1.0, -0.5 and 0 s"}
 NL = chr(10)
 
 
@@ -66,7 +67,10 @@ def with_frames(item: Dict[str, Any], n: int) -> Dict[str, Any]:
     if n <= 1:
         return item
     past = item.get("past_images") or [None, None]
-    names = [past[i] or item["image"] for i in FRAME_PAST[n]] + [item["image"]]
+    use = FRAME_PAST3 if len(past) == 3 else FRAME_PAST
+    if n not in use:
+        raise ValueError(f"{n} frames need a view with three past images (D4)")
+    names = [past[i] or item["image"] for i in use[n]] + [item["image"]]
     lines = item["prompt"].split(NL)
     if lines and lines[0].startswith("Front camera image"):
         lines[0] = f"Front camera images (CAM_F0) at {FRAME_TIMES[n]}, oldest first."
@@ -248,7 +252,7 @@ def main() -> None:
     parser.add_argument("--view", required=True,
                         help="pilot_v1 view directory (train.jsonl, dev.jsonl, images/ or images.zip)")
     parser.add_argument("--model", default="Qwen/Qwen3.5-2B")
-    parser.add_argument("--frames", type=int, default=1, choices=(1, 2, 3),
+    parser.add_argument("--frames", type=int, default=1, choices=(1, 2, 3, 4),
                         help="RL_PLAN D2: camera frames per sample (2: -1.0 s and now; 3: -1.0, -0.5 s and now); "
                              "the view needs past_images (past_frames.py view)")
     parser.add_argument("--out", required=True)
