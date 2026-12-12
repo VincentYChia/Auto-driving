@@ -306,6 +306,24 @@ Reading (D): every RL safety-reward variant buys its collision cut at a worse pr
 - Images are from the logged pose.
 - The scorer re-simulates the stitched trajectory from t = 0, so the junctions carry small tracking differences (logged per scene).
 
+**Amendment, 2026-12-12 ~12:40 (before any valid result): where a re-query's plan is anchored.**
+- **The first runs are invalid.** They anchored every re-query at the simulated pose, as registered (desktop job 550a; scores `replan-def94-k10/-k05`, `replan-b0-k05`, `-stale`; kept in `exp/heads/replan/anchor_sim_invalid`). They scored PDMS 54-58 at k = 0.5 s, against about 91 single-plan.
+- **A model-free test** (300 analysis scenes, k = 0.5 s, NAVSIM's scorer) shows this is the machinery, not the model:
+
+  | Plan at each re-query | Stitched PDMS | Single-plan PDMS |
+  |---|---|---|
+  | (a) The t = 0 plan, re-expressed | 91.62 | 91.62 |
+  | (c) The logged human future, anchored where it lies in the world | 91.80 | 91.80 |
+  | (b) The logged human future as the camera at t sees it, **anchored at the simulated pose** | **51.45** | 91.80 |
+  | (f) The same, at the simulated position with the logged heading | 66.72 | 91.80 |
+  | (d) The same, with the **hybrid anchor** | 89.80 | 91.80 |
+
+  The camera shows the logged pose, so a plan is relative to that pose. Anchoring it at the simulated pose turns tracking errors the image cannot show (mostly heading) into a rotated path, compounding over 8 re-plans. The stitching and simulator themselves are exact (a, c).
+- **New anchor** (`replan_stitch.hybrid_anchor`): the logged pose's heading and lateral position, moved along its heading to the simulated along-track position. The simulated speed (a slowed ego) carries over; lateral and heading drift do not.
+- **Its remaining cost**, measured with human plans (d): about 2 PDMS, all in the time-to-collision sub-score (0.94 vs 0.997); collisions, drivable area and progress match. `replan_oracle.py` measures this floor on all 4,242 scenes at 100% and 94% (Anvil job 22675265).
+- **Reporting:** each stitched model result is reported next to that floor, as stitched minus single for the model against stitched minus single for the human plan.
+- **Model reruns:** desktop job 550b.
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?
