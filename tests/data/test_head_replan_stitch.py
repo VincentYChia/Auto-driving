@@ -69,3 +69,21 @@ def test_history_mixes_logged_and_simulated_poses():
     assert np.allclose(h, [[-15.0, 0, 0], [-10.0, 0, 0], [-5.0, 0, 0], [0.0, 0, 0]])
     h0 = R.history_for_query(logged, sim, 0.0)
     assert np.allclose(h0, logged)
+
+
+def test_summary_pairs_and_drift_rule(tmp_path):
+    import json as _j
+    import replan_summary as S
+    toks = [f"t{i}" for i in range(50)]
+    mk = lambda nc, sc, ep: {"no_at_fault_collisions": nc, "drivable_area_compliance": 1, "ego_progress": ep,
+                             "time_to_collision_within_bound": 1, "score": sc}
+    run = {t: mk(1.0, 0.9, 0.8) for t in toks}
+    ref = {t: mk(0.0 if i < 5 else 1.0, 0.0 if i < 5 else 0.9, 0.9) for i, t in enumerate(toks)}
+    drives = {t: f"d{i // 5}" for i, t in enumerate(toks)}
+    r = S.paired(run, ref, toks, drives)
+    assert r["d_collision_scenes"] == -5 and r["ref"]["collision_scenes"] == 5 and r["d_progress"] == -10.0
+    lo, hi = r["d_pdms_ci"]
+    assert lo <= r["d_pdms"] <= hi
+    (tmp_path / "drift_1.jsonl").write_text("\n".join(_j.dumps({"token": t, "t": 0.5, "dpos": 3.0 if i == 0 else 0.1,
+                                                                 "dspeed": 0.0}) for i, t in enumerate(toks)))
+    assert S.low_drift(str(tmp_path), toks) == toks[1:]

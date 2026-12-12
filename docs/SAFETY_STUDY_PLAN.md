@@ -268,7 +268,7 @@ Reading, interim (D):
 - **R2 (control):** k = 0.5 s with the t = 0 image fed again at every re-query (simulated status as in R1), for the default and B0 at 100%. This separates "new images help" from "re-planning from the new state helps".
 - **R3 (after R1/R2):** the slowing curve under re-planning (each sub-plan time-scaled: 100/94/88%), then the variants and guard.
 
-**Measures:** on the 4,242 scenes, collision scenes first (no at-fault-collision sub-score < 1), then PDMS and ego progress. Each run is paired against the same model's single t = 0 plan on the same scenes, with drive-bootstrap 95% intervals.
+**Measures:** on the 4,242 scenes, collision scenes first (no at-fault-collision sub-score 0, as in all our reports; amended before any result), then PDMS and ego progress. Each run is paired against the same model's single t = 0 plan on the same scenes, with drive-bootstrap 95% intervals.
 
 **Image drift:** at every re-query, the gap between the logged and the simulated ego (position, heading, speed) is stored. The primary analysis covers all 4,242 scenes. The secondary analysis keeps scenes whose gap stays under 2 m and 2 m/s, with the excluded count reported. Direction of the bias: a slowed ego is behind its logged pose, so the image shows the car ahead closer than it is, which pushes towards braking.
 
