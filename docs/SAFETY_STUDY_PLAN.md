@@ -193,6 +193,38 @@ Reading against the registration:
 - **Ego only already reaches 0.789.** The label leans on the ego's own speed (time to contact uses it). Camera information adds about 0.09 on top. (D)
 - Not yet done (registered): the second probe architecture, the label sensitivity sweep (TTC 2/3/4 s, braking 1/2/3), D4's four-frame reader, the g(A) bound.
 
+### 9.2 WP4c follow-ups (2026-12-12 08:05, desktop job 549b; registered in §9)
+Results file: `docs/navsim_eval/results/safety_wp4c_followups_2026-12-12.json` (V, measured; drive bootstrap, 1,000 resamples).
+
+**Second probe design** (each input's tokens mean-pooled, then an MLP; the registered rule takes the higher of the two designs per input):
+
+| Input | Attention probe | Mean-pooled probe | Best |
+|---|---|---|---|
+| One frame, layers 12/18/24 | 0.878 (0.853-0.898) | **0.894 (0.871-0.912)** | 0.894 |
+| One frame, layer 18 | 0.851 | 0.877 (0.852-0.898) | 0.877 |
+| Three frames, layer 18 | 0.847 | 0.887 (0.861-0.906) | 0.887 |
+
+- Three frames minus one frame, same layer, paired: attention -0.004 (-0.014 to 0.004); mean-pooled **+0.010 (+0.003 to +0.016)**. Past frames add at most about 0.01 AUROC.
+- The best one-frame reader is 0.894; its interval reaches 0.912. By the registered point rule it is still "in between", but at the edge of "≥ 0.90".
+
+**Label sweep** (one frame = attention probe; each label retrained on the pool; navtest risky counts 3,327-4,056 of 12,146):
+
+| TTC < | braking ≥ | one frame | ego only | oracle state |
+|---|---|---|---|---|
+| 2 s | 1 | 0.871 | 0.744 | 0.817 |
+| 2 s | 2 | 0.817 | 0.705 | 0.832 |
+| 2 s | 3 | 0.777 | 0.725 | 0.824 |
+| 3 s | 1 | 0.868 | 0.758 | 0.833 |
+| 3 s | 2 | 0.864 | 0.709 | 0.823 |
+| 3 s | 3 | 0.858 | 0.737 | 0.822 |
+| 4 s | 1 | 0.857 | 0.764 | 0.841 |
+| 4 s | 2 (registered) | 0.878 | 0.789 | 0.852 |
+| 4 s | 3 | 0.871 | 0.794 | 0.864 |
+
+- The oracle state stays below 0.90 for every label (0.817-0.864), so the registered "force" condition fails everywhere.
+- One frame beats the oracle in 7 of 9 labels. The oracle is ahead only for the strictest contact labels (TTC < 2 s with braking ≥ 2 or 3), by 0.015 and 0.047.
+- Reading (D): what one frame cannot see is not the present state of the car ahead; it is what happens after t = 0. The input-limit argument of §8 level 2 does not hold in the registered form. The one-frame input already separates risk about as well as a reader of the recorded present state.
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?

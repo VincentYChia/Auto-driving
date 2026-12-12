@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-12 06:50 EST (times are taken from the clock)
+**Updated:** 2026-12-12 08:10 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **08:10 Dec 12, WP4c follow-ups (`docs/SAFETY_STUDY_PLAN.md` §9.2):**
+  - With a second probe design, one frame reaches **0.894** AUROC (0.871-0.912). That is just under the registered 0.90 line, with the interval across it.
+  - Past frames add about 0.01 at most: three frames minus one frame is +0.010 (+0.003 to +0.016) with the mean-pooled probe, and -0.004 (not significant) with the attention probe.
+  - Over the 9 label settings, the recorded car-ahead state never reaches 0.90 (0.82-0.86), and one frame beats it in 7 of 9.
+  - So the safety study's input-limit argument, in its registered form, does not hold. The researcher's call on the claim's framing is needed before WP3.
 - **06:50 Dec 12, D4 heartbeat:** the H100 job (22653905) is at step 29,073 of 59,036 (8.7 h of 48 h used, no errors; dev loss 0.184 at step 29,000); still on course for about 22:00 tonight. The 4090 now runs job 549b, the follow-ups registered for WP4c: a second probe design (mean-pooled tokens) on all three camera inputs, and the label sweep (time to contact 2/3/4 s x braking 1/2/3 m/s²).
 - **05:00 Dec 12, safety study WP4c result (the single-frame probe; `docs/SAFETY_STUDY_PLAN.md` §9.1):**
   - Navtest AUROC for "risky ahead", with drive intervals: one frame **0.878** (0.853-0.898); three frames at layer 18 0.847, no better than one frame at layer 18 (0.851); ego speed etc. alone 0.789; the recorded state of the car ahead (oracle) 0.852.
