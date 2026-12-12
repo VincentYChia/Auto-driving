@@ -87,3 +87,10 @@ def test_summary_pairs_and_drift_rule(tmp_path):
     (tmp_path / "drift_1.jsonl").write_text("\n".join(_j.dumps({"token": t, "t": 0.5, "dpos": 3.0 if i == 0 else 0.1,
                                                                  "dspeed": 0.0}) for i, t in enumerate(toks)))
     assert S.low_drift(str(tmp_path), toks) == toks[1:]
+
+
+def test_hybrid_anchor_keeps_logged_heading_and_lane_and_simulated_progress():
+    a = R.hybrid_anchor([10.0, 0.0, 0.0], [8.0, 0.7, 0.05])  # sim 2 m behind, 0.7 m to the side, turned
+    assert np.allclose(a, [8.0, 0.0, 0.0])
+    b = R.hybrid_anchor([0.0, 0.0, math.pi / 2], [0.3, -2.0, 1.5])  # heading north: along-track is y
+    assert np.allclose(b, [0.0, -2.0, math.pi / 2])

@@ -97,6 +97,17 @@ def history_for_query(logged_hist, sim_local: np.ndarray, t: float) -> np.ndarra
     return to_frame(q, np.stack(poses))
 
 
+def hybrid_anchor(logged: Sequence[float], sim_pose: Sequence[float]) -> List[float]:
+    """Where a re-query's plan is anchored (§10 amendment, 2026-12-12): the logged pose at t (the pose the camera image
+    was taken from: its heading and lateral position), moved along its own heading to the simulated pose's
+    along-track position (so the simulated speed, e.g. a slowed ego, carries over). Anchoring at the simulated pose
+    itself turns tracking errors the image cannot show into a rotated plan: the logged human's own future, stitched
+    that way, scored 51.5 against 91.8 (300 scenes)."""
+    lx, ly, lh = (float(v) for v in logged)
+    s = (sim_pose[0] - lx) * math.cos(lh) + (sim_pose[1] - ly) * math.sin(lh)
+    return [lx + s * math.cos(lh), ly + s * math.sin(lh), lh]
+
+
 def speed_step(wps, f: float):
     import postprocess
     return postprocess.speed(wps, f)
@@ -132,7 +143,7 @@ def cmd_absorb(a) -> None:
         os.makedirs(a.state, exist_ok=True)
         with open(a.tokens, encoding="utf-8") as f:
             toks = sorted(json.load(f))
-        st = {"k": a.k, "speed": a.speed, "image": a.image, "scenes": {}}
+        st = {"k": a.k, "speed": a.speed, "image": a.image, "anchor": a.anchor, "scenes": {}}
         for t in toks:
             st["scenes"][t] = {"queries": [[0.0, 0.0, 0.0]], "plans": []}
     else:
@@ -241,11 +252,14 @@ def cmd_records(a) -> None:
         nav = dict(r["navsim"])
         fr, i = log_frames(a.logs, nav["log_name"], tk, lc)
         idx = i + int(round(t / STEP))
+        origin = raw_frames.global_ego_pose(fr[i], navsim_yaw=True)
+        logged = geometry.absolute_to_relative(origin, raw_frames.global_ego_pose(fr[idx], navsim_yaw=True)[None])[0]
         if a.image == "check0":
-            q = [0.0, 0.0, 0.0]
+            q = qsim = [0.0, 0.0, 0.0]
             hist = np.asarray(nav["ego_history_local"])
         else:
-            q = sim[int(round(t / SIM_DT)), :3].tolist()
+            qsim = sim[int(round(t / SIM_DT)), :3].tolist()
+            q = hybrid_anchor(logged, qsim) if st.get("anchor", "sim") == "hybrid" else qsim
             hist = history_for_query(nav["ego_history_local"], sim[:, :3], t)
             qs, n_pl = st["scenes"][tk]["queries"], len(st["scenes"][tk]["plans"])
             if n_pl != j:
@@ -266,10 +280,8 @@ def cmd_records(a) -> None:
             if not os.path.exists(image):
                 raise SystemExit(f"{tk}: no image at t = {t} ({image})")
         out.append({"id": tk, "image": image, "conversations": r["conversations"], "navsim": nav})
-        origin = raw_frames.global_ego_pose(fr[i], navsim_yaw=True)
-        logged = geometry.absolute_to_relative(origin, raw_frames.global_ego_pose(fr[idx], navsim_yaw=True)[None])[0]
-        drift.append({"token": tk, "t": t, "dpos": round(float(np.hypot(*(np.asarray(q[:2]) - logged[:2]))), 3),
-                      "dheading": round(float(geometry.normalize_angle(q[2] - logged[2])), 4),
+        drift.append({"token": tk, "t": t, "dpos": round(float(np.hypot(*(np.asarray(qsim[:2]) - logged[:2]))), 3),
+                      "dheading": round(float(geometry.normalize_angle(qsim[2] - logged[2])), 4),
                       "dspeed": round(float(math.hypot(s[3], s[4]) - np.hypot(*raw_frames.ego_velocity(fr[idx]))), 3)})
     with open(os.path.join(a.state, f"records_{j}{'_check0' if a.image == 'check0' else ''}.json"), "w", encoding="utf-8") as f:
         json.dump(out, f)
@@ -313,6 +325,8 @@ def main() -> None:
     p.add_argument("--k", type=float, default=0.5)
     p.add_argument("--speed", type=float, default=1.0)
     p.add_argument("--image", choices=("live", "stale", "check0"), default="live")
+    p.add_argument("--anchor", choices=("hybrid", "sim"), default="hybrid",
+                   help="round 0: where re-query plans are anchored (hybrid_anchor; sim = the first runs, invalid)")
     p.add_argument("--inputs")
     p.add_argument("--logs")
     p.add_argument("--sensor")
