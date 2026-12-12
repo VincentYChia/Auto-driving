@@ -1,0 +1,71 @@
+{
+ "scenes": 12146,
+ "risky": 3830,
+ "bootstrap": 1000,
+ "readers": {
+  "frame1": {
+   "auroc": 0.8783,
+   "interval": [
+    0.8529,
+    0.8979
+   ]
+  },
+  "l18_f1": {
+   "auroc": 0.8511,
+   "interval": [
+    0.8247,
+    0.8735
+   ],
+   "minus_frame1": {
+    "diff": -0.0272,
+    "interval": [
+     -0.0347,
+     -0.0197
+    ]
+   }
+  },
+  "l18_f3": {
+   "auroc": 0.8469,
+   "interval": [
+    0.8212,
+    0.8668
+   ],
+   "minus_frame1": {
+    "diff": -0.0314,
+    "interval": [
+     -0.0405,
+     -0.0227
+    ]
+   }
+  },
+  "ego": {
+   "auroc": 0.7891,
+   "interval": [
+    0.7713,
+    0.8051
+   ],
+   "minus_frame1": {
+    "diff": -0.0892,
+    "interval": [
+     -0.1104,
+     -0.0628
+    ]
+   }
+  },
+  "oracle_state": {
+   "auroc": 0.852,
+   "interval": [
+    0.8319,
+    0.8662
+   ],
+   "minus_frame1": {
+    "diff": -0.0263,
+    "interval": [
+     -0.0468,
+     -0.0036
+    ]
+   }
+  }
+ }
+}
+

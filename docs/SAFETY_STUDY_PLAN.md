@@ -175,6 +175,24 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
   - In between: reported as measured, with the bound computed.
 - **Caveat:** "the best reader we can train" is a lower bound on what the input holds. The plan's answer: more than one architecture per input (attention probe; a probe on another layer), with the highest AUROC taken.
 
+### 9.1 WP4c result (2026-12-12 04:55, desktop job 549a)
+Labels: navtest 12,146 scenes, 3,830 risky (31.5%), 5,471 calm. Probe pool 22,638 scenes (labelled on Anvil CPU: the desktop holds only 37 of the pool's logs), 1,403 risky (6.2%). navdev_all 1,990 scenes, 239 risky (12.0%). Results file: `docs/navsim_eval/results/safety_wp4c_navtest_2026-12-12.json` (V, measured; drive bootstrap, 1,000 resamples).
+
+| Reader | navtest AUROC | 95% interval | minus one frame (paired) |
+|---|---|---|---|
+| One frame (H1 L12/18/24 + ego) | **0.878** | 0.853-0.898 | - |
+| One frame, layer 18 (control) | 0.851 | 0.825-0.874 | -0.027 (-0.035 to -0.020) |
+| Three frames, layer 18 | 0.847 | 0.821-0.867 | -0.031 (-0.041 to -0.023) |
+| Ego only (trees) | 0.789 | 0.771-0.805 | -0.089 (-0.110 to -0.063) |
+| Oracle state (ego + recorded car ahead, trees) | 0.852 | 0.832-0.866 | -0.026 (-0.047 to -0.004) |
+
+Reading against the registration:
+- **One frame lands "in between" (0.878, interval below 0.90).** By the registered rule it is reported as measured. It is not ≥ 0.90, so the rule does not require stopping before WP3.
+- **The registered "force" condition fails on the oracle side:** the oracle state reaches 0.852, below one frame, not ≥ 0.90. So the recorded present state of the car ahead is not a ceiling over what one camera frame gives. What the readers miss (AUROC 1 - 0.88) is mostly what happens after t = 0 (braking, cut-ins), which no reader of the present can see. (D)
+- **Three frames add nothing at layer 18** (0.847 vs one frame at layer 18, 0.851; that pair was not bootstrapped directly). This is iteration 10's per-frame features, not D4; D4's own reader is still to run.
+- **Ego only already reaches 0.789.** The label leans on the ego's own speed (time to contact uses it). Camera information adds about 0.09 on top. (D)
+- Not yet done (registered): the second probe architecture, the label sensitivity sweep (TTC 2/3/4 s, braking 1/2/3), D4's four-frame reader, the g(A) bound.
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?
