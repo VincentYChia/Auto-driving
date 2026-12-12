@@ -14,6 +14,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **21:45 Dec 11, D4 heartbeat:**
+  - D4 is at step 12,050 of 59,036 (4.64 samples/s).
+  - The H100 continuation (22653905) is now estimated to start tonight at 23:28. When it starts, the chain jobs are parked and the desktop training is stopped (RL_PLAN D4).
+  - The 6 finished feature folders (about 700 GB) are on Anvil, each checked (20:34); 548a frees them on the desktop before it writes D4's training-row features.
 - **18:55 Dec 11, D4 heartbeat:**
   - D4 is at step 8,918 of 59,036 (4.64 samples/s); it should finish about Dec 13 18:45.
   - The H100 continuation (22653905) has been pending 7 h. Its estimated start moved up to Dec 12 20:30.
