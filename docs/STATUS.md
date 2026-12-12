@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-11 09:53 EST (times are taken from the clock; earlier labels ran 7-31 min ahead, see below)
+**Updated:** 2026-12-12 03:50 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **03:50 Dec 12, D4 heartbeat; the safety probe job failed and is requeued (my mistakes):**
+  - D4 on the H100 (22653905): step 23,204 of 59,036 at 03:43, 5.7 h of the job's 48 h used, no errors; still on course for about 22:15 tonight.
+  - Job 549a stopped at once at 01:00 because the desktop repo had not been pulled after `risk_probe.py` was committed. The 4090 sat idle for about 2.7 h.
+  - The pool labels covered only 66 scenes: the desktop holds 37 of the training logs the probe pool comes from. That file is set aside; the pool is now labelled on Anvil CPU (job 22668720, cis220051, shared) and copied to the desktop when it ends. 549a waits for it, then runs.
+  - Navdev_all and navtest labels are complete.
 - **00:55 Dec 12, D4 heartbeat:** the H100 job (22653905) has run 2.8 h with no errors. It is at step 17,636 of 59,036, at 8.6 samples/s, so it should end about Dec 12 22:15. The safety study's risk labels for navtest and the pool are running on the desktop CPU; job 549a waits for them.
 - **00:50 Dec 12, the safety study starts (approved by the researcher):**
   - Order per its §8: the single-frame ceiling probe (WP4c) first, registered before any result (`docs/SAFETY_STUDY_PLAN.md` §9).
