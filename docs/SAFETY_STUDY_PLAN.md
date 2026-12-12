@@ -306,7 +306,7 @@ Reading (D): every RL safety-reward variant buys its collision cut at a worse pr
 - Images are from the logged pose.
 - The scorer re-simulates the stitched trajectory from t = 0, so the junctions carry small tracking differences (logged per scene).
 
-**Amendment, 2026-12-12 ~12:40 (before any valid result): where a re-query's plan is anchored.**
+**Amendment, 2026-12-12 ~12:15 (before any valid result): where a re-query's plan is anchored.**
 - **The first runs are invalid.** They anchored every re-query at the simulated pose, as registered (desktop job 550a; scores `replan-def94-k10/-k05`, `replan-b0-k05`, `-stale`; kept in `exp/heads/replan/anchor_sim_invalid`). They scored PDMS 54-58 at k = 0.5 s, against about 91 single-plan.
 - **A model-free test** (300 analysis scenes, k = 0.5 s, NAVSIM's scorer) shows this is the machinery, not the model:
 
