@@ -245,6 +245,43 @@ Reading, interim (D):
 - The lidar guard's index is not clearly above 1 (interval 0.84-2.56): its slowing reaches scenes our label calls calm. The guard reacts to objects the logged-path corridor does not include.
 - Still to do: the matched gaps (B0's curve at 91% and 88% scoring now, Anvil job 22673146), and D2, which has no navtest predictions (GPU inference needed).
 
+## 10. Stitched re-planning replay (requested by the researcher 2026-12-12 ~10:30; registered before any result)
+**Question:** does the slowing that NAVSIM rewards stand in for re-planning? NAVSIM v1 scores one 4-s plan made at t = 0. Here the planner is asked again every k seconds, and only the first k seconds of each plan are driven.
+
+**Loop (per scene; `pilot_sft/heads/replan_stitch.py`):**
+1. At t = 0 the model gets its normal input and returns its 4-s plan (with its own speed step, e.g. 94%).
+2. NAVSIM's own simulator (LQR tracker + bicycle model, `default_scoring_parameters.yaml`) drives the trajectory executed so far plus the current plan; the ego state at t = k is read from it.
+3. At t = k the model is asked again:
+   - the logged front-camera frame at t = k;
+   - ego speed and acceleration from the simulation, not the log;
+   - the four past poses: logged before t = 0, simulated after;
+   - the logged driving command at t = k.
+   The new plan is anchored at the simulated pose.
+4. Repeat until 4 s. The executed pieces (the first k seconds of each plan) join into one 4-s trajectory, scored by the unchanged NAVSIM v1.1 scorer.
+
+**Data limit (measured):** NAVSIM's test camera release holds images only around navtest scenes. 58% of the future slots at 0.5-3.5 s have a front image. **4,242 scenes (35%) have all seven**; this is the analysis set for every run. The full-navtest files keep each other scene's t = 0 plan, so the full-set number is diluted and is secondary.
+
+**Runs:**
+- **R0 (sanity):** k = 4 s, i.e. no re-plan. The stitched files must reproduce the existing navtest scores exactly.
+- **R0b (input check):** re-query at t = 0 with the simulator's initial state in place of the logged status. Plans must match the original within a few cm.
+- **R1:** the default (B0 with the 94% step on every plan) at k = 1.0 s and 0.5 s, and the base B0 at 100% at k = 0.5 s.
+- **R2 (control):** k = 0.5 s with the t = 0 image fed again at every re-query (simulated status as in R1), for the default and B0 at 100%. This separates "new images help" from "re-planning from the new state helps".
+- **R3 (after R1/R2):** the slowing curve under re-planning (each sub-plan time-scaled: 100/94/88%), then the variants and guard.
+
+**Measures:** on the 4,242 scenes, collision scenes first (no at-fault-collision sub-score < 1), then PDMS and ego progress. Each run is paired against the same model's single t = 0 plan on the same scenes, with drive-bootstrap 95% intervals.
+
+**Image drift:** at every re-query, the gap between the logged and the simulated ego (position, heading, speed) is stored. The primary analysis covers all 4,242 scenes. The secondary analysis keeps scenes whose gap stays under 2 m and 2 m/s, with the excluded count reported. Direction of the bias: a slowed ego is behind its logged pose, so the image shows the car ahead closer than it is, which pushes towards braking.
+
+**Interpretation, fixed now (D):**
+- **B0 at 100% re-planned every 0.5 s has collision scenes ≤ the default's single plan on the same scenes, at higher progress:** re-planning does the work the slowing did. This supports "single-plan scoring rewards slowing".
+- **R1 ≈ R2:** the gain comes from re-planning from a new state, not from new images (one frame's information, consistent with §9.2).
+- **Re-planning does not cut collisions:** the slowing is not explained by single commitment.
+
+**Known limits:**
+- Replayed traffic does not react; NAVSIM's not-at-fault rule still applies to rear-end hits.
+- Images are from the logged pose.
+- The scorer re-simulates the stitched trajectory from t = 0, so the junctions carry small tracking differences (logged per scene).
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?
