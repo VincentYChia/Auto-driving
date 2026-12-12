@@ -243,7 +243,31 @@ Reading, interim (D):
 - The RL safety rewards (B1, B2, E3) slow calm scenes about twice as much as risky ones: index well below 1. A caveat applies: in many risky scenes B0 already plans short (a stopped or slow car ahead), so there is less left to slow. A fix is in the next step: the same index on scenes where B0's own plan is not already short.
 - Step H slows almost only in risky scenes (index 13), but its total slowing is small (1.8% in risky scenes).
 - The lidar guard's index is not clearly above 1 (interval 0.84-2.56): its slowing reaches scenes our label calls calm. The guard reacts to objects the logged-path corridor does not include.
-- Still to do: the matched gaps (B0's curve at 91% and 88% scoring now, Anvil job 22673146), and D2, which has no navtest predictions (GPU inference needed).
+**Slowing curve of the base (B0, uniform time-scaling of its own plans; navtest, all 12,146 scenes; V):**
+
+| Speed | 100% | 97% | 94% | 91% | 90% | 88% | 85% | 80% |
+|---|---|---|---|---|---|---|---|---|
+| Collision scenes | 220 | 182 | 156 | 142 | 136 | 129 | 118 | 104 |
+| PDMS | 90.98 | 91.31 | 91.43 | 91.32 | 91.28 | 91.17 | 90.93 | 90.26 |
+| Ego progress | 87.80 | 87.40 | 86.74 | 85.82 | 85.51 | 84.81 | 83.69 | 81.55 |
+
+**Matched gaps** (`pilot_sft/heads/matched_gap.py`; each model against B0 slowed to its own collision count, a per-scene mix of the two neighbouring curve points; drive-bootstrap 95% intervals; `docs/navsim_eval/results/safety_wp2_matched_gap_2026-12-12.json`, V):
+
+| Model | Collision scenes | PDMS | Matched B0 PDMS | Gap PDMS | Gap progress | Place |
+|---|---|---|---|---|---|---|
+| Step B, B1 | 159 | 90.72 | 91.41 | -0.69 (-1.0 to -0.4) | -2.27 | **below** |
+| Step B, B2 | 141 | 90.96 | 91.31 | -0.36 (-0.6 to -0.1) | -1.42 | **below** |
+| Step E, E3 | 152 | 90.81 | 91.40 | -0.59 (-0.8 to -0.4) | -1.59 | **below** |
+| Step E, E1 | 205 | 91.27 | 91.11 | +0.15 (0.0 to 0.3) | +0.23 | on |
+| Step E, E2 | 224 | 90.71 | - | - | - | more collisions than B0 at 100% |
+| Step H (CNN gate) | 155 | 91.30 | 91.42 | -0.11 (-0.3 to 0.0) | -0.37 | on |
+| B1 with the 94% step | 116 | 90.53 | 90.83 | -0.30 (-0.5 to -0.1) | -0.59 | **below** |
+| B2 with the 94% step | 120 | 90.51 | 90.97 | -0.46 (-0.7 to -0.2) | -1.46 | **below** |
+| E3 with the 94% step | 123 | 90.58 | 91.04 | -0.46 (-0.7 to -0.3) | -1.12 | **below** |
+| Lidar guard it14 | 98 | 91.64 | (beyond 80%; 75% and 70% scoring, Anvil job 22673605) | | | above the curve's end |
+
+Reading (D): every RL safety-reward variant buys its collision cut at a worse price than slowing the base uniformly. Each is below the curve, losing 0.3-0.7 PDMS and 0.6-2.3 progress against a slowed copy of B0 with the same collision count. Step H is no better than uniform slowing. Only the lidar guard, which knows where the car ahead is, beats the curve.
+- Still to do: the guard's bracket (75/70%), and D2, which has no navtest predictions (GPU inference needed).
 
 ## 10. Stitched re-planning replay (requested by the researcher 2026-12-12 ~10:30; registered before any result)
 **Question:** does the slowing that NAVSIM rewards stand in for re-planning? NAVSIM v1 scores one 4-s plan made at t = 0. Here the planner is asked again every k seconds, and only the first k seconds of each plan are driven.

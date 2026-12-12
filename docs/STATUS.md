@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-12 10:10 EST (times are taken from the clock)
+**Updated:** 2026-12-12 10:25 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **10:25 Dec 12, WP2 matched gaps (`docs/SAFETY_STUDY_PLAN.md` §9.3):**
+  - B0's slowing curve is complete, 100% down to 80%: 220 down to 104 collision scenes, PDMS peaking at 91.43 at 94%.
+  - Every RL safety-reward variant (B1, B2, E3, with or without the 94% step) sits **below** the curve. Each scores 0.3-0.7 PDMS lower than a uniformly slowed B0 with the same collision count, with intervals excluding 0.
+  - Step H sits on the curve. The lidar guard is beyond its end; 75/70% are scoring on Anvil (job 22673605).
+  - The stitched replay (550a) passed its t = 0 input check (median 4 cm, the model's own re-run noise) and is running.
 - **10:10 Dec 12, stitched re-planning replay (researcher's request; `docs/SAFETY_STUDY_PLAN.md` §10, registered before any result):**
   - The default system is asked again every 0.5 s (and 1.0 s). NAVSIM's own simulator gives the ego state at each re-query, the logged camera frame is used, and the executed pieces are scored by the unchanged scorer.
   - **Data limit:** NAVSIM's test camera release holds future frames for only 4,242 of 12,146 scenes (35%). That set is the analysis set, paired against each model's single plan on the same scenes.
