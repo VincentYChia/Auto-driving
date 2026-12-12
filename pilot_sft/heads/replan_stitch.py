@@ -247,7 +247,13 @@ def cmd_records(a) -> None:
         else:
             q = sim[int(round(t / SIM_DT)), :3].tolist()
             hist = history_for_query(nav["ego_history_local"], sim[:, :3], t)
-            st["scenes"][tk]["queries"].append(q)
+            qs, n_pl = st["scenes"][tk]["queries"], len(st["scenes"][tk]["plans"])
+            if n_pl != j:
+                raise SystemExit(f"{tk}: {n_pl} plans before round {j}")
+            if len(qs) == j + 1:  # a re-run of this round (resume): replace its query
+                qs[j] = q
+            else:
+                qs.append(q)
         s = sim[int(round(t / SIM_DT))]
         nav["ego_history_local"] = np.round(hist, 4).tolist()
         nav["ego_velocity"] = [float(s[3]), float(s[4])]
