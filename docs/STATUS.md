@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-12 09:45 EST (times are taken from the clock)
+**Updated:** 2026-12-12 10:05 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **10:05 Dec 12, WP2 first measure (`docs/SAFETY_STUDY_PLAN.md` §9.3, interim):** the RL safety-reward variants slow calm scenes about twice as much as risky ones (targeting index 0.24-0.52, against 1.0 for a uniform speed cut). Step H's gate slows almost only risky scenes, but only by 1.8%. The lidar guard's index is 1.39 with a wide interval (0.84-2.56). One caveat is open: B0 often already plans short in risky scenes. The base's slowing curve at 91% and 88% is scoring on Anvil CPU (job 22673146) for the matched gaps.
 - **09:45 Dec 12, D4 heartbeat:** the H100 job (22653905) is at step 34,799 of 59,036 (11.7 h of 48 h used, no errors), on course for about 22:10 tonight. Its dev loss has crept up from 0.184 (step 25,800) to 0.190 since the second epoch ended; each epoch is saved, so this can be checked against PDMS later. Desktop: 40 GB free, 4090 idle, D4's chain jobs parked. WP2 (slowing curves for our own variants, Anvil CPU) is being prepared: an inventory of the prediction folders and a scoring script, not yet submitted.
 - **08:10 Dec 12, WP4c follow-ups (`docs/SAFETY_STUDY_PLAN.md` §9.2):**
   - With a second probe design, one frame reaches **0.894** AUROC (0.871-0.912). That is just under the registered 0.90 line, with the interval across it.

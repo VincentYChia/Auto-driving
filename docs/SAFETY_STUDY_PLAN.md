@@ -225,6 +225,26 @@ Results file: `docs/navsim_eval/results/safety_wp4c_followups_2026-12-12.json` (
 - One frame beats the oracle in 7 of 9 labels. The oracle is ahead only for the strictest contact labels (TTC < 2 s with braking ≥ 2 or 3), by 0.015 and 0.047.
 - Reading (D): what one frame cannot see is not the present state of the car ahead; it is what happens after t = 0. The input-limit argument of §8 level 2 does not hold in the registered form. The one-frame input already separates risk about as well as a reader of the recorded present state.
 
+### 9.3 WP2, first measure: the targeting index of our own variants (2026-12-12 ~10:00, interim)
+`pilot_sft/heads/targeting_index.py`; results `docs/navsim_eval/results/safety_wp2_targeting_2026-12-12.json` (V, measured). Slowdown = 1 - plan length / base plan length; risky/calm = the WP4c label (§9; it uses the logged path's corridor, not the planned path's as §3 wrote: noted here, the label is the registered one). 12,112 navtest scenes (base plans under 1 m left out). Drive-bootstrap 95% intervals.
+
+| Model | Base | Slowdown risky | Slowdown calm | Index |
+|---|---|---|---|---|
+| B0 at 94% (uniform, check) | B0 100% | 6.2% | 6.1% | 1.03 (1.02-1.03) |
+| B0 at 90% (uniform, check) | B0 100% | 10.2% | 10.1% | 1.01 |
+| Step B, B1 | B0 100% | 2.9% | 12.1% | **0.24** (0.20-0.31) |
+| Step B, B2 | B0 100% | 6.6% | 12.6% | 0.52 (0.46-0.62) |
+| Step E, E3 | B0 100% | 5.6% | 11.4% | 0.49 (0.44-0.55) |
+| Step E, E1 / E2 | B0 100% | 0.1% / -0.5% | -0.5% / 3.2% | not defined (calm slowdown near 0) |
+| Step H (CNN gate) | B0 94% | 1.8% | 0.1% | 13 (8-21) |
+| Lidar guard it14 | B0 94% | 2.2% | 1.6% | 1.39 (0.84-2.56) |
+
+Reading, interim (D):
+- The RL safety rewards (B1, B2, E3) slow calm scenes about twice as much as risky ones: index well below 1. A caveat applies: in many risky scenes B0 already plans short (a stopped or slow car ahead), so there is less left to slow. A fix is in the next step: the same index on scenes where B0's own plan is not already short.
+- Step H slows almost only in risky scenes (index 13), but its total slowing is small (1.8% in risky scenes).
+- The lidar guard's index is not clearly above 1 (interval 0.84-2.56): its slowing reaches scenes our label calls calm. The guard reacts to objects the logged-path corridor does not include.
+- Still to do: the matched gaps (B0's curve at 91% and 88% scoring now, Anvil job 22673146), and D2, which has no navtest predictions (GPU inference needed).
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?
