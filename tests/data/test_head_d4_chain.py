@@ -119,3 +119,8 @@ def test_soup_is_the_uniform_average_of_the_five_members(paths):
     assert torch.allclose(sd["w"], torch.full((2,), 4.0)) and int(sd["n"]) == 7
     assert [Path(m).parent.name for m in out["members"]] == [d4_chain.RL6] + [d4_chain.RL6 + s for s in
                                                                                ("-scn", "-xs", "-xf", "-nc")]
+
+
+def test_the_safety_studys_probe_pool_is_never_freed(paths):
+    b = d4_chain.features_body()
+    assert "rn_l12-18-24/train" in b and "it4_unseen" not in b and "it10_past" not in b

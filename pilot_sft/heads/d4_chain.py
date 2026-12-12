@@ -47,8 +47,9 @@ NC_PENALTY = rs.NC_PENALTY
 SPEEDS = (0.94, 0.90)  # besides 100%; 94% is the default's step
 # disk: finished feature folders whose verified Anvil copies (marker .copied_to_anvil_verified, ~/xv/d4_move_feats.sh)
 # let the first job free their room on the desktop; D4's training rows need about 570 GB
+# (it4_unseen and it10_past also have verified copies but stay: they are the safety study's probe pool, WP4c)
 FREE = ("rn_l12-18-24/train", "rn_l12-18-24/dev", "rn_l12-18-24/dev_nolines")
-FREE_GLOBS = ("it4_unseen", "it10_past")
+FREE_GLOBS = ()
 NEED_GB = 600
 
 # The branches: (suffix, updates, extra rl_head flags, scenes)
@@ -70,7 +71,8 @@ def env() -> str:
 
 def features_body() -> str:
     free = " ".join(FREE)
-    globs = " ".join(FREE_GLOBS)
+    globbed = (f" $(cd $HC && ls -d {' '.join(FREE_GLOBS)} 2>/dev/null | xargs -I{{}} find {{}} -mindepth 1 -maxdepth 1 "
+               f"-type d ! -name '*_on_anvil')") if FREE_GLOBS else ""
     return env() + f"""[ -f $PILOT/adapter/adapter_model.safetensors ] && grep -q '"elapsed_s"' $PILOT/run.json || {{ echo "D4 training not finished"; exit 1; }}
 cf() {{ for attempt in 1 2 3 4 5 6; do taskset -c 16-31 $PY pilot_sft/heads/cache_features.py --model Qwen/Qwen3.5-0.8B --adapter $PILOT/adapter \\
          --frames {FRAMES} --layers 12,18,24 --batch 32 --workers 6 "$@" && return 0; echo "attempt $attempt failed, resuming"; done; return 1; }}
@@ -85,7 +87,7 @@ grep -q '"complete": true' $C/navtest/cache.json 2>/dev/null || cf --navtest $HO
   --past-map $H/{PAST}/past_map.json --past-dir $H/{PAST} --out $C/navtest || exit 1
 # disk: free finished feature folders that have a verified Anvil copy (their small files stay in <folder>_on_anvil)
 if ! grep -q '"complete": true' $C/train/cache.json 2>/dev/null; then
-  for d in {free} $(cd $HC && ls -d {globs} 2>/dev/null | xargs -I{{}} find {{}} -mindepth 1 -maxdepth 1 -type d ! -name '*_on_anvil'); do
+  for d in {free}{globbed}; do
     [ -d $HC/$d ] || continue
     [ -f $HC/$d/.copied_to_anvil_verified ] || {{ echo "keep $d: no verified Anvil copy"; continue; }}
     mkdir -p $HC/${{d}}_on_anvil && cp $HC/$d/{{cache.json,meta.jsonl,lengths.i32,progress.json,.copied_to_anvil_verified}} $HC/${{d}}_on_anvil/ 2>/dev/null

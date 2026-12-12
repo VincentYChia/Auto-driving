@@ -1,4 +1,6 @@
-# Safety study: do single-camera planners avoid collisions only by slowing down? [proposed, 2026-12-11]
+# Safety study: do single-camera planners avoid collisions only by slowing down? [agreed, 2026-12-12]
+
+**Approved by the researcher 2026-12-12 ("I approve the plan").** Order: WP4c (the probe) first, as §8 says; WP1 and WP2 beside it; WP3 after WP4c. §7's questions remain open; until answered, the plan's defaults hold (released weights only; NAVSIM v1 primary, v2 where reported; explainability separate).
 
 The research direction after the explainability work (paused 2026-12-11; report: local
 `navsim_demo_renders/explainability_report_2026-12-11.html`, plans `docs/NARRATION_PLAN.md` N1-N16).
@@ -15,7 +17,7 @@ Models with history are then the decisive test in WP3. Either they also sit on t
 
 His suggested sequence is the frame: targeted literature survey → deeper analysis of the problem → better solution → targeted experimental verification.
 
-Evidence marks as everywhere: **V** verified (our committed records or a primary source), **R** reported or snippet only, **D** derived. **[proposed]** until the researcher confirms.
+Evidence marks as everywhere: **V** verified (our committed records or a primary source), **R** reported or snippet only, **D** derived.
 
 ## 1. The claim, in one paragraph
 
