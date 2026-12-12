@@ -148,6 +148,33 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 
 **Verdict on feasibility:** Level 1 is done. Level 3 depends on which weights are released (WP1 answers this in a week). Level 2 is the part that answers Jiaru's "any methods with the same paradigm", and it is feasible: a short derivation plus three probes on data we have. Its strength depends on how low single-frame risk discriminability turns out. If one frame already predicts the risk well (AUROC near 1), the argument has no force, and the study's claim becomes "methods do not use information they have". That is still testable, but a different paper. **So the probe (WP4c) runs first, before WP3's expensive runs:** it decides which storyline the data support.
 
+## 9. WP4c registration: the single-frame ceiling probe (registered 2026-12-12, before any probe result)
+
+**Risk label** (`pilot_sft/heads/risk_labels.py`, tests `tests/data/test_head_risk_labels.py`; recordings only, never an input).
+- **Setup:**
+  - The ego "keeps going": its speed at t = 0, held, along its logged path (the path extended straight beyond 4 s).
+  - The car ahead at each 0.5-s step of 0-4 s: the nearest vehicle whose centre is within 1.8 m of that path and 0-40 m ahead of the keep-going ego. A cut-in counts.
+- **Risky:** its time to contact falls under 4 s, or it brakes at ≥ 2 m/s² over some 1-s window.
+- **Calm:** no vehicle, bicycle or pedestrian in that corridor during 0-4 s.
+- **Sensitivity:** the raw minimum TTC and peak braking are stored per scene, for the sweep (TTC 2, 3 and 4 s; braking 1, 2 and 3 m/s²).
+- **Check on 300 navdev_all scenes:** 35 risky (11.7%), 183 calm. 12 of the 35 risky have a stopped car ahead at t = 0.
+
+**Readers** (`pilot_sft/heads/risk_probe.py`, tests `tests/data/test_head_risk_probe.py`). All are trained on iteration 4's pool: 24,000 training scenes outside the 0.8B's training view, with held-out logs used to choose the save. **None is trained on navtest.**
+1. **One frame:** H1's stored features (layers 12/18/24) plus the ego vector, with `lead_probe.py`'s attention-pooled network.
+2. **Three frames:** the current frame plus 0.5 s and 1.0 s earlier, each run through the 0.8B on its own (layer 18; iteration 10's features), plus the ego vector. Its control is one frame on the same layer.
+3. **Four frames (D4):** D4's own features, once D4's chain has built them.
+4. **Ego only:** the ego vector alone, with gradient-boosted trees (control: what needs no camera).
+5. **Oracle state:** the ego vector plus the recorded car ahead at t ≤ 0 (present, distance, speed, acceleration), with gradient-boosted trees.
+
+**Measures:**
+- **Primary:** navtest AUROC of each reader for the risk label, with the drive-level bootstrap 95% interval; each reader minus one frame, paired. navdev_all is secondary.
+- **Kept per scene:** each reader's probabilities, for the g(A) bound (WP4b) and the targeting index (WP2).
+- **Interpretation, fixed now (D, for §8):**
+  - One-frame AUROC ≤ 0.80 with the oracle state ≥ 0.90: the information argument has force. The input limits targeting, and the study proceeds as planned.
+  - One-frame AUROC ≥ 0.90: one frame already separates risk. The claim becomes "methods do not use information they have" (§8), and the researcher is told before WP3.
+  - In between: reported as measured, with the bound computed.
+- **Caveat:** "the best reader we can train" is a lower bound on what the input holds. The plan's answer: more than one architecture per input (attention probe; a probe on another layer), with the highest AUROC taken.
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?
