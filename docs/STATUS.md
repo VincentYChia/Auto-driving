@@ -14,7 +14,8 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
-- **01:20 Dec 12, the safety study starts (approved by the researcher):**
+- **00:55 Dec 12, D4 heartbeat:** the H100 job (22653905) has run 2.8 h with no errors. It is at step 17,636 of 59,036, at 8.6 samples/s, so it should end about Dec 12 22:15. The safety study's risk labels for navtest and the pool are running on the desktop CPU; job 549a waits for them.
+- **00:50 Dec 12, the safety study starts (approved by the researcher):**
   - Order per its §8: the single-frame ceiling probe (WP4c) first, registered before any result (`docs/SAFETY_STUDY_PLAN.md` §9).
   - Risk labels from the recordings: navdev_all has 239 risky (12.0%) and 1,173 calm of 1,990 scenes. Navtest and the probe pool are being labelled now.
   - Desktop job 549a then trains and scores the readers: one frame, three frames, ego only, oracle state. It ends well before D4 returns from the H100.
