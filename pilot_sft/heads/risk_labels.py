@@ -6,9 +6,10 @@ input). Navsim env, CPU:
 
 For each scene, the frames from 1.0 s before to 4.0 s after the current one (0.5 s apart). Everything is in the ego
 frame at t = 0 (x forward, y left).
-- **Corridor:** the logged ego path over 0-4 s, extended straight along its last heading to 200 m; a road user is in it
-  when its centre is within ``LANE_Y`` (1.8 m) of the path and 0 < s < ``AHEAD`` (40 m) along it.
-- **The ego that keeps going:** our speed at t = 0, held, along the path (a property of the scene, not of any planner).
+- **Corridor:** the logged ego path over 0-4 s, extended straight along its last heading to 200 m.
+- **The ego that keeps going:** our speed at t = 0, held, along the path (a property of the scene, not of any planner);
+  at t_k it is at s = v0 t_k. A road user is in the corridor when its centre is within ``LANE_Y`` (1.8 m) of the path
+  and 0 to ``AHEAD`` (40 m) ahead of that point along it (a window moving with the ego).
 - **The car ahead at time t_k:** the nearest vehicle in the corridor at that frame (a cut-in becomes the car ahead).
   Its gap = s - v0 t_k - ``EGO_FRONT`` - half its length; closing = v0 - its speed along the path (from its tracked
   positions); time to contact = gap / closing when closing > 0 (0 once the gap is gone).
@@ -100,7 +101,9 @@ def scene_risk(frames: Sequence[Dict[str, Any]], cur: int, ego_speed: float) -> 
     # every road user at every frame 0..H: (k, track, name, s, d, length)
     obs: Dict[str, Dict[int, tuple]] = {}
     calm = True
+    v0 = float(ego_speed)
     for k, f in enumerate(fut):
+        s_ego = v0 * k * DT  # the ego that keeps going: the window moves with it
         boxes = np.asarray(f["boxes"], dtype=float)
         boxes = boxes.reshape(len(boxes), -1) if boxes.size else np.zeros((0, 7))
         if not len(boxes):
@@ -111,12 +114,11 @@ def scene_risk(frames: Sequence[Dict[str, Any]], cur: int, ego_speed: float) -> 
             if n not in ROAD_USERS:
                 continue
             s, d = project(poly, e[i])
-            inside = 0.0 < s < AHEAD and abs(d) < LANE_Y and e[i][0] > 0.0
+            inside = s_ego < s < s_ego + AHEAD and abs(d) < LANE_Y
             if inside:
                 calm = False
             if n == "vehicle":
                 obs.setdefault(t, {})[k] = (s, d, float(boxes[i, 3]), inside)
-    v0 = float(ego_speed)
     min_ttc: Optional[float] = None
     min_gap: Optional[float] = None
     leads = []

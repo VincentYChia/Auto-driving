@@ -44,7 +44,7 @@ def test_a_stopped_car_ahead_closes_the_gap():
     f = scene(straight(10.0), lambda t: 0.0, {"a": ("vehicle", lambda t: (30.0, 0.0))})
     r = R.scene_risk(f, CUR, 10.0)
     assert r["risky"] and not r["calm"] and r["lead0"]
-    assert abs(r["min_ttc"] - 0.0) < 1e-6  # the gap is gone within 4 s at 10 m/s
+    assert r["min_ttc"] < 0.1  # the gap is all but gone within 4 s at 10 m/s
     assert abs(r["lead0_x"] - 30.0) < 1e-6 and r["lead0_speed"] < 1e-6
 
 
@@ -96,3 +96,16 @@ def test_path_projection_signs_left_positive():
     assert abs(s - 7.0) < 1e-9 and abs(d - 1.0) < 1e-9
     assert R.project(poly, np.array([7.0, -1.0]))[1] < 0
     assert poly[-1][0] >= R.EXTEND - 1e-6
+
+
+def test_a_car_the_ego_would_already_have_passed_is_not_the_car_ahead():
+    # a slow car ahead that turns off the path early (out of the lane after 1 s): it must not count once the ego
+    # that keeps going would be beyond it; with v0 = 10 and the car at 30 m moving at 8 m/s the gap never closes
+    # below 4 s of time to contact before it leaves
+    car = lambda t: (30.0 + 8.0 * t, 0.0) if t <= 1.0 else (30.0 + 8.0 * t, 6.0)
+    f = scene(straight(10.0), lambda t: 0.0, {"a": ("vehicle", car)})
+    r = R.scene_risk(f, CUR, 10.0)
+    assert r["min_gap"] > 0 and not r["risky"]
+    # a parked car beside the path behind the moving window never becomes "ahead"
+    f2 = scene(straight(10.0), lambda t: 0.0, {"b": ("vehicle", lambda t: (3.0 if t <= 0 else -50.0, 0.0))})
+    assert R.scene_risk(f2, CUR, 10.0)["min_ttc"] in (None, 0.0)
