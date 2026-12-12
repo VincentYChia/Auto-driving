@@ -69,14 +69,65 @@ def load_risk(path: str) -> Dict[str, dict]:
         return json.load(f)["scenes"]
 
 
-def labels_for(ids: List[str], risk: Dict[str, dict]) -> np.ndarray:
+def risky(r: dict, ttc: float = None, brake: float = None) -> bool:
+    """The stored pre-registered label, or the rule at other thresholds (the registered sensitivity sweep)."""
+    if ttc is None and brake is None:
+        return bool(r["risky"])
+    from risk_labels import is_risky
+    return is_risky(r, 4.0 if ttc is None else ttc, 2.0 if brake is None else brake)
+
+
+def labels_for(ids: List[str], risk: Dict[str, dict], ttc: float = None, brake: float = None) -> np.ndarray:
     """1 risky, 0 not, -1 no label (skipped)."""
     out = np.full(len(ids), -1, dtype=np.int64)
     for i, s in enumerate(ids):
         r = risk.get(s.rsplit("/", 1)[-1])
         if r is not None:
-            out[i] = int(bool(r["risky"]))
+            out[i] = int(risky(r, ttc, brake))
     return out
+
+
+def mean_probe(entries: int, d: int = 1024, w: int = 256):
+    """The second probe design (§9 caveat): each entry's tokens mean-pooled (no attention), layer-normed,
+    concatenated with the ego vector, then an MLP. Output [b, 4] like ``lead_probe.Probe``; column 0 is the logit."""
+    import torch
+    import torch.nn as nn
+    import features
+
+    class MeanProbe(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.arch, self.entries = "mean", entries
+            self.norm = nn.LayerNorm(d)
+            self.ego = nn.Sequential(nn.Linear(features.EGO_DIM, w), nn.GELU())
+            self.mlp = nn.Sequential(nn.Linear(entries * d + w, 512), nn.GELU(), nn.Dropout(0.1), nn.Linear(512, 4))
+
+        def forward(self, feats, mask, ego):
+            b, L, t, _ = feats.shape
+            m = (mask[:, None, :].expand(b, L, t) if mask.dim() == 2 else mask).to(feats.dtype)[..., None]
+            pooled = (feats * m).sum(2) / m.sum(2).clamp(min=1.0)
+            x = self.norm(pooled.float()).reshape(b, -1)
+            return self.mlp(torch.cat([x, self.ego(ego.float())], -1)).float()
+
+    return MeanProbe()
+
+
+def build_probe(arch: str, entries: int, per_entry: bool):
+    import lead_probe as lp
+    return lp.Probe(layers=entries, per_entry=per_entry) if arch == "attn" else mean_probe(entries)
+
+
+def load_any_probe(path: str, device: str, a):
+    import torch
+    import lead_probe as lp
+    ck = torch.load(path, map_location=device, weights_only=False)
+    if ck.get("arch", "attn") == "attn":
+        return lp.load_probe(path, device, a)
+    if (ck["layer"], ck["frames"]) != (a.layer, a.frames if a.layer else ck["frames"]):
+        raise SystemExit(f"{path} was trained with --layer {ck['layer']} --frames {ck['frames']}")
+    m = mean_probe(ck["entries"]).to(device)
+    m.load_state_dict(ck["model"])
+    return m
 
 
 def oracle_state(ids: List[str], risk: Dict[str, dict]) -> np.ndarray:
@@ -109,9 +160,9 @@ def cmd_train(a) -> None:
     torch.manual_seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
     store, entries = lp.open_store(a)
-    y = labels_for(store.ids, load_risk(a.risk))
+    y = labels_for(store.ids, load_risk(a.risk), a.ttc, a.brake)
     train, val = split_rows(store.ids, y, a.val_logs)
-    model = lp.Probe(layers=entries, per_entry=a.layer is not None).to(device)
+    model = build_probe(a.arch, entries, a.layer is not None).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 100))
     rng = random.Random(a.seed)
@@ -143,7 +194,7 @@ def cmd_train(a) -> None:
             if va > best:
                 best = va
                 torch.save({"model": model.state_dict(), "update": u + 1, "entries": entries, "layer": a.layer,
-                            "frames": a.frames, "per_entry": model.per_entry}, os.path.join(a.out, "probe_best.pt"))
+                            "frames": a.frames, "per_entry": getattr(model, "per_entry", False), "arch": a.arch}, os.path.join(a.out, "probe_best.pt"))
                 rec["best"] = True
             log.write(json.dumps(rec) + "\n")
             log.flush()
@@ -157,7 +208,7 @@ def cmd_predict(a) -> None:
     import lead_probe as lp
 
     store, _ = lp.open_store(a)
-    logit = lp.run_store(lp.load_probe(a.probe, "cuda", a), store, list(range(store.rows)), "cuda")[:, 0]
+    logit = lp.run_store(load_any_probe(a.probe, "cuda", a), store, list(range(store.rows)), "cuda")[:, 0]
     p = 1.0 / (1.0 + np.exp(-logit.astype(np.float64)))
     write_preds(a.out, {i.rsplit("/", 1)[-1]: float(x) for i, x in zip(store.ids, p)})
 
@@ -190,7 +241,7 @@ def cmd_tabular(a) -> None:
     tr = features.Store(a.train_store)
     te = features.Store(a.store)
     risk_tr, risk_te = load_risk(a.risk_train), load_risk(a.risk)
-    y = labels_for(tr.ids, risk_tr)
+    y = labels_for(tr.ids, risk_tr, a.ttc, a.brake)
     train, val = split_rows(tr.ids, y, a.val_logs)
     readers = {"ego": (tr.ego, te.ego),
                "oracle_state": (np.hstack([tr.ego, oracle_state(tr.ids, risk_tr)]),
@@ -207,17 +258,18 @@ def cmd_tabular(a) -> None:
     print(json.dumps(rec, indent=1))
 
 
-def compare(risk: Dict[str, dict], drives: Dict[str, str], preds: Dict[str, Dict[str, float]], n: int = 1000) -> dict:
+def compare(risk: Dict[str, dict], drives: Dict[str, str], preds: Dict[str, Dict[str, float]], n: int = 1000,
+            ttc: float = None, brake: float = None) -> dict:
     """AUROC per reader on the scenes every reader and the labels cover, with drive-bootstrap 95% intervals, and
     each reader minus the first (paired)."""
     names = list(preds)
     toks = sorted(set(risk).intersection(*[set(p) for p in preds.values()]))
-    y = np.array([int(bool(risk[t]["risky"])) for t in toks])
+    y = np.array([int(risky(risk[t], ttc, brake)) for t in toks])
     P = {k: np.array([preds[k][t] for t in toks]) for k in names}
     W = drive_weights([drives.get(t, t) for t in toks], n)
     boot = {k: np.array([auroc(P[k], y, w) for w in W]) for k in names}
     ci = lambda x: [round(float(np.nanpercentile(x, 2.5)), 4), round(float(np.nanpercentile(x, 97.5)), 4)]
-    out = {"scenes": len(toks), "risky": int(y.sum()), "bootstrap": n, "readers": {}}
+    out = {"scenes": len(toks), "risky": int(y.sum()), "bootstrap": n, "ttc": ttc, "brake": brake, "readers": {}}
     for k in names:
         r = {"auroc": round(auroc(P[k], y), 4), "interval": ci(boot[k])}
         if k != names[0]:
@@ -235,7 +287,7 @@ def cmd_compare(a) -> None:
         name, path = spec.split("=", 1)
         with open(path, encoding="utf-8") as f:
             preds[name] = json.load(f)
-    out = compare(risk, drives, preds, a.bootstrap)
+    out = compare(risk, drives, preds, a.bootstrap, a.ttc, a.brake)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     print(json.dumps(out, indent=1))
@@ -262,6 +314,9 @@ def main() -> None:
     p.add_argument("--frames", type=int, default=1)
     p.add_argument("--past-store", default=None)
     p.add_argument("--past-map", default=None)
+    p.add_argument("--arch", choices=("attn", "mean"), default="attn", help="attn = lead_probe.Probe; mean = mean_probe")
+    p.add_argument("--ttc", type=float, default=None, help="sensitivity sweep: risky if min TTC < this (default: stored label)")
+    p.add_argument("--brake", type=float, default=None, help="sensitivity sweep: risky if peak braking >= this")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     {"train": cmd_train, "predict": cmd_predict, "tabular": cmd_tabular, "compare": cmd_compare}[a.step](a)

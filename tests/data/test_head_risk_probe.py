@@ -66,3 +66,30 @@ def test_oracle_state_and_labels_from_the_risk_file():
     assert list(P.labels_for(ids, risk)) == [1, 0, -1]
     X = P.oracle_state(ids, risk)
     assert list(X[0]) == [1.0, 12.0, 3.0, 0.0, 0.0] and not X[1].any()
+
+
+def test_threshold_sweep_relabels_from_the_stored_raw_values():
+    r = {"risky": True, "min_ttc": 3.5, "max_brake": 1.5}
+    assert P.risky(r) is True  # the stored pre-registered label
+    assert P.risky(r, ttc=4.0, brake=2.0) is True
+    assert P.risky(r, ttc=3.0, brake=2.0) is False
+    assert P.risky(r, ttc=3.0, brake=1.0) is True
+    assert P.risky({"risky": False, "min_ttc": None, "max_brake": None}, ttc=2.0, brake=1.0) is False
+    lab = P.labels_for(["log/a", "log/b", "log/c"], {"a": r, "b": {"risky": False, "min_ttc": 9.0, "max_brake": 0.0}},
+                       ttc=3.0, brake=1.0)
+    assert lab.tolist() == [1, 0, -1]
+
+
+def test_mean_probe_shapes_and_masking():
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("features")
+    m = P.mean_probe(entries=3, d=16, w=8)
+    feats = torch.randn(2, 3, 5, 16)
+    mask = torch.tensor([[True, True, False, False, False], [True] * 5])
+    out = m(feats, mask, torch.randn(2, __import__("features").EGO_DIM))
+    assert out.shape == (2, 4)
+    feats2 = feats.clone()
+    feats2[0, :, 2:] = 99.0  # masked tokens must not change the output
+    m.eval()
+    assert torch.allclose(m(feats, mask, torch.zeros(2, __import__("features").EGO_DIM)),
+                          m(feats2, mask, torch.zeros(2, __import__("features").EGO_DIM)), atol=1e-5)
