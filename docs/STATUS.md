@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-12 12:17 EST (times are taken from the clock)
+**Updated:** 2026-12-12 12:45 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **12:45 Dec 12, D4 heartbeat:**
+  - The H100 job (22653905) is at step 40,560 of 59,036, 14.7 h of 48 h used, no errors, so it should end about 22:20 tonight. Its dev loss keeps creeping up: 0.184 at step 25,800, 0.196 now. Each epoch is saved, to be checked against PDMS.
+  - Desktop: 38 GB free. The stitched-replay reruns (550b) are on their third of five runs and finish well before D4 returns; D4's chain stays parked until then.
+  - Anvil: the replay-floor job 22675265 has been pending about 25 min.
 - **12:15 Dec 12, the first stitched replay results are invalid; fixed and rerunning (`docs/SAFETY_STUDY_PLAN.md` §10 amendment):**
   - Anchoring each re-plan at the simulated pose scored about 55 PDMS. With no model in the loop, the logged human's own future, stitched that way, also collapses: 51.5 against 91.8.
   - The camera image is from the logged pose, so the plan has to be anchored there. The new anchor uses the logged heading and lane and the simulated along-track position; the human plan then scores 89.8. The remaining 2-point cost sits in time-to-collision and is being measured on all 4,242 scenes (Anvil job 22675265).
