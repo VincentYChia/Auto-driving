@@ -393,6 +393,12 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
   - **Same run, one place at a time:** while 22653905 is pending, the desktop's checkpoint is copied to Anvil every 30 min (only while the job is still pending; the copy takes about 8 s of reads on the desktop). The checkpoint stores the data order, so the resume draws exactly what the 4090 would have.
   - **If the H100 job starts first:** the desktop training is stopped at once (its later steps are redone on the H100, at most about 30 min), the 4090 goes to the safety study, and D4's chain runs wherever a GPU is free first.
   - **If the 4090 finishes first:** 22653905 is cancelled.
+  - **Handover, 22:00 Dec 11:** 22653905 started on an H100 (node h001) at 22:00, after 10.3 h in the queue.
+    - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
+    - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
+    - No checkpoint was copied after the start.
+    - The H100 runs at 8.5 samples/s (the 4090: 4.64), so the training should end about Dec 12 22:45, well inside the job's 48 h.
+    - Then the run comes back to the desktop (two copies) and the chain runs there. The 4090 is free meanwhile; the safety study waits for the researcher's confirmation.
 - **Chain preparation (2026-12-11):**
   - Navtest's four-frame inputs: `past_frames.py navtest --steps 3` (Anvil job 22654635, 1.5 min; `exp/heads/d4_past/navtest`, 1.9 GB). Of 12,146 scenes, 10,375 have all three earlier frames, 1,713 lack the 1.5-s one, 29 have only the 0.5-s one and 29 none. Checked on 40 of the 1,713: the frame is in the log but its camera image is not in NAVSIM's test sensor data, so a NAVSIM agent gets three frames there too. D4 repeats the current image for it, as in training.
   - `cache_features.py --frames N` (tests `tests/data/test_head_cache_features_frames.py`): the N-frame input as trained; stored tokens start at the current (last) image, so the rows have H1's layout and the path writer reads them unchanged. Not yet run on a GPU (the 4090 trains D4); the chain's first step runs a short `--limit` extraction first, and the script's own token-count checks stop it at the first batch if the layout is wrong.

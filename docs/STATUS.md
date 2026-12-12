@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **22:25 Dec 11, D4 moved to Anvil's H100:**
+  - Job 22653905 started at 22:00 after 10.3 h in the queue. It resumed exactly at step 12,150 (the 21:51 checkpoint copy).
+  - The desktop training was stopped at 22:22, and its chain jobs are parked until the trained run is copied back.
+  - Speed: 8.5 samples/s on the H100 (1.8x the 4090), so it should end about Dec 12 22:45.
+  - The 4090 is free; no safety-study work starts without the researcher's confirmation.
 - **21:45 Dec 11, D4 heartbeat:**
   - D4 is at step 12,050 of 59,036 (4.64 samples/s).
   - The H100 continuation (22653905) is now estimated to start tonight at 23:28. When it starts, the chain jobs are parked and the desktop training is stopped (RL_PLAN D4).
