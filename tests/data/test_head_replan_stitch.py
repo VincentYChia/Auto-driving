@@ -94,3 +94,15 @@ def test_hybrid_anchor_keeps_logged_heading_and_lane_and_simulated_progress():
     assert np.allclose(a, [8.0, 0.0, 0.0])
     b = R.hybrid_anchor([0.0, 0.0, math.pi / 2], [0.3, -2.0, 1.5])  # heading north: along-track is y
     assert np.allclose(b, [0.0, -2.0, math.pi / 2])
+
+
+def test_floor_adjustment_removes_the_replay_cost():
+    import replan_summary as S
+    toks = [f"t{i}" for i in range(40)]
+    row = lambda nc, sc, ep: {"no_at_fault_collisions": nc, "drivable_area_compliance": 1, "ego_progress": ep,
+                              "time_to_collision_within_bound": 1, "score": sc}
+    ref = {t: row(1.0, 0.9, 0.8) for t in toks}
+    run = {t: row(1.0, 0.88, 0.8) for t in toks}  # loses exactly what the human loses
+    floor = {t: {"1": {"single": row(1.0, 0.95, 0.85), "stitched": row(1.0, 0.93, 0.85)}} for t in toks}
+    fa = S.floor_adjusted(run, ref, toks, {t: t for t in toks}, floor, "1")
+    assert fa["floor_d_pdms"] == -2.0 and abs(fa["adj_d_pdms"]) < 1e-9 and fa["adj_d_collision_scenes"] == 0

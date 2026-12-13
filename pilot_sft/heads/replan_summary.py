@@ -48,6 +48,27 @@ def paired(run: dict, ref: dict, toks, drives: dict) -> dict:
             "d_progress_ci": [round(100 * v, 2) for v in ns.interval(a["ep"] - b["ep"], g)]}
 
 
+def floor_adjusted(run: dict, ref: dict, toks, drives: dict, floor: dict, speed: str) -> dict:
+    """Per scene: (run - ref) minus (human stitched - human single) at the same speed (``replan_oracle.py``), so the
+    replay's own cost drops out. Scenes the floor lacks are left out."""
+    toks = [t for t in toks if t in floor and speed in floor[t]]
+    a, b = ns.arrays(run, toks), ns.arrays(ref, toks)
+    hf = lambda w, k: np.array([floor[t][speed][w][k] for t in toks])
+    h_s = hf("stitched", "score") - hf("single", "score")
+    h_c = (hf("stitched", "no_at_fault_collisions") == 0).astype(float) - (hf("single", "no_at_fault_collisions") == 0)
+    h_e = hf("stitched", "ego_progress") - hf("single", "ego_progress")
+    g = np.array([drives.get(t, t) for t in toks])
+    d_s = (a["score"] - b["score"]) - h_s
+    d_c = ((a["nc"] == 0).astype(float) - (b["nc"] == 0)) - h_c
+    d_e = (a["ep"] - b["ep"]) - h_e
+    return {"scenes": len(toks), "speed": speed, "floor_d_pdms": round(100 * float(h_s.mean()), 2),
+            "floor_d_collision_scenes": int(h_c.sum()),
+            "adj_d_pdms": round(100 * float(d_s.mean()), 2), "adj_d_pdms_ci": [round(100 * v, 2) for v in ns.interval(d_s, g)],
+            "adj_d_collision_scenes": round(float(d_c.sum()), 1),
+            "adj_d_collision_pct_ci": [round(100 * v, 2) for v in ns.interval(d_c, g)],
+            "adj_d_progress": round(100 * float(d_e.mean()), 2), "adj_d_progress_ci": [round(100 * v, 2) for v in ns.interval(d_e, g)]}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--exp", required=True)
@@ -55,6 +76,7 @@ def main() -> None:
     p.add_argument("--drives", required=True)
     p.add_argument("--pair", nargs="+", required=True, help="run=reference (score names)")
     p.add_argument("--state-root", default=None, help="folder of per-run state dirs (named like the run minus 'replan-')")
+    p.add_argument("--floor", nargs="*", default=[], help="run=<replan_oracle.py json>:<speed key, e.g. 1 or 0.94>")
     p.add_argument("--out", required=True)
     a = p.parse_args()
     with open(a.tokens, encoding="utf-8") as f:
@@ -77,6 +99,16 @@ def main() -> None:
                 keep = low_drift(sd, toks)
                 r["low_drift"] = paired(run, ref, keep, drives)
                 r["low_drift"]["excluded"] = len(toks) - len(keep)
+        for fspec in a.floor:
+            fr_run, rest = fspec.split("=", 1)
+            if fr_run == run_n:
+                path, speed = rest.rsplit(":", 1)
+                with open(path, encoding="utf-8") as f:
+                    r["floor_adjusted"] = floor_adjusted(run, ref, toks, drives, json.load(f)["per_scene"], speed)
+                fa = r["floor_adjusted"]
+                print(f"   floor-adjusted (human floor {fa['floor_d_pdms']} PDMS, {fa['floor_d_collision_scenes']:+d} collision "
+                      f"scenes): d PDMS {fa['adj_d_pdms']} {fa['adj_d_pdms_ci']}, d collisions {fa['adj_d_collision_scenes']:+} "
+                      f"(pct {fa['adj_d_collision_pct_ci']}), d EP {fa['adj_d_progress']}", flush=True)
         out["pairs"][spec] = r
         x = r["analysis"]
         print(f"{run_n:28s} vs {ref_n:18s} n={x['scenes']}: collisions {x['run']['collision_scenes']} vs "
