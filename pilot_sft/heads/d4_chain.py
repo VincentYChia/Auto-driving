@@ -47,7 +47,7 @@ NC_PENALTY = rs.NC_PENALTY
 SPEEDS = (0.94, 0.90)  # besides 100%; 94% is the default's step
 # disk: finished feature folders whose verified Anvil copies (marker .copied_to_anvil_verified, ~/xv/d4_move_feats.sh)
 # let the first job free their room on the desktop; D4's training rows need about 570 GB
-# (it4_unseen and it10_past also have verified copies but stay: they are the safety study's probe pool, WP4c)
+# (it4_unseen and it10_past: removed from the desktop 2026-12-13 when the disk filled; Anvil-only now, verified copies)
 FREE = ("rn_l12-18-24/train", "rn_l12-18-24/dev", "rn_l12-18-24/dev_nolines")
 FREE_GLOBS = ()
 NEED_GB = 600

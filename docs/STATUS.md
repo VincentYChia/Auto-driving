@@ -18,7 +18,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
   - **548a finished at 12:18:** 236,133 training rows, plus dev and navtest, all marked complete (641 GB).
   - **The disk then filled up (100 KB free).** The feature files were pre-sized and only filled in as the job ran, so my 09:47 free-space reading overstated the room left.
   - **Three jobs failed:** 548a5 (the 1-s re-planning replay) crashed mid-run; 548b (writer) and 548c (RL6) failed at once.
-  - **Proposed fix:** remove `it4_unseen` and `it10_past` (98 GB, the safety-study probe features) from the desktop. Anvil's copies match: same sizes, same cache.json md5, same sampled md5 of every feature file. Then requeue the three jobs. Waiting for the researcher's OK to delete.
+  - **Fixed at 16:49, with the researcher's OK:** `it4_unseen` and `it10_past` (98 GB, the safety-study probe features) were removed from the desktop. Anvil keeps verified copies (same sizes, same cache.json md5, same sampled md5 of every feature file). 92 GB is now free. 548a5, 548b and 548c were requeued; 548a5 started at 16:50. The GPU sat idle 12:19-16:50.
 - **09:34 Dec 13, the stitched re-planning replay, retested properly (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
   - **Method checked with the logged human's own driving.** The replay's own cost is 1.0 PDMS at 1-s re-planning and about 2 at 0.5 s, and it is subtracted scene by scene. Scoring the driven path instead fails, because NAVSIM's scorer tracks its input again (human 80.6 vs 90.7).
   - **Re-planning every 1.0 s halves the default's collision scenes, 18 vs 36, at unchanged PDMS** (floor-adjusted +0.4, -0.9 to 2.1; -21 collision scenes, interval excluding 0). Progress is 3.4 lower.
