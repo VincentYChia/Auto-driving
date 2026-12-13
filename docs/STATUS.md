@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **12:48 Dec 13, D4's features are done; the desktop disk is full and the chain is blocked:**
+  - **548a finished at 12:18:** 236,133 training rows, plus dev and navtest, all marked complete (641 GB).
+  - **The disk then filled up (100 KB free).** The feature files were pre-sized and only filled in as the job ran, so my 09:47 free-space reading overstated the room left.
+  - **Three jobs failed:** 548a5 (the 1-s re-planning replay) crashed mid-run; 548b (writer) and 548c (RL6) failed at once.
+  - **Proposed fix:** remove `it4_unseen` and `it10_past` (98 GB, the safety-study probe features) from the desktop. Anvil's copies match: same sizes, same cache.json md5, same sampled md5 of every feature file. Then requeue the three jobs. Waiting for the researcher's OK to delete.
 - **09:34 Dec 13, the stitched re-planning replay, retested properly (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
   - **Method checked with the logged human's own driving.** The replay's own cost is 1.0 PDMS at 1-s re-planning and about 2 at 0.5 s, and it is subtracted scene by scene. Scoring the driven path instead fails, because NAVSIM's scorer tracks its input again (human 80.6 vs 90.7).
   - **Re-planning every 1.0 s halves the default's collision scenes, 18 vs 36, at unchanged PDMS** (floor-adjusted +0.4, -0.9 to 2.1; -21 collision scenes, interval excluding 0). Progress is 3.4 lower.
