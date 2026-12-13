@@ -324,6 +324,40 @@ Reading (D): every RL safety-reward variant buys its collision cut at a worse pr
 - **Reporting:** each stitched model result is reported next to that floor, as stitched minus single for the model against stitched minus single for the human plan.
 - **Model reruns:** desktop job 550b.
 
+**Method checks, 2026-12-13 (model-free, the logged human's own future as the plan):**
+- **Scoring the driven path instead of the stitched plan fails.** NAVSIM's scorer runs its own tracker on whatever it is given. The human plan driven once from t = 0 (no re-planning) and its driven poses scored: 80.6 against 90.7 (100 scenes). Restarting the simulator mid-way is sound: driving the human path in eight pieces gives 81.7 against 80.6 in one. So the scored trajectory must be the stitched plan pieces (`replan_stitch.py`, loop "reference").
+- **The replay's own cost (floor) with the hybrid anchor**, all 4,242 analysis scenes (`replan_oracle.py`):
+
+  | Re-plan every | Speed | Human single PDMS | Human stitched PDMS | Collision scenes, single / stitched |
+  |---|---|---|---|---|
+  | 0.5 s | 100% | 90.61 | 88.54 | 2 / 8 |
+  | 0.5 s | 94% | 89.54 | 87.63 | 0 / 14 |
+  | 1.0 s | 100% | 90.61 | 89.58 | 2 / 3 |
+  | 1.0 s | 94% | 89.54 | 88.50 | 0 / 3 |
+
+### 10.1 Results (2026-12-13; hybrid anchor, stitched-plan loop; `docs/navsim_eval/results/safety_replan_stitched_2026-12-13.json`, V)
+Each run is compared with the same model's single t = 0 plan on the 4,242 analysis scenes. "Floor-adjusted" subtracts, per scene, the human plan's own stitched-minus-single change at the same interval and speed. Drive-bootstrap 95% intervals.
+
+| Run | Collision scenes, run / single | PDMS, run / single | Floor-adjusted d PDMS | Floor-adjusted d collision scenes | Floor-adjusted d progress |
+|---|---|---|---|---|---|
+| Default (94%), re-plan every 1.0 s | **18 / 36** | 90.25 / 90.85 | **+0.44 (-1.0 to 2.1)** | **-21** (-0.9 to -0.0 % of scenes) | -3.4 |
+| Default (94%), every 0.5 s | 50 / 36 | 86.49 / 90.85 | -2.45 (-3.8 to -1.1) | 0 (-0.6 to 0.6 %) | -7.1 |
+| B0 at 100%, every 0.5 s | 54 / 60 | 85.83 / 90.11 | -2.21 (-3.4 to -0.8) | -12 (-0.8 to 0.3 %) | -4.1 |
+| Default, every 0.5 s, stale t = 0 image | 278 / 36 | 79.32 / 90.85 | -9.62 (-12.3 to -7.3) | +228 | -11.5 |
+| B0 at 100%, every 0.5 s, stale image | 388 / 60 | 74.31 / 90.11 | -13.73 (-16.4 to -11.5) | +322 | -12.0 |
+
+Both re-planned (raw, no floor needed):
+- **Live minus stale image, 0.5 s:** default +7.17 PDMS (5.1 to 9.6) and 50 vs 278 collision scenes; B0 +11.52 (9.2 to 14.1) and 54 vs 388.
+- **B0 at 100% minus the default at 94%, both every 0.5 s:** collision scenes 54 vs 50, PDMS -0.66 (-1.2 to 0.0), progress +2.6. With single plans the same 6% slowing buys 24 collision scenes on these scenes (60 vs 36); re-planned, it buys 4.
+
+Secondary (low drift: logged-vs-simulated gap under 2 m and 2 m/s at every re-query). At 1.0 s, 3,036 scenes: collision scenes 7 vs 21, PDMS 91.12 vs 91.08. At 0.5 s, 2,396 scenes: 19 vs 15, -3.98 PDMS. Same direction as the primary.
+
+Reading (D), against the registration:
+- **Re-planning every second halves the default's collisions at unchanged PDMS** (floor-adjusted -21 scenes, interval excluding 0). Progress is 3.4 lower. A single committed plan leaves collisions that a re-plan one second later avoids.
+- **The slowing matters far less once the model re-plans:** at 0.5 s, the 6% speed cut buys 4 collision scenes instead of 24. This supports the claim that slowing stands in for re-planning. The registered key test (B0 at 100% re-planned against the default's single plan) is still open: at 0.5 s B0 re-planned has 54 vs 36, so not met there, but 0.5 s carries the largest replay cost (+6 to +14 artifact collision scenes, -2 PDMS). B0 at 100% re-planned every 1.0 s runs next (desktop job 548a5, with the 1.0 s stale-image control).
+- **New images carry the benefit** (R2): re-planning from the new state with the old image is far worse than not re-planning at all. The gain is not "re-planning from a new state" alone. This contrasts with §9.2, where one frame already separated risk about as well as the recorded state: the new frames show what happened after t = 0, which §9.2 found is what the readers miss.
+- **Every 0.5 s is worse than every 1.0 s**, beyond the replay's measured cost: progress drops 7 points. A likely cause (D, untested) is the image-pose mismatch along the road. A slowed ego is behind its logged pose, so the image shows the car ahead closer than it is, which pushes towards braking; more re-queries compound it.
+
 ## 7. Open questions for the researcher
 
 - Is the representative set (released weights only) acceptable as the scope of the claim?

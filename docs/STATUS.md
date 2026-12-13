@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-13 09:10 EST (times are taken from the clock)
+**Updated:** 2026-12-13 09:45 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,13 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **09:45 Dec 13, the stitched re-planning replay, retested properly (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
+  - **Method checked with the logged human's own driving.** The replay's own cost is 1.0 PDMS at 1-s re-planning and about 2 at 0.5 s, and it is subtracted scene by scene. Scoring the driven path instead fails, because NAVSIM's scorer tracks its input again (human 80.6 vs 90.7).
+  - **Re-planning every 1.0 s halves the default's collision scenes, 18 vs 36, at unchanged PDMS** (floor-adjusted +0.4, -0.9 to 2.1; -21 collision scenes, interval excluding 0). Progress is 3.4 lower.
+  - **Every 0.5 s is worse:** -2.5 PDMS after the floor, and no collision gain.
+  - **Re-planned, the 94% slow-down buys only 4 collision scenes** (54 vs 50 at 0.5 s), against 24 for single plans.
+  - **New camera frames carry the benefit:** re-planning with the stale t = 0 image gives 278 collision scenes instead of 50.
+  - **Next:** B0 at 100% re-planned every 1.0 s, the registered key test, runs after D4's features (desktop 548a5). D4's features are at 21 rows/s, about 2.8 h left.
 - **09:10 Dec 13, D4 trained; its chain started 10.5 h late (my session was down overnight):**
   - The H100 job finished at 22:27 Dec 12. Final dev loss 0.244: it rose in epoch 4, as H1's did, but more. Epochs 1-3 are kept.
   - The run is now on the desktop and on Anvil (verified) and in MODELS.md. The registered chain (features, path writer, RL6, branches, soup, B0, 94%, navtest) started at 09:05.
