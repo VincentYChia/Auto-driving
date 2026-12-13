@@ -429,7 +429,7 @@ def main() -> None:
     p.add_argument("--image", choices=("live", "stale", "check0"), default="live")
     p.add_argument("--anchor", choices=("hybrid", "sim"), default="hybrid",
                    help="round 0: where re-query plans are anchored (hybrid_anchor; sim = the first runs, invalid)")
-    p.add_argument("--loop", choices=("drive", "reference"), default="drive",
+    p.add_argument("--loop", choices=("drive", "reference"), default="reference",
                    help="round 0: drive = each plan driven causally from the real simulated state, the driven poses "
                         "scored (2026-12-13); reference = the plan pieces joined and re-simulated from t = 0 (earlier runs)")
     p.add_argument("--inputs")

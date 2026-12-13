@@ -83,7 +83,7 @@ def main() -> None:
     p.add_argument("--speeds", default="1.0,0.94")
     p.add_argument("--anchor", choices=("hybrid", "sim"), default="hybrid")
     p.add_argument("--workers", type=int, default=16)
-    p.add_argument("--loop", choices=("drive", "reference"), default="drive")
+    p.add_argument("--loop", choices=("drive", "reference"), default="reference")
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--out", required=True)
     a = p.parse_args()
