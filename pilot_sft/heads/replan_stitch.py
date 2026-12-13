@@ -143,7 +143,7 @@ def cmd_absorb(a) -> None:
         os.makedirs(a.state, exist_ok=True)
         with open(a.tokens, encoding="utf-8") as f:
             toks = sorted(json.load(f))
-        st = {"k": a.k, "speed": a.speed, "image": a.image, "anchor": a.anchor, "scenes": {}}
+        st = {"k": a.k, "speed": a.speed, "image": a.image, "anchor": a.anchor, "loop": a.loop, "scenes": {}}
         for t in toks:
             st["scenes"][t] = {"queries": [[0.0, 0.0, 0.0]], "plans": []}
     else:
@@ -201,6 +201,84 @@ def simulate_local(token: str, wps8) -> tuple:
     return np.concatenate([loc, states[:, 3:7]], 1)
 
 
+def drive_segment(token: str, start, t_start: float, plan, anchor, steps: int):
+    """Drive one plan from a real simulated state, as NAVSIM's controller would (§10 "drive" loop, 2026-12-13): the
+    plan (8 x 2, in the frame of ``anchor``, a pose in the t = 0 frame) is put in the frame of the start state and
+    handed to NAVSIM's LQR tracker + bicycle model, starting at that state (``start``: a global state array, or None
+    for the scene's own t = 0 state). Returns (states [steps + 1, 11] global, origin = t = 0 rear-axle pose)."""
+    import lzma
+    import pickle
+
+    from nuplan.common.actor_state.state_representation import TimeDuration
+    from nuplan.planning.simulation.trajectory.trajectory_sampling import TrajectorySampling
+
+    from navsim.common.dataclasses import Trajectory
+    from navsim.evaluate.pdm_score import get_trajectory_as_array, transform_trajectory
+    from navsim.planning.simulation.planner.pdm_planner.utils.pdm_array_representation import (
+        ego_state_to_state_array, state_array_to_ego_state)
+    from navsim_eval.predictions import poses_from_waypoints
+
+    with lzma.open(_W["paths"][token], "rb") as f:
+        mc = pickle.load(f)
+    sim, init0 = _W["sim"], mc.ego_state
+    ra = init0.rear_axle
+    origin = [ra.x, ra.y, ra.heading]
+    if start is None:
+        init = init0
+        start = ego_state_to_state_array(init0)
+    else:
+        init = state_array_to_ego_state(np.asarray(start, dtype=np.float64),
+                                        init0.time_point + TimeDuration.from_s(t_start),
+                                        init0.car_footprint.vehicle_parameters)
+    q_start = geometry.absolute_to_relative(origin, np.asarray(start, dtype=np.float64)[None, :3])[0]
+    wps = to_frame(q_start, from_frame(anchor, np.asarray(plan, dtype=np.float64)))
+    traj = Trajectory(poses_from_waypoints(wps, N_WP), TrajectorySampling(time_horizon=4, interval_length=STEP))
+    arr = get_trajectory_as_array(transform_trajectory(traj, init), sim.proposal_sampling, init.time_point)
+    states = sim.simulate_proposals(arr[None], init)[0][: steps + 1]
+    return states, origin
+
+
+def exec_local(exec_states, origin) -> np.ndarray:
+    """Driven global states -> [n, 7]: x, y, heading in the t = 0 frame, then vx, vy, ax, ay (body frame)."""
+    e = np.asarray(exec_states, dtype=np.float64)
+    return np.concatenate([geometry.absolute_to_relative(origin, e[:, :3]), e[:, 3:7]], 1)
+
+
+def _segment_item(job):
+    token, start, t_start, plan, anchor, steps = job
+    try:
+        states, origin = drive_segment(token, start, t_start, plan, anchor, steps)
+        return token, states.tolist(), origin, None
+    except Exception as e:  # noqa: BLE001
+        return token, None, None, str(e)[:300]
+
+
+def drive_round(st: dict, toks, j: int, m: int, k: float, workers: int, cache_dir: str) -> None:
+    """Drive plan j-1 for k seconds from the driven state at t_(j-1) (resume-safe: the driven states are cut back to
+    t_(j-1) first). Updates st["scenes"][tk]["exec"] and ["origin"]."""
+    from multiprocessing import Pool
+    steps = int(round(k / SIM_DT))
+    keep = 1 + steps * (j - 1)
+    jobs = []
+    for tk in toks:
+        sc = st["scenes"][tk]
+        ex = sc.get("exec") or []
+        start = None if j == 1 else ex[keep - 1]
+        if j > 1 and len(ex) < keep:
+            raise SystemExit(f"{tk}: {len(ex)} driven states, need {keep} before round {j}")
+        sc["exec"] = ex[:keep] if j > 1 else []
+        jobs.append((tk, start, (j - 1) * k, sc["plans"][j - 1], sc["queries"][j - 1], steps))
+    with Pool(workers, initializer=_init, initargs=(cache_dir,)) as pool:
+        res = list(pool.imap_unordered(_segment_item, jobs, chunksize=8))
+    errs = [(tk, e) for tk, _, _, e in res if e]
+    if errs:
+        raise SystemExit(f"{len(errs)} simulation errors, e.g. {errs[0]}")
+    for tk, states, origin, _ in res:
+        sc = st["scenes"][tk]
+        sc["exec"] = sc["exec"] + (states if j == 1 else states[1:])
+        sc["origin"] = origin
+
+
 def _round_item(job):
     token, wps8 = job
     try:
@@ -239,12 +317,21 @@ def cmd_records(a) -> None:
     else:
         if j < 1 or j * m >= N_WP:
             raise SystemExit(f"round {j}: re-queries are rounds 1..{N_WP // m - 1}")
+        for tk in toks:
+            if len(st["scenes"][tk]["plans"]) != j:
+                raise SystemExit(f"{tk}: {len(st['scenes'][tk]['plans'])} plans before round {j}")
         jobs = [(tk, reference(st["scenes"][tk]["plans"], st["scenes"][tk]["queries"], m).tolist()) for tk in toks]
-    with Pool(a.workers, initializer=_init, initargs=(a.metric_cache,)) as pool:
-        sims = {tk: (s, e) for tk, s, e in pool.imap_unordered(_round_item, jobs, chunksize=8)}
-    errs = {tk: e for tk, (s, e) in sims.items() if e}
-    if errs:
-        raise SystemExit(f"{len(errs)} simulation errors, e.g. {next(iter(errs.items()))}")
+    if st.get("loop", "reference") == "drive" and a.image != "check0":
+        drive_round(st, toks, j, m, k, a.workers, a.metric_cache)
+        n = 1 + int(round(t / SIM_DT))
+        sims = {tk: (np.concatenate([exec_local(st["scenes"][tk]["exec"], st["scenes"][tk]["origin"]),
+                                     np.zeros((41 - n, 7))], 0).tolist(), None) for tk in toks}
+    else:
+        with Pool(a.workers, initializer=_init, initargs=(a.metric_cache,)) as pool:
+            sims = {tk: (s, e) for tk, s, e in pool.imap_unordered(_round_item, jobs, chunksize=8)}
+        errs = {tk: e for tk, (s, e) in sims.items() if e}
+        if errs:
+            raise SystemExit(f"{len(errs)} simulation errors, e.g. {next(iter(errs.items()))}")
     out, drift, lc = [], [], {}
     for tk in toks:
         sim = np.asarray(sims[tk][0])
@@ -298,13 +385,28 @@ def cmd_stitch(a) -> None:
     st = load_state(a.state)
     m = per_round(st["k"])
     base = read_preds(a.base)
+    drive = st.get("loop", "reference") == "drive"
+    if drive:  # drive the last plan, then take the driven poses every 0.5 s
+        R_ = N_WP // m
+        toks = sorted(st["scenes"])
+        for tk in toks:
+            if len(st["scenes"][tk]["plans"]) != R_:
+                raise SystemExit(f"{tk}: {len(st['scenes'][tk]['plans'])} plans, need {R_}")
+        drive_round(st, toks, R_, m, st["k"], a.workers, a.metric_cache)
+        save_state(a.state, st)
     rows, n_st = [], 0
     for tk in sorted(base):
         sc = st["scenes"].get(tk)
         if sc is not None:
             if len(sc["plans"]) != N_WP // m:
                 raise SystemExit(f"{tk}: {len(sc['plans'])} plans, need {N_WP // m}")
-            w = stitched(sc["plans"], sc["queries"], m)
+            if drive:
+                loc = exec_local(sc["exec"], sc["origin"])
+                if len(loc) != 41:
+                    raise SystemExit(f"{tk}: {len(loc)} driven states")
+                w = loc[5::5, :2]
+            else:
+                w = stitched(sc["plans"], sc["queries"], m)
             n_st += 1
         else:
             w = np.asarray(speed_step(base[tk], st["speed"]))
@@ -327,6 +429,9 @@ def main() -> None:
     p.add_argument("--image", choices=("live", "stale", "check0"), default="live")
     p.add_argument("--anchor", choices=("hybrid", "sim"), default="hybrid",
                    help="round 0: where re-query plans are anchored (hybrid_anchor; sim = the first runs, invalid)")
+    p.add_argument("--loop", choices=("drive", "reference"), default="drive",
+                   help="round 0: drive = each plan driven causally from the real simulated state, the driven poses "
+                        "scored (2026-12-13); reference = the plan pieces joined and re-simulated from t = 0 (earlier runs)")
     p.add_argument("--inputs")
     p.add_argument("--logs")
     p.add_argument("--sensor")

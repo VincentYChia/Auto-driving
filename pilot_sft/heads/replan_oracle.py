@@ -23,11 +23,11 @@ import replan_stitch as R  # noqa: E402
 _A: dict = {}
 
 
-def _init(cache_dir, logs, speeds, anchor):
+def _init(cache_dir, logs, speeds, anchor, loop="reference"):
     import pdm_server as P
     P.init_worker(cache_dir)
     R._W["sim"], R._W["paths"] = P._W["sim"], P._W["paths"]
-    _A.update(P=P, logs=logs, speeds=speeds, anchor=anchor, cache={})
+    _A.update(P=P, logs=logs, speeds=speeds, anchor=anchor, loop=loop, cache={})
 
 
 def one(job):
@@ -48,6 +48,20 @@ def one(job):
     out = {}
     for sp in _A["speeds"]:
         single = postprocess.speed(loc[1:9, :2].tolist(), sp)
+        if _A["loop"] == "drive":  # each plan driven causally for 0.5 s from the real simulated state
+            ex, start, anchor = [], None, [0.0, 0.0, 0.0]
+            for j in range(8):
+                plan = postprocess.speed(R.to_frame(loc[j], loc[j + 1:j + 9])[:, :2].tolist(), sp)
+                states, origin = R.drive_segment(tk, start, 0.5 * j, plan, anchor, 5)
+                ex += states.tolist() if j == 0 else states.tolist()[1:]
+                start = ex[-1]
+                if j < 7:
+                    qsim = R.exec_local(ex, origin)[-1, :3].tolist()
+                    anchor = R.hybrid_anchor(loc[j + 1], qsim) if _A["anchor"] == "hybrid" else qsim
+            st = R.exec_local(ex, origin)[5::5, :2].tolist()
+            a, b = (_A["P"].score_item((tk, [w]))[0] for w in (single, st))
+            out[f"{sp:g}"] = {"single": a, "stitched": b}
+            continue
         plans, qs = [], [[0.0, 0.0, 0.0]]
         for j in range(8):
             plans.append(np.asarray(postprocess.speed(R.to_frame(loc[j], loc[j + 1:j + 9])[:, :2].tolist(), sp)))
@@ -69,15 +83,18 @@ def main() -> None:
     p.add_argument("--speeds", default="1.0,0.94")
     p.add_argument("--anchor", choices=("hybrid", "sim"), default="hybrid")
     p.add_argument("--workers", type=int, default=16)
+    p.add_argument("--loop", choices=("drive", "reference"), default="drive")
+    p.add_argument("--limit", type=int, default=None)
     p.add_argument("--out", required=True)
     a = p.parse_args()
     with open(a.tokens, encoding="utf-8") as f:
         toks = json.load(f)
     with open(a.inputs, encoding="utf-8") as f:
         logs = {r["id"]: r["navsim"]["log_name"] for r in json.load(f)}
+    toks = toks[:: max(1, len(toks) // a.limit)][: a.limit] if a.limit else toks
     jobs = sorted(((t, logs[t]) for t in toks), key=lambda x: (x[1], x[0]))
     speeds = [float(v) for v in a.speeds.split(",")]
-    with Pool(a.workers, initializer=_init, initargs=(a.metric_cache, a.logs, speeds, a.anchor)) as pool:
+    with Pool(a.workers, initializer=_init, initargs=(a.metric_cache, a.logs, speeds, a.anchor, a.loop)) as pool:
         res = dict(pool.imap(one, jobs, chunksize=16))
     res = {t: r for t, r in res.items() if r}
     summ = {}
@@ -89,7 +106,7 @@ def main() -> None:
                    for w in ("single", "stitched")}
         summ[k]["collision_scenes"] = {w: int(sum(r[k][w]["no_at_fault_collisions"] == 0 for r in res.values()))
                                        for w in ("single", "stitched")}
-    out = {"scenes": len(res), "anchor": a.anchor, "summary": summ, "per_scene": res}
+    out = {"scenes": len(res), "anchor": a.anchor, "loop": a.loop, "summary": summ, "per_scene": res}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f)
     print(json.dumps({"scenes": len(res), "anchor": a.anchor, "summary": summ}, indent=1))

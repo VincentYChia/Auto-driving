@@ -47,5 +47,5 @@ for j in $(seq 1 $((N - 1))); do
   rm -rf $TMP/pred; model $ST/records_$j.json $TMP
   $NPY absorb --state $ST --round $j --preds $TMP/pred/steps2/single
 done
-$NPY stitch --state $ST --base $BASE --out $ST/stitched
+$NPY stitch --state $ST --base $BASE --out $ST/stitched $NAV
 echo "replan $NAME done $(date '+%F %T')"
