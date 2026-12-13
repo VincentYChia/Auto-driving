@@ -94,7 +94,7 @@ def main() -> None:
         full = sorted(set(run) & set(ref))
         r = {"analysis": paired(run, ref, toks, drives), "full_navtest": paired(run, ref, full, drives)}
         if a.state_root:
-            sd = os.path.join(a.state_root, run_n.replace("replan-", "").replace("-", "_"))
+            sd = os.path.join(a.state_root, run_n.replace("replan-h-", "").replace("replan-", "").replace("-", "_"))
             if os.path.isdir(sd):
                 keep = low_drift(sd, toks)
                 r["low_drift"] = paired(run, ref, keep, drives)
