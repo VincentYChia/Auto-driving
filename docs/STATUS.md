@@ -4,7 +4,7 @@ Written only by the Claude session on the home PC, and pushed whenever something
 
 **The 12:00 report** (refreshed Nov 29 22:26, version 60: R20's result, flow matching beats masked diffusion over three seeds, +1.86 on navtest; phase 2 complete; R17's seeds; R14's controls; the final system A4 88.83 on navtest): https://claude.ai/artifact/N8XRgjfSNwkzoyxfwVfxSQ, a private page that only you can open. It holds charts only, no camera images. Its numbers are in `docs/navsim_eval/results/heads_aggregate_2026-11-20.json`.
 
-**Updated:** 2026-12-12 12:45 EST (times are taken from the clock)
+**Updated:** 2026-12-13 09:10 EST (times are taken from the clock)
 
 Terms (path generator, configuration, training run, layer test, continuity series, single-path PDMS, best-of-6, RL stage, selector, decision rule) are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
 
@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **09:10 Dec 13, D4 trained; its chain started 10.5 h late (my session was down overnight):**
+  - The H100 job finished at 22:27 Dec 12. Final dev loss 0.244: it rose in epoch 4, as H1's did, but more. Epochs 1-3 are kept.
+  - The run is now on the desktop and on Anvil (verified) and in MODELS.md. The registered chain (features, path writer, RL6, branches, soup, B0, 94%, navtest) started at 09:05.
+  - The stitched-replay reruns with the fixed anchoring (550b) finished at 13:26 Dec 12 and are scoring on Anvil (job 22695547).
+  - The replay's own cost, measured with the logged human's plans on all 4,242 scenes: 2.1 PDMS at 100% and 1.9 at 94%, almost all in time-to-collision.
 - **12:45 Dec 12, D4 heartbeat:**
   - The H100 job (22653905) is at step 40,560 of 59,036, 14.7 h of 48 h used, no errors, so it should end about 22:20 tonight. Its dev loss keeps creeping up: 0.184 at step 25,800, 0.196 now. Each epoch is saved, to be checked against PDMS.
   - Desktop: 38 GB free. The stitched-replay reruns (550b) are on their third of five runs and finish well before D4 returns; D4's chain stays parked until then.

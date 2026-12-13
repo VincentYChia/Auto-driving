@@ -394,6 +394,11 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
   - **If the H100 job starts first:** the desktop training is stopped at once (its later steps are redone on the H100, at most about 30 min), the 4090 goes to the safety study, and D4's chain runs wherever a GPU is free first.
   - **If the 4090 finishes first:** 22653905 is cancelled.
   - **Handover, 22:00 Dec 11:** 22653905 started on an H100 (node h001) at 22:00, after 10.3 h in the queue.
+  - **Training finished, 22:27 Dec 12** (H100 job 22653905, 24.5 h; 59,036 steps).
+    - Final dev loss 0.244. It rose in epoch 4 from 0.198, as H1's did (0.192 to 0.218) but more. Epochs 1-3 are kept.
+    - The chain was due to start at once but started only at 09:05 Dec 13: my session was down overnight (about 10.5 h lost).
+    - The run was copied to the desktop (md5-verified; the desktop's stale step-12,733 branch moved to `stale_desktop_branch_step12733/`) and added to `pilot_sft/MODELS.md`.
+    - Desktop jobs 548a-c were released at 09:05 Dec 13. 548a: four-frame features (frees rn_l12-18-24, which has a verified Anvil copy). 548b: the path writer. 548c: RL6, which queues the branches, soup, B0 and navtest.
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.

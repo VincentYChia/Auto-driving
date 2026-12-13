@@ -36,6 +36,10 @@ S3's per-epoch NAVSIM runs (`qwen35-0.8b-v1fullthin-p12-visfull-ep4-e1` to `-e3`
 | `qwen35-0.8b-v1hard-p12-visfull-ep4` | epoch_1 | 308 | `be774e1886572f88` | yes | yes |
 | `qwen35-0.8b-v1hard-p12-visfull-ep4` | epoch_2 | 308 | `655b315d6ebbf707` | yes | yes |
 | `qwen35-0.8b-v1hard-p12-visfull-ep4` | epoch_3 | 308 | `d251e4c3cf300f5c` | yes | yes |
+| `qwen35-0.8b-v1hard-pf4-p12-visfull-ep4` (D4, four frames) | adapter | 294 | `226786def45b9733` | yes | yes |
+| `qwen35-0.8b-v1hard-pf4-p12-visfull-ep4` (D4, four frames) | epoch_1 | 294 | `88840d559896af1d` | yes | yes |
+| `qwen35-0.8b-v1hard-pf4-p12-visfull-ep4` (D4, four frames) | epoch_2 | 294 | `7059463da346bb57` | yes | yes |
+| `qwen35-0.8b-v1hard-pf4-p12-visfull-ep4` (D4, four frames) | epoch_3 | 294 | `493ca69b4d489db2` | yes | yes |
 | `qwen35-0.8b-v1hard-p12-visfull-ep8` | adapter | 308 | `1182c68de6653e30` | yes | yes |
 | `qwen35-0.8b-v1hard-p12-visfull-ep8` | epoch_1 | 308 | `a44e3d92f2403914` | yes | yes |
 | `qwen35-0.8b-v1hard-p12-visfull-ep8` | epoch_2 | 308 | `442e223c91845406` | yes | yes |
