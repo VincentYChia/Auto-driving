@@ -14,6 +14,10 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **20:38 Dec 13, D4's path writer is trained; RL6 is running:**
+  - **548b finished at 19:26** (2 h 23 min). Its dev error matches the one-frame writer's: ADE 0.721 vs 0.726 m, FDE 1.872 vs 1.916 m. Copied to Anvil with matching weight hashes; in `pilot_sft/MODELS.md`.
+  - **548c (RL6) started at 19:26:** update 2,600 of 15,000, mean reward 0.90, no scorer errors; about 5.5 h left. The branches, soup, B0 and navtest paths follow automatically. Desktop disk: 89 GB free.
+  - **The 1-s re-planning replay (548a5) finished at 17:03:** B0 at 100% and the stale-image control. Scoring on Anvil: job 22711874.
 - **12:48 Dec 13, D4's features are done; the desktop disk is full and the chain is blocked:**
   - **548a finished at 12:18:** 236,133 training rows, plus dev and navtest, all marked complete (641 GB).
   - **The disk then filled up (100 KB free).** The feature files were pre-sized and only filled in as the job ran, so my 09:47 free-space reading overstated the room left.

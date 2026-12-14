@@ -141,6 +141,7 @@ Each training run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20
 | `c-r153-l12-18-24` | C, R15 tuning run 3 (phase 6): logit-normal time sampling (`--time-sampling logit-normal`) | 12, 18, 24 | 0 | 20 | 41.0M | 1 h 52 min | 3.8 | `c9ddde4d79ddefae` | yes | yes |
 | `c-r152-l12-18-24-s1` | C, R15 tuning run 2, seed 1 (Beta time sampling, `--time-sampling beta`; R20's first seed of contender C6) | 12, 18, 24 | 1 | 20 | 41.0M | 1 h 51 min | 3.7 | `847ec2a09f9fbd7d` | yes | yes |
 | `c-r152-l12-18-24-s2` | C, R15 tuning run 2, seed 2 (Beta time sampling, `--time-sampling beta`; R20's second seed of contender C6) | 12, 18, 24 | 2 | 20 | 41.0M | 3 h 22 min | 3.7 | `db2822bc3476caa9` | yes | yes |
+| `d4-c-r152-l12-18-24-s2` | D4 chain stage 2 (docs/RL_PLAN.md D4): `c-r152-l12-18-24-s2`'s recipe on D4's four-frame features (`head_cache/d4_l12-18-24`), seed 2; dev ADE 0.721 / FDE 1.872 (the one-frame writer: 0.726 / 1.916); epoch 10 `88e94a69ed600cc2` starts RL6 | 12, 18, 24 | 2 | 20 | 41.0M | 2 h 23 min | 3.7 | `90dfbda52a2c6ddf` | yes | yes |
 
 ### RL runs
 
