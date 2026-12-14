@@ -405,6 +405,7 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
     - **548c, RL6, done 02:08 Dec 14** (6 h 42 min; 15,000 updates, no scorer errors; last-update reward 0.95). Member `avg_13000_15000.pt` (`91a6ab1868c57a43`). Copied to Anvil, all 30 saves' SHA-256 matched; in `pilot_sft/MODELS.md`. The branches started at once (548d R23 at 02:08).
     - **548d, R23 branch, done 04:21 Dec 14** (2 h 13 min, 5,000 updates). `avg_3000_5000.pt` (`41a64f21678292f4`); copied to Anvil, hashes matched; in `pilot_sft/MODELS.md`. 548e (R24, 10,000 updates) started 04:21.
     - **548e, R24 branch, done 08:49 Dec 14** (4 h 28 min, 10,000 updates). `avg_8000_10000.pt` (`4dce3b61caf4758f`); copied to Anvil, hashes matched; in `pilot_sft/MODELS.md`. 548f (R27) started 08:49.
+    - **548f, R27 branch, done 13:15 Dec 14** (4 h 26 min, 10,000 updates). `avg_8000_10000.pt` (`54d1b003bd934e37`); copied to Anvil at 15:48, hashes matched (recorded 2.5 h late: no session heartbeat in between); in `pilot_sft/MODELS.md`. 548g (R29, collision penalty) started 13:15.
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.
