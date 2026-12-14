@@ -256,6 +256,7 @@ Each run continues a C6 seed from its weight average over saves 13,000-15,000 fo
 | `d4-c-r152-l12-18-24-s2-rlfull6-scn` (D4 chain, R23 branch from D4's RL6 member) | not scored (the chain fixes every choice); 5,000 updates, average 3,000-5,000 | 2.2 | rl_5000 `4a239899ace1d5c2`, avg `41a64f21678292f4` | yes | yes |
 | `d4-c-r152-l12-18-24-s2-rlfull6-xs` (D4 chain, R24 branch from D4's RL6 member) | not scored (the chain fixes every choice); 10,000 updates, average 8,000-10,000 | 3.8 | rl_10000 `391555935f7b4fd7`, avg `4dce3b61caf4758f` | yes | yes |
 | `d4-c-r152-l12-18-24-s2-rlfull6-xf` (D4 chain, R27 branch from D4's RL6 member) | not scored (the chain fixes every choice); 10,000 updates, average 8,000-10,000 | 3.8 | rl_10000 `6295da08c21c4a4f`, avg `54d1b003bd934e37` | yes | yes |
+| `d4-c-r152-l12-18-24-s2-rlfull6-nc` (D4 chain, R29 branch from D4's RL6 member, collision penalty) | not scored (the chain fixes every choice); 10,000 updates, average 8,000-10,000 | 3.8 | rl_10000 `aa040acfa1ccd3d6`, avg `1fdb55652f7fe198` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scn` (seed 0) | 88.15, 86.20, 86.23, 86.86, 86.91, 85.91, 86.37, 88.09, 86.89, 88.29; **88.23**; +0.09 (−0.32 to +0.47) against 88.15 | 2.2 | rl_5000 `a1242206b747127b`, avg `ce1dc650386a81ac` | yes | yes |
 | `c-r152-l12-18-24-s1-rlfull6-scn` (seed 1) | 86.24, 86.35, 87.83, 86.22, 87.22, 87.13, 87.04, 87.58, 87.53, 87.47; **87.99**; −0.02 (−1.62 to +1.07) against 88.01 | 2.2 | rl_5000 `1872aadc8de1071c`, avg `d3181650d8a09def` | yes | yes |
 
@@ -290,6 +291,7 @@ Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236
 |---|---|---|---|---|---|---|
 | `c-r152-l12-18-24-s2-rlfull6-nc` | R29: R27's run with a collision penalty 0.5 in the reward; `avg_8000_10000.pt` its candidate | 88.86 (2.02%) | 3.7 | rl_10000 `346b7df299e98a14`, avg `d4d447c47ad65948` | yes | yes |
 | `c-r152-l12-18-24-s2-soup` | **R28's pick, the single model:** `soup.pt`, the uniform weight average of seed 2's plain, R23, R24, R27 and R29 averages (`soup.json` lists them) | 89.46 (1.88%); navtest 90.94 (1.79%) | 0.16 | soup `87847cec4f1166bc` | yes | yes |
+| `d4-c-r152-l12-18-24-s2-soup` | D4 chain stage 5: `soup.pt`, the uniform average of D4's RL6 member and its R23, R24, R27 and R29 averages (`soup.json` lists them) | not scored (fixed by the chain) | 0.16 | soup `5770fcbb392c0aca` | yes | yes |
 
 ### RL_PLAN step B: collision-aware RL on the path generator, from the single model (2026-12-02)
 
