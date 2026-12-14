@@ -14,6 +14,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **21:55 Dec 13, the registered key test at 1-s re-planning (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
+  - **B0 at full speed, re-planned every second, matches the default's slowed single plan:** 30 vs 36 collision scenes (after the replay's own cost: -7, interval includes 0), PDMS -0.17 (-1.3 to 1.0), progress -0.3.
+  - **Against its own single plan, re-planning halves B0's collision scenes:** 30 vs 60 (-31 after the floor, interval excluding 0), PDMS +0.6 (-0.6 to 2.0).
+  - **With re-planning, the 94% step still buys 12 collision scenes** (18 vs 30), half of what it buys with single plans (36 vs 60).
+  - **Stale-image control:** 178 collision scenes vs 18 with live images. The new frames carry the gain.
+  - **D4 chain:** RL6 (548c) at update 5,250 of 15,000, mean reward 0.91-0.95, no errors; about 4 h left. Desktop disk 88 GB free.
 - **20:38 Dec 13, D4's path writer is trained; RL6 is running:**
   - **548b finished at 19:26** (2 h 23 min). Its dev error matches the one-frame writer's: ADE 0.721 vs 0.726 m, FDE 1.872 vs 1.916 m. Copied to Anvil with matching weight hashes; in `pilot_sft/MODELS.md`.
   - **548c (RL6) started at 19:26:** update 2,600 of 15,000, mean reward 0.90, no scorer errors; about 5.5 h left. The branches, soup, B0 and navtest paths follow automatically. Desktop disk: 89 GB free.

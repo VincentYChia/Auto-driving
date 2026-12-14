@@ -342,6 +342,8 @@ Each run is compared with the same model's single t = 0 plan on the 4,242 analys
 |---|---|---|---|---|---|
 | Default (94%), re-plan every 1.0 s | **18 / 36** | 90.25 / 90.85 | **+0.44 (-1.0 to 2.1)** | **-21** (-0.9 to -0.0 % of scenes) | -3.4 |
 | Default (94%), every 0.5 s | 50 / 36 | 86.49 / 90.85 | -2.45 (-3.8 to -1.1) | 0 (-0.6 to 0.6 %) | -7.1 |
+| **B0 at 100%, every 1.0 s** (added Dec 13, 21:50) | **30 / 60** | 89.65 / 90.11 | **+0.57 (-0.6 to 2.0)** | **-31** (-1.2 to -0.3 %) | -1.6 |
+| Default, every 1.0 s, stale t = 0 image (added Dec 13) | 178 / 36 | 80.13 / 90.85 | -9.68 (-11.7 to -8.0) | +139 | -9.4 |
 | B0 at 100%, every 0.5 s | 54 / 60 | 85.83 / 90.11 | -2.21 (-3.4 to -0.8) | -12 (-0.8 to 0.3 %) | -4.1 |
 | Default, every 0.5 s, stale t = 0 image | 278 / 36 | 79.32 / 90.85 | -9.62 (-12.3 to -7.3) | +228 | -11.5 |
 | B0 at 100%, every 0.5 s, stale image | 388 / 60 | 74.31 / 90.11 | -13.73 (-16.4 to -11.5) | +322 | -12.0 |
@@ -349,6 +351,12 @@ Each run is compared with the same model's single t = 0 plan on the 4,242 analys
 Both re-planned (raw, no floor needed):
 - **Live minus stale image, 0.5 s:** default +7.17 PDMS (5.1 to 9.6) and 50 vs 278 collision scenes; B0 +11.52 (9.2 to 14.1) and 54 vs 388.
 - **B0 at 100% minus the default at 94%, both every 0.5 s:** collision scenes 54 vs 50, PDMS -0.66 (-1.2 to 0.0), progress +2.6. With single plans the same 6% slowing buys 24 collision scenes on these scenes (60 vs 36); re-planned, it buys 4.
+
+**The registered key test, at 1.0 s (added 2026-12-13 21:50; `docs/navsim_eval/results/safety_replan_k10_2026-12-13.json`, V):** B0 at 100% re-planned every 1.0 s against the default's single plan (94%) on the same scenes. Collision scenes 30 vs 36: floor-adjusted -7 (-0.7 to 0.4 % of scenes, includes 0). PDMS floor-adjusted -0.17 (-1.3 to 1.0); progress -0.3 (raw 85.34 vs 85.46). So at full speed, re-planning matches the slowed single plan on collisions, PDMS and progress. On collisions it falls short of "≤" only within noise, and "higher progress" is not met.
+- **Live minus stale image, 1.0 s:** default 18 vs 178 collision scenes, PDMS +10.13 (8.6 to 12.0).
+- **The 94% step under 1-s re-planning:** default 18 vs B0 at 100% 30 collision scenes (raw PDMS 90.25 vs 89.65). Single plans: 36 vs 60. At 1.0 s the slowing still buys 12 scenes, half of its single-plan effect; at 0.5 s it bought 4.
+- **Full navtest (subset re-planned, other scenes keep the t = 0 plan):** B0 100% re-planned 190 collision scenes / 90.82 PDMS, against the default's 156 / 91.43.
+- Low drift (2,778 scenes): B0 100% re-planned 9 vs the default's single 11 collision scenes, PDMS +0.40 (-0.9 to 1.6).
 
 Secondary (low drift: logged-vs-simulated gap under 2 m and 2 m/s at every re-query). At 1.0 s, 3,036 scenes: collision scenes 7 vs 21, PDMS 91.12 vs 91.08. At 0.5 s, 2,396 scenes: 19 vs 15, -3.98 PDMS. Same direction as the primary.
 
