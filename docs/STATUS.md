@@ -14,7 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
-- **21:55 Dec 13, the registered key test at 1-s re-planning (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
+- **21:48 Dec 13, the registered key test at 1-s re-planning (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
   - **B0 at full speed, re-planned every second, matches the default's slowed single plan:** 30 vs 36 collision scenes (after the replay's own cost: -7, interval includes 0), PDMS -0.17 (-1.3 to 1.0), progress -0.3.
   - **Against its own single plan, re-planning halves B0's collision scenes:** 30 vs 60 (-31 after the floor, interval excluding 0), PDMS +0.6 (-0.6 to 2.0).
   - **With re-planning, the 94% step still buys 12 collision scenes** (18 vs 30), half of what it buys with single plans (36 vs 60).
