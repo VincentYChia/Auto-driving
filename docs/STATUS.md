@@ -14,6 +14,9 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **03:49 Dec 14, D4's RL6 finished; the four branches are running:**
+  - **548c finished at 02:08** (15,000 updates, no scorer errors). Its member (average of saves 13,000-15,000) is copied to Anvil with matching hashes and listed in `pilot_sft/MODELS.md`.
+  - **548d (R23 branch, 5,000 updates)** is at 3,730. Next: 548e-g (10,000 each), 548h soup + B0, 548i navtest paths. Desktop disk: 84 GB free.
 - **21:48 Dec 13, the registered key test at 1-s re-planning (`docs/SAFETY_STUDY_PLAN.md` §10.1):**
   - **B0 at full speed, re-planned every second, matches the default's slowed single plan:** 30 vs 36 collision scenes (after the replay's own cost: -7, interval includes 0), PDMS -0.17 (-1.3 to 1.0), progress -0.3.
   - **Against its own single plan, re-planning halves B0's collision scenes:** 30 vs 60 (-31 after the floor, interval excluding 0), PDMS +0.6 (-0.6 to 2.0).

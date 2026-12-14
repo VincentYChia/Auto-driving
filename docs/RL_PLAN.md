@@ -402,6 +402,7 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
     - **548a, features, done 12:18 Dec 13** (236,133 training rows, dev, navtest; 641 GB). The desktop disk then filled and 548b-c failed at once; with the researcher's OK, `it4_unseen` and `it10_past` (verified Anvil copies) were removed and the jobs requeued at 16:50 (GPU idle 4.5 h).
     - **548b, path writer, done 19:26 Dec 13** (`d4-c-r152-l12-18-24-s2`, 2 h 23 min). Dev ADE 0.721 m and FDE 1.872 m against the one-frame writer's 0.726 / 1.916 (dev loss 0.0158 vs 0.0142). Copied to Anvil, weights SHA-256 matched; in `pilot_sft/MODELS.md`.
     - **548c, RL6, started 19:26 Dec 13** from epoch 10: update 2,600 of 15,000 at 20:36, mean reward 0.90, no scorer errors; about 5.5 h left.
+    - **548c, RL6, done 02:08 Dec 14** (6 h 42 min; 15,000 updates, no scorer errors; last-update reward 0.95). Member `avg_13000_15000.pt` (`91a6ab1868c57a43`). Copied to Anvil, all 30 saves' SHA-256 matched; in `pilot_sft/MODELS.md`. The branches started at once (548d R23 at 02:08).
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.
