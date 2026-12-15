@@ -416,6 +416,15 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
       - **Navtest gap:** in 1,771 scenes NAVSIM's test images lack the -1.5 s frame; that slot held the current image (never seen in training). D4 there 89.93 vs default 90.55. Filling the gap with the nearest earlier frame is worse (88.67; 37 vs 23 collision scenes; `d4_fill_desk_2026-12-14.json`), so the original handling stands.
       - **Complete-history scenes (10,375):** D4 91.68 vs 91.58, +0.10 PDMS (-0.43 to 0.59); collision rate -0.08 pp (-0.31 to 0.16).
       - **D4 uses its history heavily:** with all three past frames replaced by the current image, 74.34 PDMS and 1,266 collision scenes (-17.1, -15.7 to -18.5); paths move a median 3.2 m at the endpoint (`d4_nohist_desk_2026-12-14.json`). Reading (D): D4 relies on its frames (likely for its own motion, which the prompt's ego state already gives), but gains nothing over one frame.
+    - **Official NAVSIM test (Anvil job 22751726, ran 21:26-21:32 Dec 14 after 7.5 h in the queue; identical to the desktop preview at 94%):** `docs/navsim_eval/results/d4_navtest_final_2026-12-14.json`, `d4_same090/100_2026-12-14.json`.
+
+      | Speed | D4 collision scenes / PDMS | Default at the same speed | Paired d PDMS | Paired d collision rate |
+      |---|---|---|---|---|
+      | 100% | 213 / 90.90 | 220 / 90.98 | -0.08 (-0.63 to 0.49) | -0.06 pp (-0.35 to 0.22) |
+      | **94% (registered)** | **148 / 91.42** | **156 / 91.43** | **0.00 (-0.53 to 0.49)** | **-0.07 pp (-0.31 to 0.18)** |
+      | 90% | 123 / 91.51 | 136 / 91.28 | +0.23 (-0.19 to 0.66) | -0.11 pp (-0.35 to 0.14) |
+
+      No speed shows a difference; D4 makes a little more progress and leaves the road more often at every speed. D4 at 90% against the default (94%): 123 vs 156 collision scenes (-0.27 pp, -0.52 to -0.03), PDMS +0.09 (-0.39 to 0.54); a post hoc speed choice, not the registered test.
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.

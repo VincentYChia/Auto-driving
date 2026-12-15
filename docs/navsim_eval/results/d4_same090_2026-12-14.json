@@ -1,0 +1,125 @@
+{
+ "scenes": 12146,
+ "missing": [],
+ "ref": "rlb-b0-speed090",
+ "sets": {
+  "rlb-b0-speed090": {
+   "pdms": 91.28,
+   "collision_scenes": 136,
+   "collision_pct": 1.12,
+   "off_road_scenes": 174,
+   "progress": 85.51,
+   "ttc": 96.04
+  },
+  "d4-b0-speed090": {
+   "pdms": 91.51,
+   "collision_scenes": 123,
+   "collision_pct": 1.01,
+   "off_road_scenes": 209,
+   "progress": 86.32,
+   "ttc": 96.11,
+   "pdms_minus_ref": {
+    "diff": 0.23,
+    "interval": [
+     -0.19,
+     0.656
+    ]
+   },
+   "collision_pp_minus_ref": {
+    "diff": -0.11,
+    "interval": [
+     -0.352,
+     0.135
+    ]
+   }
+  }
+ },
+ "cross_validation": {
+  "pdms": {
+   "folds": [
+    {
+     "pick": "rlb-b0-speed090",
+     "on_other_half": {
+      "pdms": 91.54,
+      "collision_scenes": 52,
+      "collision_pct": 0.82,
+      "off_road_scenes": 86,
+      "progress": 85.32,
+      "ttc": 96.56
+     },
+     "ref_on_other_half": {
+      "pdms": 91.54,
+      "collision_scenes": 52,
+      "collision_pct": 0.82,
+      "off_road_scenes": 86,
+      "progress": 85.32,
+      "ttc": 96.56
+     }
+    },
+    {
+     "pick": "d4-b0-speed090",
+     "on_other_half": {
+      "pdms": 90.99,
+      "collision_scenes": 66,
+      "collision_pct": 1.14,
+      "off_road_scenes": 121,
+      "progress": 86.4,
+      "ttc": 95.4
+     },
+     "ref_on_other_half": {
+      "pdms": 90.99,
+      "collision_scenes": 84,
+      "collision_pct": 1.45,
+      "off_road_scenes": 88,
+      "progress": 85.72,
+      "ttc": 95.47
+     }
+    }
+   ],
+   "chosen_on_all": "d4-b0-speed090"
+  },
+  "collisions": {
+   "folds": [
+    {
+     "pick": "d4-b0-speed090",
+     "on_other_half": {
+      "pdms": 91.98,
+      "collision_scenes": 57,
+      "collision_pct": 0.9,
+      "off_road_scenes": 88,
+      "progress": 86.25,
+      "ttc": 96.76
+     },
+     "ref_on_other_half": {
+      "pdms": 91.54,
+      "collision_scenes": 52,
+      "collision_pct": 0.82,
+      "off_road_scenes": 86,
+      "progress": 85.32,
+      "ttc": 96.56
+     }
+    },
+    {
+     "pick": "rlb-b0-speed090",
+     "on_other_half": {
+      "pdms": 90.99,
+      "collision_scenes": 84,
+      "collision_pct": 1.45,
+      "off_road_scenes": 88,
+      "progress": 85.72,
+      "ttc": 95.47
+     },
+     "ref_on_other_half": {
+      "pdms": 90.99,
+      "collision_scenes": 84,
+      "collision_pct": 1.45,
+      "off_road_scenes": 88,
+      "progress": 85.72,
+      "ttc": 95.47
+     }
+    }
+   ],
+   "chosen_on_all": "d4-b0-speed090"
+  }
+ }
+}
