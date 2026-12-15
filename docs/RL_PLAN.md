@@ -416,7 +416,7 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
       - **Navtest gap:** in 1,771 scenes NAVSIM's test images lack the -1.5 s frame; that slot held the current image (never seen in training). D4 there 89.93 vs default 90.55. Filling the gap with the nearest earlier frame is worse (88.67; 37 vs 23 collision scenes; `d4_fill_desk_2026-12-14.json`), so the original handling stands.
       - **Complete-history scenes (10,375):** D4 91.68 vs 91.58, +0.10 PDMS (-0.43 to 0.59); collision rate -0.08 pp (-0.31 to 0.16).
       - **D4 uses its history heavily:** with all three past frames replaced by the current image, 74.34 PDMS and 1,266 collision scenes (-17.1, -15.7 to -18.5); paths move a median 3.2 m at the endpoint (`d4_nohist_desk_2026-12-14.json`). Reading (D): D4 relies on its frames (likely for its own motion, which the prompt's ego state already gives), but gains nothing over one frame.
-    - **Official NAVSIM test (Anvil job 22751726, ran 21:26-21:32 Dec 14 after 7.5 h in the queue; identical to the desktop preview at 94%):** `docs/navsim_eval/results/d4_navtest_final_2026-12-14.json`, `d4_same090/100_2026-12-14.json`.
+    - **Official NAVSIM test (Anvil job 22751726, ran 21:26-21:32 Dec 14 after 1 h 27 min in the queue; identical to the desktop preview at 94%):** `docs/navsim_eval/results/d4_navtest_final_2026-12-14.json`, `d4_same090/100_2026-12-14.json`.
 
       | Speed | D4 collision scenes / PDMS | Default at the same speed | Paired d PDMS | Paired d collision rate |
       |---|---|---|---|---|
