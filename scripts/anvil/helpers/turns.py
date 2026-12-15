@@ -1,8 +1,9 @@
 # Backup copy of turns.py from ~/xv/ on Anvil (2026-11-19); the desktop address comes from ~/.ssh/desk4090.host.
 # PDMS and zero share on navtest by what the human did next (turn left / right: heading change > 0.35 rad at 4 s).
+import os
 import glob, sys, json
 import numpy as np, pandas as pd
-E = "/anvil/scratch/x-vchia/navsim_workspace/exp/"
+E = os.path.expandvars("$SCRATCH/navsim_workspace/exp/")
 z = np.load(E + "failure_analysis/navtest_scenes.npz", allow_pickle=True)
 dh = z["human"][:, -1, 2]
 grp = pd.Series(np.where(dh > 0.35, "turn left", np.where(dh < -0.35, "turn right", "other")), index=z["tokens"])

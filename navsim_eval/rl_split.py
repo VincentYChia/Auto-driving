@@ -1,4 +1,4 @@
-"""More RL scenes for the path generator (docs/HEADS_PLAN.md R24): the v1-hard training scenes that are not navtrain
+"""More RL scenes for the path generator (docs/archive/HEADS_PLAN.md R24): the v1-hard training scenes that are not navtrain
 scenes, written as NAVSIM v1.1 scene filters so that NAVSIM's own ``run_metric_caching.py`` builds their metric caches
 (the PDM reward). The RL stage so far used only navtrain's 80,626 scenes, because only they had a metric cache; the
 path generator's stored features cover all 236,133 v1-hard training scenes.
@@ -84,7 +84,7 @@ def main() -> None:
     for k, part in zip("abcdefghij", parts):
         name = f"{args.name}_{k}"
         write_split(name, part, f"{name}: v1-hard training scenes outside navtrain, part {k} of {len(parts)} (whole "
-                                f"logs); written by navsim_eval/rl_split.py for docs/HEADS_PLAN.md R24")
+                                f"logs); written by navsim_eval/rl_split.py for docs/archive/HEADS_PLAN.md R24")
         names.append(name)
     if args.tokens_out:
         with open(args.tokens_out, "w", encoding="utf-8", newline="\n") as f:

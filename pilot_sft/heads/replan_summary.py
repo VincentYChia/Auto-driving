@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md §10: the stitched re-planning runs against single t = 0 plans, paired on the analysis set.
+"""docs/archive/SAFETY_STUDY_PLAN.md §10: the stitched re-planning runs against single t = 0 plans, paired on the analysis set.
 
     python pilot_sft/heads/replan_summary.py --exp $NAVSIM_EXP_ROOT --tokens replan_k05_tokens.json \\
         --drives drives_navtest.json --pair replan-def94-k05=rlb-b0-speed094 [...] \\

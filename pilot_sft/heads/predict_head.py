@@ -8,7 +8,7 @@ For every ``--steps`` value it writes, under ``<run>/<split>_<weights>/steps<S>/
 - ``single/``: the generator's deterministic best guess (``generate(temperature=0)``: A's most confident tokens,
   B and C from the zero-noise start, D from the clean anchors, R's one path);
 - for each ``--scales`` value x, ``K`` sampled paths per scene for best-of-K, in ``sample_<j>/`` (x = 1, the
-  training setting) or ``scale<x>_sample_<j>/``. x is each method's one sampling setting (docs/HEADS_PLAN.md R7).
+  training setting) or ``scale<x>_sample_<j>/``. x is each method's one sampling setting (docs/archive/HEADS_PLAN.md R7).
 
 Each folder holds ``shard_000_of_001.jsonl`` with ``{"token", "waypoints"}`` rows as ``navsim_eval.predictions``
 reads them. Tokens are bare NAVSIM tokens: a dev-view id ``openscene/<log>/<token>`` becomes ``<token>``.

@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N2a: a vision-language model names the main reason for the driver's plan (GPU).
+"""docs/archive/NARRATION_PLAN.md N2a: a vision-language model names the main reason for the driver's plan (GPU).
 
     python pilot_sft/heads/narr_vlm.py --model Qwen/Qwen3.5-2B --view <v1-hard-p12> --scenes <n1_scenes_v2.json> \\
         --paths <n1/paths.json> --out <dir>/qwen35_2b.json [--adapter <H1>/adapter]

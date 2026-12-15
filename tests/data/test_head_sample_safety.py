@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md A2 (``pilot_sft/heads/sample_safety.py``): safe samples on the scenes where the deterministic path
+"""docs/archive/RL_PLAN.md A2 (``pilot_sft/heads/sample_safety.py``): safe samples on the scenes where the deterministic path
 collides."""
 
 import sys

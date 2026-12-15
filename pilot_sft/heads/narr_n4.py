@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N4: the narrator with lidar-cluster proposals against N1's (the recordings' boxes), dev-v2.
+"""docs/archive/NARRATION_PLAN.md N4: the narrator with lidar-cluster proposals against N1's (the recordings' boxes), dev-v2.
 
     python pilot_sft/heads/narr_n4.py --n1-scenes <n1_scenes.json> --n1-paths <n1/paths.json> \\
         --n4-scenes <n4_scenes.json> --n4-paths <n4/paths.json> --out <n4_summary.json>

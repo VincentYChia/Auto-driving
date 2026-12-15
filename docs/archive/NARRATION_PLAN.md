@@ -805,11 +805,11 @@ The researcher, 2026-12-09 ~13:30: "Autonomously continue your work on improving
   - Adapter `383060699da91abc`, on the desktop and Anvil.
 
 ### Paused 2026-12-11 (09:41)
-The researcher paused the explainability work to report it and move to the safety study (`docs/SAFETY_STUDY_PLAN.md`). State at the pause:
+The researcher paused the explainability work to report it and move to the safety study (`docs/archive/SAFETY_STUDY_PLAN.md`). State at the pause:
 - narrator of "default with narrator": N14 + gate (road users and the route, one 0.8B model);
 - the most faithful narrator measured: the self-masking module (navtest 84.5% against the consensus; adoption was the researcher's open call);
 - report: local `navsim_demo_renders/explainability_report_2026-12-11.html`.
 
 ## Advice integration
-The advice track (an instructor line into the fast loop) is `docs/CONTEXT_PLAN.md` section 5. The same intervention
+The advice track (an instructor line into the fast loop) is `docs/archive/CONTEXT_PLAN.md` section 5. The same intervention
 test answers whether a line is actually used: remove it, re-run, and see whether the plan changes as the line implies.

@@ -91,7 +91,7 @@ def main() -> None:
         return cmd_score(a)
     s, frames = summarize(json.load(open(a.scenes, encoding="utf-8"))["scenes"], json.load(open(a.paths, encoding="utf-8")),
                           ne.fixed_bands(json.load(open(a.bands, encoding="utf-8"))))
-    json.dump({"summary": dict(s, rule="docs/NARRATION_PLAN.md N15"), "frames": frames}, open(a.out, "w", encoding="utf-8"), indent=1)
+    json.dump({"summary": dict(s, rule="docs/archive/NARRATION_PLAN.md N15"), "frames": frames}, open(a.out, "w", encoding="utf-8"), indent=1)
     print(json.dumps({k: v for k, v in s.items() if k != "examples"}, indent=1))
 
 

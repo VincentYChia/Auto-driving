@@ -1,6 +1,6 @@
 {
  "about": "NARRATION_PLAN N12 on dev: detections at score 0.15, up to 12 per frame (9.2 kept), calibrated box shape, the module's consensus (desktop job 541p, 22:42-23:45); 'N8b (consensus on detections)' is the module at margin 1",
- "rule": "docs/NARRATION_PLAN.md N8/N9",
+ "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
  "union": false,
  "scenes": 1710,
  "truth": {

@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 3: post-train the default system with hand-annotated instructor cues (no RL).
+"""docs/archive/CONTEXT_PLAN.md section 3: post-train the default system with hand-annotated instructor cues (no RL).
 
     python pilot_sft/heads/cue_sft.py --adapter <H1>/adapter --view <v1-hard-p12> \\
         --cues docs/training_data/cues_v0/annotations_v0.jsonl --writer-run <heads>/c-r152-l12-18-24-s2-soup-b0 \\
@@ -199,7 +199,7 @@ def main() -> None:
            "regular_pool": len(regular), "lora_targets": len(targets),
            "lora_parameters": int(sum(q.numel() for q in lora_params)),
            "writer_start": {"run": args.writer_run, "weights": args.writer_weights},
-           "rule": "docs/CONTEXT_PLAN.md section 3 (cues v0 post-training)"}
+           "rule": "docs/archive/CONTEXT_PLAN.md section 3 (cues v0 post-training)"}
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     print(f"cue post-training: {len(cue_train)} training cue scenes, {len(cue_dev)} dev probes, {len(regular)} ordinary "

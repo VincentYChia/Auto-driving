@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 9: does the driver already know the car ahead's state? (GPU)
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 9: does the driver already know the car ahead's state? (GPU)
 
     python pilot_sft/heads/lead_probe.py train --store <head_cache>/it4_unseen/train --cues <cues_it4_pool.json> \\
         --val-logs <it4-unseen-p12>/val_logs.json --out <run>

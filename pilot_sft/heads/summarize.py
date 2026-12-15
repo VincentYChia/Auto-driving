@@ -1,5 +1,5 @@
 """Summarise a training run's NAVSIM scores on one split: single path, best-of-K per sampling setting, diversity,
-and the paired difference to the text pilot H1, with intervals that respect drives (docs/HEADS_PLAN.md R3).
+and the paired difference to the text pilot H1, with intervals that respect drives (docs/archive/HEADS_PLAN.md R3).
 
     python pilot_sft/heads/summarize.py --run <exp>/heads/<run> --exp <NAVSIM_EXP_ROOT> --split navdev
 

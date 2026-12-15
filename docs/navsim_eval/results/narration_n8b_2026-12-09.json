@@ -1,6 +1,6 @@
 {
  "about": "NARRATION_PLAN N8b: N7 with the consensus procedure on its own RT-DETR detections (desktop job 532c, 01:21-01:51), scored against N8's consensus truth with every other narrator",
- "rule": "docs/NARRATION_PLAN.md N8",
+ "rule": "docs/archive/NARRATION_PLAN.md N8",
  "scenes": 1710,
  "truth": {
   "main cause is a road user": 796,

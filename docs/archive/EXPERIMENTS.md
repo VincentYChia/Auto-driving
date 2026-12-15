@@ -159,11 +159,11 @@ v1-full (676k) holds the same moving rows plus 186k more standstill frames. Stan
 
 ## Path-generator heads: the week of 2026-11-19 [agreed: researcher approved the head plan 2026-11-19]
 
-> **2026-11-19 20:50: superseded, pending the researcher's review, by `docs/HEADS_PLAN.md`.** That plan adds a held-out validation split (navdev) for every choice, a layer test for every method, a regression control, leave-one-out runs, 3 seeds, and matched RL with seeds. The definitions below still apply.
+> **2026-11-19 20:50: superseded, pending the researcher's review, by `docs/archive/HEADS_PLAN.md`.** That plan adds a held-out validation split (navdev) for every choice, a layer test for every method, a regression control, leave-one-out runs, 3 seeds, and matched RL with seeds. The definitions below still apply.
 
-The test plan is `docs/research/heads/head_test_plan.html`, with the research behind it in `docs/research/heads/`. The code is in `pilot_sft/heads/`. Every model is kept (`MODELS.md`), and results go into `docs/GAPS.md` under its strict rule. The current state is always in `docs/STATUS.md`, and notes from other computers go in `docs/INBOX.md`.
+The test plan is `docs/research/heads/head_test_plan.html`, with the research behind it in `docs/research/heads/`. The code is in `pilot_sft/heads/`. Every model is kept (`MODELS.md`), and results go into `docs/archive/GAPS.md` under its strict rule. The current state is always in `docs/archive/STATUS.md`, and notes from other computers go in `docs/archive/INBOX.md`.
 
-### Definitions (used in this file, `docs/STATUS.md` and all reports)
+### Definitions (used in this file, `docs/archive/STATUS.md` and all reports)
 
 | Term | Meaning |
 |---|---|
@@ -186,7 +186,7 @@ The test plan is `docs/research/heads/head_test_plan.html`, with the research be
 | **Sanity check** | Before more training runs are queued, the first configuration must score clearly above constant velocity (20.7 PDMS) and reach a dev ADE near H1's text output (0.77 m). Otherwise there is a bug. |
 | **Metric cache** | NAVSIM's precomputed data per scene (other road users' future boxes, the map's drivable area, the reference route), needed to score any path on that scene. navtest's exists; navtrain's (NAVSIM's navtrain split lists 103,288 scenes; 80,626 of them are in our training data, the v1-nt set) is being built on Anvil for RL. |
 | **RL stage** (reinforcement learning, GRPO) | After imitation training, the path generator is trained to raise NAVSIM's score directly. For each training scene it samples 8 candidate paths, NAVSIM scores each, and the update makes the higher-scoring candidates more likely. **Matched**: the same number of updates, scenes, candidates per scene and learning rate for every method. **Short**: about half a pass over navtrain per method, for the comparison. **Full**: 1–2 passes, only for the chosen method. |
-| **RL recipe** (RL0–RL7) | One fixed set of RL settings: learning rate, KL strength, candidates per scene × scenes per update, advantage form, BC term, SD floor. `docs/HEADS_PLAN.md` R12 and R13 list them. A **recipe run** is 500 updates of one recipe on A or D (seed 0), used only to choose the recipe for phase 4. |
+| **RL recipe** (RL0–RL7) | One fixed set of RL settings: learning rate, KL strength, candidates per scene × scenes per update, advantage form, BC term, SD floor. `docs/archive/HEADS_PLAN.md` R12 and R13 list them. A **recipe run** is 500 updates of one recipe on A or D (seed 0), used only to choose the recipe for phase 4. |
 | **Advantage** (GRPO, Dr. GRPO) | How much an update favours each candidate. **GRPO:** its score minus the mean of its scene's 8 candidates, divided by their standard deviation (SD). **Dr. GRPO:** the score minus the mean, with no division, so near-equal candidates are not pushed apart as if they differed a lot. |
 | **BC term** | Behaviour cloning: the method's own imitation-training loss on the logged paths, added to the RL loss with a weight set at the start so its gradient is as large as the RL term's. It ties the policy to the logged driving. |
 | **SD floor** | For methods whose steps are Gaussian (B, C, D), the SD used inside the RL log-probability is at least 0.1, so a near-deterministic step (D's last refinement step has SD 0.01) cannot dominate the gradient. Sampling is unchanged. A's steps are not Gaussian, so it has none. |
@@ -225,7 +225,7 @@ Order. The 4090 runs one job at a time, scoring uses the CPUs, and the RL code i
    - keep A if it matches D within noise after RL and holds an equal or better best-of-6 at 4 steps or fewer;
    - switch to D if D wins by more than noise.
 
-   Report it in `docs/STATUS.md`, the README and an HTML report. With a clear winner, continue to the selector and full RL (researcher, 2026-11-19: "Continue if clear"). Plan those first, in this file, with the reason for each run. On a tie, stop and wait for the researcher.
+   Report it in `docs/archive/STATUS.md`, the README and an HTML report. With a clear winner, continue to the selector and full RL (researcher, 2026-11-19: "Continue if clear"). Plan those first, in this file, with the reason for each run. On a tie, stop and wait for the researcher.
 
 Measured for every configuration:
 - single-path PDMS at 1, 2, 4 and 8 steps, from the same weights;
@@ -239,7 +239,7 @@ A path generator that beats 85.6 gets the 20 s replay demo.
 ### Compute plan to Monday 2026-11-30 [proposed 2026-11-19]
 
 **Goal:**
-1. A controlled answer to "which kind of diffusion head, and how continuous": the same backbone, data and network body, scored on the full navtest before and after a matched RL stage. No paper has published this; it fills gaps H1–H10 in `docs/GAPS.md`.
+1. A controlled answer to "which kind of diffusion head, and how continuous": the same backbone, data and network body, scored on the full navtest before and after a matched RL stage. No paper has published this; it fills gaps H1–H10 in `docs/archive/GAPS.md`.
 2. Then the instinctual layer's best single-path score with head + RL + selector, against 85.6 today. The published pattern suggests about 88–90; that is an extrapolation, not a promise.
 
 **Speeds measured 2026-11-19:**
@@ -247,7 +247,7 @@ A path generator that beats 85.6 gets the 20 s replay demo.
 - A training run reading one stored layer: about 2 min per epoch, 41 min for 20 epochs (job 361).
 - One NAVSIM score of all 12,146 navtest scenes on the desktop: 220 s on 12 threads, so about 1 h of CPU per training run (17 scores).
 
-| Days | 4090 (one GPU job at a time) | Desktop CPU | Anvil CPU (cis220051) | Why |
+| Days | 4090 (one GPU job at a time) | Desktop CPU | Anvil CPU (<cpu-allocation>) | Why |
 |---|---|---|---|---|
 | Thu 19 – Fri 20 morning | Layer test: A1 reading layer 24 (job 361, trained; predictions in job 363) and A1 reading layers 12/18/24 (job 362, training) | Score both | navtrain metric cache (wide, est. Fri 19:05) | Settle the layers once, before the four heads are compared |
 | Fri 20 | Continuity series A0, A2, A3, A4, A-0.25m and A-0.05m (6 training runs, about 5–12 h) | Score each | | "How continuous", one piece at a time |
@@ -258,7 +258,7 @@ A path generator that beats 85.6 gets the 20 s replay demo.
 | Wed 25 – Thu 26 | If clear: 16 candidate paths per navtrain scene from the chosen path generator; train the selector (about 1–2 h) | Score candidates | Bulk-score candidates on `wide` | The selector learns to pick the best of K (published gain about +1) |
 | Fri 27 – Sat 28 | Full RL stage of the chosen path generator (1–2 passes over navtrain, 10–20 h, limited by scoring speed) | RL rewards | | The larger published gains come from RL |
 | Sun 29 | Final navtest score: path generator after full RL, plus the selector; the 20 s replay if it is a new best | Score | | The week's headline number |
-| Mon 30 | Report: HTML on the home PC; numbers in `docs/STATUS.md`, the README and `docs/GAPS.md` | | | |
+| Mon 30 | Report: HTML on the home PC; numbers in `docs/archive/STATUS.md`, the README and `docs/archive/GAPS.md` | | | |
 
 **Budget:**
 - **4090:** about 45–70 GPU-hours of the ~260 available. The rest is left idle on purpose ("don't flood").

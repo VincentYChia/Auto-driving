@@ -6,7 +6,7 @@
 
 Experiments in which the driving model itself was retrained to narrate ("the narrating driver", `narrating_driver_*.json`) are in [06_context_and_collision_guards.md](06_context_and_collision_guards.md).
 
-Plan and log of the work: [../NARRATION_PLAN.md](../NARRATION_PLAN.md). Numbers marked † appear only in that document and have no result file.
+Plan and log of the work: [../NARRATION_PLAN.md](../archive/NARRATION_PLAN.md). Numbers marked † appear only in that document and have no result file.
 
 **Contents:** [1 Key results](#1-key-results) · [2 Definitions](#2-definitions) · [3 Which truth is each number against](#3-which-truth-is-each-number-against) · [4 The narrator in use](#4-the-narrator-in-use-n14--gate) · [5 All narrator versions](#5-all-narrator-versions) · [6 Experiments](#6-experiments) · [7 What did not work](#7-what-did-not-work) · [8 Caveats](#8-caveats-and-known-limits) · [9 How to reproduce](#9-how-to-reproduce) · [10 Open](#10-not-done--open) · [11 Files](#11-files)
 

@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md §10: the stitched re-planning replay. The planner is asked again every k seconds; only the
+"""docs/archive/SAFETY_STUDY_PLAN.md §10: the stitched re-planning replay. The planner is asked again every k seconds; only the
 first k seconds of each plan are driven; the pieces join into one 4-s trajectory for NAVSIM's unchanged scorer.
 
 State lives in ``<state>/state.json``: per scene the query poses (t = 0 frame) and the plans (each in its own query

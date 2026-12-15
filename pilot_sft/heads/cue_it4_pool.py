@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 4: the pool of training scenes outside the 0.8B's training view.
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 4: the pool of training scenes outside the 0.8B's training view.
 
     python pilot_sft/heads/cue_it4_pool.py --thin-view <v1-full-thin-p12> --hard-view <v1-hard-p12> \\
         --exclude docs/training_data/cues_v0/scenes_v0.jsonl,... --n 24000 --per-log 40 --seed 4 --out-view <it4-unseen-p12>

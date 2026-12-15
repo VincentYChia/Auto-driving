@@ -1,4 +1,4 @@
-"""R15's tuning settings for B and C (docs/HEADS_PLAN.md): B's prediction target (clean path, noise, v) and noise
+"""R15's tuning settings for B and C (docs/archive/HEADS_PLAN.md): B's prediction target (clean path, noise, v) and noise
 schedule (cosine, DDPM's linear), C's training-time sampling (uniform, pi0's Beta, SD3's logit-normal); and D's
 truncation flag. Each trains, predicts and runs RL from the command line."""
 

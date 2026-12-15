@@ -1,4 +1,4 @@
-"""R30 (docs/HEADS_PLAN.md): one path generator trained to copy R26's 7-model ensemble (distillation), so that a single
+"""R30 (docs/archive/HEADS_PLAN.md): one path generator trained to copy R26's 7-model ensemble (distillation), so that a single
 model, the product (R28), keeps what the ensemble gained.
 
     python pilot_sft/heads/distill.py teacher --out <dir>     # the ensemble's paths on every training row (GPU)
@@ -12,7 +12,7 @@ three seeds (as R26). Written as ``teacher_paths.npy`` [rows, 8, 2] in the train
 (``train_head.py --init --targets``): 4 epochs, batch 256, lr 2e-5 (200 warm-up steps, cosine to 0), weight decay 0.01,
 seed 0. Its R28 candidate is the last epoch, the end of the schedule.
 
-**R31 (docs/RL_PLAN.md): the speed step trained into the weights.**
+**R31 (docs/archive/RL_PLAN.md): the speed step trained into the weights.**
     python pilot_sft/heads/distill.py speed-teacher --speed 0.85   # the single model's slowed paths (GPU)
     python pilot_sft/heads/distill.py queue-speed --speed 0.85     # the GPU job: teacher, student, navdev paths
 The teacher is R28's single model (the seed-2 soup): its deterministic 2-step path on every training row, driven
@@ -67,7 +67,7 @@ def speed_teacher(f: float, cache: str, device: str) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     np.save(os.path.join(out_dir, "teacher_paths.npy.part.npy"), arr)
     os.replace(os.path.join(out_dir, "teacher_paths.npy.part.npy"), os.path.join(out_dir, "teacher_paths.npy"))
-    rec = {"rule": "docs/RL_PLAN.md R31", "speed": f, "rows": int(store.rows), "cache": cache,
+    rec = {"rule": "docs/archive/RL_PLAN.md R31", "speed": f, "rows": int(store.rows), "cache": cache,
            "teacher": f"{SOUP[0]}/{SOUP[1]}.pt", "sha256": hashlib.sha256(arr.tobytes()).hexdigest(),
            "made": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     driver.write_json(os.path.join(out_dir, "teacher.json"), rec)
@@ -127,7 +127,7 @@ def teacher(out_dir: str, cache: str, device: str) -> dict:
     np.save(os.path.join(out_dir, "teacher_paths.npy.part.npy"), arr)
     os.replace(os.path.join(out_dir, "teacher_paths.npy.part.npy"), os.path.join(out_dir, "teacher_paths.npy"))
     logged = store.target_xy if store.has_targets else None
-    rec = {"rule": "docs/HEADS_PLAN.md R30", "rows": int(store.rows), "cache": cache,
+    rec = {"rule": "docs/archive/HEADS_PLAN.md R30", "rows": int(store.rows), "cache": cache,
            "members": {s: [os.path.relpath(f, driver.P["heads"]) for f in fs] for s, fs in files.items()},
            "sha256": hashlib.sha256(arr.tobytes()).hexdigest(),
            "mean_end_distance_to_logged_m": (round(float(np.linalg.norm(arr[:, -1] - logged[:, -1], axis=-1).mean()), 3)

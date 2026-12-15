@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 10: the frames 0.5 s and 1.0 s before each scene (navsim env, CPU).
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 10: the frames 0.5 s and 1.0 s before each scene (navsim env, CPU).
 
     python pilot_sft/heads/past_frames.py pool --pool-view <it4-unseen-p12> --full-view <v1-full-p12> \\
         --logs $OPENSCENE_DATA_ROOT/navsim_logs/trainval --out <it10-past-pool-p12>
@@ -269,7 +269,7 @@ def cmd_view(a) -> None:
     os.replace(os.path.join(a.out, "images.zip.part"), os.path.join(a.out, "images.zip"))
     view = json.load(open(os.path.join(a.view, "view.json"), encoding="utf-8"))
     view["past_frames"] = {"offsets_s": [-0.5 * k for k in range(STEPS["n"], 0, -1)], "field": "past_images (oldest first; null where the log has none)",
-                           "built_by": "pilot_sft/heads/past_frames.py view (docs/RL_PLAN.md D2, 2026-12-04)",
+                           "built_by": "pilot_sft/heads/past_frames.py view (docs/archive/RL_PLAN.md D2, 2026-12-04)",
                            "from": {"view": os.path.abspath(a.view), "full_view": os.path.abspath(a.full_view)}}
     view["storage"] = "zip"
     with open(os.path.join(a.out, "view.json"), "w", encoding="utf-8") as f:

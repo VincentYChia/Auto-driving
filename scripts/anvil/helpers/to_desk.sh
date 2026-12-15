@@ -9,7 +9,7 @@ DESK=$(head -1 "$HOME/.ssh/desk4090.host")  # user@host of the lab desktop, kept
 SSHOPT="ssh -o StrictHostKeyChecking=accept-new -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-desk-%C -o ControlPersist=60"
 # (2026-11-11) one password try; dead connections dropped after 90 s; every ssh and rsync here shares one logged-in
 # connection, closed 60 s after the last use, so the desktop sees one login, not one per command
-R=/home/vincent/navsim_workspace
+R=${DESK_HOME:?set DESK_HOME to the home folder on the workstation}/navsim_workspace
 step() { echo "== $1 $(date +%T)"; }
 step mkdir
 $SSHOPT $DESK "mkdir -p $R/training_data/pilot_v1 $R/exp/pilot_sft $R/exp/mvlad $R/dataset"
@@ -17,16 +17,17 @@ step run-large-ep3
 rsync -a -e "$SSHOPT" --exclude navtest_predictions "$NAVSIM_EXP_ROOT/pilot_sft/qwen35-0.8b-large-ep3" "$DESK:$R/exp/pilot_sft/"
 step navtest-images
 python3 - > "$HOME/xv/navtest_imgs.txt" <<'PY'
-import json
-d = json.load(open('/anvil/scratch/x-vchia/navsim_workspace/exp/mvlad/navtest_inputs.json'))
-pre = '/anvil/scratch/x-vchia/navsim_workspace/dataset/'
+import json, os
+root = os.environ['SCRATCH'] + '/navsim_workspace'
+d = json.load(open(root + '/exp/mvlad/navtest_inputs.json'))
+pre = root + '/dataset/'
 for r in d:
     assert r['image'].startswith(pre), r['image']
     print(r['image'][len(pre):])
 PY
 wc -l "$HOME/xv/navtest_imgs.txt"
 rsync -a -e "$SSHOPT" --files-from="$HOME/xv/navtest_imgs.txt" "$OPENSCENE_DATA_ROOT/" "$DESK:$R/dataset/"
-sed "s#/anvil/scratch/x-vchia/navsim_workspace#$R#g" "$NAVSIM_EXP_ROOT/mvlad/navtest_inputs.json" > "$HOME/xv/navtest_inputs_desk.json"
+sed "s#$SCRATCH/navsim_workspace#$R#g" "$NAVSIM_EXP_ROOT/mvlad/navtest_inputs.json" > "$HOME/xv/navtest_inputs_desk.json"
 rsync -a -e "$SSHOPT" "$HOME/xv/navtest_inputs_desk.json" "$DESK:$R/exp/mvlad/navtest_inputs.json"
 for v in v1-xl-nd v1-large v1-pilot; do
   step "view-$v"

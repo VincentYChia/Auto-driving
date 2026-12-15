@@ -14,9 +14,9 @@
   "train": {
    "args": {
     "step": "train",
-    "store": "/home/vincent/navsim_workspace/head_cache/it4_unseen/train",
-    "cues": "/home/vincent/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
-    "val_logs": "/home/vincent/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
+    "store": "~/navsim_workspace/head_cache/it4_unseen/train",
+    "cues": "~/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
+    "val_logs": "~/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
     "probe": null,
     "updates": 4000,
     "batch": 128,
@@ -25,9 +25,9 @@
     "seed": 9,
     "layer": 18,
     "frames": 3,
-    "past_store": "/home/vincent/navsim_workspace/head_cache/it10_past/pool",
-    "past_map": "/home/vincent/navsim_workspace/training_data/pilot_v1/it10-past-pool-p12/past_map.json",
-    "out": "/home/vincent/navsim_workspace/exp/heads/lead_probe_it10/temporal"
+    "past_store": "~/navsim_workspace/head_cache/it10_past/pool",
+    "past_map": "~/navsim_workspace/training_data/pilot_v1/it10-past-pool-p12/past_map.json",
+    "out": "~/navsim_workspace/exp/heads/lead_probe_it10/temporal"
    },
    "train": 20373,
    "val": 2265,
@@ -83,9 +83,9 @@
   "train": {
    "args": {
     "step": "train",
-    "store": "/home/vincent/navsim_workspace/head_cache/it4_unseen/train",
-    "cues": "/home/vincent/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
-    "val_logs": "/home/vincent/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
+    "store": "~/navsim_workspace/head_cache/it4_unseen/train",
+    "cues": "~/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
+    "val_logs": "~/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
     "probe": null,
     "updates": 4000,
     "batch": 128,
@@ -96,7 +96,7 @@
     "frames": 1,
     "past_store": null,
     "past_map": null,
-    "out": "/home/vincent/navsim_workspace/exp/heads/lead_probe_it10/single"
+    "out": "~/navsim_workspace/exp/heads/lead_probe_it10/single"
    },
    "train": 20373,
    "val": 2265,

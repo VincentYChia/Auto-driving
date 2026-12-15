@@ -1,6 +1,6 @@
 {
  "about": "NARRATION_PLAN N8: the consensus truth on dev-v2 (6 removal versions x up to 8 controls per road user, 105,555 re-runs; desktop job 531t, 00:38-01:11), its halves' repeatability, and every narrator scored against it (all scenes and the 1,452 stable ones)",
- "rule": "docs/NARRATION_PLAN.md N8",
+ "rule": "docs/archive/NARRATION_PLAN.md N8",
  "scenes": 1710,
  "truth": {
   "main cause is a road user": 796,

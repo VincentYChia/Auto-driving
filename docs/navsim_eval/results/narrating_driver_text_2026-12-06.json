@@ -1,5 +1,5 @@
 {
- "plan": "docs/CONTEXT_PLAN.md section 6, the narrating driver (H1's recipe + the reasoner's lines and narration on 9.3% of training samples)",
+ "plan": "docs/archive/CONTEXT_PLAN.md section 6, the narrating driver (H1's recipe + the reasoner's lines and narration on 9.3% of training samples)",
  "run": "~/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-rn-p12-visfull-ep4",
  "elapsed_s": 105964.2,
  "samples_seen": 944576,

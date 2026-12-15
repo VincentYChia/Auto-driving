@@ -6,7 +6,7 @@
 # Links $TRAINING_DATA_ROOT/pilot_v1/<set> (pilot_v1.1) and <set>-p12 (pilot_v1.2). A view whose view.json exists is
 # skipped, so resubmitting is safe.
 #
-#   sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_derived_views.sbatch
+#   sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_derived_views.sbatch
 #   VIEWS="dev-v2:pilot_v1.1" sbatch ...   # <set>:<prompt version> pairs
 #SBATCH --job-name=views-derived
 #SBATCH --dependency=singleton

@@ -1,44 +1,37 @@
 # Notes for Claude sessions in this repo
 
-This is a fork of MVLAD-AD (masked-diffusion driving VLA, LLaDA-V 8B). The researcher is extending it toward a small, fast driving VLA evaluated on **NAVSIM**.
+A fork of MVLAD-AD that became a single-camera driving system on Qwen3.5-0.8B, evaluated on **NAVSIM**. The 0.8B work closed on 2026-12-15. The next direction is larger models (4B).
 
 ## Read first
-1. `docs/RESEARCH_DIRECTION.md`: the source of truth for claims, the novelty check, open decisions and the decision log.
-2. `docs/ROADMAP.md`: the work plan, the workstreams table and GPU (training) compute.
-3. Then the workstream you are working on:
-   - **A. NAVSIM evaluation:** `docs/navsim_eval/RUNBOOK.md`.
-   - **B. Training data:** `docs/training_data/README.md`. Its process, principles and open decisions D1–D11 govern all data work.
+1. `docs/RESULTS_SUMMARY.md`: what was measured.
+2. `docs/reports/09_operations_and_handoff.md`: machines, environments, storage rules, traps, open items.
+3. `docs/reports/01_system_and_reproduction.md`: the system and the full recipe.
+4. The report for the topic at hand (`docs/reports/README.md`).
 
-## Workstreams are separate
-| | A. NAVSIM evaluation | B. Training data |
-|---|---|---|
-| Code | `navsim_eval/` | `data_pipeline/v1/` (first build); top-level modules are prototype v0.1 |
-| Jobs | `scripts/anvil/navsim_eval/` | `scripts/local/` (default); `scripts/anvil/data_pipeline/` |
-| Tests | `tests/eval/` | `tests/data/` |
+`docs/archive/` holds the plans and logs written during the work. They are history: where they disagree with a report or a result file, the result file is right.
 
-- **Shared:** `navsim_tools/` (read-only NAVSIM access: `geometry`, `raw_frames` are pure numpy; `loader` needs the devkit), `tests/shared/`, `scripts/anvil/*.sh`.
-- **No cross-imports:** neither workstream imports the other.
-- **Training data is deliberate.** Months of research depend on it. Don't add data features, change the schema, or run full extraction or teacher labelling unless the researcher has signed off the relevant phase in `docs/training_data/README.md`.
-  - The prototype jobs refuse full runs unless `ALLOW_FULL_RUN=1`.
-  - Propose; don't rush.
+## Rules
+- **Never train on navtest, navhard or the warm-up splits.**
+- **This repository is public.** No names, account or allocation ids, host addresses, passwords, tokens, or camera images. Scripts take these from `$SCRATCH`, `$CPU_ALLOCATION`, `$DESK_HOME` and private files in `~/.ssh`.
+- **Never delete a trained model.** Keep two copies and add a row to `pilot_sft/MODELS.md`.
+- **Every reported number needs a result file** in `docs/navsim_eval/results/`. Mark evidence **V** (verified against a primary source), **R** (reported or snippet only) or **D** (derived). Never present an estimate as a measurement.
+- **Compare safety changes with plain slowing** at the same collision count (`pilot_sft/heads/matched_gap.py`).
+- **Say when a choice was made after seeing navtest scores.**
+- **Training data is deliberate.** Propose changes to the data schema, filters or sets before building them. `docs/training_data/README.md` has the process.
+- Onboard and edge compute are not goals.
 
-## Tests
-- `python -m pytest tests` runs the pure tests anywhere.
-- `tests/*/test_*integration.py` run only where `navsim` and `nuplan` are importable (Python 3.9 with NAVSIM's pins, e.g. numpy 1.23.4). They are skipped otherwise.
+## Code layout
+| | Evaluation | Training data | Models |
+|---|---|---|---|
+| Code | `navsim_eval/` | `data_pipeline/v1/` (top-level modules are prototype v0.1) | `pilot_sft/`, `pilot_sft/heads/` |
+| Jobs | `scripts/anvil/navsim_eval/` | `scripts/local/`, `scripts/anvil/data_pipeline/` | `scripts/anvil/pilot_sft/`, `scripts/desk/` |
+| Tests | `tests/eval/` | `tests/data/` | `tests/data/test_head_*`, `test_pilot_*` |
 
-## Keeping alignment
-- When the direction changes, edit `RESEARCH_DIRECTION.md` and add a dated row to its decision log.
-- Mark items **[agreed]** only when the researcher has confirmed them. Research suggestions stay **[proposed]**.
-- The researcher wants data-backed answers. Mark evidence **V** (verified against a primary source), **R** (self-reported or snippet only) or **D** (derived). Never present an estimate as a measurement. Prefer official docs over recall.
+- `navsim_eval/` and `data_pipeline/` do not import each other. Both use `navsim_tools/`.
+- `python -m pytest tests` runs the pure tests anywhere. Integration tests need `navsim` and `nuplan` (Python 3.9) and skip themselves otherwise.
 
-## Repo pitfalls (details in `docs/ROADMAP.md`, "Known problems")
-- The Git LFS weights (adapters, `tokenizer/tokenizer_model.pth`) return 404 from this fork; the files present are pointer stubs. Run `scripts/download_mvlad_weights.sh` (official repo, sha256-verified). Don't commit the downloaded files.
-- `train/scripts/stage*.sh` call `llava.train.train_mem`, which doesn't exist. The action-token training code is in `llava/train/train.py`.
-- The waypoint-token count (10) is hardcoded in training, inference and decoding. The planning prompt differs between training and inference.
-- The shipped image setting (`anyres_max_4`) gives ~3.6k image tokens per frame.
-
-## Environment facts
-- **Data builds (small scale):** run on the researcher's own computer, CPU only, writing to `data/pretrain/` in the repo [agreed 2026-10-29]. Only ID lists, manifests and aggregate statistics are committed. Fine-tuning compute is open: a cloud GPU or Anvil.
-- **Training/eval GPUs:** Purdue Anvil. `gpu` partition = A100 40 GB; 48 h jobs; 12 GPUs per user. Anvil AI (H100) needs a separate allocation. No CPU allocation. Scratch is purged 30 days after last access.
-- **Onboard / edge compute is not a goal** (researcher, 2026-11-19: "not part of our plan"). Keep Jetson, on-device timing and in-vehicle compute out of plans, reports and claims.
-- **NAVSIM rule:** never train on navtest / navhard / warmup splits.
+## Pitfalls
+- The Git LFS weights of the original project are pointer files here. `scripts/download_mvlad_weights.sh` fetches the real ones; only the original code needs them.
+- `train/scripts/stage*.sh` call `llava.train.train_mem`, which does not exist.
+- Stored hidden-state files are created at full size, so `df` misleads until the disk fills.
+- Cluster scratch is purged after 30 days without access.

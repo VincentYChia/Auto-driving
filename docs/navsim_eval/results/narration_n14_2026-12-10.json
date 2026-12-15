@@ -3,7 +3,7 @@
  "adapter_sha256_16": "1cc750107a0c72a9",
  "dev": {
   "scores": {
-   "rule": "docs/NARRATION_PLAN.md N8/N9",
+   "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
    "union": false,
    "scenes": 1710,
    "truth": {
@@ -285,7 +285,7 @@
  },
  "navtest": {
   "scores": {
-   "rule": "docs/NARRATION_PLAN.md N8/N9",
+   "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
    "union": false,
    "scenes": 10489,
    "truth": {
@@ -572,11 +572,11 @@
  "run": {
   "args": {
    "cmd": "train",
-   "view": "/home/vincent/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
-   "labels": "/home/vincent/navsim_workspace/exp/heads/narration/n14/labels.json",
-   "h1": "/home/vincent/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
+   "view": "~/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
+   "labels": "~/navsim_workspace/exp/heads/narration/n14/labels.json",
+   "h1": "~/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
    "model": "Qwen/Qwen3.5-0.8B",
-   "out": "/home/vincent/navsim_workspace/exp/heads/narration/n14/narrator",
+   "out": "~/navsim_workspace/exp/heads/narration/n14/narrator",
    "epochs": 1,
    "batch": 4,
    "accum": 4,
@@ -585,12 +585,12 @@
    "alpha": 32,
    "save_every": 100,
    "seed": 0,
-   "init": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/narrator/adapter"
+   "init": "~/navsim_workspace/exp/heads/narration/n6b/narrator/adapter"
   },
   "train_frames": 91375,
   "steps": 5711,
   "gated_layers": 186,
   "elapsed_s": 10065.7,
-  "rule": "docs/NARRATION_PLAN.md N6"
+  "rule": "docs/archive/NARRATION_PLAN.md N6"
  }
 }

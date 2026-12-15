@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md §3 / WP2: the matched gap. Method M against its base B slowed to M's collision count.
+"""docs/archive/SAFETY_STUDY_PLAN.md §3 / WP2: the matched gap. Method M against its base B slowed to M's collision count.
 
 The base's slowing curve is its navtest scores at several speed steps. M's collision count falls between two of them
 (s_hi with more collisions, s_lo with fewer); the matched reference is their per-scene mix with weight w chosen so its

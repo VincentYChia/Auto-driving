@@ -5,11 +5,11 @@
 # v1-xl, v1-xl-nd and v1-large, QA summary, the two zip views and their pilot_v1 links, then verify_v1_xl.py.
 # CPU only. Account and partition come from the command line; a 30-minute debug slot does part of the work and
 # the next submission resumes (each step is skipped once its output exists or its check passes):
-#   sbatch -A cis220051 -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch
-#   sbatch -A cis220051 -p shared --gpus-per-node=0 --time=03:00:00 scripts/anvil/data_pipeline/build_v1_xl.sbatch
+#   sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch
+#   sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 --time=03:00:00 scripts/anvil/data_pipeline/build_v1_xl.sbatch
 # Smoke test first (spec §6 step 3): its own folder, the first ARCHIVES archives, plus a pack-reproducibility check:
 #   OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke bash scripts/anvil/data_pipeline/build_v1_xl.sh setup
-#   OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke ARCHIVES=2 sbatch -A cis220051 -p debug --gpus-per-node=0 \
+#   OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke ARCHIVES=2 sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 \
 #       scripts/anvil/data_pipeline/build_v1_xl.sbatch
 # Safety: SRC is set explicitly (not derived from OUT) and only read; nothing under archives_hf or v1.0-large is
 # deleted, moved or written. A quota guard runs before every step (stop under 20,000 files free on scratch).
@@ -28,13 +28,13 @@ set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/anvil/common.sh"
 source "$REPO_ROOT/scripts/anvil/data_pipeline/build_v1_xl.sh"  # helpers only: quota_guard, need_minutes, V1XL_*
 case "${SLURM_JOB_PARTITION:-}" in
-    gpu|gpu-debug|ai) echo "this build is CPU-only: submit with -A cis220051 -p debug (or shared) --gpus-per-node=0" >&2
+    gpu|gpu-debug|ai) echo "this build is CPU-only: submit with -A <cpu-allocation> -p debug (or shared) --gpus-per-node=0" >&2
                       exit 1 ;;
 esac
 activate_env "${DATA_CONDA_ENV:-data}"
 OUT="${OUT:-$TRAINING_DATA_ROOT/v1.0-xl}"
 LARGE="$TRAINING_DATA_ROOT/v1.0-large"
-SRC="$V1XL_SRC"  # /anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_sensor_trainval_camera
+SRC="$V1XL_SRC"
 METADATA="$V1XL_METADATA"
 ARCHIVES="${ARCHIVES:-200}"
 SHARDS="${SHARDS:-96}"

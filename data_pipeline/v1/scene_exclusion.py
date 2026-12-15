@@ -45,7 +45,7 @@ WARMUP_SHA256 = "f5fdc4a169e53f0369d41f946125d7113cd208e4b8fac60a2d65a21353f0cea
 WARMUP_SOURCE = {  # V: the file on Anvil and its local copy, 2026-11-08
     "filter": "warmup_test_e2e",
     "repo": "https://github.com/autonomousvision/navsim.git",
-    "devkit": "NAVSIM v1.1 (Anvil checkout /home/x-vchia/navsim-v1.1)",
+    "devkit": "NAVSIM v1.1 (Anvil checkout ~/navsim-v1.1)",
     "commit": "3e8291bfa89ff247231e0227778840cd0a036896",
     "path": "navsim/planning/script/config/common/train_test_split/scene_filter/warmup_test_e2e.yaml",
     "sha256": "4d41f0bec7eb97e678a237d2d974f3173aa812ff01d983c4874a4d65e4ec03c1",
@@ -61,10 +61,10 @@ NAVTRAIN_SOURCE = {  # V: copies of both Anvil devkits' files, 2026-11-09; both 
     "repo": "https://github.com/autonomousvision/navsim.git",
     "path": "navsim/planning/script/config/common/train_test_split/scene_filter/navtrain.yaml",
     "devkits": [
-        {"devkit": "NAVSIM main (Anvil checkout /home/x-vchia/navsim)",
+        {"devkit": "NAVSIM main (Anvil checkout ~/navsim)",
          "commit": "0a380a9063d7162ec93d0f51e9990ebac585f720",
          "sha256": "5f3c406a06c961e75d69d33bc127acd5704a3a440a7186bfa2212493ecf9fc01"},
-        {"devkit": "NAVSIM v1.1 (Anvil checkout /home/x-vchia/navsim-v1.1)",
+        {"devkit": "NAVSIM v1.1 (Anvil checkout ~/navsim-v1.1)",
          "commit": "3e8291bfa89ff247231e0227778840cd0a036896",
          "sha256": "c37fea567a0cfdbc29076cca893d4f5dd32db59baec18ae214527206d6b64e6f"},
     ],

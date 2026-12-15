@@ -1157,5 +1157,5 @@
    }
   }
  },
- "what": "docs/NARRATION_PLAN.md N1: the default system (H1 0.8B + B0 avg_3000_5000, raw path) on dev-v2 (navdev_all, 1,990 scenes) re-run with each visible road user masked out of the front camera, against same-size control masks; collisions = the default at 94% speed on navdev_all (NAVSIM scorer, collision_study.py). 'registered' = the rule fixed before results; 'amended' = road users without a free control place judged against size-matched controls (post hoc). Per-object table on the desktop: heads/narration/n1 and the scratchpad n1_summary.json."
+ "what": "docs/archive/NARRATION_PLAN.md N1: the default system (H1 0.8B + B0 avg_3000_5000, raw path) on dev-v2 (navdev_all, 1,990 scenes) re-run with each visible road user masked out of the front camera, against same-size control masks; collisions = the default at 94% speed on navdev_all (NAVSIM scorer, collision_study.py). 'registered' = the rule fixed before results; 'amended' = road users without a free control place judged against size-matched controls (post hoc). Per-object table on the desktop: heads/narration/n1 and the scratchpad n1_summary.json."
 }

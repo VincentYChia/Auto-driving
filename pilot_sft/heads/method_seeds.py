@@ -207,7 +207,7 @@ def series_best_vs_a1(exp: str, heads: str, a1: dict, split: str, drives: dict) 
     mine, base = per_seed(exp, {"run": run, "choice": json.load(open(cf))}, split), per_seed(exp, a1, split)
     if len(mine["single"]) < 3 or len(base["single"]) < 3:
         return None
-    res = {"best": best, "run": run, "rule": "docs/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled"}
+    res = {"best": best, "run": run, "rule": "docs/archive/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled"}
     for meas in ("single", "best_of_6"):
         if mine[meas] and base[meas]:
             res[meas] = {**hier(mine[meas], base[meas], drives, 0.0),

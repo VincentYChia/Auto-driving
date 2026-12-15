@@ -1,4 +1,4 @@
-"""NAVSIM v1.1 PDM scores for many candidate paths: the RL stage's reward (docs/HEADS_PLAN.md phase 4).
+"""NAVSIM v1.1 PDM scores for many candidate paths: the RL stage's reward (docs/archive/HEADS_PLAN.md phase 4).
 
 Runs in the navsim env (Python 3.9; ``PYTHONPATH`` = the repo). Each candidate is scored exactly as NAVSIM's
 ``run_pdm_score.py`` scores a submission:

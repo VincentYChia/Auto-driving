@@ -1,4 +1,4 @@
-"""D4's post-training chain (docs/RL_PLAN.md D4, registered 2026-12-11 12:10, before any D4 result): the default
+"""D4's post-training chain (docs/archive/RL_PLAN.md D4, registered 2026-12-11 12:10, before any D4 result): the default
 system's whole recipe, every choice fixed as the default ended up, on D4's four-frame features. Desktop GPU jobs, run
 in name order after D4's training (547d):
 
@@ -201,7 +201,7 @@ def soup() -> dict:
         raise SystemExit(f"soup members missing: {missing}")
     out = single_pick.average_files(files, os.path.join(driver.P["heads"], SOUP, "soup.pt"))
     driver.write_json(os.path.join(driver.P["heads"], SOUP, "soup.json"),
-                      {"rule": "docs/RL_PLAN.md D4 (the default's R28 soup: RL6's member and the four branch averages)",
+                      {"rule": "docs/archive/RL_PLAN.md D4 (the default's R28 soup: RL6's member and the four branch averages)",
                        "members": files, "file": out, "made": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
     return {"members": files, "file": out}
 

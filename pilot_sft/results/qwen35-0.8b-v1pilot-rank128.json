@@ -7,9 +7,9 @@
  },
  "train": {
   "args": {
-   "view": "/anvil/scratch/x-vchia/navsim_workspace/training_data/pilot_v1/v1-pilot",
+   "view": "$SCRATCH/navsim_workspace/training_data/pilot_v1/v1-pilot",
    "model": "Qwen/Qwen3.5-0.8B",
-   "out": "/anvil/scratch/x-vchia/navsim_workspace/exp/pilot_sft/qwen35-0.8b-rank128",
+   "out": "$SCRATCH/navsim_workspace/exp/pilot_sft/qwen35-0.8b-rank128",
    "epochs": 2.0,
    "batch": 8,
    "accum": 2,

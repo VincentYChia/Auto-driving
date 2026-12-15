@@ -4,9 +4,9 @@
 
 **Related docs:**
 - Datasets: `docs/training_data/DATASETS.md`.
-- Claims (C1): `docs/RESEARCH_DIRECTION.md`.
+- Claims (C1): `docs/archive/RESEARCH_DIRECTION.md`.
 
-**Evidence:** V / R / D as in `docs/RESEARCH_DIRECTION.md`.
+**Evidence:** V / R / D as in `docs/archive/RESEARCH_DIRECTION.md`.
 - Latencies measured by NVIDIA or Ultralytics in their own repos count as vendor benchmark files: V.
 - Accuracy numbers and scores are self-reported: R.
 - arXiv was blocked, and paper text was read only through third-party copies, so paper-text facts are R.

@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 1: quantize the 0.8B pilot's language model for the quantization benchmark.
+"""docs/archive/CONTEXT_PLAN.md section 1: quantize the 0.8B pilot's language model for the quantization benchmark.
 
 Weight quantization of the merged pilot's language-model linear layers (the vision tower and the unused LM head stay
 bf16), applied after the adapters are merged:

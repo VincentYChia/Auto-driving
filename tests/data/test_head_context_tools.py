@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md: the quantization selection (quant.py), the per-row image start (features.from_image), the
+"""docs/archive/CONTEXT_PLAN.md: the quantization selection (quant.py), the per-row image start (features.from_image), the
 training cue scenes from a second view (cue_sft.py --extra-view) and the strong-candidate rule (context_eval.py)."""
 import os
 import sys

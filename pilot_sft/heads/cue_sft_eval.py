@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 3: measure a cue post-training run on dev-v2 (desktop, CPU only).
+"""docs/archive/CONTEXT_PLAN.md section 3: measure a cue post-training run on dev-v2 (desktop, CPU only).
 
     python pilot_sft/heads/cue_sft_eval.py --root <run>/eval_<w> --default <heads>/context_1202/p0 \\
         --cues docs/training_data/cues_v0/annotations_v0.jsonl --view <dev view>

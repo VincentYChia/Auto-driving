@@ -22,7 +22,7 @@ NAVSIM v1.1, navtest, 12,146 scenes. Differences are paired by scene. Intervals 
 | Ego dropout 0.8 or 0.5 | v1-pilot, 2 epochs | 74.22 vs 75.24 | −1.02 (−1.4 to −0.6) | 0.8 lower |
 | 8-bit weights or bf16 (default system) | int8 − bf16 at 94% speed | 91.37 vs 91.43 | −0.06 (−0.13 to +0.01), drives | no clear difference |
 
-Sources: scores from [docs/navsim_eval/results/](../navsim_eval/results/) (`qwen35-*_navtest_v1.json`, [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-12-02.json)); paired intervals of the supervised runs from [pilot_sft/README.md](../../pilot_sft/README.md) and [EXPERIMENTS.md](../../pilot_sft/EXPERIMENTS.md). Those intervals were recorded with one decimal (on the x100 scale) and have no JSON record.
+Sources: scores from [docs/navsim_eval/results/](../navsim_eval/results/) (`qwen35-*_navtest_v1.json`, [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-12-02.json)); paired intervals of the supervised runs from [pilot_sft/README.md](../archive/PILOT_SFT_LOG.md) and [EXPERIMENTS.md](../archive/EXPERIMENTS.md). Those intervals were recorded with one decimal (on the x100 scale) and have no JSON record.
 
 ## 2. Definitions
 
@@ -161,7 +161,7 @@ ADE of the minis is on 200 samples. Full names: `qwen35-0.8b-mini-<mini>`.
 | v1-xl-nd, prompt v1.2, 4 epochs | parked at step 11,000 | none |
 | v1-large, prompt v1.2, vision trained, 3 epochs | stopped at 14% | none |
 
-Sources for section 4: [docs/navsim_eval/results/](../navsim_eval/results/) `qwen35-*_navtest_v1.json`; [pilot_sft/results/](../../pilot_sft/results/); [EXPERIMENTS.md](../../pilot_sft/EXPERIMENTS.md) (mini ADE, paired intervals, stopped runs).
+Sources for section 4: [docs/navsim_eval/results/](../navsim_eval/results/) `qwen35-*_navtest_v1.json`; [pilot_sft/results/](../../pilot_sft/results/); [EXPERIMENTS.md](../archive/EXPERIMENTS.md) (mini ADE, paired intervals, stopped runs).
 
 ## 5. Experiments
 
@@ -269,7 +269,7 @@ Sources: [pilot_sft/results/](../../pilot_sft/results/) (`baselines_no_image`, `
 
 **Outcome.** Four more epochs on v1-hard gave no clear PDMS difference, a lower time-to-collision score, a higher dev ADE and a lower train ADE. On the 490k set, most of the gain came in the first three epochs. Six epochs on 45,000 samples lowered train error and did not lower dev error.
 
-Sources: PDMS from the JSON files; ADE by epoch and paired intervals from [pilot_sft/README.md](../../pilot_sft/README.md); v1-pilot from [pilot_sft/results/](../../pilot_sft/results/).
+Sources: PDMS from the JSON files; ADE by epoch and paired intervals from [pilot_sft/README.md](../archive/PILOT_SFT_LOG.md); v1-pilot from [pilot_sft/results/](../../pilot_sft/results/).
 
 ### 5.5 Vision encoder
 
@@ -328,7 +328,7 @@ The 2B was tested only on v1-pilot and v1-large, with the vision encoder frozen,
 
 Interpretation (not tested): the dev sets are drawn from all frames, while navtest keeps only non-trivial scenes.
 
-Sources: [train_fit.json](../../pilot_sft/results/train_fit.json); P1, XV, S3, H1 and H2 from [pilot_sft/README.md](../../pilot_sft/README.md).
+Sources: [train_fit.json](../../pilot_sft/results/train_fit.json); P1, XV, S3, H1 and H2 from [pilot_sft/README.md](../archive/PILOT_SFT_LOG.md).
 
 ## 6. Where the models fail on navtest
 
@@ -381,7 +381,7 @@ Sources: [train_fit.json](../../pilot_sft/results/train_fit.json); P1, XV, S3, H
 - **More data helped least on turns.** L3 − B is +1.25 on left turns and −0.52 on right turns, against +4.70 on sideways shifts and +3.54 on keep-going scenes (point estimates).
 - **The training mix moved scores between cities.** 2B-L against 2B-B: Las Vegas +1.5 (+0.9 to +2.1), Pittsburgh −1.3 (−2.4 to −0.1), Singapore −3.7 (−5.0 to −2.4).
 
-Sources: [failure_analysis_navtest_v1.json](../navsim_eval/results/failure_analysis_navtest_v1.json); H1 from [heads_by_command_2026-11-20.json](../navsim_eval/results/heads_by_command_2026-11-20.json); the city intervals from [pilot_sft/README.md](../../pilot_sft/README.md).
+Sources: [failure_analysis_navtest_v1.json](../navsim_eval/results/failure_analysis_navtest_v1.json); H1 from [heads_by_command_2026-11-20.json](../navsim_eval/results/heads_by_command_2026-11-20.json); the city intervals from [pilot_sft/README.md](../archive/PILOT_SFT_LOG.md).
 
 ## 7. Quantization benchmark
 
@@ -434,7 +434,7 @@ Bold differences have an interval that excludes 0.
 - **NF4:** lower PDMS at 94% speed and more collisions at 94% and 100%.
 - **No format was faster than bf16** in this setup. Qwen3.5's linear-attention layers ran a slow reference implementation in all formats, because `causal_conv1d` was not installed. Compiled kernels were not tried.
 
-Sources: [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-12-02.json), [QUANT_BENCH.md](../QUANT_BENCH.md). Code: [quant.py](../../pilot_sft/heads/quant.py), [fast_loop_timing.py](../../pilot_sft/heads/fast_loop_timing.py).
+Sources: [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-12-02.json), [QUANT_BENCH.md](../archive/QUANT_BENCH.md). Code: [quant.py](../../pilot_sft/heads/quant.py), [fast_loop_timing.py](../../pilot_sft/heads/fast_loop_timing.py).
 
 ## 8. What did not work
 
@@ -455,7 +455,7 @@ Sources: [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-1
 
 ## 9. Caveats
 
-- **Selected on navtest.** The data set, the vision setting and H1 itself were chosen by navtest PDMS, among about 15 supervised runs by then ([HEADS_PLAN.md](../HEADS_PLAN.md), R9). H1's 85.61 is therefore optimistic by an unknown amount. On the held-out navdev split it scores 82.40 (80.59 to 86.00, drives; 743 scenes).
+- **Selected on navtest.** The data set, the vision setting and H1 itself were chosen by navtest PDMS, among about 15 supervised runs by then ([HEADS_PLAN.md](../archive/HEADS_PLAN.md), R9). H1's 85.61 is therefore optimistic by an unknown amount. On the held-out navdev split it scores 82.40 (80.59 to 86.00, drives; 743 scenes).
 - **One seed at full length.** Seeds were repeated only for two minis (gaps 0.75 and 0.91 PDMS). A full-length difference below about 1 PDMS, such as H1 − S3, could be training noise. The paired intervals do not cover this.
 - **Scene-level intervals are too narrow,** because scenes of one drive are correlated. For H1's own score the drive-level interval (84.41 to 86.90) is 2.6 times as wide as the scene-level one.
 - **Warm-up scenes.** v1-pilot and v1-large contain 36 and 57 scenes of NAVSIM's warm-up split. This affects runs B, B-80, 2B-B, 2B-L, L3, P0 and P1, but not navtest itself.
@@ -486,7 +486,7 @@ Sources: [quant_bench_2026-12-02.json](../navsim_eval/results/quant_bench_2026-1
 | Cost | 29.3 h on one RTX 4090, 9.4 GB peak GPU memory |
 | Weights | `pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter`, SHA-256 starts `873ab2a451d13802` |
 
-Sources: [train_lora.py](../../pilot_sft/train_lora.py) (fixed values and defaults), [RL_PLAN.md](../RL_PLAN.md) section D4 ("H1's recipe exactly"), [hard.json](../../data/pretrain/v1.0-full/splits/hard.json), [MODELS.md](../../pilot_sft/MODELS.md); time and memory from [01_system_and_reproduction.md](01_system_and_reproduction.md). The warm-up length is computed from the settings.
+Sources: [train_lora.py](../../pilot_sft/train_lora.py) (fixed values and defaults), [RL_PLAN.md](../archive/RL_PLAN.md) section D4 ("H1's recipe exactly"), [hard.json](../../data/pretrain/v1.0-full/splits/hard.json), [MODELS.md](../../pilot_sft/MODELS.md); time and memory from [01_system_and_reproduction.md](01_system_and_reproduction.md). The warm-up length is computed from the settings.
 
 ### 10.2 Commands
 

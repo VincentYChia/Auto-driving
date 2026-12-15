@@ -4,7 +4,7 @@
 - **Scope [agreed]:** gather frames with their recorded driving pattern, plus reasoning text where it exists. Where it doesn't, we write our own.
 - Discretisation, cleaning and balancing come after the canonical layer.
 
-**Evidence marks** (`docs/RESEARCH_DIRECTION.md`):
+**Evidence marks** (`docs/archive/RESEARCH_DIRECTION.md`):
 - **V:** read in an official repo, doc, proto, or a real file.
 - **R:** a third-party printout or a snippet.
 - **D:** derived by us.

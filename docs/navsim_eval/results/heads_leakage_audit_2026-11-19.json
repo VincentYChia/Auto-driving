@@ -1,5 +1,5 @@
 {
- "rule": "docs/HEADS_PLAN.md R6",
+ "rule": "docs/archive/HEADS_PLAN.md R6",
  "must_be_zero": {
   "drives navdev & train": 0,
   "drives navdev & rl": 0,

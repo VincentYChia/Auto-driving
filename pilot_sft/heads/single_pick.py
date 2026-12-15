@@ -1,4 +1,4 @@
-"""R28 (docs/HEADS_PLAN.md): the final pick is one model. The researcher, 2026-12-02: "the goal is a single consistent
+"""R28 (docs/archive/HEADS_PLAN.md): the final pick is one model. The researcher, 2026-12-02: "the goal is a single consistent
 best model ... I personally care most about the collision score compared to any other score."
 
     CUDA_VISIBLE_DEVICES= python pilot_sft/heads/single_pick.py status   # every candidate's navdev PDMS and collisions
@@ -134,7 +134,7 @@ def distill_candidate() -> Optional[dict]:
 def make_soup() -> dict:
     files = soup_members()
     out = average_files(files, fp.H(SOUP_RUN, f"{SOUP_W}.pt"))
-    driver.write_json(fp.H(SOUP_RUN, "soup.json"), {"rule": "docs/HEADS_PLAN.md R28", "members": files, "file": out,
+    driver.write_json(fp.H(SOUP_RUN, "soup.json"), {"rule": "docs/archive/HEADS_PLAN.md R28", "members": files, "file": out,
                                                     "made": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
     predict(soup_candidate(), "navdev")
     return {"members": [os.path.relpath(f, driver.P["heads"]) for f in files], "file": out}
@@ -183,7 +183,7 @@ def main() -> None:
         if any(r["navdev"] is None for r in rows):
             raise SystemExit("a candidate has no navdev score yet")
         pick = choose(rows)
-        driver.write_json(out, {"rule": "docs/HEADS_PLAN.md R28", "candidates": rows, "pick": pick,
+        driver.write_json(out, {"rule": "docs/archive/HEADS_PLAN.md R28", "candidates": rows, "pick": pick,
                                 "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
         print(json.dumps({"pick": pick["name"], "navdev": pick["navdev"]}))
         return

@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 4, iteration 3's NAVSIM test (only for a strong candidate): navtest paths of the
+"""docs/archive/CONTEXT_PLAN.md section 4, iteration 3's NAVSIM test (only for a strong candidate): navtest paths of the
 default system with the instructor-cue branch reading the context study's simulated lines, and without them.
 
     python pilot_sft/heads/cue_branch_navtest.py --adapter <H1>/adapter --navtest <navtest records json> \\

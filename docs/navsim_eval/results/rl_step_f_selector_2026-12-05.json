@@ -1,5 +1,5 @@
 {
- "plan": "docs/RL_PLAN.md step F, learned selector (registered 2026-12-04 22:2x)",
+ "plan": "docs/archive/RL_PLAN.md step F, learned selector (registered 2026-12-04 22:2x)",
  "selector": {
   "run": "~/navsim_workspace/exp/heads/stepF/selector",
   "choice": {

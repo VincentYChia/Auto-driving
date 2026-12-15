@@ -1,4 +1,4 @@
-"""Leakage audit for the path-generator study (docs/HEADS_PLAN.md R6): which drives and scenes the splits share.
+"""Leakage audit for the path-generator study (docs/archive/HEADS_PLAN.md R6): which drives and scenes the splits share.
 
     python pilot_sft/heads/leakage_audit.py --train <v1-hard view> --rl <v1-nt view> --dev <dev-v2 view> \\
         --navtest <navtest_inputs.json> --warmup <navsim-v1.1 .../scene_filter/warmup_test_e2e.yaml> --out <json>
@@ -83,7 +83,7 @@ def main() -> None:
         "warm-up tokens in rl": len(wu_tokens & tokens["rl"]),
         "warm-up tokens in navdev": len(wu_tokens & tokens["navdev"]),
     }
-    out = {"rule": "docs/HEADS_PLAN.md R6", "must_be_zero": must_be_zero, "pass": all(v == 0 for v in must_be_zero.values()),
+    out = {"rule": "docs/archive/HEADS_PLAN.md R6", "must_be_zero": must_be_zero, "pass": all(v == 0 for v in must_be_zero.values()),
            "sizes": {k: {"scenes": len(tokens[k]), "logs": len(logs[k]), "drives": len(drives[k])} for k in tokens},
            "warm_up": {"tokens": len(wu_tokens), "logs": len(wu_logs),
                        "logs shared with train (rows within 7 s excluded, not whole logs)": len(wu_logs & logs["train"]),

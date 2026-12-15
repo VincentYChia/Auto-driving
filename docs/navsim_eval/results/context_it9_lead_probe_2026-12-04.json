@@ -3,16 +3,16 @@
  "train": {
   "args": {
    "step": "train",
-   "store": "/home/vincent/navsim_workspace/head_cache/it4_unseen/train",
-   "cues": "/home/vincent/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
-   "val_logs": "/home/vincent/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
+   "store": "~/navsim_workspace/head_cache/it4_unseen/train",
+   "cues": "~/navsim_workspace/exp/heads/cue_branch_it4/cues_it4_pool.json",
+   "val_logs": "~/navsim_workspace/training_data/pilot_v1/it4-unseen-p12/val_logs.json",
    "probe": null,
    "updates": 4000,
    "batch": 128,
    "lr": 0.0003,
    "eval_every": 500,
    "seed": 9,
-   "out": "/home/vincent/navsim_workspace/exp/heads/lead_probe_it9"
+   "out": "~/navsim_workspace/exp/heads/lead_probe_it9"
   },
   "train": 20373,
   "val": 2265,

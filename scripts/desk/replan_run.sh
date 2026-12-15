@@ -1,5 +1,5 @@
 #!/bin/bash
-# docs/SAFETY_STUDY_PLAN.md §10: one stitched re-planning replay of the default system's path writer (B0) on the desktop.
+# docs/archive/SAFETY_STUDY_PLAN.md §10: one stitched re-planning replay of the default system's path writer (B0) on the desktop.
 #   bash scripts/desk/replan_run.sh <name> <k seconds> <speed step> <live|stale>
 #   bash scripts/desk/replan_run.sh check0     # R0b: re-query at t = 0 with the simulator's initial state
 # Rounds: NAVSIM env (simulator, records) -> pilot env (0.8B features, GPU ~2 min; path writer) -> absorb. Resumes.

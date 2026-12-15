@@ -1,5 +1,5 @@
 {
- "rule": "docs/HEADS_PLAN.md R26 (registered 2026-12-01 20:38 in 1d4a10d, before its navdev score; post hoc: R24's reported ensemble prompted it)",
+ "rule": "docs/archive/HEADS_PLAN.md R26 (registered 2026-12-01 20:38 in 1d4a10d, before its navdev score; post hoc: R24's reported ensemble prompted it)",
  "decided": "2026-12-01 20:57 (navdev only): 89.32 against R22's pick 89.08, +0.24 (-0.34 to +1.02); wins by more than the 0.10 margin",
  "navtest_scored": "2026-12-01 21:20, once, NAVSIM v1.1 run_pdm_score on all 12,146 navtest scenes (desktop scorer, matched to Anvil's)",
  "pick": {

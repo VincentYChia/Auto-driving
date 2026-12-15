@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N4: object proposals for the masking narrator from the lidar alone (navsim env, CPU).
+"""docs/archive/NARRATION_PLAN.md N4: object proposals for the masking narrator from the lidar alone (navsim env, CPU).
 
     python pilot_sft/heads/narr_lidar_objects.py --filter <navdev_all.yaml> --logs <navsim_logs/trainval> \\
         --sensor <sensor_blobs/trainval> --out <heads>/narration/n4_scenes.json [--workers 32]

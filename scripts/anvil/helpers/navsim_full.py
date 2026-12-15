@@ -1,7 +1,8 @@
 # Backup copy of navsim_full.py from ~/xv/ on Anvil (2026-11-19); the desktop address comes from ~/.ssh/desk4090.host.
 # Usage: navsim_full.py <score dir name> <prediction dir> <what> <job> <out json>
+import os
 import glob, json, sys, numpy as np, pandas as pd
-E="/anvil/scratch/x-vchia/navsim_workspace/exp/"
+E = os.path.expandvars("$SCRATCH/navsim_workspace/exp/")
 name, pred, what, job, outfn = sys.argv[1:6]
 f=sorted(glob.glob(E+name+"_navtest_v1/*/*.csv"))[-1]; d=pd.read_csv(f); d=d[d.token!="average"].set_index("token")
 c=pd.read_csv(E+"cv_navtest_v1/2026.11.03.18.40.00/2026.11.03.18.41.38.csv"); c=c[c.token!="average"].set_index("token")

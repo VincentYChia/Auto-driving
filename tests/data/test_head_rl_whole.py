@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step C (``pilot_sft/heads/rl_whole.py``): the RL scenes and the live features' layout."""
+"""docs/archive/RL_PLAN.md step C (``pilot_sft/heads/rl_whole.py``): the RL scenes and the live features' layout."""
 
 import json
 import sys

@@ -1,12 +1,12 @@
 # WP1 survey draft: NAVSIM methods with a safety component (2026-12-12)
 
-> **Status (2026-12-12): first draft of WP1 (`docs/SAFETY_STUDY_PLAN.md` §4).** It was compiled from papers, READMEs and Hugging Face pages; some pages were read through a summarising fetcher.
+> **Status (2026-12-12): first draft of WP1 (`docs/archive/SAFETY_STUDY_PLAN.md` §4).** It was compiled from papers, READMEs and Hugging Face pages; some pages were read through a summarising fetcher.
 > - **Checked again on Hugging Face's API (2026-12-12), V:** AUGUstus (`yuki-hahaha/AUGUstus`: `SFT/`, `RL/stage1_94.0`, `RL/stage2_94.6`); ReCogDrive (`owl10/ReCogDrive-2B-IL`, `-2B-RL`, `-8B-IL`, `-8B-RL`); DiffusionDriveV2 (`diffusiondrivev2_rl.ckpt`, `_sel.ckpt`); GTRS (`Zzxxxxxxxx/gtrs`: `gtrs_dp`, `gtrs_dense_vov`, `gtrs_aug_vov`, `hydra_mdp_vov`); the DriveIK and WAM-Flow repos exist.
 > - **Not yet re-read:** the table numbers in rows 24-40. Re-read them before any number is quoted.
 > - No checkpoint has been run yet (WP3).
 
 
-Draft for `docs/SAFETY_SURVEY.md`. Public sources only: arXiv, GitHub, Hugging Face (HF), project pages.
+Draft for `docs/research/SAFETY_SURVEY.md`. Public sources only: arXiv, GitHub, Hugging Face (HF), project pages.
 
 ## How to read this
 
@@ -22,7 +22,7 @@ Draft for `docs/SAFETY_SURVEY.md`. Public sources only: arXiv, GitHub, Hugging F
     - BeyondDrive Tables 1 and 7;
     - the HF file lists of GTRS and DiffusionDriveV2;
     - the BeyondDrive model zoo.
-  - Re-read each row's table before the final `docs/SAFETY_SURVEY.md`.
+  - Re-read each row's table before the final `docs/research/SAFETY_SURVEY.md`.
 - **Number format:** NC / DAC / TTC / EP / PDMS, on NAVSIM v1 navtest, unless the cell says otherwise. Some papers print EP before TTC; their rows were reordered.
 - **"Without":** the paper's own control, i.e. the same model without the safety component. "With": the model with it.
 - **Sensors:** cameras / past image frames / lidar. "C" means camera only.

@@ -2,7 +2,7 @@
 
 **Why:** the researcher, 2026-12-02: "I would start with quantization since that is easy, get a quick benchmark ...
 Just quantize maybe on 4-5 times, not very essential. Should get time benchmarks as well to test the max regular Hz."
-Plan: `docs/CONTEXT_PLAN.md` section 1. Record: `docs/navsim_eval/results/quant_bench_2026-12-02.json`.
+Plan: `docs/archive/CONTEXT_PLAN.md` section 1. Record: `docs/navsim_eval/results/quant_bench_2026-12-02.json`.
 
 **What:** the default system (H1 0.8B pilot, B0 path writer `avg_3000_5000`, 2 flow steps, the fixed speed step).
 Only the 0.8B's language-model linear layers are quantized, after the adapters are merged (`pilot_sft/heads/quant.py`);

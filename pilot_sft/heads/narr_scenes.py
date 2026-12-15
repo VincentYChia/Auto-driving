@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N1: the road users of each scene, located in the front camera (navsim env, CPU).
+"""docs/archive/NARRATION_PLAN.md N1: the road users of each scene, located in the front camera (navsim env, CPU).
 
     python pilot_sft/heads/narr_scenes.py --filter navsim_eval/navsim_configs/train_test_split/scene_filter/navdev_all.yaml \\
         --logs $OPENSCENE_DATA_ROOT/navsim_logs/trainval --out <heads>/narration/n1_scenes.json
@@ -118,7 +118,7 @@ def main() -> None:
                 "objects": int(sum(n_obj)), "objects_per_scene_mean": round(float(np.mean(n_obj)), 2) if n_obj else 0,
                 "scenes_with_objects": sum(1 for n in n_obj if n), "lead_visible": sum(1 for r in out.values() if r["lead_visible"]),
                 "controls_missing": sum(1 for r in out.values() for o in r["objects"] if o["ctrl"] is None),
-                "seconds": round(time.time() - t0, 1), "rules": "pilot_sft/heads/narr_scenes.py (docs/NARRATION_PLAN.md N1)"}
+                "seconds": round(time.time() - t0, 1), "rules": "pilot_sft/heads/narr_scenes.py (docs/archive/NARRATION_PLAN.md N1)"}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "scenes": out}, f)
     os.replace(a.out + ".part", a.out)

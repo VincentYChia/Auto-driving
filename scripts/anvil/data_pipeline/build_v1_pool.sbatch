@@ -6,7 +6,7 @@
 # It starts only after setup's checks passed: $OUT/verify/{splits,rules,leakage}.json must say "ok": true and be
 # newer than every file in splits/ and index/ (setup copies them first, so a failed setup leaves them in place).
 # CPU only, on the shared partition; account and partition come from the command line:
-#   sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch   # until "done"
+#   sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch   # until "done"
 # One 4 h slot holds the whole build (~1.5 h of work, D below). A shorter one does part of it and the next submission
 # resumes: each step is skipped once its output exists or its check passes, and a step that would not fit in the time
 # left stops the job cleanly ("RESUBMIT"). It must end before the Nov 16 04:00 maintenance of the CPU nodes.
@@ -37,14 +37,14 @@ set -euo pipefail
 source "${SLURM_SUBMIT_DIR:-.}/scripts/anvil/common.sh"
 source "$REPO_ROOT/scripts/anvil/data_pipeline/build_v1_pool.sh"  # helpers only: quota_guard, need_minutes, V1XL_*
 case "${SLURM_JOB_PARTITION:-}" in
-    gpu|gpu-debug|ai) echo "this build is CPU-only: submit with -A cis220051 -p shared --gpus-per-node=0" >&2
+    gpu|gpu-debug|ai) echo "this build is CPU-only: submit with -A <cpu-allocation> -p shared --gpus-per-node=0" >&2
                       exit 1 ;;
 esac
 activate_env "${DATA_CONDA_ENV:-data}"
 OUT="${OUT:-$TRAINING_DATA_ROOT/v1.0-pool}"
 LARGE="$TRAINING_DATA_ROOT/v1.0-large"
 XL="$TRAINING_DATA_ROOT/v1.0-xl"
-SRC="$V1XL_SRC"  # /anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_sensor_trainval_camera
+SRC="$V1XL_SRC"
 METADATA="$V1XL_METADATA"
 SHARDS="${SHARDS:-64}"
 WORKERS="${WORKERS:-16}"

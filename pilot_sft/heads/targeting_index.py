@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md §3 / WP2: the targeting index. Does a method slow where it is risky, or everywhere?
+"""docs/archive/SAFETY_STUDY_PLAN.md §3 / WP2: the targeting index. Does a method slow where it is risky, or everywhere?
 
 Per scene, slowdown = 1 - length(M's plan) / length(B's plan), lengths along the 4-s plan from the ego (0, 0).
 Index = mean slowdown over risky scenes / mean slowdown over calm scenes (risk from the recordings,

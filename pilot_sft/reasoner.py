@@ -1,4 +1,4 @@
-"""The reasoner (docs/CONTEXT_PLAN.md section 6): Gemma 4 E4B, lightly fine-tuned to write the instructor's line.
+"""The reasoner (docs/archive/CONTEXT_PLAN.md section 6): Gemma 4 E4B, lightly fine-tuned to write the instructor's line.
 
     # Anvil, navsim env, CPU: the reasoner's view (three frames, the driver's ego and route lines, the line)
     python pilot_sft/reasoner.py data --labels <reason_labels> --view <v1-hard-pf-p12> --full-view <v1-full-p12> \\

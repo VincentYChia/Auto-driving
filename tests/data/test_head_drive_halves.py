@@ -1,4 +1,4 @@
-"""Phase 6 cross-fitting (docs/HEADS_PLAN.md): the training drives split into two halves, and a path generator trained
+"""Phase 6 cross-fitting (docs/archive/HEADS_PLAN.md): the training drives split into two halves, and a path generator trained
 on one half only, with its target statistics from that half."""
 
 import json

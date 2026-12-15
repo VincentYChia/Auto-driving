@@ -164,13 +164,13 @@ def main() -> None:
         ds = json.load(open(a.det_scenes, encoding="utf-8"))["scenes"]
         res = choose_margin(T, ds, json.load(open(a.det_consensus_paths, encoding="utf-8")), scenes, bands, a.choose_margin)
         with open(a.out, "w", encoding="utf-8") as f:
-            json.dump(dict(res, rule="docs/NARRATION_PLAN.md N8c", scenes=len(T)), f, indent=1)
+            json.dump(dict(res, rule="docs/archive/NARRATION_PLAN.md N8c", scenes=len(T)), f, indent=1)
         print(json.dumps({k: v for k, v in res.items() if k != "curve"}))
         return
     TA, TB = truth(scenes, paths, bands, "A", union=a.union), truth(scenes, paths, bands, "B", union=a.union)
     stable = {t for t in T if t in TA and t in TB and TA[t]["main"] == TB[t]["main"]}
     halves = score(TA, {t: TB[t]["main"] for t in TB}, scenes)
-    out = {"rule": "docs/NARRATION_PLAN.md N8/N9", "union": a.union, "scenes": len(T),
+    out = {"rule": "docs/archive/NARRATION_PLAN.md N8/N9", "union": a.union, "scenes": len(T),
            "truth": {"main cause is a road user": sum(1 for t in T.values() if t["main"]),
                      "none causal": sum(1 for t in T.values() if t["main"] is None)},
            "repeatability": {"half_B_scored_against_half_A": halves,

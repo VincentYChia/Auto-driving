@@ -164,7 +164,7 @@ def test_rl_head_screen_options_end_to_end(tmp_path):
     second = tmp_path / "rl2"
     rl(second, "rl_2", first, ["--bc-weight", "0.5", "--sde-a", "1.0", "--skip-tokens", str(skip)])
     meta = json.loads((second / "run.json").read_text())
-    assert meta["bc"] == {"weight": 0.5, "given": True, "rule": "docs/HEADS_PLAN.md R21"}
+    assert meta["bc"] == {"weight": 0.5, "given": True, "rule": "docs/archive/HEADS_PLAN.md R21"}
     assert meta["rl_scenes"] == 10 and meta["skipped_scenes"] == 2 and meta["sde_a"] == 1.0
     assert meta["start"]["weights"] == "rl_2"
     log = [json.loads(l) for l in (second / "log.jsonl").read_text().splitlines()]
@@ -283,7 +283,7 @@ def test_collision_queues_r27s_run_with_the_penalty(queue_dirs):
 
 
 def test_step_b_control_continues_r27s_recipe_from_the_single_model(queue_dirs):
-    """docs/RL_PLAN.md step B, arm b0: R27's scenes and seed 2's BC weight, from R28's soup, 5,000 updates."""
+    """docs/archive/RL_PLAN.md step B, arm b0: R27's scenes and seed 2's BC weight, from R28's soup, 5,000 updates."""
     d = queue_dirs / "heads" / rl_screen.MORE_DIR
     d.mkdir(parents=True)
     (d / "rl_tokens_filtered.txt").write_text("a\n")
@@ -317,7 +317,7 @@ def test_step_b_arms_pass_their_trainer_and_server_flags(queue_dirs):
 
 
 def test_step_c_runs_the_whole_model_with_step_bs_recipe(queue_dirs):
-    """docs/RL_PLAN.md step C: rl_whole.py from R28's soup and H1's adapter, then navdev from the trained pilot."""
+    """docs/archive/RL_PLAN.md step C: rl_whole.py from R28's soup and H1's adapter, then navdev from the trained pilot."""
     d = queue_dirs / "heads" / rl_screen.MORE_DIR
     d.mkdir(parents=True)
     (d / "rl_tokens_filtered.txt").write_text("a\n")

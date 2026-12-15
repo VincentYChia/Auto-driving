@@ -314,7 +314,7 @@
   "series_best_vs_a1": {
    "best": "a3",
    "run": "a3-l12-18-24",
-   "rule": "docs/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled",
+   "rule": "docs/archive/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled",
    "single": {
     "difference": -1.7,
     "ci": [
@@ -1466,7 +1466,7 @@
   "series_best_vs_a1": {
    "best": "a3",
    "run": "a3-l12-18-24",
-   "rule": "docs/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled",
+   "rule": "docs/archive/HEADS_PLAN.md R17: three seeds each, drives and seeds resampled",
    "single": {
     "difference": -2.65,
     "ci": [

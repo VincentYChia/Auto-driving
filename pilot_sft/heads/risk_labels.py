@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md WP4c and WP2: per-scene risk labels from the recordings (measurement only, never a model
+"""docs/archive/SAFETY_STUDY_PLAN.md WP4c and WP2: per-scene risk labels from the recordings (measurement only, never a model
 input). Navsim env, CPU:
 
     python pilot_sft/heads/risk_labels.py --filter <scene_filter.yaml> --logs $OPENSCENE_DATA_ROOT/navsim_logs/<split> \\
@@ -208,7 +208,7 @@ def main() -> None:
     settings = {"filter": os.path.abspath(a.filter), "logs": a.logs, "scenes": n, "risky": risky,
                 "calm": sum(r["calm"] for r in out.values()), "lead0": sum(r["lead0"] for r in out.values()),
                 "short_future": sum(r["frames_ahead"] < HORIZON for r in out.values()),
-                "rule": f"risky: min_ttc < {TTC_RISKY:g} s or max_brake >= {BRAKE_RISKY:g} m/s^2 (docs/SAFETY_STUDY_PLAN.md WP4c)",
+                "rule": f"risky: min_ttc < {TTC_RISKY:g} s or max_brake >= {BRAKE_RISKY:g} m/s^2 (docs/archive/SAFETY_STUDY_PLAN.md WP4c)",
                 "seconds": round(time.time() - t0, 1)}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "scenes": out}, f)

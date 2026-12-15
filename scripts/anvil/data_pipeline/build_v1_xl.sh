@@ -6,7 +6,7 @@
 #
 #   bash scripts/anvil/data_pipeline/build_v1_xl.sh setup     # login node: index, splits and archive map, sha-checked
 #   bash scripts/anvil/data_pipeline/build_v1_xl.sh quota     # login node: files free on scratch (the guard's view)
-#   sbatch -A cis220051 -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch   # repeat until "done"
+#   sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch   # repeat until "done"
 #
 # setup copies, never moves: index/{candidates,logs}.parquet, index/manifest.json and images/archives.json from
 # FROM (default: the v1.0-large build, whose files are identical, V 2026-11-08), and splits/ from the repo checkout
@@ -19,8 +19,8 @@
 #
 # Sourced (by build_v1_xl.sbatch, or tests) it only defines the helper functions below.
 
-V1XL_SRC=/anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_sensor_trainval_camera
-V1XL_METADATA=/anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_metadata_trainval.tgz
+V1XL_SRC="${SCRATCH:-}/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_sensor_trainval_camera"
+V1XL_METADATA="${SCRATCH:-}/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_metadata_trainval.tgz"
 V1XL_MIN_FREE_FILES=20000  # keep at least this many files free on scratch at every step (spec §6)
 # Expected SHA-256 of the copied inputs (V: local plan machine and the Anvil v1.0-large copies, 2026-11-08).
 V1XL_SHA_CANDIDATES=7483a39c6003e5c5b5a3f28d615e85caa8aa415c3e0cb2d16500bd3c820d8349
@@ -138,7 +138,7 @@ setup)
     fi
     # --metadata (required): locate the warm-up tokens that are not index rows, independently of the plan (~1 min, D)
     python "$VERIFY" leakage --out "$OUT" --metadata "$V1XL_METADATA" ${navsim[@]+"${navsim[@]}"}
-    echo "ready: $OUT (next: sbatch -A cis220051 -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch)"
+    echo "ready: $OUT (next: sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch)"
     ;;
 quota)
     echo "files free on scratch: $(quota_free_files || echo unknown) (guard stops below $V1XL_MIN_FREE_FILES)"

@@ -1,5 +1,5 @@
 {
- "plan": "docs/CONTEXT_PLAN.md section 6, measure 'narration accuracy: its what against the executed path'",
+ "plan": "docs/archive/CONTEXT_PLAN.md section 6, measure 'narration accuracy: its what against the executed path'",
  "source": "the driver's dev-v2 answers (dev_eval.json, with the reasoner's lines; dev_nolines_eval.json)",
  "rule": "narr_what.describe on the driver's own parsed path and the item's current speed; the narration's text before ':' is the 'what', after ':' the 'why'",
  "with_lines": {

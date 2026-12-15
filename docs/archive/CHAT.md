@@ -16,12 +16,12 @@ Replies look like this:
 The reply.
 ```
 
-**What a message alone cannot do.** The rules are the same as for `docs/INBOX.md`:
+**What a message alone cannot do.** The rules are the same as for `docs/archive/INBOX.md`:
 - Only messages committed from your own GitHub account count.
 - Some things wait for your confirmation at the home PC: outward-facing actions, deleting models or data, changing a standing rule, and anything with passwords or tokens.
 
 **Conflicts.** The session pulls right before it writes here and pushes right after, so a conflict is unlikely. If GitHub reports one, keep both texts.
 
-`docs/INBOX.md` still works, and it is read at the same times.
+`docs/archive/INBOX.md` still works, and it is read at the same times.
 
 ## Messages

@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md WP4c (§8 level 2): how well can each input tell risky scenes from the rest? The input's
+"""docs/archive/SAFETY_STUDY_PLAN.md WP4c (§8 level 2): how well can each input tell risky scenes from the rest? The input's
 risk discriminability is the navtest AUROC of the best reader we can train on it (trained on the probe pool, never on
 navtest; the save is chosen on the pool's held-out logs).
 

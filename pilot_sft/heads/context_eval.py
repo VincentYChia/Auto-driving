@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 2: score the context study's conditions on dev-v2 (desktop, CPU only).
+"""docs/archive/CONTEXT_PLAN.md section 2: score the context study's conditions on dev-v2 (desktop, CPU only).
 
     python pilot_sft/heads/context_eval.py --root <heads>/context_1202 --view <dev view> [--conds p0,p1,p2,p3,p4,s1,s4]
 

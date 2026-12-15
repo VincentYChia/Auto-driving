@@ -1,4 +1,4 @@
-"""A rehearsal of phase 6's selector chain (docs/HEADS_PLAN.md R14) at full scale, before any contender reaches it.
+"""A rehearsal of phase 6's selector chain (docs/archive/HEADS_PLAN.md R14) at full scale, before any contender reaches it.
 
 Run on the desktop:  python pilot_sft/heads/rehearsal_spec.py [--method A]
 
@@ -42,7 +42,7 @@ def rehearsal_spec(method: str = "A") -> dict:
             "recipe": None, "updates": 0, "save_every": driver.FULL_RL_EVERY, "deployed_run": lc["run"],
             "deployed_weights": f"epoch_{start['epoch']}", "steps": c["steps"], "scale": c["scale"],
             "k": driver.GRID[lc["kind"]]["k"], "variants": VARIANTS, "first": True, "role": ROLE,
-            "rule": "docs/HEADS_PLAN.md R14", "written": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
+            "rule": "docs/archive/HEADS_PLAN.md R14", "written": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     driver.write_json(out, spec)
     driver.log(f"phase 6 rehearsal: selector spec for {lc['run']} at epoch {start['epoch']}, variants {VARIANTS}")
     return spec

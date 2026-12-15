@@ -7,7 +7,7 @@ model. I am curious if it helps."
 
 - **Product:** one set of weights (R28's rule). Choices on navdev; navtest once per pick, collisions reported first.
 - **Architecture:** inputs → 0.8B pilot → path generator → one path, with RL on the NAVSIM score; no K plans or
-  selector (researcher, 2026-12-02; `docs/RESEARCH_DIRECTION.md`).
+  selector (researcher, 2026-12-02; `docs/archive/RESEARCH_DIRECTION.md`).
 - **Evidence:** three literature notes of 2026-12-02 in `docs/research/heads/notes/` (copies of the outer
   `research_notes/RL whole model and collisions/`): `collision_results_of_rl.md` (33 NAVSIM papers),
   `information_for_collisions.md`, `rl_llm_principles.md`. Tags: V verified in the source, R self-reported or snippet,
@@ -372,7 +372,7 @@ The researcher, ~14:30 Dec 4: "Add in past photos, two frames, maybe 3? See if i
 The researcher, 2026-12-11: "try training a new model, in basically the exact same way we trained the 0.8B but have four past frames as well, just like AR-WAM. This might take a bit, but we can run it concurrently."
 - **Why:**
   - The best one-camera model on NAVSIM, AR-WAM (94.0), reads 4 past frames. D2 tested past frames only in minis, at 17% of one epoch, and with at most 3 frames.
-  - It is also the safety study's test: with history, the car ahead's motion is observable. Does a model that sees it leave the slowing curve (`docs/SAFETY_STUDY_PLAN.md`)?
+  - It is also the safety study's test: with history, the car ahead's motion is observable. Does a model that sees it leave the slowing curve (`docs/archive/SAFETY_STUDY_PLAN.md`)?
 - **Data:** view `v1-hard-pf4-p12`. It is v1-hard (236,133 training scenes, dev-v2's 2,000) with each scene's frames 1.5, 1.0 and 0.5 s earlier (`past_frames.py --steps 3`, built as D2's).
   - These are the frames NAVSIM gives an agent (4 frames at 2 Hz). A frame the log lacks repeats the current one.
 - **Model:** H1's recipe exactly: Qwen3.5-0.8B, LoRA rank 32 / alpha 64, full vision at lr 2e-5, lr 2e-4, batch 4 x 4, ego dropout 0.5, 4 epochs, seed 0, epoch snapshots.

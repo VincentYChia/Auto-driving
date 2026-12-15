@@ -255,7 +255,7 @@
     }
    ],
    "verify": {
-    "rule": "docs/NARRATION_PLAN.md (priority 3: verification in post)",
+    "rule": "docs/archive/NARRATION_PLAN.md (priority 3: verification in post)",
     "rows": 12146,
     "tags": {
      "no reason": 8728,
@@ -380,7 +380,7 @@
     }
    ],
    "verify": {
-    "rule": "docs/NARRATION_PLAN.md (priority 3: verification in post)",
+    "rule": "docs/archive/NARRATION_PLAN.md (priority 3: verification in post)",
     "rows": 12146,
     "tags": {
      "no reason": 8556,
@@ -400,7 +400,7 @@
   }
  },
  "n6c_n5a_verify": {
-  "rule": "docs/NARRATION_PLAN.md (priority 3: verification in post)",
+  "rule": "docs/archive/NARRATION_PLAN.md (priority 3: verification in post)",
   "rows": 12146,
   "tags": {
    "no reason": 9009,

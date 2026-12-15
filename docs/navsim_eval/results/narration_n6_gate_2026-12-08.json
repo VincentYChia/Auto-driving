@@ -2,7 +2,7 @@
  "about": "NARRATION_PLAN N6b, first part: N6 (unchanged) with the confidence gate; threshold 0.582 chosen on 5,067 calibration frames from 97 held-out drives (invented + wrong cause <= 2.98%); desktop jobs 521c (calibration re-runs, 14:43-14:50) and 522g (14:50-15:00)",
  "dev": "dev-v2, the default's own 94% paths, no line, no reasoner; N2a's driver-faithfulness against N1's masked re-runs (1,710 scenes with road users)",
  "gate": {
-  "rule": "docs/NARRATION_PLAN.md N6b",
+  "rule": "docs/archive/NARRATION_PLAN.md N6b",
   "max_bad_pct": 2.982,
   "threshold": 0.582073,
   "calibration_at_threshold": {

@@ -1,4 +1,4 @@
-"""The matched short RL stage of docs/HEADS_PLAN.md (phase 4) for one path generator: one GPU, with rewards from
+"""The matched short RL stage of docs/archive/HEADS_PLAN.md (phase 4) for one path generator: one GPU, with rewards from
 ``pdm_server.py``.
 
     python pilot_sft/heads/rl_head.py --run <exp>/heads/<sft run> --weights epoch_<k> --out <exp>/heads/<run>-rl-s0 \\
@@ -29,13 +29,13 @@
   - ``--skip-tokens``: a file of RL-scene tokens to leave out (R21: scenes where every candidate already scores 1).
 - R29's option (off by default): ``--nc-penalty x``: each candidate's reward is PDMS - x (1 - no_at_fault_collisions),
   so an at-fault collision (PDMS 0) scores -x, below every other failure. The log's ``reward`` stays the plain PDMS.
-- docs/RL_PLAN.md step B, arm B1 (off by default):
+- docs/archive/RL_PLAN.md step B, arm B1 (off by default):
   - ``--adv safety``: a candidate that fails a gate (any at-fault collision, NC < 1, or off the drivable area,
     DAC = 0) gets advantage -1; the others keep their Dr. GRPO advantage clamped at >= 0 (DiffusionDriveV2,
     AMPT). A group where every candidate fails still pushes them all down.
   - ``--replay-frac f``: that fraction of each update's scenes is drawn from the scenes where any candidate failed
     a gate in earlier updates (a buffer of ``--replay-size``), so rare failures come back (hard-case replay).
-- docs/RL_PLAN.md step B, arm B2 (off by default): ``--margin-lambda l0`` scores each scene's logged path as a
+- docs/archive/RL_PLAN.md step B, arm B2 (off by default): ``--margin-lambda l0`` scores each scene's logged path as a
   ninth candidate (the server must run with ``--ttc2``) and subtracts lambda x [a candidate fails the 2-s
   time-to-collision check that the logged path passes] from its reward. lambda starts at l0 and moves like a
   Lagrange multiplier (Safe RLHF): ln lambda changes by ``--margin-lr`` x the relative excess of the moving
@@ -297,16 +297,16 @@ def main() -> None:
     client = PDMClient(args.port)
     if args.bc_weight > 0:  # R21: given (a resumed run keeps its stored weight, which is the same)
         bc_w = bc_w if bc_w > 0 else args.bc_weight
-        run["bc"] = {"weight": bc_w, "given": True, "rule": "docs/HEADS_PLAN.md R21"}
+        run["bc"] = {"weight": bc_w, "given": True, "rule": "docs/archive/HEADS_PLAN.md R21"}
         with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
             json.dump(run, f, indent=1)
     elif args.bc_balance > 0:
         if bc_w <= 0:  # measured once, at the starting weights; a resumed run keeps its weight
             bc_w, rl_n, bc_n = measure_bc_weight(head, store, order, args, device, client)
             run["bc"] = {"weight": bc_w, "balance": args.bc_balance, "rl_grad_norms": rl_n, "bc_grad_norms": bc_n,
-                         "rule": "docs/HEADS_PLAN.md R13"}
+                         "rule": "docs/archive/HEADS_PLAN.md R13"}
             print(f"BC weight {bc_w:.6g} (RL gradient norms {rl_n}, BC {bc_n})", flush=True)
-        run.setdefault("bc", {"weight": bc_w, "balance": args.bc_balance, "rule": "docs/HEADS_PLAN.md R13"})
+        run.setdefault("bc", {"weight": bc_w, "balance": args.bc_balance, "rule": "docs/archive/HEADS_PLAN.md R13"})
         with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
             json.dump(run, f, indent=1)
     log = open(os.path.join(args.out, "log.jsonl"), "a", encoding="utf-8")

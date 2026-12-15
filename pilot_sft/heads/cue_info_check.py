@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5: does a simulated line's content predict where the default system out-runs the human?
+"""docs/archive/CONTEXT_PLAN.md section 5: does a simulated line's content predict where the default system out-runs the human?
 
     python pilot_sft/heads/cue_info_check.py --meta <head_cache>/h1_l12-18-24/dev/meta.jsonl \\
         --paths <heads>/context_1202/p0/paths/steps2/single --cues <heads>/context_1202/cues_navdev_all.json --out <json>

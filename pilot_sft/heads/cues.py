@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md: simulated reasoner cues from a scene's annotations at t <= 0 (numpy only).
+"""docs/archive/CONTEXT_PLAN.md: simulated reasoner cues from a scene's annotations at t <= 0 (numpy only).
 
 The researcher (2026-12-02) sees the reasoner as "a very chill hands off driving instructor" that casually mentions
 what might be slightly troublesome: "car ahead braking", "bike on right", "caution of car on X". These cues are made

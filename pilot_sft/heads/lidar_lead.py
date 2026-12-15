@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 11: the car ahead's motion from the lidar a NAVSIM agent receives (CPU).
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 11: the car ahead's motion from the lidar a NAVSIM agent receives (CPU).
 
     python pilot_sft/heads/lidar_lead.py files --inputs <navtest_inputs.json> --logs <navsim_logs/test> --out <files.txt>
     python pilot_sft/heads/lidar_lead.py track --inputs <navtest_inputs.json> --logs <navsim_logs/test> \\

@@ -101,7 +101,7 @@ def main() -> None:
     with open(os.path.join(a.out, "narrations.jsonl"), "w", encoding="utf-8") as f:
         for r in drows.values():
             f.write(json.dumps(dict(r, narration=gated(r["narration"], r.get("conf"), th), ungated=r["narration"])) + chr(10))
-    res = {"rule": "docs/NARRATION_PLAN.md N6b", "max_bad_pct": round(100 * a.max_bad, 3), "threshold": th,
+    res = {"rule": "docs/archive/NARRATION_PLAN.md N6b", "max_bad_pct": round(100 * a.max_bad, 3), "threshold": th,
            "calibration_at_threshold": next(c for c in cal if c["threshold"] == th),
            "calibration_ungated": cal[0], "reasons_dropped_on_dev": sum(
                1 for r in drows.values() if r.get("conf") is not None and r["conf"] < th),

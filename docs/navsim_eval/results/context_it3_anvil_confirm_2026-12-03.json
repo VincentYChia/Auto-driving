@@ -1,5 +1,5 @@
 {
- "what": "Anvil NAVSIM-test confirmation of the context study's iteration 3 (docs/CONTEXT_PLAN.md section 4): the five path sets its conclusion rests on, scored with NAVSIM v1.1's run_pdm_score.py on Anvil (job 22545541, shared, cis220051, 2026-12-03 19:35-19:44), summarized with pilot_sft/heads/navtest_summary.py against the default system (B0 avg_3000_5000) at 90%, 85% and 80% speed; 95% intervals resample navtest's drives.",
+ "what": "Anvil NAVSIM-test confirmation of the context study's iteration 3 (docs/archive/CONTEXT_PLAN.md section 4): the five path sets its conclusion rests on, scored with NAVSIM v1.1's run_pdm_score.py on Anvil (job 22545541, shared, <cpu-allocation>, 2026-12-03 19:35-19:44), summarized with pilot_sft/heads/navtest_summary.py against the default system (B0 avg_3000_5000) at 90%, 85% and 80% speed; 95% intervals resample navtest's drives.",
  "sets": {
   "rlb-b0-speed090": "the default system: B0 at 90% speed (scored on Anvil 2026-12-02)",
   "cue3c-1500-cstop-090": "the governor: cue branch update 1,500, the line 'Instructor: car ahead stopped.' for every scene, speed-only, 90%",

@@ -1,9 +1,9 @@
 #!/bin/bash
-# docs/HEADS_PLAN.md R24: NAVSIM v1.1 metric caches (the PDM reward) for the v1-hard training scenes outside navtrain,
+# docs/archive/HEADS_PLAN.md R24: NAVSIM v1.1 metric caches (the PDM reward) for the v1-hard training scenes outside navtrain,
 # so the path generator's RL can use all 236k scenes whose features are stored, not only navtrain's 80,626.
 # navsim_eval/rl_split.py writes the parts (whole logs); one CPU job per part, resumable (caching skips finished
 # scenes). Same settings as navtrain's cache job (22320518: wide, 128 CPUs, 1 h 16 min):
-#   PART=a sbatch -A cis220051 -p wide -J v1hx-cache-a scripts/anvil/helpers/rl_extra_cache.sbatch
+#   PART=a sbatch -A <cpu-allocation> -p wide -J v1hx-cache-a scripts/anvil/helpers/rl_extra_cache.sbatch
 #SBATCH --job-name=v1hx-cache
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

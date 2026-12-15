@@ -3,7 +3,7 @@
 # JPEGs from the 200 downloaded archives, then canonical tables, QA summary and the pilot view.
 # CPU work, SHARDS fetch processes at once (each archive has its own record). Rerunning resumes: archives
 # with a record are skipped (and deleted from the download), and steps whose output exists are skipped.
-#   sbatch -A cis251316-gpu scripts/anvil/data_pipeline/build_v1_large.sbatch
+#   sbatch -A <gpu-allocation> scripts/anvil/data_pipeline/build_v1_large.sbatch
 #   sbatch -A <cpu account> -p debug --gpus-per-node=0 --cpus-per-task=128 --time=00:30:00 \
 #       scripts/anvil/data_pipeline/build_v1_large.sbatch        # 30-min steps on a CPU allocation
 #SBATCH --job-name=v1-large

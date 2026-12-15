@@ -104,7 +104,7 @@
   "args": {
    "step": "train",
    "labels": null,
-   "view": "/home/vincent/navsim_workspace/training_data/pilot_v1/reasoner-v1",
+   "view": "~/navsim_workspace/training_data/pilot_v1/reasoner-v1",
    "full_view": null,
    "hand": null,
    "logs": null,
@@ -120,10 +120,10 @@
    "rank": 16,
    "limit": null,
    "seed": 0,
-   "out": "/home/vincent/navsim_workspace/exp/reasoner/gemma4-e4b-lora-v1"
+   "out": "~/navsim_workspace/exp/reasoner/gemma4-e4b-lora-v1"
   },
   "steps": 835,
   "peak_gpu_gb": 20.4
  },
- "plan": "docs/CONTEXT_PLAN.md section 6 (reasoner, Gemma 4 E4B LoRA rank 16, 1 epoch, batch 1, accum 16, on the 4090)"
+ "plan": "docs/archive/CONTEXT_PLAN.md section 6 (reasoner, Gemma 4 E4B LoRA rank 16, 1 epoch, batch 1, accum 16, on the 4090)"
 }

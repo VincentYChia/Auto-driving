@@ -1,4 +1,4 @@
-"""The selector (docs/HEADS_PLAN.md R14): NAVSIM v1.1's composition, per-step kinematics, candidates scored alone,
+"""The selector (docs/archive/HEADS_PLAN.md R14): NAVSIM v1.1's composition, per-step kinematics, candidates scored alone,
 the masked EP term, the own-pick margin, the measures, and training plus selection end to end on CPU."""
 
 import json

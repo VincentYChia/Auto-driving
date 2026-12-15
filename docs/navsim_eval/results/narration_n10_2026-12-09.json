@@ -2,7 +2,7 @@
  "about": "NARRATION_PLAN N10: the single-model narrator from N6b's adapter, 1 epoch on consensus labels of 20,000 training frames (desktop job 540c, 15:21-22:35), gated against the calibration frames' consensus, scored on dev and navtest against the consensus truths",
  "adapter_sha256_16": "f5395f0a27a5f2fc",
  "dev": {
-  "rule": "docs/NARRATION_PLAN.md N8/N9",
+  "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
   "union": false,
   "scenes": 1710,
   "truth": {
@@ -355,7 +355,7 @@
   "gives_reason": 701
  },
  "navtest": {
-  "rule": "docs/NARRATION_PLAN.md N8/N9",
+  "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
   "union": false,
   "scenes": 10489,
   "truth": {
@@ -714,11 +714,11 @@
  "run": {
   "args": {
    "cmd": "train",
-   "view": "/home/vincent/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
-   "labels": "/home/vincent/navsim_workspace/exp/heads/narration/n10/labels.json",
-   "h1": "/home/vincent/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
+   "view": "~/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
+   "labels": "~/navsim_workspace/exp/heads/narration/n10/labels.json",
+   "h1": "~/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
    "model": "Qwen/Qwen3.5-0.8B",
-   "out": "/home/vincent/navsim_workspace/exp/heads/narration/n10/narrator",
+   "out": "~/navsim_workspace/exp/heads/narration/n10/narrator",
    "epochs": 1,
    "batch": 4,
    "accum": 4,
@@ -727,12 +727,12 @@
    "alpha": 32,
    "save_every": 100,
    "seed": 0,
-   "init": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/narrator/adapter"
+   "init": "~/navsim_workspace/exp/heads/narration/n6b/narrator/adapter"
   },
   "train_frames": 20000,
   "steps": 1250,
   "gated_layers": 186,
   "elapsed_s": 2195.2,
-  "rule": "docs/NARRATION_PLAN.md N6"
+  "rule": "docs/archive/NARRATION_PLAN.md N6"
  }
 }

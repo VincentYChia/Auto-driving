@@ -10,7 +10,7 @@
  },
  "dev": "dev-v2, the default's own 94% paths, no line, no reasoner; N2a's driver-faithfulness against N1's masked re-runs (1,710 scenes with road users)",
  "gate": {
-  "rule": "docs/NARRATION_PLAN.md N6b",
+  "rule": "docs/archive/NARRATION_PLAN.md N6b",
   "max_bad_pct": 2.982,
   "threshold": 0.510867,
   "calibration_at_threshold": {
@@ -580,11 +580,11 @@
  "run": {
   "args": {
    "cmd": "train",
-   "view": "/home/vincent/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
-   "labels": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/labels_v2.json",
-   "h1": "/home/vincent/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
+   "view": "~/navsim_workspace/training_data/pilot_v1/v1-hard-p12",
+   "labels": "~/navsim_workspace/exp/heads/narration/n6b/labels_v2.json",
+   "h1": "~/navsim_workspace/exp/pilot_sft/qwen35-0.8b-v1hard-p12-visfull-ep4/adapter",
    "model": "Qwen/Qwen3.5-0.8B",
-   "out": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/narrator",
+   "out": "~/navsim_workspace/exp/heads/narration/n6b/narrator",
    "epochs": 1,
    "batch": 4,
    "accum": 4,
@@ -598,7 +598,7 @@
   "steps": 5711,
   "gated_layers": 186,
   "elapsed_s": 10072.9,
-  "rule": "docs/NARRATION_PLAN.md N6"
+  "rule": "docs/archive/NARRATION_PLAN.md N6"
  },
  "driver_faithful": {
   "scenes": 1710,

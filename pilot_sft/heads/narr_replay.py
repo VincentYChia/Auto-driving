@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N3: one narration line per re-plan of the 20 s replay (numpy only).
+"""docs/archive/NARRATION_PLAN.md N3: one narration line per re-plan of the 20 s replay (numpy only).
 
     python pilot_sft/heads/narr_replay.py --drives <replay export>/drives.json --paths <the default's replay paths> \\
         --scenes <replay_scenes.json> --masks <replay masks paths.json> --n1 <n1_summary.json> --out <narration.json>

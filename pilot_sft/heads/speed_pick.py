@@ -1,4 +1,4 @@
-"""R31 (docs/RL_PLAN.md): a speed-calibrated single model.
+"""R31 (docs/archive/RL_PLAN.md): a speed-calibrated single model.
 
 The single model's path (R28's soup, 2-step deterministic path) driven at speed f keeps its shape: each waypoint moves
 to the fraction f of its arc length along the original path. A1's folders hold every speed's navdev and navdev_all
@@ -90,7 +90,7 @@ def main() -> None:
         if any(r["navdev_all"] is None for r in rows if r["navdev"]["pdms"] >= base):
             raise SystemExit("an eligible speed is not scored on navdev_all yet")
         pick = choose(rows, base)
-        driver.write_json(out, {"rule": "docs/RL_PLAN.md R31", "candidates": rows, "pick": pick,
+        driver.write_json(out, {"rule": "docs/archive/RL_PLAN.md R31", "candidates": rows, "pick": pick,
                                 "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
         print(json.dumps({"pick": pick["speed"], "navdev": pick["navdev"], "navdev_all": pick["navdev_all"]}))
         return

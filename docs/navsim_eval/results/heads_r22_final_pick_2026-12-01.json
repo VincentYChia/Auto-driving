@@ -1,5 +1,5 @@
 {
- "rule": "docs/HEADS_PLAN.md R22 (registered 2026-11-30 00:29; amended 05:01, 08:35 and 13:50, each before the results it touches)",
+ "rule": "docs/archive/HEADS_PLAN.md R22 (registered 2026-11-30 00:29; amended 05:01, 08:35 and 13:50, each before the results it touches)",
  "decided": "2026-12-01 01:19:47 (navdev only)",
  "navtest_scored": "2026-12-01 01:35:29, once, NAVSIM v1.1 run_pdm_score on all 12,146 navtest scenes (desktop scorer, matched to Anvil's)",
  "pick": {

@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md: the simulated reasoner's cue rules (pilot_sft/heads/cues.py)."""
+"""docs/archive/CONTEXT_PLAN.md: the simulated reasoner's cue rules (pilot_sft/heads/cues.py)."""
 import math
 import os
 import sys

@@ -74,6 +74,6 @@
   "after_rl": 1.18,
   "before_rl": 0.67
  },
- "rule": "docs/HEADS_PLAN.md R4 (and its implementation note), R3",
+ "rule": "docs/archive/HEADS_PLAN.md R4 (and its implementation note), R3",
  "run": "2026-11-22 18:11 on the desktop (confirmatory.py at 0176f3a), after D's seed 2 under RL4 was scored on navtest"
 }

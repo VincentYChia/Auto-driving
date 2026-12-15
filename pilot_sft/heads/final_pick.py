@@ -1,4 +1,4 @@
-"""R22 (docs/HEADS_PLAN.md): the final pick among C6's weight averages and its 3-seed path ensemble, on navdev; then
+"""R22 (docs/archive/HEADS_PLAN.md): the final pick among C6's weight averages and its 3-seed path ensemble, on navdev; then
 navtest once for the pick.
 
     CUDA_VISIBLE_DEVICES= python pilot_sft/heads/final_pick.py status    # every candidate's navdev (CPU); no choice
@@ -178,7 +178,7 @@ def main() -> None:
         if any(r["navdev"] is None for r in rows):
             raise SystemExit("a candidate has no navdev score yet")
         pick = choose(rows)
-        driver.write_json(out, {"rule": "docs/HEADS_PLAN.md R22", "candidates": rows, "pick": pick,
+        driver.write_json(out, {"rule": "docs/archive/HEADS_PLAN.md R22", "candidates": rows, "pick": pick,
                                 "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
         print(json.dumps({"pick": pick["name"], "navdev": pick["navdev"]}))
         return

@@ -1,4 +1,4 @@
-"""navsim_eval/rl_split.py (docs/HEADS_PLAN.md R24): the v1-hard training scenes outside navtrain, as NAVSIM scene
+"""navsim_eval/rl_split.py (docs/archive/HEADS_PLAN.md R24): the v1-hard training scenes outside navtrain, as NAVSIM scene
 filters in whole-log parts. Pure: no NAVSIM import."""
 
 import json

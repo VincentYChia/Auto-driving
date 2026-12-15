@@ -134,7 +134,7 @@ It is used later for teacher labels and for quality checks.
 |---|---|---|
 | Canonical record (§4) | **Continuous** (float32 poses) | Nothing is rounded except the fixed 0.5 s time grid |
 | Tokenizer fit (new step 6b) | Continuous in → codebook out | Fit on the **train split only**. Versioned as `tokenizer_<kind>_<size>_v<n>` with a hash of its fit data |
-| Ceiling test (step 6b) | Encode → decode → score | Dev-split human paths are run through each tokenizer and scored with NAVSIM's scorer. This measures what the representation alone costs (`docs/NAVSIM_TAILORING.md` §4.1) |
+| Ceiling test (step 6b) | Encode → decode → score | Dev-split human paths are run through each tokenizer and scored with NAVSIM's scorer. This measures what the representation alone costs (`docs/archive/NAVSIM_TAILORING.md` §4.1) |
 | Training data loader | **Discrete**, on the fly | Path → token indices → model vocabulary IDs. Nearest-centre lookup takes microseconds, so switching tokenizer needs no rewrite of the data |
 | Inference | Discrete → continuous | Tokens are decoded back to poses before NAVSIM scores them; RL rewards are computed on the decoded path |
 
@@ -306,7 +306,7 @@ Following the repo rules (`CLAUDE.md`, `README.md`), nothing runs on all logs wi
 | QA report (path projection, plots) | `data_pipeline/v1/qa_report.py` | **Written 2026-11-01**, tested; ran on the smoke set |
 | Release (manifest, checksums, card) | `data_pipeline/v1/release.py` | **Written 2026-11-01**, tested on synthetic data. Runs after step 5; refuses while a check fails or images are missing |
 | Pilot view + chat export (step 7) | `data_pipeline/v1/pilot_view.py` | **Written 2026-11-01**, tested; ran on the smoke set |
-| Fine-tuning and evaluation of the pilot | `pilot_sft/` (reads only the view), `scripts/anvil/pilot_sft/train_lora.sbatch` | **Written 2026-11-01**. See `pilot_sft/README.md` |
+| Fine-tuning and evaluation of the pilot | `pilot_sft/` (reads only the view), `scripts/anvil/pilot_sft/train_lora.sbatch` | **Written 2026-11-01**. See `docs/archive/PILOT_SFT_LOG.md` |
 | v1-xl selection: superset of fixed rows; v1-xl-nd filter and label-conflict list | `selection.py` (`XL`, `select(..., fixed=)`), `data_pipeline/v1/novelty.py`, `openscene_images.py plan --extends` | **Written 2026-11-08** [proposed]. `fixed=None` keeps every earlier selection byte-identical |
 | Warm-up exclusion: no train anchor within ±7 s of a NAVSIM v1.1 `warmup_test_e2e` scene | `data_pipeline/v1/scene_exclusion.py`, `select(..., train_excluded=)`, `openscene_images.py plan --exclude-scenes --exclude-window-s --exclude-metadata` | **Written 2026-11-09** [proposed], §10. `train_excluded=None` changes nothing |
 | Packed images: originals and views | `openscene_images.py fetch --storage pack`, `data_pipeline/v1/image_store.py`; `pilot_view.py build --storage zip`, `pilot_sft/view_images.py` | **Written 2026-11-08** [proposed format]. Default `loose` keeps today's layout; readers take the loose file first |
@@ -370,7 +370,7 @@ Evidence marks: **V** measured, **R** reported and not re-checked, **D** derived
   - The 2,000 fixed dev rows fill `n_dev`, so no dev draw happens. Dev is v1-pilot's file (SHA-256 79090629…, V). Without pinning, a 1.0 s dev draw keeps only 1,901 of the 2,000 (V).
   - Since 2026-11-09 the fixed train rows are v1-large's minus the 1,727 inside the warm-up window (next item). So v1-xl is "v1-large minus the warm-up window" plus 101,727 drawn rows.
 - **Warm-up exclusion [finding V 2026-11-08; scene-level rule proposed 2026-11-09]:**
-  - **Finding.** NAVSIM v1.1 has a scene filter `warmup_test_e2e`, the 2024 challenge warm-up split. It lists 563 tokens in 62 logs (the navmini logs). NAVSIM's own navtrain contains 446 of the 563 tokens (V). Our guard (`navsim_splits.py`) read NAVSIM main (commit 0a380a9), which has no such filter, so the index does not guard these tokens. Source: Anvil's devkit `/home/x-vchia/navsim-v1.1`, commit 3e8291bf…, file SHA-256 4d41f0be… (V).
+  - **Finding.** NAVSIM v1.1 has a scene filter `warmup_test_e2e`, the 2024 challenge warm-up split. It lists 563 tokens in 62 logs (the navmini logs). NAVSIM's own navtrain contains 446 of the 563 tokens (V). Our guard (`navsim_splits.py`) read NAVSIM main (commit 0a380a9), which has no such filter, so the index does not guard these tokens. Source: Anvil's devkit `~/navsim-v1.1`, commit 3e8291bf…, file SHA-256 4d41f0be… (V).
   - **Why exclude although navtrain contains them:** `CLAUDE.md` says never train on warm-up splits, and that rule wins over navtrain's overlap.
   - **The rule (lead's decision):** from v1-xl on, no TRAIN anchor whose sample window could overlap a warm-up scene's window. It works per scene with a time window, not by whole log.
     - Our sample at anchor t spans [t − 1.5 s, t + 4 s].
@@ -436,9 +436,9 @@ python -m data_pipeline.v1.openscene_images plan --out data/pretrain/v1.0-xl --s
     --exclude-metadata data/pretrain/downloads/openscene_metadata_trainval.tgz   # locally, ~1 min; commit splits/
 bash scripts/anvil/data_pipeline/build_v1_xl.sh setup         # login node: copies index/, splits/, archives.json, SHA-checked
 OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke bash scripts/anvil/data_pipeline/build_v1_xl.sh setup     # smoke test first:
-OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke ARCHIVES=2 sbatch -A cis220051 -p debug --gpus-per-node=0 \
+OUT=$TRAINING_DATA_ROOT/v1.0-xl-smoke ARCHIVES=2 sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 \
     scripts/anvil/data_pipeline/build_v1_xl.sbatch            #   2 archives, pack reproducibility, canonical, views
-sbatch -A cis220051 -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch  # repeat until "done"
+sbatch -A <cpu-allocation> -p debug --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_xl.sbatch  # repeat until "done"
 ```
 - **The job:**
   - fetch with `--storage pack`, 96 processes;
@@ -540,7 +540,7 @@ navtest's column is the committed failure analysis (12,146 scenes). The density 
 
 **The build [proposed mechanics], cloned from v1-xl's:**
 - `build_v1_pool.sh setup` (login node) copies `index/` and `images/archives.json` from v1.0-large and `splits/` from the repo, SHA-checked, then runs `verify_v1_pool.py` `splits`, `rules` and `leakage` (both devkits: `NAVSIM_DEVKIT_ROOT` and `NAVSIM_MAIN_ROOT`, default `~/navsim`). The sbatch starts only when all three reports (`$OUT/verify/{splits,rules,leakage}.json`) say `"ok": true` and are newer than every file in `splits/` and `index/`, since setup copies those files before it checks them.
-- `build_v1_pool.sbatch`: `sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch`, repeated until verify prints `done`. It runs fetch (64 shards), a cross-check of the 202,000 frames v1.0-xl also packed against its records, canonical for the four sets, the QA summary of v1-all, the four zip views (`WORKERS=16`), the links `$TRAINING_DATA_ROOT/pilot_v1/{v1-nt,v1-xl-mix,v1-nt-mix,v1-all}` and `verify_v1_pool.py all`.
+- `build_v1_pool.sbatch`: `sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch`, repeated until verify prints `done`. It runs fetch (64 shards), a cross-check of the 202,000 frames v1.0-xl also packed against its records, canonical for the four sets, the QA summary of v1-all, the four zip views (`WORKERS=16`), the links `$TRAINING_DATA_ROOT/pilot_v1/{v1-nt,v1-xl-mix,v1-nt-mix,v1-all}` and `verify_v1_pool.py all`.
 - **Safety, as v1-xl:** job name `v1-pool` with `--dependency=singleton`, a `flock` on `$OUT/.build_v1_pool.lock`, a quota guard before every step, archives read in place from `V1XL_SRC` and never deleted or moved. Never run `build_v1_large.sbatch`. v1.0-large and v1.0-xl are only read.
 - **Time (D, from v1-xl's measured build):** fetch ~5–10 min, canonical ~43 min (20.6 min for 203,727 frames, V), QA ~2 min, the four views ~33 min (6.6 min for 202,000 samples at 16 workers, V), verify ~6 min. About 1.5 h, so one 4 h `shared` slot. The `need_minutes` guards are these times plus a margin: canonical 50, views 6–24, verify 15. It must finish before the Nov 16 04:00 maintenance of the CPU nodes.
 - **Memory (D): `--mem=200G`.**
@@ -562,7 +562,7 @@ python -m data_pipeline.v1.openscene_images plan --out data/pretrain/v1.0-pool -
     --exclude-scenes data/pretrain/v1.0-xl/splits/navsim_v1.1_warmup_test_e2e_tokens.txt \
     --exclude-metadata data/pretrain/downloads/openscene_metadata_trainval.tgz   # locally, ~2 min; commit splits/
 bash scripts/anvil/data_pipeline/build_v1_pool.sh setup     # login node: copies, SHA checks, verify splits/rules/leakage
-sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch  # repeat until "done"
+sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch  # repeat until "done"
 ```
 The plan reads `index/candidates.parquet` inside `--out` (locally a link to v1.0-large's, git-ignored) and the archive map (Hugging Face by default; local copies with `--map` / `--tree`).
 
@@ -674,7 +674,7 @@ python -m data_pipeline.v1.openscene_images plan --out data/pretrain/v1.0-full -
     --exclude-scenes data/pretrain/v1.0-xl/splits/navsim_v1.1_warmup_test_e2e_tokens.txt \
     --exclude-metadata data/pretrain/downloads/openscene_metadata_trainval.tgz   # locally, ~45 s; commit splits/
 bash scripts/anvil/data_pipeline/build_v1_full.sh setup     # login node: copies, SHA checks, verify splits/rules/leakage
-sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch  # repeat until "done"
+sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch  # repeat until "done"
 ```
 
 **Open questions for the researcher [open]:**
@@ -696,6 +696,6 @@ Question 1 answered the cheap way: a thinned set cut from v1-full's own token fi
 
 ```bash
 python -m data_pipeline.v1.derived_sets --out data/pretrain/v1.0-full     # locally, ~5 s; commit splits/
-sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_derived_views.sbatch
+sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_derived_views.sbatch
 # -> $TRAINING_DATA_ROOT/pilot_v1/{dev-v2, dev-v2-p12, v1-full-thin-p12}; train with SET=v1-full-thin-p12
 ```

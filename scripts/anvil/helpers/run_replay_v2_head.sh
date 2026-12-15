@@ -9,7 +9,7 @@
 set -euo pipefail
 source ~/Auto-driving/scripts/anvil/common.sh
 activate_env "$NAVSIM_CONDA_ENV"
-E=/anvil/scratch/x-vchia/navsim_workspace/exp
+E=$SCRATCH/navsim_workspace/exp
 H1=qwen35-0.8b-v1hard-p12-visfull-ep4
 H1CSV=$E/${H1}_navtest_v1/2026.11.13.19.25.25/2026.11.13.19.27.05.csv
 HUMAN=$E/human_navtest_v1/2026.11.09.12.02.29/2026.11.09.12.04.18.csv

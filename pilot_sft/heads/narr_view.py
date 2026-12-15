@@ -90,7 +90,7 @@ def build(view: str, labels_path: str, train_lines: str, dev_lines: str, out: st
     meta = json.load(open(os.path.join(view, "view.json"), encoding="utf-8"))
     meta["narrating_driver"] = {"source_view": os.path.abspath(view), "labels": os.path.abspath(labels_path),
                                 "train_lines": os.path.abspath(train_lines), "dev_lines": os.path.abspath(dev_lines),
-                                "rule": "docs/CONTEXT_PLAN.md section 6", **stats}
+                                "rule": "docs/archive/CONTEXT_PLAN.md section 6", **stats}
     with open(os.path.join(out, "view.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     return stats
@@ -122,7 +122,7 @@ def build_narrator(view: str, labels_path: str, out: str) -> dict:
         os.symlink(os.path.abspath(os.path.join(view, "images.zip")), link)
     meta = json.load(open(os.path.join(view, "view.json"), encoding="utf-8"))
     meta["narrator"] = {"source_view": os.path.abspath(view), "labels": os.path.abspath(labels_path),
-                        "rule": "docs/NARRATION_PLAN.md N5", **stats}
+                        "rule": "docs/archive/NARRATION_PLAN.md N5", **stats}
     with open(os.path.join(out, "view.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=1)
     return stats

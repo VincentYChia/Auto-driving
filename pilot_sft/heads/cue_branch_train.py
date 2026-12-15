@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 4, iteration 3: train the instructor-cue branch (``cue_branch.py``) on the frozen
+"""docs/archive/CONTEXT_PLAN.md section 4, iteration 3: train the instructor-cue branch (``cue_branch.py``) on the frozen
 default system.
 
     python pilot_sft/heads/cue_branch_train.py --adapter <H1>/adapter --view <v1-hard-p12> \\
@@ -186,7 +186,7 @@ def main() -> None:
     run = {"args": vars(args), "train_scenes": len(tr), "val_scenes": len(va), "dev_scenes": len(de),
            "train_unseen": sum(1 for it, _ in train if it.get(cs.EXTRA)), "lines": len(lines),
            "branch_parameters": int(sum(q.numel() for q in branch.parameters())), "prep_seconds": prep_s,
-           "writer": src, "rule": "docs/CONTEXT_PLAN.md section 4, iteration 3"}
+           "writer": src, "rule": "docs/archive/CONTEXT_PLAN.md section 4, iteration 3"}
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     print(json.dumps({k: v for k, v in run.items() if k != "args"}), flush=True)

@@ -5,8 +5,8 @@
 # linked as $TRAINING_DATA_ROOT/pilot_v1/<set>-p12, so training takes SET=<set>-p12. Reads frames and packs only:
 # nothing is deleted or moved. A view whose view.json exists is skipped, so resubmitting is safe.
 #
-#   sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_views_v12.sbatch
-#   VIEWS="v1.0-pool:v1-nt" sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_views_v12.sbatch
+#   sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_views_v12.sbatch
+#   VIEWS="v1.0-pool:v1-nt" sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_views_v12.sbatch
 #SBATCH --job-name=views-v12
 #SBATCH --dependency=singleton
 #SBATCH --partition=shared

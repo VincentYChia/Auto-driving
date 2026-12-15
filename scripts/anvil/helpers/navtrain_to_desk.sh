@@ -15,7 +15,7 @@ set -uo pipefail
 JOB=${1:?job id of the navtrain metric-cache job}
 LOG=$HOME/xv/navtrain_to_desk.log
 X=exp/metric_cache_navtrain_v1
-A=/anvil/scratch/x-vchia/navsim_workspace
+A=$SCRATCH/navsim_workspace
 export SSH_ASKPASS=$HOME/xv/askpass_env.sh SSH_ASKPASS_REQUIRE=force DISPLAY=x
 DESK=$(head -1 "$HOME/.ssh/desk4090.host")
 SSHOPT="ssh -o StrictHostKeyChecking=accept-new -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-desk-%C -o ControlPersist=60"
@@ -41,13 +41,13 @@ done
 [ $ok = 1 ] || { log "copy failed 3 times: stopping"; exit 1; }
 $SSHOPT "$DESK" "bash -s $n" >> "$LOG" 2>&1 <<'EOF'
 set -euo pipefail
-M=/home/vincent/navsim_workspace/exp/metric_cache_navtrain_v1
+M=$HOME/navsim_workspace/exp/metric_cache_navtrain_v1
 n=$(find $M -name metric_cache.pkl | wc -l)
 [ "$n" = "$1" ] || { echo "desktop has $n scene caches, Anvil $1: not marked ready"; exit 1; }
 mkdir -p $M/metadata_anvil
 for f in $M/metadata/*.csv; do
   [ -f $M/metadata_anvil/$(basename $f) ] || cp -p $f $M/metadata_anvil/
-  sed -i 's#/anvil/scratch/x-vchia/navsim_workspace/#/home/vincent/navsim_workspace/#g' $f
+  sed -i -E "s#/[^,]*/navsim_workspace/#$HOME/navsim_workspace/#g" $f
 done
 export NAVSIM_DEVKIT_ROOT=$HOME/navsim-v1.1 OPENSCENE_DATA_ROOT=$HOME/navsim_workspace/dataset
 export NUPLAN_MAPS_ROOT=$HOME/navsim_workspace/dataset/maps NUPLAN_MAP_VERSION=nuplan-maps-v1.0 NAVSIM_EXP_ROOT=$HOME/navsim_workspace/exp
@@ -56,7 +56,7 @@ check() {
 import sys
 from pathlib import Path
 from navsim.common.dataloader import MetricCacheLoader
-p = MetricCacheLoader(Path("/home/vincent/navsim_workspace/exp/metric_cache_navtrain_v1")).metric_cache_paths
+p = MetricCacheLoader(Path.home() / "navsim_workspace/exp/metric_cache_navtrain_v1").metric_cache_paths
 missing = sum(not Path(v).exists() for v in p.values())
 print(f"MetricCacheLoader: {len(p)} scenes, {missing} listed paths missing, {sys.argv[1]} files on disk")
 sys.exit(0 if missing == 0 and len(p) == int(sys.argv[1]) else 1)

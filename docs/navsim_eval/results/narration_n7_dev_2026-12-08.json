@@ -1,7 +1,7 @@
 {
  "about": "NARRATION_PLAN N7 on dev-v2: the driver explains itself (RT-DETR v2 detections, each masked with N1's control, the default re-run; desktop jobs 528d/529s/529sz, 23:32-23:52), scored against N1's truth; plus the truth's agreement with itself (grey fill: inter-method; nuisance: boxes grown 4 px and second controls)",
  "n7_dev": {
-  "rule": "docs/NARRATION_PLAN.md N7",
+  "rule": "docs/archive/NARRATION_PLAN.md N7",
   "module": {
    "scenes": 1710,
    "right_pct": 75.4,
@@ -107,8 +107,8 @@
   "median_error_m": 1.72,
   "p90_error_m": 4.42,
   "median_error_within_30m": 1.38,
-  "source": "/home/vincent/navsim_workspace/exp/heads/narration/n6/train_scenes.json",
-  "rule": "docs/NARRATION_PLAN.md N7"
+  "source": "~/navsim_workspace/exp/heads/narration/n6/train_scenes.json",
+  "rule": "docs/archive/NARRATION_PLAN.md N7"
  },
  "n7_bands": {
   "edges": [
@@ -124,7 +124,7 @@
    "3": 0.671,
    "4": 1.2389999999999997
   },
-  "source": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/calib_interv/paths.json"
+  "source": "~/navsim_workspace/exp/heads/narration/n6b/calib_interv/paths.json"
  },
  "n7_det_dev_settings": {
   "detector": "PekingU/rtdetr_v2_r50vd",
@@ -136,7 +136,7 @@
   "lead": 557,
   "controls_missing": 1105,
   "seconds": 27.5,
-  "rule": "docs/NARRATION_PLAN.md N7"
+  "rule": "docs/archive/NARRATION_PLAN.md N7"
  },
  "n7_det_navtest_settings": {
   "detector": "PekingU/rtdetr_v2_r50vd",
@@ -148,6 +148,6 @@
   "lead": 5020,
   "controls_missing": 5696,
   "seconds": 353.4,
-  "rule": "docs/NARRATION_PLAN.md N7"
+  "rule": "docs/archive/NARRATION_PLAN.md N7"
  }
 }

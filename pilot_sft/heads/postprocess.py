@@ -1,4 +1,4 @@
-"""R32 (docs/RL_PLAN.md): post-processing of the single model's path, a fixed step after the network (the researcher,
+"""R32 (docs/archive/RL_PLAN.md): post-processing of the single model's path, a fixed step after the network (the researcher,
 2026-12-02: keep the speed change as post-processing; do not train it into the weights).
 
 The path is 8 waypoints (x forward, y left, metres, ego frame at 0.5-s steps). Four families:
@@ -311,7 +311,7 @@ def main() -> None:
         if len(res) != len(VARIANTS):
             raise SystemExit(f"the sweep has {len(res)} of {len(VARIANTS)} variants")
         pick = choose(res)
-        driver.write_json(out, {"rule": "docs/RL_PLAN.md R32", "pick": pick, "sweep": res,
+        driver.write_json(out, {"rule": "docs/archive/RL_PLAN.md R32", "pick": pick, "sweep": res,
                                 "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
         print(json.dumps({"pick": pick, **res[pick]}))
     else:

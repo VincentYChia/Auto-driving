@@ -2,7 +2,7 @@
 # Score many precomputed path sets on navtest (NAVSIM v1.1 PDMS) in one CPU allocation, one after another
 # (R32 as amended 2026-12-02: the researcher asked for every post-processing variant on the full navtest).
 #
-#   LIST=<file of "<name> <predictions folder>" lines> sbatch -A cis220051 -p shared --cpus-per-task=64 \
+#   LIST=<file of "<name> <predictions folder>" lines> sbatch -A <cpu-allocation> -p shared --cpus-per-task=64 \
 #       --time=01:30:00 scripts/anvil/navsim_eval/score_many.sbatch
 #
 # A predictions folder holds shard_000_of_001.jsonl ({token, waypoints}); results go to

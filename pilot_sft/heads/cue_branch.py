@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 4, iteration 3: an instructor-cue branch on a frozen path writer.
+"""docs/archive/CONTEXT_PLAN.md section 4, iteration 3: an instructor-cue branch on a frozen path writer.
 
 The default system (the 0.8B's features and B0's flow writer) stays frozen. The branch adds, after each chosen writer
 block, a gated cross-attention from the writer's path tokens to the instructor line's tokens:

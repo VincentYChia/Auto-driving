@@ -1,4 +1,4 @@
-"""Train the selector (docs/HEADS_PLAN.md R14) on scored candidate paths of training scenes, on one GPU.
+"""Train the selector (docs/archive/HEADS_PLAN.md R14) on scored candidate paths of training scenes, on one GPU.
 
     python pilot_sft/heads/train_selector.py --cache <cache>/train --generator <run>/epoch_10.pt --scale 2 \\
         --candidates <run-half0>/navtrain_rl_5000/steps2 <oof_half1.jsonl> \\
@@ -271,7 +271,7 @@ def main() -> None:
            "drives": {"train": int(len(set(cs.drives[train_idx]))), "heldout": sorted(held)},
            "candidates_per_scene": int(cs.xy.shape[1]), "unscorable_candidates": int((~cs.valid).sum()),
            "extra_candidates_per_scene": cs.n_extra, "extra_sources": cs.extra_sources,
-           "rule": "docs/HEADS_PLAN.md R14", "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu"}
+           "rule": "docs/archive/HEADS_PLAN.md R14", "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu"}
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     print(f"selector {n_params / 1e6:.2f}M parameters, layers {layers}, {len(train_idx)} training scenes, "
@@ -332,7 +332,7 @@ def main() -> None:
         with open(os.path.join(args.out, "choice.json.part"), "w", encoding="utf-8") as f:
             json.dump({"epoch": best["epoch"], "weights": f"epoch_{best['epoch']}", "delta": best["delta"],
                        "heldout_selected_pdms": best["selected_pdms"], "epochs_done": epoch + 1, "history": history,
-                       "rule": "docs/HEADS_PLAN.md R14: epoch and margin on the held-out training drives"}, f, indent=1)
+                       "rule": "docs/archive/HEADS_PLAN.md R14: epoch and margin on the held-out training drives"}, f, indent=1)
         os.replace(os.path.join(args.out, "choice.json.part"), os.path.join(args.out, "choice.json"))
     run.update({"elapsed_s": round(time.time() - start, 1), "epochs_done": args.epochs,
                 "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if device == "cuda" else None})

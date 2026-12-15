@@ -3,11 +3,11 @@
 **Approved by the researcher 2026-12-12 ("I approve the plan").** Order: WP4c (the probe) first, as §8 says; WP1 and WP2 beside it; WP3 after WP4c. §7's questions remain open; until answered, the plan's defaults hold (released weights only; NAVSIM v1 primary, v2 where reported; explainability separate).
 
 The research direction after the explainability work (paused 2026-12-11; report: local
-`navsim_demo_renders/explainability_report_2026-12-11.html`, plans `docs/NARRATION_PLAN.md` N1-N16).
+`navsim_demo_renders/explainability_report_2026-12-11.html`, plans `docs/archive/NARRATION_PLAN.md` N1-N16).
 
-It answers Jiaru's question of 2026-12-08: "Almost everything that cut collisions did it by slowing down ... Is this indicating an inevitable trade-off between the safety with efficiency ...? Is this a common issue of current autonomous driving systems? If yes, can we avoid this issue by some further design?"
+It asks: almost every change that cut collisions did it by slowing down. Is that a necessary trade-off between safety and efficiency, is it common to current methods, and can a design avoid it?
 
-His reply (`correspondence/2026-12-11_jiaru_inline_reply_to_dec8.txt`): "there are indeed some existing empirical papers that claim their safety by some additional loss functions (or other heuristic designs) without solid analysis and proof. Therefore, if we can start from the current hypothesis and finally prove that all current methods (and any methods with the same paradigm, e.g., using only one camera with no lidar) are essentially slowing down everywhere, I believe this will be a valuable contribution. After that, if we can develop some methods (it can be simple but aligns well with the analysis), we will have a complete storyline."
+Aim: test the hypothesis that current single-camera methods mostly slow down everywhere, rather than accept safety claims without analysis; then, if it holds, develop a simple method that follows from the analysis.
 
 **What "any methods with the same paradigm" requires:** an empirical sample cannot cover every method. The general part has to be an argument about **information**: what a planner cannot observe, no loss or reward can make it react to. WP4 carries it, and the empirical set (WP2-WP3) tests it.
 
@@ -15,7 +15,7 @@ His reply (`correspondence/2026-12-11_jiaru_inline_reply_to_dec8.txt`): "there a
 
 Models with history are then the decisive test in WP3. Either they also sit on the curve, so the information is there but unused, or they leave it, which supports the cause. Both outcomes are publishable.
 
-His suggested sequence is the frame: targeted literature survey → deeper analysis of the problem → better solution → targeted experimental verification.
+The sequence: targeted literature survey → deeper analysis of the problem → better solution → targeted experimental verification.
 
 Evidence marks as everywhere: **V** verified (our committed records or a primary source), **R** reported or snippet only, **D** derived.
 
@@ -30,13 +30,13 @@ On NAVSIM, a single-camera planner's safety methods (extra losses, rewards, rule
 
 | Evidence | Result | Where | Mark |
 |---|---|---|---|
-| The slowing curve of the default system | 100% → 94% speed: 218 → 156 collision scenes, PDMS 90.94 → 91.43 (B0); the full curve on Anvil | `docs/navsim_eval/results/default_speed_curve_anvil_2026-12-03.json`, `docs/CONTEXT_PLAN.md` | V |
-| Collision-aware RL (step B) | below the curve at matched collision counts: B2 −0.23 (−0.48 to +0.04) at 142 scenes, −0.33 (−0.61 to −0.05) at 120; B1 −0.31 to −0.53 | `docs/RL_PLAN.md` step B, STATUS Dec 2 | V |
-| Collision-first RL (step E) | learns to slow down; E3 123 scenes at 90.58, 104 at 90.26 — on the curve, not above | `docs/RL_PLAN.md` step E | V |
-| Past frames (D2), the small CNN over frames (step H), camera probes | no gain, or on the curve | `docs/RL_PLAN.md` steps D2/H, `docs/CONTEXT_PLAN.md` | V |
-| Lidar car-ahead guard (it14), given the car ahead's motion | **off the curve:** 98 scenes at 91.64; at about 110 scenes 91.35 against the speed step's 118 at 90.93 | `docs/CONTEXT_PLAN.md` iterations 12-14 | V |
-| Where the default collides | mostly the car ahead in our lane, late in the plan (2.8-3.9 s), closing on a slower or stopped vehicle | `docs/RL_PLAN.md` | V |
-| A hand-cued branch on navdev | its slowing beat blanket slowing at matched collisions (18-20 against 35 at 90%), but it read the cue as "slow down" (shuffled control) | `docs/CONTEXT_PLAN.md` iteration 3 | V |
+| The slowing curve of the default system | 100% → 94% speed: 218 → 156 collision scenes, PDMS 90.94 → 91.43 (B0); the full curve on Anvil | `docs/navsim_eval/results/default_speed_curve_anvil_2026-12-03.json`, `docs/archive/CONTEXT_PLAN.md` | V |
+| Collision-aware RL (step B) | below the curve at matched collision counts: B2 −0.23 (−0.48 to +0.04) at 142 scenes, −0.33 (−0.61 to −0.05) at 120; B1 −0.31 to −0.53 | `docs/archive/RL_PLAN.md` step B, STATUS Dec 2 | V |
+| Collision-first RL (step E) | learns to slow down; E3 123 scenes at 90.58, 104 at 90.26 — on the curve, not above | `docs/archive/RL_PLAN.md` step E | V |
+| Past frames (D2), the small CNN over frames (step H), camera probes | no gain, or on the curve | `docs/archive/RL_PLAN.md` steps D2/H, `docs/archive/CONTEXT_PLAN.md` | V |
+| Lidar car-ahead guard (it14), given the car ahead's motion | **off the curve:** 98 scenes at 91.64; at about 110 scenes 91.35 against the speed step's 118 at 90.93 | `docs/archive/CONTEXT_PLAN.md` iterations 12-14 | V |
+| Where the default collides | mostly the car ahead in our lane, late in the plan (2.8-3.9 s), closing on a slower or stopped vehicle | `docs/archive/RL_PLAN.md` | V |
+| A hand-cued branch on navdev | its slowing beat blanket slowing at matched collisions (18-20 against 35 at 90%), but it read the cue as "slow down" (shuffled control) | `docs/archive/CONTEXT_PLAN.md` iteration 3 | V |
 
 The method to measure "off the curve" (matched collision counts, paired drive-bootstrap intervals) exists: `navtest_summary.py`, RL_PLAN's matched comparison.
 
@@ -60,7 +60,7 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 - **Candidates (AUGUstus 2610.16985 and DriveIK 2605.21061 verified in our Dec 4 survey; weights not yet checked):** AUGUstus (2B VLA, 3 cameras x 4 frames, GRPO), DriveIK (0.5B, 3 cameras), ReCogDrive (diffusion planner and its RL stage), AutoVLA (SFT and RL), AR-WAM (one camera, 4 past frames, RL on PDMS), and NAVSIM's camera-only baseline (Latent TransFuser).
   - Others to check: Hydra-MDP (rule-scored selection), DiffusionDrive, WoTE, the PDM-Closed rule planner as a non-learned reference.
 - **Selection rule:** released weights that run on navtest from the front camera or their native sensors. Pairs where both the base and the safety version are released come first.
-- **Deliverable:** `docs/SAFETY_SURVEY.md` (table with V/R marks) and the run list.
+- **Deliverable:** `docs/research/SAFETY_SURVEY.md` (table with V/R marks) and the run list.
 
 **WP2. The test on our models (2-3 days; scoring on Anvil CPU, data exist).**
 - Slowing curves and matched gaps for every safety variant we trained (steps B, E, H, D2) and for the lidar guard. Targeting index for each.
@@ -105,7 +105,7 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 
 ## 6. Compute and data
 
-- Scoring: Anvil CPU (cis220051), as now; slowing curves are post-processing plus scoring.
+- Scoring: Anvil CPU (<cpu-allocation>), as now; slowing curves are post-processing plus scoring.
 - Published-model inference: Anvil GPUs (navtest, about 12k frames per model). The 4090 for development.
 - Recordings (boxes, speeds, accelerations) are used only to label risk and for the oracle ladder, never as inputs of the final camera method.
 - Never train on navtest (NAVSIM rule).
@@ -146,7 +146,7 @@ The method to measure "off the curve" (matched collision counts, paired drive-bo
 | Many comparisons | many models and measures | two primary endpoints fixed now (matched ΔPDMS; targeting index), the rest secondary |
 | History models | the paradigm's boundary | defined by information (§1), tested directly by D4 (our four-frame model) and AR-WAM |
 
-**Verdict on feasibility:** Level 1 is done. Level 3 depends on which weights are released (WP1 answers this in a week). Level 2 is the part that answers Jiaru's "any methods with the same paradigm", and it is feasible: a short derivation plus three probes on data we have. Its strength depends on how low single-frame risk discriminability turns out. If one frame already predicts the risk well (AUROC near 1), the argument has no force, and the study's claim becomes "methods do not use information they have". That is still testable, but a different paper. **So the probe (WP4c) runs first, before WP3's expensive runs:** it decides which storyline the data support.
+**Verdict on feasibility:** Level 1 is done. Level 3 depends on which weights are released (WP1 answers this in a week). Level 2 is the part that covers any method with the same inputs, and it is feasible: a short derivation plus three probes on data we have. Its strength depends on how low single-frame risk discriminability turns out. If one frame already predicts the risk well (AUROC near 1), the argument has no force, and the study's claim becomes "methods do not use information they have". That is still testable, but a different paper. **So the probe (WP4c) runs first, before WP3's expensive runs:** it decides which storyline the data support.
 
 ## 9. WP4c registration: the single-frame ceiling probe (registered 2026-12-12, before any probe result)
 

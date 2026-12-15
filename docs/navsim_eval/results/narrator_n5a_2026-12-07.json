@@ -38,7 +38,7 @@
   "samples_seen": 236144,
   "peak_gpu_gb": 9.59
  },
- "plan": "docs/NARRATION_PLAN.md N5a",
+ "plan": "docs/archive/NARRATION_PLAN.md N5a",
  "reasons": {
   "given": 224,
   "car_ahead": 190,

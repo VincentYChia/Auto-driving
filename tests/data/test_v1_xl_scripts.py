@@ -26,14 +26,14 @@ POOL_VERIFY = os.path.join(HERE, "verify_v1_pool.py")
 FULL_SH = os.path.join(HERE, "build_v1_full.sh")
 FULL_SBATCH = os.path.join(HERE, "build_v1_full.sbatch")
 FULL_VERIFY = os.path.join(HERE, "verify_v1_full.py")
-SRC = ("/anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/"
+SRC = ("/scratch/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/"
        "openscene_sensor_trainval_camera")
 MYQUOTA = """
 Type       Location             Size    Limit    Use   Files   Limit    Use
 ===========================================================================
-home       x-vchia            13.8GB   25.0GB  55.6%      -       -      -
-scratch    x-vchia             1.5TB  100.0TB   1.6%  {used}    1.0M  91.9%
-projects   x-cis251316         3.3TB    5.0TB  66.5%    4.1M    5.2M  79.7%
+home       user               13.8GB   25.0GB  55.6%      -       -      -
+scratch    user                1.5TB  100.0TB   1.6%  {used}    1.0M  91.9%
+projects   lab                 3.3TB    5.0TB  66.5%    4.1M    5.2M  79.7%
 """
 
 
@@ -80,7 +80,7 @@ def test_shell_scripts_are_strict_and_never_delete_or_move(path):
         assert not re.search(r"\b(rm|mv|unlink|rmdir|shred|truncate)\b|-delete\b|rsync\b", line), line
         assert not ("rm " in line and "archives_hf" in line), line
         assert "build_v1_large" not in line, line  # never call the v1-large job: its loop deletes the archives
-    assert "x-cis251316" not in text and "/anvil/projects" not in text  # no project-space copies
+    assert "/anvil/projects" not in text  # no project-space copies
 
 
 @needs_bash
@@ -91,7 +91,7 @@ def test_shell_scripts_parse(path):
 
 @pytest.mark.parametrize("path", [SBATCH, POOL_SBATCH, FULL_SBATCH])
 def test_source_dir_is_explicit_and_only_read(path):
-    assert f"V1XL_SRC={SRC}\n" in read(SH)
+    assert 'V1XL_SRC="${SCRATCH:-}' + SRC[len("/scratch"):] + '"\n' in read(SH)
     sbatch = read(path)
     assert 'SRC="$V1XL_SRC"' in sbatch and not re.search(r'SRC="\$OUT', sbatch)
     assert '--source-dir "$SRC" --storage pack' in sbatch
@@ -240,7 +240,7 @@ def test_pool_helpers_are_v1_xl_s_with_the_pool_tag():
     body = (f'source "{posix(POOL_SH)}"\n' + quota_stub("919.4K")
             + 'echo "SRC=$V1XL_SRC"\nquota_guard fetch\nsqueue() { echo "9:00"; }\nneed_minutes 50 canonical; echo RAN\n')
     result = subprocess.run([BASH, "-c", body], capture_output=True, text=True, env={**os.environ, "SLURM_JOB_ID": "1"})
-    assert f"SRC={SRC}" in result.stdout, result.stderr
+    assert SRC[len("/scratch"):] in result.stdout, result.stderr
     assert "[v1-pool] quota guard (fetch): 80600 files free" in result.stdout
     assert "[v1-pool] RESUBMIT: canonical needs ~50 min" in result.stdout and "RAN" not in result.stdout
     assert "[v1-xl] quota guard" in run_helper(quota_stub("919.4K") + "quota_guard fetch").stdout  # v1-xl's unchanged

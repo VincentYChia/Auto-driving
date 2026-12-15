@@ -249,7 +249,7 @@ def cmd_train(a) -> None:
                 os.replace(ck + ".part", ck)
     model.save_pretrained(os.path.join(a.out, "adapter"))
     json.dump({"args": vars(a), "train_frames": len(items), "steps": steps, "gated_layers": n_hooks,
-               "elapsed_s": round(time.time() - t0, 1), "rule": "docs/NARRATION_PLAN.md N6"},
+               "elapsed_s": round(time.time() - t0, 1), "rule": "docs/archive/NARRATION_PLAN.md N6"},
               open(os.path.join(a.out, "run.json"), "w"), indent=1)
 
 

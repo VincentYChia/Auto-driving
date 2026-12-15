@@ -185,7 +185,7 @@ def main() -> None:
              "how": dict(Counter(c["how"] for c in causes)), "who": dict(Counter(c["noun"] for c in causes).most_common(8)),
              "top_narrations": Counter(v["narration"] for v in labels.values()).most_common(12)}
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"settings": {"rule": "docs/NARRATION_PLAN.md N6/N6b", "speed": SPEED, "wording": a.wording, **{k: v for k, v in stats.items() if k != "top_narrations"}},
+        json.dump({"settings": {"rule": "docs/archive/NARRATION_PLAN.md N6/N6b", "speed": SPEED, "wording": a.wording, **{k: v for k, v in stats.items() if k != "top_narrations"}},
                    "scenes": labels}, f)
     print(json.dumps(stats, indent=1))
 

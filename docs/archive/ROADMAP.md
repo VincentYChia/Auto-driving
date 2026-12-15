@@ -1,6 +1,6 @@
 # Research roadmap: extending MVLAD-AD
 
-> **Source of truth for what we claim and why:** `docs/RESEARCH_DIRECTION.md` covers the claims, the novelty check, the edge-compute budget and open decisions. This file is the work plan; where the two disagree, `RESEARCH_DIRECTION.md` wins.
+> **Source of truth for what we claim and why:** `docs/archive/RESEARCH_DIRECTION.md` covers the claims, the novelty check, the edge-compute budget and open decisions. This file is the work plan; where the two disagree, `RESEARCH_DIRECTION.md` wins.
 
 What stays the same throughout:
 - **Training data:** the nuScenes planning and Nu-X JSONs, kept as pre-training and auxiliary data.
@@ -100,11 +100,11 @@ What to compare: L2 at 1/2/3 s on nuScenes; PDMS / EPDMS on NAVSIM (see 3); code
 
 Also try per-timestep codebooks. `tokenizer/points_xy_{1,2,3}s.npy` already exist, but a single shared codebook is used today.
 
-Also compare smoother parameterisations with fewer tokens: a spline through fewer poses, frequency-domain (DCT) coefficients, or control-space outputs. Score each one's ceiling offline first (`docs/NAVSIM_TAILORING.md` §4).
+Also compare smoother parameterisations with fewer tokens: a spline through fewer poses, frequency-domain (DCT) coefficients, or control-space outputs. Score each one's ceiling offline first (`docs/archive/NAVSIM_TAILORING.md` §4).
 
 ### 3. Getting it working on NAVSIM, then fine-tuning
 
-**Update 2026-10-22:** the objective is the highest NAVSIM score under constrained compute [agreed]. How NAVSIM scores a plan, and what that means for horizon, output rate, smoothing and frame-to-frame consistency: `docs/NAVSIM_TAILORING.md`.
+**Update 2026-10-22:** the objective is the highest NAVSIM score under constrained compute [agreed]. How NAVSIM scores a plan, and what that means for horizon, output rate, smoothing and frame-to-frame consistency: `docs/archive/NAVSIM_TAILORING.md`.
 
 1. **Agent wrapper:** implement a NAVSIM agent that turns its inputs into a prompt (front camera, ego status, driving command) and outputs a `Trajectory` with 8 poses at 0.5 s (4 s).
    - Heading = direction between consecutive waypoints.
@@ -134,7 +134,7 @@ Related work to compare against (reported numbers, not verified here):
 
 **Update 2026-10-20:**
 - navhard / v2 challenge test frames come **without LiDAR** (V, NAVSIM maintainers). A tracker scored on navhard must therefore be camera-only; LiDAR remains an option for v1 navtest only.
-- The options, the evidence and a proposed oracle-motion gate are in `docs/OBJECT_MOTION.md`.
+- The options, the evidence and a proposed oracle-motion gate are in `docs/archive/OBJECT_MOTION.md`.
 - **Deferred [agreed 2026-10-20]:** multi-frame and object-motion context are on the back burner. The pilot uses a single frame for now.
 
 - **Detector + tracker:** YOLO (v8/11, n/s/m) + ByteTrack / BoT-SORT over the 4 past frames. Per object: class, box, image-space velocity → a few dozen tokens in total, as text or a learned embedding.

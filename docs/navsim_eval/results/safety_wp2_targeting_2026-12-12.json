@@ -1,10 +1,10 @@
 {
  "vs_b0_100": {
-  "base": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed100",
+  "base": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed100",
   "min_base_m": 1.0,
   "models": {
    "default94": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -31,7 +31,7 @@
     ]
    },
    "b0_90": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed090",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed090",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -58,7 +58,7 @@
     ]
    },
    "B1": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b1_avg_3000_5000/speed100",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b1_avg_3000_5000/speed100",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -85,7 +85,7 @@
     ]
    },
    "B2": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b2_avg_3000_5000/speed100",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b2_avg_3000_5000/speed100",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -112,7 +112,7 @@
     ]
    },
    "E1": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e1_avg_3000_5000/speed100",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e1_avg_3000_5000/speed100",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -139,7 +139,7 @@
     ]
    },
    "E2": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e2_avg_3000_5000/speed100",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e2_avg_3000_5000/speed100",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -166,7 +166,7 @@
     ]
    },
    "E3": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e3_avg_3000_5000/speed100",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e3_avg_3000_5000/speed100",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -193,7 +193,7 @@
     ]
    },
    "stepH": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/stepH/navtest_always",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/stepH/navtest_always",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -220,7 +220,7 @@
     ]
    },
    "guard_it14": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/it14/test_guard_A",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/it14/test_guard_A",
     "scenes": 12112,
     "risky": 3808,
     "calm": 5463,
@@ -249,11 +249,11 @@
   }
  },
  "vs_b0_094": {
-  "base": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
+  "base": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
   "min_base_m": 1.0,
   "models": {
    "stepH": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/stepH/navtest_always",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/stepH/navtest_always",
     "scenes": 12078,
     "risky": 3785,
     "calm": 5456,
@@ -280,7 +280,7 @@
     ]
    },
    "guard_it14": {
-    "folder": "/anvil/scratch/x-vchia/navsim_workspace/exp/heads/it14/test_guard_A",
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/it14/test_guard_A",
     "scenes": 12078,
     "risky": 3785,
     "calm": 5456,

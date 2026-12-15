@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md A2: are safe paths in the policy's own samples? Analysis only, navdev.
+"""docs/archive/RL_PLAN.md A2: are safe paths in the policy's own samples? Analysis only, navdev.
 
 For R28's single model (the seed-2 soup): K sampled paths per navdev scene at its sampling setting (predicted first if
 missing, GPU), each scored by NAVSIM v1.1 on navdev. On the scenes where its deterministic path has an at-fault

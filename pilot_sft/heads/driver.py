@@ -1,4 +1,4 @@
-"""The phase driver of the path-generator study (docs/HEADS_PLAN.md), on the lab 4090 desktop's CPUs.
+"""The phase driver of the path-generator study (docs/archive/HEADS_PLAN.md), on the lab 4090 desktop's CPUs.
 
 It keeps the study moving when no Claude session is watching:
 - scores navdev path sets in the pre-registered order (R10) and writes each training run's choices;
@@ -216,14 +216,14 @@ def choose_run(run: str, kind: str) -> Optional[dict]:
     choice = {"run": run, "kind": kind, "epoch": epoch, "steps": steps, "scale": scale,
               "navdev_single_pdms": stage2[steps], "navdev_best_of_6": stage3.get(f"{scale:g}") if scale else None,
               "stage1_epoch_single": stage1, "stage2_steps_single": stage2, "stage3_scale_best_of_6": stage3,
-              "rule": "docs/HEADS_PLAN.md R10", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
+              "rule": "docs/archive/HEADS_PLAN.md R10", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     write_json(out, choice)
     log(f"{run}: choices on navdev {json.dumps({k: choice[k] for k in ('epoch', 'steps', 'scale', 'navdev_single_pdms', 'navdev_best_of_6')})}")
     return choice
 
 
 # ---- jobs -----------------------------------------------------------------------------------------------------
-HEADER = "#!/bin/bash\n# Queued by pilot_sft/heads/driver.py on {when} (docs/HEADS_PLAN.md): {what}\ncd ~/Auto-driving\nsource scripts/anvil/config.local.sh\nC=$HOME/navsim_workspace/head_cache/h1_l12-18-24\nPY=~/miniforge3/envs/pilot/bin/python\n"
+HEADER = "#!/bin/bash\n# Queued by pilot_sft/heads/driver.py on {when} (docs/archive/HEADS_PLAN.md): {what}\ncd ~/Auto-driving\nsource scripts/anvil/config.local.sh\nC=$HOME/navsim_workspace/head_cache/h1_l12-18-24\nPY=~/miniforge3/envs/pilot/bin/python\n"
 
 
 FIRST = "0_"  # a job file named with this prefix sorts before every other job, so the runner starts it next
@@ -328,7 +328,7 @@ def choose_layers(method: str) -> Optional[dict]:
         return None
     best = max(runs, key=lambda r: (ch[r[2]]["navdev_single_pdms"], r[1] == "24"))  # a tie goes to layer 24 alone
     res = {"method": method, "kind": best[0], "layers": best[1], "run": best[2], "choice": ch[best[2]],
-           "candidates": {r[2]: ch[r[2]]["navdev_single_pdms"] for r in runs}, "rule": "docs/HEADS_PLAN.md R10",
+           "candidates": {r[2]: ch[r[2]]["navdev_single_pdms"] for r in runs}, "rule": "docs/archive/HEADS_PLAN.md R10",
            "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     write_json(out, res)
     log(f"method {method}: layers {best[1]} ({res['candidates']})")
@@ -449,7 +449,7 @@ def series(lc: dict) -> None:
                 res[run] = r
         if res:
             write_json(os.path.join(P["heads"], "choices", "A_series_best_seeds.json"),
-                       {"best": best, "runs": res, "rule": "docs/HEADS_PLAN.md R17"})
+                       {"best": best, "runs": res, "rule": "docs/archive/HEADS_PLAN.md R17"})
 
 
 #
@@ -478,7 +478,7 @@ def rl_start(method: str, lc: dict) -> Optional[dict]:
             return None
         b6[e] = round(b, 4)
     epoch = max(EPOCHS, key=lambda e: (b6[e], -e))  # a tie goes to the earlier epoch
-    res = {"method": method, "epoch": epoch, "navdev_best_of_6_by_epoch": b6, "rule": "docs/HEADS_PLAN.md R11"}
+    res = {"method": method, "epoch": epoch, "navdev_best_of_6_by_epoch": b6, "rule": "docs/archive/HEADS_PLAN.md R11"}
     write_json(out, res)
     log(f"method {method}: RL starts from epoch {epoch} ({b6})")
     return res
@@ -613,7 +613,7 @@ def rl_choose(rl: str, lc: dict, sft: str, epoch: int, checkpoints, navtest: boo
         res = {"run": rl, "start": {"run": sft, "weights": f"epoch_{epoch}"},
                "checkpoint": "start" if u == 0 else f"rl_{u}", "updates": u, "steps": c["steps"], "scale": c["scale"],
                "navdev_single_pdms": single[u], "navdev_best_of_6": b6[u], "single_by_checkpoint": single,
-               "best_of_6_by_checkpoint": b6, "rule": "docs/HEADS_PLAN.md R11, R12 (update 0 allowed)",
+               "best_of_6_by_checkpoint": b6, "rule": "docs/archive/HEADS_PLAN.md R11, R12 (update 0 allowed)",
                "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}", **(extra or {})}
         write_json(out, res)
         log(f"{rl}: RL checkpoint {res['checkpoint']} (navdev single {single[u]}; by checkpoint {single})")
@@ -692,7 +692,7 @@ def decide(per_method: Dict[str, List[pd.Series]], drives: Dict[str, str], n: in
     return {"leader": leader, "clear_winner": clear, "point_navdev_single_pdms": {m: round(v, 4) for m, v in point.items()},
             "seeds": {m: int(v.shape[0]) for m, v in mats.items()}, "between_seed_sd": {m: round(v, 4) for m, v in seed_sd.items()},
             "sd_added_for_single_seed_methods": round(fill, 4), "leader_minus_other": vs, "scenes": len(tokens),
-            "drives": int(len(uniq)), "rule": "docs/HEADS_PLAN.md R5 (navdev, after RL); navtest tests C1-C4 come after"}
+            "drives": int(len(uniq)), "rule": "docs/archive/HEADS_PLAN.md R5 (navdev, after RL); navtest tests C1-C4 come after"}
 
 
 def recipe_stage() -> Optional[int]:
@@ -746,7 +746,7 @@ def recipe_stage() -> Optional[int]:
            "every_recipe_lowers_both_methods": hold, "runs_standing_in": stand_in,
            "phase4": ("held: every recipe lowered both methods' navdev single path; the researcher decides the next "
                       "step (R13)") if hold else f"started with RL{best}",
-           "rule": "docs/HEADS_PLAN.md R12, R13", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
+           "rule": "docs/archive/HEADS_PLAN.md R12, R13", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     write_json(out, res)
     log(f"R12/R13 recipe: RL{best}{' (phase 4 held)' if hold else ''} {json.dumps(res)}")
     return None if hold else best
@@ -979,7 +979,7 @@ def selector_chain(x: str, spec: dict) -> dict:
         res = {"selector": f"selector-{x}-xfit-s0", "adopted": r["selected_minus_own"] > 0,
                "gain_claimed": r["selected_minus_own_ci"][0] > 0, "navdev_selected_minus_own": r["selected_minus_own"],
                "ci_drives": r["selected_minus_own_ci"], "navdev_selected_pdms": r["selected_pdms"],
-               "navdev_own_pick_pdms": r["own_pick_pdms"], "rule": "docs/HEADS_PLAN.md R14",
+               "navdev_own_pick_pdms": r["own_pick_pdms"], "rule": "docs/archive/HEADS_PLAN.md R14",
                **({"role": spec["role"]} if "role" in spec else {}),
                "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
         write_json(out, res)
@@ -1026,7 +1026,7 @@ def full_rl_stage(method: str, recipe: int, run: str, tlc: dict, start: int, rl:
         if best_update(sc[0]) == cps[-1] and k < FULL_RL_ROUNDS:
             continue  # navdev still rising at the round's last save: the next round (logged once, when queued)
         return rl_choose(rl, tlc, run, start, cps, navtest=False,
-                         extra={"rounds": k, "rule": "docs/HEADS_PLAN.md R11, R15, R18" + (", R20" if seed else "")
+                         extra={"rounds": k, "rule": "docs/archive/HEADS_PLAN.md R11, R15, R18" + (", R20" if seed else "")
                                 + " (update 0 allowed)"})
     return None
 
@@ -1081,7 +1081,7 @@ def bc_gate() -> Optional[dict]:
             vals[(m, r)] = per
     drives = read_json(os.path.join(os.path.dirname(P["cache"]), "drives_navdev.json"))
     mean = lambda ss: float(np.mean([x.mean() for x in ss]))  # noqa: E731
-    res = {"rule": "docs/HEADS_PLAN.md R16 (amended 2026-11-20 21:42)", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
+    res = {"rule": "docs/archive/HEADS_PLAN.md R16 (amended 2026-11-20 21:42)", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     for m in ("B", "C"):
         res[m] = {"joins": False, "tests": {}}
         for meas in ("single", "best_of_6"):
@@ -1138,7 +1138,7 @@ def tuned_config(method: str, lc: dict) -> Optional[dict]:
         return None
     run, fl, c = max(ch, key=lambda r: (r[2]["navdev_single_pdms"], r[0] == lc["run"]))
     res = {"method": method, "run": run, "kind": kind, "layers": lc["layers"], "flags": fl, "choice": c,
-           "candidates": {r: x["navdev_single_pdms"] for r, _, x in ch}, "rule": "docs/HEADS_PLAN.md R15",
+           "candidates": {r: x["navdev_single_pdms"] for r, _, x in ch}, "rule": "docs/archive/HEADS_PLAN.md R15",
            "label": "post-decision tuning", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     write_json(out, res)
     log(f"phase 6: {method}'s tuned configuration {run} ({res['candidates']})")
@@ -1174,7 +1174,7 @@ def phase6(status: dict) -> None:
             if len(b6) < len(EPOCHS):
                 continue
             write_json(out, {"run": tuned["run"], "epoch": max(EPOCHS, key=lambda e: (b6[e], -e)),
-                             "navdev_best_of_6_by_epoch": b6, "rule": "docs/HEADS_PLAN.md R11 via R15"})
+                             "navdev_best_of_6_by_epoch": b6, "rule": "docs/archive/HEADS_PLAN.md R11 via R15"})
         start = read_json(out)["epoch"]
         rl = f"{tuned['run']}-rlfull{recipe}"
         ch = full_rl_stage(method, recipe, tuned["run"], tlc, start, rl)
@@ -1196,7 +1196,7 @@ def phase6(status: dict) -> None:
                               "save_every": FULL_RL_EVERY, "deployed_run": dep_run, "deployed_weights": dep_w,
                               "steps": cfg["choice"]["steps"], "scale": cfg["choice"]["scale"],
                               "k": GRID[cfg["kind"]]["k"], "configuration": cfg["run"],
-                              "rule": "docs/HEADS_PLAN.md R14, R15, R16" + (", R19" if "r19" in st else ""),
+                              "rule": "docs/archive/HEADS_PLAN.md R14, R15, R16" + (", R19" if "r19" in st else ""),
                               "written": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
             log(f"phase 6: selector spec for {x}: deployed {dep_run} {dep_w}")
 
@@ -1225,7 +1225,7 @@ def r19_fallback(x: str, method: str, recipe: int, lc: dict, tuned_dep: tuple, s
     out = os.path.join(P["heads"], "choices", f"r19_{x.lower()}.json")
     if not os.path.exists(out):
         write_json(out, {"contender": x, "tuned": st["r19"]["tuned"], "main": st["r19"]["main"],
-                         "deployed": st["r19"]["deployed"], "rule": "docs/HEADS_PLAN.md R19",
+                         "deployed": st["r19"]["deployed"], "rule": "docs/archive/HEADS_PLAN.md R19",
                          "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"})
         log(f"phase 6: R19 for {x}: tuned {trl} chose update 0 ({tch['navdev_single_pdms']}); phase-1 configuration "
             f"{mrl} chose {mch['checkpoint']} ({mch['navdev_single_pdms']}); deployed: {st['r19']['deployed']}")
@@ -1288,7 +1288,7 @@ def final_system(status: dict) -> None:
                          "ci_drives": drive_interval(d.values, [drives[t] for t in d.index])}
         res = {"final": final, "tie": tie, "navdev_system_pdms": means,
                "adopted": {x: read_json(ad[x])["adopted"] for x in specs}, "final_minus_other": vs,
-               "rule": "docs/HEADS_PLAN.md R16: navdev generator-plus-selector score; R5 reported only",
+               "rule": "docs/archive/HEADS_PLAN.md R16: navdev generator-plus-selector score; R5 reported only",
                "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
         write_json(out, res)
         log(f"final system (R16): {final} ({means})")
@@ -1333,7 +1333,7 @@ def final_system(status: dict) -> None:
     fin = os.path.join(C, "final_navtest.json")
     if len(results) == len(fs["adopted"]) and not os.path.exists(fin):
         write_json(fin, {"final": fs["final"], "headline_navtest_pdms": results[fs["final"]], "navtest_system_pdms": results,
-                         "scorer": "NAVSIM v1.1 run_pdm_score.py, full navtest", "rule": "docs/HEADS_PLAN.md R16"})
+                         "scorer": "NAVSIM v1.1 run_pdm_score.py, full navtest", "rule": "docs/archive/HEADS_PLAN.md R16"})
         log(f"final system on navtest (R16): {fs['final']} {results[fs['final']]} ({results})")
     if os.path.exists(fin):
         status["final_system"]["navtest"] = read_json(fin)["headline_navtest_pdms"]
@@ -1432,7 +1432,7 @@ def seed_replication(status: dict) -> None:
     if not all(len(per[sp].get(x, [])) == n for sp in per for x in names):
         return
     a, b = names
-    res = {"contenders": {}, f"{b}_minus_{a}": {}, "rule": "docs/HEADS_PLAN.md R20 (reporting only, post hoc; R16's "
+    res = {"contenders": {}, f"{b}_minus_{a}": {}, "rule": "docs/archive/HEADS_PLAN.md R20 (reporting only, post hoc; R16's "
            "final system and headline stand)", "decided": f"{dt.datetime.now():%Y-%m-%d %H:%M:%S}"}
     for x in names:
         res["contenders"][x] = {"seeds": seeds[x]}

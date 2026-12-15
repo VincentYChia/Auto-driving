@@ -116,7 +116,7 @@ def cmd_eval(a) -> None:
     labels = nl.build(ds, dp, wording="v2", bands=bands)
     table = {(o["token"], o["track"]): o["verdict_amended"] for o in ne.summarize(ds, dp, bands=bands)["objects_table"]}
     pk = picks(labels, ds, ts)
-    out = {"rule": "docs/NARRATION_PLAN.md N7", "module": score(T, pk, ts), "recall": recall(T, ds, ts, table),
+    out = {"rule": "docs/archive/NARRATION_PLAN.md N7", "module": score(T, pk, ts), "recall": recall(T, ds, ts, table),
            "recall_iou05": recall_at(T, ds, ts, table, 0.5), "frames_narrated": len(labels), "variants_per_frame_mean": round(float(np.mean([len(v) for v in dp.values()])), 2)}
     if a.truth2_paths:  # "label=paths.json,...": other runs of N1's test on the same road users
         out["truth_agreement"] = {}

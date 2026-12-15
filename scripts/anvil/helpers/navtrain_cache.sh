@@ -8,7 +8,7 @@ cd ~/Auto-driving && source scripts/anvil/common.sh
 D=$OPENSCENE_DATA_ROOT
 if [ ! -f $D/navsim_logs/trainval/.unpacked ]; then
   T=$D/tmp_trainval_unpack; rm -rf $T; mkdir -p $T
-  tar -xzf /anvil/scratch/x-vchia/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_metadata_trainval.tgz -C $T
+  tar -xzf $SCRATCH/navsim_workspace/training_data/v1.0-large/archives_hf/openscene-v1.1/openscene_metadata_trainval.tgz -C $T
   src=$(find $T -type d -name trainval | head -1); mkdir -p $D/navsim_logs/trainval
   rsync -a "$src/" $D/navsim_logs/trainval/ && rm -rf $T && touch $D/navsim_logs/trainval/.unpacked
   echo "trainval logs: $(ls $D/navsim_logs/trainval | wc -l) files, $(du -sh $D/navsim_logs/trainval | cut -f1)"

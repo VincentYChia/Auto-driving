@@ -100,7 +100,7 @@ def main() -> None:
     tags = Counter(v["tag"] for v in res.values())
     rtags = Counter((v["route"]["said"], v["route"]["verified"]) for v in res.values() if v.get("route"))
     cf = [v["counterfactual"] for v in res.values() if "counterfactual" in v]
-    summary = {"rule": "docs/NARRATION_PLAN.md (priority 3: verification in post)", "rows": len(rows), "tags": dict(tags),
+    summary = {"rule": "docs/archive/NARRATION_PLAN.md (priority 3: verification in post)", "rows": len(rows), "tags": dict(tags),
                "verified_share_of_reasons_pct": round(100 * tags["verified"] / max(1, sum(c for t, c in tags.items() if t != "no reason")), 1),
                "route_statements": {f"{k[0]} {'verified' if k[1] else 'not confirmed'}": n for k, n in rtags.items()},
                "counterfactual": na.cf_summary([(c["said_m"], c["said"], c["measured_m"], c["measured"]) for c in cf])}

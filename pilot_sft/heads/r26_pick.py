@@ -1,4 +1,4 @@
-"""R26 (docs/HEADS_PLAN.md): the ensemble of every C6 candidate. Each seed's members (weight averages over each run's
+"""R26 (docs/archive/HEADS_PLAN.md): the ensemble of every C6 candidate. Each seed's members (weight averages over each run's
 last 5 saves) are averaged first, per scene, then the three seeds' means, so each seed weighs the same.
 
     CUDA_VISIBLE_DEVICES= python pilot_sft/heads/r26_pick.py navdev    # its navdev against R22's pick (89.08), the rule
@@ -79,7 +79,7 @@ def navdev() -> dict:
     f = write("navdev", {s: [fp.folder(member(r, w)) for r, w in ms] for s, ms in SEEDS.items()})
     e = driver.score(f, "navdev")
     r22 = driver.score(fp.H(R22_PICK, "navdev", f"steps{fp.STEPS}", "single"), "navdev")
-    res = {"rule": "docs/HEADS_PLAN.md R26", "r26_all_c6": round(100 * float(e.mean()), 2),
+    res = {"rule": "docs/archive/HEADS_PLAN.md R26", "r26_all_c6": round(100 * float(e.mean()), 2),
            "r22_pick": round(100 * float(r22.mean()), 2), **paired(e, r22, drives_of("navdev")),
            "zero_pct": round(100 * float((e == 0).mean()), 2), "folder": os.path.relpath(f, driver.P["heads"]),
            "members": {s: [f"{r}/{w}" for r, w in ms] for s, ms in SEEDS.items()},

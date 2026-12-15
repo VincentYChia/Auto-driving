@@ -33,7 +33,7 @@
     "n": 200,
     "warmup": 20,
     "steps": 2,
-    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "head": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
     "gpu": "NVIDIA GeForce RTX 4090",
     "eager": true
    }
@@ -63,7 +63,7 @@
     "n": 200,
     "warmup": 20,
     "steps": 2,
-    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "head": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
     "gpu": "NVIDIA GeForce RTX 4090",
     "eager": true
    }
@@ -93,7 +93,7 @@
     "n": 200,
     "warmup": 20,
     "steps": 2,
-    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "head": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
     "gpu": "NVIDIA GeForce RTX 4090",
     "eager": true
    }
@@ -123,7 +123,7 @@
     "n": 200,
     "warmup": 20,
     "steps": 2,
-    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "head": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
     "gpu": "NVIDIA GeForce RTX 4090",
     "eager": true
    }
@@ -153,7 +153,7 @@
     "n": 200,
     "warmup": 20,
     "steps": 2,
-    "head": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
+    "head": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-b0/avg_3000_5000.pt",
     "gpu": "NVIDIA GeForce RTX 4090",
     "eager": true
    }

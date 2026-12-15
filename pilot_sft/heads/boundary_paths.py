@@ -1,4 +1,4 @@
-"""Boundary paths for the selector's training (docs/HEADS_PLAN.md R14, an ablation): perturbations of the logged path
+"""Boundary paths for the selector's training (docs/archive/HEADS_PLAN.md R14, an ablation): perturbations of the logged path
 on both sides of the drivable-area (DAC) and collision (NC) limits, as in Versatile Samples (arXiv 2609.01799).
 
     python pilot_sft/heads/boundary_paths.py make --cache <cache>/train --only-tokens <rl tokens> --out <dir>/perturbed
@@ -159,7 +159,7 @@ def make(args) -> None:
     write_folders(args.out, NAMES, rows)
     with open(os.path.join(args.out, "perturbations.json"), "w", encoding="utf-8") as f:
         json.dump({"lateral_m_at_4s": LATERAL, "longitudinal_factor": LONGITUDINAL, "names": NAMES, "scenes": len(rows),
-                   "cache": os.path.abspath(args.cache), "rule": "docs/HEADS_PLAN.md R14 (boundary-path ablation)"}, f,
+                   "cache": os.path.abspath(args.cache), "rule": "docs/archive/HEADS_PLAN.md R14 (boundary-path ablation)"}, f,
                   indent=1)
     print(json.dumps({"scenes": len(rows), "paths": len(rows) * len(NAMES)}), flush=True)
 

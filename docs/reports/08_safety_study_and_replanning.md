@@ -32,7 +32,7 @@ Sources are given in each section.
 - **Speed step f:** the path is kept, and the car is moved to fraction f of the planned distance at each time.
 - **Default system:** H1 frozen + B0 + speed step 0.94: 91.43 PDMS, 156 collision scenes on navtest. **B0 at 100%** is the same system without the speed step: 90.98 PDMS, 220 collision scenes.
 
-**The safety variants tested.** The RL runs all start from the same checkpoint as B0, with the same scenes and length. B0 is therefore their control run, not their parent. Details: [RL_PLAN.md](../RL_PLAN.md), steps B, E and H.
+**The safety variants tested.** The RL runs all start from the same checkpoint as B0, with the same scenes and length. B0 is therefore their control run, not their parent. Details: [RL_PLAN.md](../archive/RL_PLAN.md), steps B, E and H.
 
 | Name | Change |
 |---|---|
@@ -45,7 +45,7 @@ Sources are given in each section.
 
 ## 3. Setup common to all parts
 
-- The plan, the definitions and the reading of each result were written in [SAFETY_STUDY_PLAN.md](../SAFETY_STUDY_PLAN.md) before the runs. Those are called **registered** below. Later changes are marked *post hoc*.
+- The plan, the definitions and the reading of each result were written in [SAFETY_STUDY_PLAN.md](../archive/SAFETY_STUDY_PLAN.md) before the runs. Those are called **registered** below. Later changes are marked *post hoc*.
 - The recordings (boxes, speeds) label risk and feed oracle references. They are never a model input unless a row says "oracle". Nothing was trained on navtest.
 - All trained parts are single seeds.
 - **The † mark.** These values have no result file in the repo and come from the plan document only.
@@ -66,7 +66,7 @@ Sources are given in each section.
 
 **Outcome.** Front collisions with a vehicle moving our way are 22 of 40 (55%), below the 60% set in advance for making a car-ahead detector the only target. Crossing road users are the next largest class (11 of 40). Most collisions happen late in the plan.
 
-Source: [rl_step_g_collision_types_2026-12-05.json](../navsim_eval/results/rl_step_g_collision_types_2026-12-05.json) (the 101,466 † is from [RL_PLAN.md](../RL_PLAN.md), step G). Code: [collision_types.py](../../pilot_sft/heads/collision_types.py).
+Source: [rl_step_g_collision_types_2026-12-05.json](../navsim_eval/results/rl_step_g_collision_types_2026-12-05.json) (the 101,466 † is from [RL_PLAN.md](../archive/RL_PLAN.md), step G). Code: [collision_types.py](../../pilot_sft/heads/collision_types.py).
 
 ## 5. The matched-slowing test
 
@@ -347,7 +347,7 @@ Sources: [safety_replan_stitched_2026-12-13.json](../navsim_eval/results/safety_
 
 ## 9. Literature survey
 
-[SAFETY_SURVEY.md](../SAFETY_SURVEY.md) (2026-12-12) lists 40 entries: 39 published methods and one rule-based planner with perfect perception. For each it records the safety component, the sensors, the paper's own scores with and without that component, and which code and weights are released.
+[SAFETY_SURVEY.md](../research/SAFETY_SURVEY.md) (2026-12-12) lists 40 entries: 39 published methods and one rule-based planner with perfect perception. For each it records the safety component, the sensors, the paper's own scores with and without that component, and which code and weights are released.
 
 ### 9.1 Verification status
 

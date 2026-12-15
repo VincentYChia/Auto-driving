@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step G: what kind of collisions remain. Summarises ``collision_study.py`` outputs (pure Python).
+"""docs/archive/RL_PLAN.md step G: what kind of collisions remain. Summarises ``collision_study.py`` outputs (pure Python).
 
     python pilot_sft/heads/collision_types.py --study <collision_study json> [--study ...] --names default e3 --out <json>
 

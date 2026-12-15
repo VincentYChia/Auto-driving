@@ -19,7 +19,7 @@ input and output layers change between options:
   waypoints, one path.
 
 ``generate(..., temperature=0)`` is every method's deterministic best guess; above 0 it is each method's one
-sampling setting (docs/HEADS_PLAN.md R7).
+sampling setting (docs/archive/HEADS_PLAN.md R7).
 
 K paths per scene share one copy of the scene's features: their tokens sit side by side in one row with a
 block-diagonal self-attention mask, so the memory is never repeated. Settings are [proposed] starting points.
@@ -64,7 +64,7 @@ class HeadConfig:
     anchors: int = 20
     anchor_trunc: float = 0.05  # DiffusionDrive: 50 of 1,000 noise steps
     steps: int = 4
-    # R15's tuning settings (docs/HEADS_PLAN.md); the defaults are the phase-1 configurations
+    # R15's tuning settings (docs/archive/HEADS_PLAN.md); the defaults are the phase-1 configurations
     target: str = "x0"  # B: what the network predicts: x0 (the clean path), eps (the noise) or v
     schedule: str = "cosine"  # B: cosine, or linear (DDPM's beta from 1e-4 to 0.02 over 1,000 steps)
     time_sampling: str = "uniform"  # C's training times: uniform, beta (pi0) or logit-normal (SD3)
@@ -567,7 +567,7 @@ class Head(nn.Module):
 
     def anchor_logprob(self, kvs, mem_mask, ego, trace: dict, ref=None, lp_floor: float = 0.0):
         """Log-probability [B, G] of each candidate, with gradients: the drawn anchor under softmax(score), plus the
-        Gaussian log-density of that anchor's refinement steps (docs/HEADS_PLAN.md phase 4). With ``ref``, also the
+        Gaussian log-density of that anchor's refinement steps (docs/archive/HEADS_PLAN.md phase 4). With ``ref``, also the
         exact KL to the reference along the path: the anchor-choice categorical KL plus each step's Gaussian KL,
         ||mu - mu_ref||^2 / (2 sigma^2) (R12). ``lp_floor`` > 0 (R13) uses max(sigma, lp_floor) inside the
         log-density and KL of each step; sampling is unchanged, so this scales down the steps with small sigma."""
@@ -689,7 +689,7 @@ class Head(nn.Module):
             return self.anchor_rl_sample(kvs, mem_mask, ego, g, steps, scale, generator)
         if self.cfg.kind in ("ddim", "flow"):
             return self.cont_rl_sample(kvs, mem_mask, ego, g, steps, scale, generator)
-        raise NotImplementedError(f"no RL policy for '{self.cfg.kind}': R has no stochastic policy (docs/HEADS_PLAN.md R11)")
+        raise NotImplementedError(f"no RL policy for '{self.cfg.kind}': R has no stochastic policy (docs/archive/HEADS_PLAN.md R11)")
 
     def rl_logprob(self, feats, mask, ego, trace: dict, ref: Optional["Head"] = None, lp_floor: float = 0.0):
         """The exact log-probability [B, G] of the candidates ``rl_sample`` drew, with gradients. With a reference
@@ -738,7 +738,7 @@ class Head(nn.Module):
                  generator=None):
         """[B, k, 8, 2] metres and a per-path score (higher = the generator prefers it).
 
-        ``temperature`` is each method's one sampling setting (docs/HEADS_PLAN.md R7): A's sampling temperature,
+        ``temperature`` is each method's one sampling setting (docs/archive/HEADS_PLAN.md R7): A's sampling temperature,
         B and C's start-noise multiplier, D's starting-noise multiplier on the anchors. **0 gives every method's
         deterministic best guess**: A's most confident tokens, B and C from the zero-noise start, D from the
         clean anchors. R always gives its one path (repeated k times)."""

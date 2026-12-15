@@ -716,7 +716,7 @@
   "source": {
    "filter": "warmup_test_e2e",
    "repo": "https://github.com/autonomousvision/navsim.git",
-   "devkit": "NAVSIM v1.1 (Anvil checkout /home/x-vchia/navsim-v1.1)",
+   "devkit": "NAVSIM v1.1 (Anvil checkout ~/navsim-v1.1)",
    "commit": "3e8291bfa89ff247231e0227778840cd0a036896",
    "path": "navsim/planning/script/config/common/train_test_split/scene_filter/warmup_test_e2e.yaml",
    "sha256": "4d41f0bec7eb97e678a237d2d974f3173aa812ff01d983c4874a4d65e4ec03c1",

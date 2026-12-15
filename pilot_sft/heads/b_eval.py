@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step B: one arm's measures on navdev and navdev_all (desktop, CPU only).
+"""docs/archive/RL_PLAN.md step B: one arm's measures on navdev and navdev_all (desktop, CPU only).
 
 For a run's weights (default: the average of its last five saves), the navdev paths its job wrote are scored on navdev
 (743 scenes, navtest's filter: PDMS) and on navdev_all (all 1,990 scored dev-v2 scenes: collision scenes, more

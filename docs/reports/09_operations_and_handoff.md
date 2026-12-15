@@ -33,7 +33,7 @@
 
 | Machine | Used for | Notes |
 |---|---|---|
-| Cluster (Purdue Anvil) | NAVSIM scoring, data builds, metric caches, H100/A100 training | Slurm. Separate CPU, GPU (A100) and AI (H100) allocations |
+| Cluster (Anvil) | NAVSIM scoring, data builds, metric caches, H100/A100 training | Slurm. Separate CPU, GPU (A100) and AI (H100) allocations |
 | Training workstation (RTX 4090 24 GB, Ubuntu 22.04) | Most training, RL, prediction | Shared lab machine, reached through the cluster |
 | Laptop or PC | Editing, small data builds, viewing reports | No GPU needed |
 

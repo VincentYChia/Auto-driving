@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 1: time the fast loop end to end, one plan at a time (batch 1), on this machine's GPU.
+"""docs/archive/CONTEXT_PLAN.md section 1: time the fast loop end to end, one plan at a time (batch 1), on this machine's GPU.
 
     python pilot_sft/heads/fast_loop_timing.py --model Qwen/Qwen3.5-0.8B --adapter <H1>/adapter \\
         --head <run>/avg_3000_5000.pt --view <dev view> --n 200 --quant int8 --out <timing.json>

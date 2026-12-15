@@ -1,4 +1,4 @@
-"""navdev: the held-out validation split for the path-generator study (docs/HEADS_PLAN.md, rule R1).
+"""navdev: the held-out validation split for the path-generator study (docs/archive/HEADS_PLAN.md, rule R1).
 
 The 2,000 dev-v2 scenes come from 11 nuPlan drives that no training set contains. This writes them as NAVSIM v1.1
 scene filters under ``navsim_eval/navsim_configs/train_test_split/``. NAVSIM finds them through

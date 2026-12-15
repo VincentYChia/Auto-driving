@@ -12,7 +12,7 @@ This workstream is a **quick, deterministic baseline**: the shipped MVLAD-AD pla
 
 1. **Code:**
    ```bash
-   git clone -b claude/stoic-darwin-ue0jm6 https://github.com/VincentYChia/Auto-driving.git ~/Auto-driving
+   git clone -b claude/stoic-darwin-ue0jm6 <this repository> ~/Auto-driving
    git clone https://github.com/autonomousvision/navsim.git ~/navsim             # main = NAVSIM v2 (EPDMS)
    git -C ~/navsim worktree add ~/navsim-v1.1 origin/v1.1                        # v1.1 = PDMS (navtest leaderboard)
    ```
@@ -69,7 +69,7 @@ This workstream is a **quick, deterministic baseline**: the shipped MVLAD-AD pla
   - `available` passes only the 4 real points.
 - **Output:** 10 waypoints at 0.5 s. The scorer uses the first 8 (4 s), with headings from the direction of travel.
 - **Camera:** trained on nuScenes CAM_FRONT, scored on nuPlan CAM_F0. Expect a large zero-shot gap; this run mostly validates the pipeline and gives a floor.
-- **Codebook:** the 256-token codebook rounds waypoints by 0.54 m on average at 1 s, and its centres stop at 54.6 m ahead (measured; `docs/RESEARCH_DIRECTION.md`).
+- **Codebook:** the 256-token codebook rounds waypoints by 0.54 m on average at 1 s, and its centres stop at 54.6 m ahead (measured; `docs/archive/RESEARCH_DIRECTION.md`).
 - **Versions:** `NAVSIM_VERSION=v1` (default) gives PDMS with the v1.1 devkit; `v2` gives EPDMS with main. navhard two-stage would also need predictions for the synthetic second-stage scenes, which the exporter does not produce.
 
 ## 3. Demo page: re-planning replay with NAVSIM's scored moment (for showing, not scoring)

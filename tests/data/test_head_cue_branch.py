@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 4, iteration 3: the instructor-cue branch on a frozen writer (cue_branch.py) leaves
+"""docs/archive/CONTEXT_PLAN.md section 4, iteration 3: the instructor-cue branch on a frozen writer (cue_branch.py) leaves
 every scene without a line exactly as the default writer drives it."""
 import os
 import sys

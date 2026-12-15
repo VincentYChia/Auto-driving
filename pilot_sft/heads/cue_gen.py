@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md: write the simulated reasoner's cues for a NAVSIM scene filter (Anvil or the desktop, navsim env).
+"""docs/archive/CONTEXT_PLAN.md: write the simulated reasoner's cues for a NAVSIM scene filter (Anvil or the desktop, navsim env).
 
     python pilot_sft/heads/cue_gen.py --filter navsim_eval/navsim_configs/train_test_split/scene_filter/navdev_all.yaml \\
         --logs $OPENSCENE_DATA_ROOT/navsim_logs/trainval --out <cues_navdev_all.json>
@@ -76,7 +76,7 @@ def main() -> None:
                 key = f"{k}: {ph.split(',')[0].split(' on ')[0].split(' from ')[0]}"
                 counts[key] = counts.get(key, 0) + 1
     settings = {"filter": os.path.abspath(a.filter), "logs": a.logs, "scenes": len(tokens),
-                "rules": "pilot_sft/heads/cues.py (docs/CONTEXT_PLAN.md section 2)", "seconds": round(time.time() - t0, 1),
+                "rules": "pilot_sft/heads/cues.py (docs/archive/CONTEXT_PLAN.md section 2)", "seconds": round(time.time() - t0, 1),
                 "phrase_counts": dict(sorted(counts.items(), key=lambda kv: -kv[1]))}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "cues": out_cues, "facts": facts}, f)

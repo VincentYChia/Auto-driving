@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step H: the researcher's small CNN. From the last three front-camera frames, the ego state and the
+"""docs/archive/RL_PLAN.md step H: the researcher's small CNN. From the last three front-camera frames, the ego state and the
 plan, it predicts how far the recordings-fed guards (CONTEXT_PLAN iterations 5 and 16) would hold the plan back.
 
     python pilot_sft/heads/hold_cnn.py labels --plans <folder> --leads <leads.json> --users <users.json> --out <labels.json>
@@ -293,7 +293,7 @@ def cmd_train(a) -> None:
     total = a.epochs * len(tl)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=[a.lr_backbone, a.lr], total_steps=total, pct_start=0.05)
     run = {"args": vars(a), "train_scenes": len(train), "val_scenes": len(val), "heldout_drives": sorted(held_out),
-           "held_train": n_held, "held_weight": round(held_weight, 3), "rule": "docs/RL_PLAN.md step H"}
+           "held_train": n_held, "held_weight": round(held_weight, 3), "rule": "docs/archive/RL_PLAN.md step H"}
     json.dump(run, open(os.path.join(a.out, "run.json"), "w"), indent=1)
     log = open(os.path.join(a.out, "log.jsonl"), "a")
     best, step, t0 = None, 0, time.time()

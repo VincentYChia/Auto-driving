@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 5: the car ahead's state caps the plan's speed (post-processing).
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 5: the car ahead's state caps the plan's speed (post-processing).
 
 States (navsim env, from the recordings at t <= 0 only):
 

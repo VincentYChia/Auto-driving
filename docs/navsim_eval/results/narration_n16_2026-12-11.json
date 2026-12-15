@@ -3,7 +3,7 @@
  "adapter_sha256_16": "383060699da91abc",
  "dev": {
   "scores": {
-   "rule": "docs/NARRATION_PLAN.md N8/N9",
+   "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
    "union": false,
    "scenes": 1710,
    "truth": {
@@ -257,7 +257,7 @@
  },
  "navtest": {
   "scores": {
-   "rule": "docs/NARRATION_PLAN.md N8/N9",
+   "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
    "union": false,
    "scenes": 10489,
    "truth": {

@@ -1,5 +1,5 @@
 #!/bin/bash
-# LoRA fine-tuning of the Qwen pilot on the pilot_v1 view (pilot_sft/README.md). One A100 40 GB.
+# LoRA fine-tuning of the Qwen pilot on the pilot_v1 view (docs/archive/PILOT_SFT_LOG.md). One A100 40 GB.
 # Copy the view first (plan §6, "Where it runs"): rsync -a data/pretrain/v1.0-pilot/views/pilot_v1/ anvil:$TRAINING_DATA_ROOT/pilot_v1/
 #
 #   # timing run first: 200 optimizer steps on the debug partition

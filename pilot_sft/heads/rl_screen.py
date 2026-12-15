@@ -1,4 +1,4 @@
-"""R21 (docs/HEADS_PLAN.md): the RL screen on flow matching. A 2^(4-1) design of RL6 continuations from C6 seed 0's
+"""R21 (docs/archive/HEADS_PLAN.md): the RL screen on flow matching. A 2^(4-1) design of RL6 continuations from C6 seed 0's
 save at 5,000 updates, judged on navdev only.
 
     python pilot_sft/heads/rl_screen.py prepare      # the skip list: RL scenes where all 7 of C6's candidates score 1
@@ -371,7 +371,7 @@ def adopt(eff: dict) -> dict:
 def analyse() -> dict:
     bc0 = start_bc_weight()
     drives = driver.read_json(os.path.join(os.path.dirname(driver.P["cache"]), "drives_navdev.json"))
-    res = {"rule": "docs/HEADS_PLAN.md R21", "start": f"{START_RUN} {START_WEIGHTS}", "runs": {}}
+    res = {"rule": "docs/archive/HEADS_PLAN.md R21", "start": f"{START_RUN} {START_WEIGHTS}", "runs": {}}
     s0 = driver.score(folder(START_RUN, START_WEIGHTS), "navdev")
     res["start_navdev"] = None if s0 is None else round(100 * float(s0.mean()), 2)
     Y, signs, done = [], [], True
@@ -400,16 +400,16 @@ def analyse() -> dict:
     return res
 
 
-SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"  # R28's single model (docs/RL_PLAN.md step B starts here)
+SOUP_RUN, SOUP_W = "c-r152-l12-18-24-s2-soup", "soup"  # R28's single model (docs/archive/RL_PLAN.md step B starts here)
 B_UPDATES = 5000
-B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, extra pdm_server.py flags, what it tests)
+B_ARMS = {  # docs/archive/RL_PLAN.md step B: arm -> (extra rl_head.py flags, extra pdm_server.py flags, what it tests)
     "b0": ("", "", "control: R27's recipe continued"),
     "b1": ("--adv safety --replay-frac 0.25", "", "safety-first credit (a gate failure gets -1, the rest clamped at "
            ">= 0) and a quarter of each update from scenes with a failure"),
     "b2": ("--adv safety --replay-frac 0.25 --margin-lambda 0.5 --margin-target 0.5 --margin-lr 0.02", "--ttc2 2",
            "B1 plus a 2-s margin penalty where the logged path keeps that margin, its weight a Lagrange multiplier "
            "aiming at half the starting violation rate"),
-    # docs/RL_PLAN.md step E (2026-12-04): collision-first RL on the default, much heavier than R29's 0.5
+    # docs/archive/RL_PLAN.md step E (2026-12-04): collision-first RL on the default, much heavier than R29's 0.5
     "e1": ("--nc-penalty 2", "", "collision penalty 2 (an at-fault collision scores -2)"),
     "e2": ("--nc-penalty 10", "", "collision penalty 10"),
     "e3": ("--nc-penalty 10 --adv safety --replay-frac 0.25", "", "collision penalty 10 with B1's safety-first credit "
@@ -418,7 +418,7 @@ B_ARMS = {  # docs/RL_PLAN.md step B: arm -> (extra rl_head.py flags, extra pdm_
 
 
 def step_b(arms) -> None:
-    """docs/RL_PLAN.md step B: writer-only RL from R28's single model (the seed-2 soup) on R27's scenes (navtrain plus
+    """docs/archive/RL_PLAN.md step B: writer-only RL from R28's single model (the seed-2 soup) on R27's scenes (navtrain plus
     the new scenes passing navtest's filter), seed 2's BC weight, 5,000 updates, the average of the last 5 saves."""
     bc_seed = float(driver.read_json(os.path.join(driver.P["heads"], MORE[0][1], "run.json"))["bc"]["weight"])
     lv = levels((-1, -1, -1, -1), bc_seed)
@@ -432,11 +432,11 @@ def step_b(arms) -> None:
         driver.queue_job(f"{'507' if arm.startswith('e') else '506'}{arm}_{SOUP_RUN}-{arm}", what, body)
 
 
-C_UPDATES, C_EVERY = 3000, 500  # docs/RL_PLAN.md step C
+C_UPDATES, C_EVERY = 3000, 500  # docs/archive/RL_PLAN.md step C
 
 
 def step_c_job(arm: str, updates: int = C_UPDATES, smoke: bool = False) -> tuple:
-    """docs/RL_PLAN.md step C: (job name, run, body) for RL on the whole fast model with step B's recipe ``arm``
+    """docs/archive/RL_PLAN.md step C: (job name, run, body) for RL on the whole fast model with step B's recipe ``arm``
     (b0/b1/b2), from the 0.8B pilot (H1's adapter, read from the stored features' record) and R28's soup. Its final
     save gets navdev and navtest features from the trained pilot (``cache_features.py --extra-adapter``), then
     paths; the NAVSIM test on Anvil is the official measure.
@@ -489,7 +489,7 @@ def main() -> None:
     p.add_argument("cmd", choices=("prepare", "queue", "average", "analyse", "confirm", "followup", "more-tokens",
                                     "more", "filtered-tokens", "filtered", "collision", "step-b", "step-c", "step-c-smoke"))
     p.add_argument("--seeds", default="2", help="more: comma-separated C6 seeds (R24 runs seed 2 first)")
-    p.add_argument("--arms", default="b0", help="step-b: comma-separated arms of docs/RL_PLAN.md step B")
+    p.add_argument("--arms", default="b0", help="step-b: comma-separated arms of docs/archive/RL_PLAN.md step B")
     p.add_argument("--run")
     p.add_argument("--lo", type=int)
     p.add_argument("--hi", type=int)

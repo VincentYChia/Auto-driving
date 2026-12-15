@@ -1,5 +1,5 @@
 {
- "plan": "docs/RL_PLAN.md step G (registered 2026-12-05 03:2x)",
+ "plan": "docs/archive/RL_PLAN.md step G (registered 2026-12-05 03:2x)",
  "tool": "collision_study.py + collision_types.py, desktop job 511g",
  "summary": {
   "dev_default": {

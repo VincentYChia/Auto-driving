@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 4, iteration 3: dev-v2 paths of the default system with the instructor-cue branch.
+"""docs/archive/CONTEXT_PLAN.md section 4, iteration 3: dev-v2 paths of the default system with the instructor-cue branch.
 
     python pilot_sft/heads/cue_branch_eval.py --adapter <H1>/adapter --view <v1-hard-p12> \\
         --cues docs/training_data/cues_v0/annotations_v0.jsonl --writer-run <heads>/c-r152-l12-18-24-s2-soup-b0 \\

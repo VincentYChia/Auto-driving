@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md: the what-narration, read off the plan itself (numpy only).
+"""docs/archive/NARRATION_PLAN.md: the what-narration, read off the plan itself (numpy only).
 
 A plan is 8 waypoints (x forward, y left, metres) at 0.5 s steps over 4 s, in the ego frame at t = 0, and the current
 speed. The description cannot disagree with the driving because it is computed from the path the car follows.

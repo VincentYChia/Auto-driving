@@ -1,6 +1,6 @@
 {
  "about": "NARRATION_PLAN N8c on navtest (desktop job 535n, 06:28-13:46; 752,323 re-runs): the consensus truth on all 12,146 navtest frames and every narrator scored against it. 'N8b (consensus on detections)' here is the N8c module at margin 1",
- "rule": "docs/NARRATION_PLAN.md N8/N9",
+ "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
  "union": false,
  "scenes": 10489,
  "truth": {

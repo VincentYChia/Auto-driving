@@ -2,9 +2,10 @@
 # Paired NAVSIM comparison on the same scenes: paired.py <score name A> <score name B> [<score name B2> ...]
 # Prints A - B for PDMS and each sub-score, with a 95% bootstrap CI over scenes (5,000 resamples, seed 0),
 # and the share of zero-score scenes for each.
+import os
 import glob, sys
 import numpy as np, pandas as pd
-E = "/anvil/scratch/x-vchia/navsim_workspace/exp/"
+E = os.path.expandvars("$SCRATCH/navsim_workspace/exp/")
 def load(name):
     f = sorted(glob.glob(E + name + "_navtest_v1/*/*.csv"))[-1]
     d = pd.read_csv(f); d = d[d.token != "average"].set_index("token")

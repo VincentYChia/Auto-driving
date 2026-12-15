@@ -1,4 +1,4 @@
-"""The NAVSIM test on the desktop (docs/ACCESS.md: its navtest metric cache scores H1 exactly as Anvil does).
+"""The NAVSIM test on the desktop (docs/reports/09_operations_and_handoff.md: its navtest metric cache scores H1 exactly as Anvil does).
 
     python pilot_sft/heads/score_navtest_desk.py --sets <file: "label folder" per line> --ref <label> \\
         --drives <heads>/post_1202/navtest_all/drives_navtest.json --out <json>

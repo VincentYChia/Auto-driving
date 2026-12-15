@@ -1,5 +1,5 @@
 {
- "rule": "docs/HEADS_PLAN.md R28 (registered 2026-12-02 00:35 in fd33d4f, amended with R30 at 00:44 in f116d2e; the researcher: 'the goal is a single consistent best model ... I personally care most about the collision score')",
+ "rule": "docs/archive/HEADS_PLAN.md R28 (registered 2026-12-02 00:35 in fd33d4f, amended with R30 at 00:44 in f116d2e; the researcher: 'the goal is a single consistent best model ... I personally care most about the collision score')",
  "decided": "2026-12-02 07:07-07:11 on navdev, at R28's cut-off (R29's navdev paths); navtest scored once at 07:11",
  "pick": {
   "what": "one model: the seed-2 soup, the uniform weight average of five C6 seed-2 run averages that all descend from seed 2's avg_13000_15000 save",

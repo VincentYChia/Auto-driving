@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N1: object masks for the intervention test bed (numpy only).
+"""docs/archive/NARRATION_PLAN.md N1: object masks for the intervention test bed (numpy only).
 
 - ``rect_of_box``: a road user's 3D box from the recordings (lidar frame: x, y, z, length, width, height, heading),
   projected into the front camera with its calibration (``sensor2lidar`` rotation and translation, intrinsics) and

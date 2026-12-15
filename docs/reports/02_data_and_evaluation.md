@@ -24,7 +24,7 @@
 
 **H1** is the final supervised model: Qwen3.5-0.8B, LoRA rank 32 on the language model, vision encoder fully trained, v1-hard data, 4 epochs, path written as text, 85.61 PDMS.
 
-Sources: [audit report](../../data/pretrain/v1.0-pilot/audit/report.md), [hard.json](../../data/pretrain/v1.0-full/splits/hard.json), [derived.json](../../data/pretrain/v1.0-full/splits/derived.json), [leakage audit](../navsim_eval/results/heads_leakage_audit_2026-11-19.json), [cv](../navsim_eval/results/cv_navtest_v1.json), [human](../navsim_eval/results/human_navtest_v1.json); scorer agreement from [STATUS.md](../STATUS.md) and the [study history](../STUDY_HISTORY_2026-11-19_to_30.md).
+Sources: [audit report](../../data/pretrain/v1.0-pilot/audit/report.md), [hard.json](../../data/pretrain/v1.0-full/splits/hard.json), [derived.json](../../data/pretrain/v1.0-full/splits/derived.json), [leakage audit](../navsim_eval/results/heads_leakage_audit_2026-11-19.json), [cv](../navsim_eval/results/cv_navtest_v1.json), [human](../navsim_eval/results/human_navtest_v1.json); scorer agreement from [STATUS.md](../archive/STATUS.md) and the [study history](../archive/STUDY_HISTORY_2026-11-19_to_30.md).
 
 ## 2. Definitions
 
@@ -212,7 +212,7 @@ Two views add earlier front images to v1-hard, for the experiments in [05_rl_spe
 - **Missing frames** are stored as null and replaced by the current image. In `v1-hard-pf4-p12` none of the 708,399 past training frames is missing.
 - **On navtest,** 10,375 of 12,146 scenes have all three earlier frames; 1,713 lack the −1.5 s image, 29 have only the −0.5 s one, 29 have none. In 40 of the 1,713 that were checked, the frame is in the log but its image is not in NAVSIM's test images.
 
-Code: [past_frames.py](../../pilot_sft/heads/past_frames.py). Source: [RL_PLAN.md](../RL_PLAN.md), sections D2 and D4.
+Code: [past_frames.py](../../pilot_sft/heads/past_frames.py). Source: [RL_PLAN.md](../archive/RL_PLAN.md), sections D2 and D4.
 
 ## 6. Dev splits
 
@@ -237,7 +237,7 @@ Code: [past_frames.py](../../pilot_sft/heads/past_frames.py). Source: [RL_PLAN.m
 | H1 text output | 82.40 | 80.59 to 86.00 |
 | Constant velocity | 19.82 | 13.80 to 29.17 |
 
-Sources: [v1.0-full manifest](../../data/pretrain/v1.0-full/splits/manifest.json), [navdev_split.py](../../navsim_eval/navdev_split.py), [navdev.yaml](../../navsim_eval/navsim_configs/train_test_split/scene_filter/navdev.yaml), [heads_aggregate_2026-11-20.json](../navsim_eval/results/heads_aggregate_2026-11-20.json), [STATUS.md](../STATUS.md), [PRETRAIN_V1_PLAN.md](../training_data/PRETRAIN_V1_PLAN.md) section 12.
+Sources: [v1.0-full manifest](../../data/pretrain/v1.0-full/splits/manifest.json), [navdev_split.py](../../navsim_eval/navdev_split.py), [navdev.yaml](../../navsim_eval/navsim_configs/train_test_split/scene_filter/navdev.yaml), [heads_aggregate_2026-11-20.json](../navsim_eval/results/heads_aggregate_2026-11-20.json), [STATUS.md](../archive/STATUS.md), [PRETRAIN_V1_PLAN.md](../training_data/PRETRAIN_V1_PLAN.md) section 12.
 
 ## 7. Prompt and target format
 
@@ -284,7 +284,7 @@ The three blocks are one real v1-hard training sample, rendered with `pilot_view
 - **pilot_v1.0 leaked 0.5 s of future.** Its yaw rate was a central difference through the +0.5 s pose. Only the two smoke-set models used it. On the 2,000 dev-v1 samples, removing the leak moved the no-image MLP baseline from 0.73 to 0.78 m ADE.
 - **At test time** the same text is built from NAVSIM's `AgentInput` only (4 ego poses, velocity, acceleration, command, current image): [predict_navsim.py](../../pilot_sft/predict_navsim.py). It reads the prompt version from the training run's `run.json`.
 
-Sources: [pilot_view.py](../../data_pipeline/v1/pilot_view.py), [train_lora.py](../../pilot_sft/train_lora.py), [pilot_sft/README.md](../../pilot_sft/README.md).
+Sources: [pilot_view.py](../../data_pipeline/v1/pilot_view.py), [train_lora.py](../../pilot_sft/train_lora.py), [pilot_sft/README.md](../archive/PILOT_SFT_LOG.md).
 
 ## 8. NAVSIM evaluation
 
@@ -303,7 +303,7 @@ Scores come from NAVSIM's own `run_pdm_score.py` (v1.1 devkit, commit `3e8291bf`
 | C | comfort | 0, 1 |
 | DDC | driving-direction compliance; reported, but weight 0 in v1.1 | 0, 0.5, 1 |
 
-The formula was checked on one navtest score file and equals the official score on all 12,146 scenes ([HEADS_PLAN.md](../HEADS_PLAN.md), R14).
+The formula was checked on one navtest score file and equals the official score on all 12,146 scenes ([HEADS_PLAN.md](../archive/HEADS_PLAN.md), R14).
 
 - **Collision scenes** = scenes with NC exactly 0. **Off-road scenes** = scenes with DAC 0. Both are defined in [navtest_summary.py](../../pilot_sft/heads/navtest_summary.py). Scenes with NC 0.5 are not counted.
 - **Acceptance:** 12,146 scenes predicted once each, 0 failed, fallbacks reported. A text answer without 8 "(x, y)" pairs is replaced by the constant-velocity path and counted as a fallback. The scored supervised runs have 0 fallbacks, except one run with 1.
@@ -335,8 +335,8 @@ Sources: [human](../navsim_eval/results/human_navtest_v1.json), [MVLAD-AD](../na
 
 - **navtest:** both machines use the same devkit commit and pinned package versions ([setup_navsim_env.sh](../../scripts/desk/setup_navsim_env.sh)). H1's 12,146 predictions were scored on both. PDMS is 85.6069 on both; the largest per-scene difference is 1.3e-11.
 - **RL reward server:** compared with NAVSIM's official scores on 200 navtest scenes; the largest difference is 0.0 in every sub-score.
-- **Sources:** [STATUS.md](../STATUS.md), [study history](../STUDY_HISTORY_2026-11-19_to_30.md), [HEADS_PLAN.md](../HEADS_PLAN.md). No JSON record of either check exists.
-- **Predictions are not bit-identical across GPUs.** On one shard predicted on both an A100 and the RTX 4090, 70% of the answers were identical. The answers differ by a median of 0 m and at most 4.0 m ([pilot_sft/README.md](../../pilot_sft/README.md)).
+- **Sources:** [STATUS.md](../archive/STATUS.md), [study history](../archive/STUDY_HISTORY_2026-11-19_to_30.md), [HEADS_PLAN.md](../archive/HEADS_PLAN.md). No JSON record of either check exists.
+- **Predictions are not bit-identical across GPUs.** On one shard predicted on both an A100 and the RTX 4090, 70% of the answers were identical. The answers differ by a median of 0 m and at most 4.0 m ([pilot_sft/README.md](../archive/PILOT_SFT_LOG.md)).
 
 ### 8.5 Leakage audit
 
@@ -374,7 +374,7 @@ Script: [leakage_audit.py](../../pilot_sft/heads/leakage_audit.py). Result: [hea
 - **One source.** Four cities. Las Vegas is 64 to 76% of every training set that was used, against 33.5% of navtest (the smoke set: 35%).
 - **Correlated samples.** Neighbouring anchors in the later sets are 0.5 s apart.
 - **navdev has 11 drives.** Its intervals are wide, and choices made on it are noisy.
-- **Supervised runs were compared on navtest itself.** navdev did not exist until 2026-11-19. H1 was chosen among about 15 supervised runs by its navtest score, so 85.61 carries a selection effect ([HEADS_PLAN.md](../HEADS_PLAN.md), R9).
+- **Supervised runs were compared on navtest itself.** navdev did not exist until 2026-11-19. H1 was chosen among about 15 supervised runs by its navtest score, so 85.61 carries a selection effect ([HEADS_PLAN.md](../archive/HEADS_PLAN.md), R9).
 - **Open-loop metric.** NAVSIM v1.1 scores one 4 s plan per scene. Other road users do not react.
 - **Dropped-frame scenes.** 915 navtrain scenes have a timing gap in our window and are excluded, although NAVSIM keeps them.
 - **No formal release step.** `release.py` supports only smoke and v1-pilot; the later sets were used as built.

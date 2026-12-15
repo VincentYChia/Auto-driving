@@ -1,4 +1,4 @@
-"""Token -> drive maps for the drive-level bootstrap (docs/HEADS_PLAN.md R3).
+"""Token -> drive maps for the drive-level bootstrap (docs/archive/HEADS_PLAN.md R3).
 
 A drive is one nuPlan recording: the date-and-vehicle part of an OpenScene log name. For example,
 ``2021.06.14.18.33.41_veh-35_04905_05090`` is drive ``2021.06.14.18.33.41_veh-35``. Scenes of one drive are
@@ -39,7 +39,7 @@ def drive_of_id(row_id: str) -> str:
 
 
 def drive_halves(ids: Sequence[str], seed: int = 0) -> Dict[str, int]:
-    """Phase 6 cross-fitting (docs/HEADS_PLAN.md): the drives of ``ids`` in two halves of about equal scene counts.
+    """Phase 6 cross-fitting (docs/archive/HEADS_PLAN.md): the drives of ``ids`` in two halves of about equal scene counts.
 
     The drives, sorted, are shuffled with ``seed`` and taken in that order into half 0 until it holds at least half of
     the scenes; the remaining drives form half 1. Returns {drive: 0 or 1}."""
@@ -56,7 +56,7 @@ def drive_halves(ids: Sequence[str], seed: int = 0) -> Dict[str, int]:
 
 
 def heldout_drives(ids: Sequence[str], n: int = 10, seed: int = 0) -> set:
-    """The selector's held-out training drives (docs/HEADS_PLAN.md R14): ``n`` of the drives of ``ids``, the first
+    """The selector's held-out training drives (docs/archive/HEADS_PLAN.md R14): ``n`` of the drives of ``ids``, the first
     ``n`` after shuffling the sorted drives with ``seed``."""
     order = sorted({drive_of_id(i) for i in ids})
     random.Random(seed).shuffle(order)

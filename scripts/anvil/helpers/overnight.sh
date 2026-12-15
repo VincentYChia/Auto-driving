@@ -14,7 +14,7 @@ DESK=$(head -1 "$HOME/.ssh/desk4090.host")  # user@host of the lab desktop, kept
 SSHOPT="ssh -o StrictHostKeyChecking=accept-new -o PubkeyAuthentication=no -o PreferredAuthentications=keyboard-interactive,password -o NumberOfPasswordPrompts=1 -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ControlMaster=auto -o ControlPath=$HOME/.ssh/cm-desk-%C -o ControlPersist=60"
 # (2026-11-11) one password try; dead connections dropped after 90 s; every ssh and rsync here shares one logged-in
 # connection, closed 60 s after the last use, so the desktop sees one login, not one per command
-R=/home/vincent/navsim_workspace
+R=${DESK_HOME:?set DESK_HOME to the home folder on the workstation}/navsim_workspace
 ST=$HOME/xv/overnight_state; mkdir -p "$ST"
 log() { echo "$(date '+%F %T') $*"; }
 dsh() { $SSHOPT $DESK "$@" 2>/dev/null; }
@@ -47,8 +47,8 @@ while [ "$(date +%s)" -lt "$end" ]; do
       else
         scancel "$vj" 2>/dev/null
         cd ~/Auto-driving
-        nj=$(sbatch --parsable -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch)
-        nv=$(sbatch --parsable -A cis220051 -p shared --gpus-per-node=0 --dependency=afterok:"$nj" scripts/anvil/data_pipeline/build_views_v12.sbatch)
+        nj=$(sbatch --parsable -A "${CPU_ALLOCATION:?set CPU_ALLOCATION}" -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_pool.sbatch)
+        nv=$(sbatch --parsable -A "${CPU_ALLOCATION:?set CPU_ALLOCATION}" -p shared --gpus-per-node=0 --dependency=afterok:"$nj" scripts/anvil/data_pipeline/build_views_v12.sbatch)
         cd - >/dev/null; echo "$nj" > "$ST/pool-job"; echo "$nv" > "$ST/views-job"
         log "pool build $pj ended $s without done: resubmitted $nj, views-v12 $nv"
       fi
@@ -66,7 +66,7 @@ while [ "$(date +%s)" -lt "$end" ]; do
     m=$(cat "$dst"/navtest_predictions/shard_*.jsonl 2>/dev/null | wc -l)
     if [ "$m" -ge 12146 ]; then
       cd ~/Auto-driving
-      j=$(STEP=pilot NAME=$run PREDICTIONS=$dst/navtest_predictions sbatch --parsable -A cis220051 -p shared --gpus-per-node=0 --cpus-per-task=64 --time=00:30:00 -J "score-${run#qwen35-0.8b-}" scripts/anvil/navsim_eval/navsim_score.sbatch)
+      j=$(STEP=pilot NAME=$run PREDICTIONS=$dst/navtest_predictions sbatch --parsable -A "${CPU_ALLOCATION:?set CPU_ALLOCATION}" -p shared --gpus-per-node=0 --cpus-per-task=64 --time=00:30:00 -J "score-${run#qwen35-0.8b-}" scripts/anvil/navsim_eval/navsim_score.sbatch)
       cd - >/dev/null; touch "$ST/scored-$run"; log "$run: $m predictions pulled, score job $j"
     else log "$run: only $m predictions after copy"; fi
   done

@@ -5,7 +5,7 @@
 - **Exit criterion:** you agree with §1–§4, or change them.
 - **No code and no field definitions yet.** This fixes *what information* flows and what it looks like, not how it is stored.
 
-Evidence marks (V / R / D) as in `docs/RESEARCH_DIRECTION.md`. The examples are illustrative and invented. Sources are named as in NAVSIM (e.g. CAM_F0); other datasets map onto the same information (§3).
+Evidence marks (V / R / D) as in `docs/archive/RESEARCH_DIRECTION.md`. The examples are illustrative and invented. Sources are named as in NAVSIM (e.g. CAM_F0); other datasets map onto the same information (§3).
 
 ## 1. What each model sees and produces
 

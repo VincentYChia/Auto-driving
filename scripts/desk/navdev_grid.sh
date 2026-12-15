@@ -1,5 +1,5 @@
 #!/bin/bash
-# navdev paths of one phase-1 training run, for the pre-registered choices (docs/HEADS_PLAN.md R3, R7). Epochs 5, 10,
+# navdev paths of one phase-1 training run, for the pre-registered choices (docs/archive/HEADS_PLAN.md R3, R7). Epochs 5, 10,
 # 15 and 20, each at the method's step grid, with the single path (the deterministic best guess) and 6 sampled paths
 # at each of the method's 3 sampling settings. GPU, a few minutes per run. Scoring happens on the CPU in the decision
 # order (pilot_sft/heads/driver.py): epoch, then steps, then the sampling setting. So of the ~300 path sets, only

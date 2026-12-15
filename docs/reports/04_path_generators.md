@@ -166,11 +166,11 @@ The pre-training data of the Qwen3.5 base model cannot be audited. Source: [head
 
 ### 3.3 Scoring
 
-Every PDMS is NAVSIM's own `run_pdm_score.py` (v1.1 devkit, default scorer config) with an agent that returns the precomputed path. The RL reward service ([`pdm_server.py`](../../pilot_sft/heads/pdm_server.py)) calls the same simulator and scorer, one candidate at a time next to the PDM-Closed reference, because scoring candidates together would change the progress normalisation. On 200 navtest scenes its scores equalled the official per-scene scores with a maximum difference of 0.0 ([plan, rule R11](../HEADS_PLAN.md)).
+Every PDMS is NAVSIM's own `run_pdm_score.py` (v1.1 devkit, default scorer config) with an agent that returns the precomputed path. The RL reward service ([`pdm_server.py`](../../pilot_sft/heads/pdm_server.py)) calls the same simulator and scorer, one candidate at a time next to the PDM-Closed reference, because scoring candidates together would change the progress normalisation. On 200 navtest scenes its scores equalled the official per-scene scores with a maximum difference of 0.0 ([plan, rule R11](../archive/HEADS_PLAN.md)).
 
 ### 3.4 How choices were made
 
-Fixed before any navdev score existed, and the same for every method ([plan, rules R7, R10, R11](../HEADS_PLAN.md); code [`driver.py`](../../pilot_sft/heads/driver.py)). In this order, all on navdev:
+Fixed before any navdev score existed, and the same for every method ([plan, rules R7, R10, R11](../archive/HEADS_PLAN.md); code [`driver.py`](../../pilot_sft/heads/driver.py)). In this order, all on navdev:
 
 1. **Epoch:** highest single-path PDMS among epochs 5, 10, 15 and 20, at the method's default step count.
 2. **Generation steps:** highest single-path PDMS over the method's grid.
@@ -279,7 +279,7 @@ SD   = a · c · sqrt((1 − m) / m) · sqrt(dt)
 
 **BC weight.** `w` is measured once per run, at the starting weights: the mean gradient norm of the RL term over the first 4 batches divided by that of the BC term, times `--bc-balance` (1 in RL6). It is then fixed and logged in `run.json`. The measured weights depend strongly on the loss's scale: 0.7 to 0.8 for A, 5.3 to 9.8 for B, 11.5 to 12.1 for C, and 0.2 to 0.5 for D in the runs of sections 7.5 and 7.7.
 
-**Speed.** The scorer takes 84 to 86% of each update (1.35 to 1.68 s of about 1.6 to 2.0 s, 12 CPU workers) ([plan, R21](../HEADS_PLAN.md)).
+**Speed.** The scorer takes 84 to 86% of each update (1.35 to 1.68 s of about 1.6 to 2.0 s, 12 CPU workers) ([plan, R21](../archive/HEADS_PLAN.md)).
 
 ---
 
@@ -333,7 +333,7 @@ With these settings the SDs used for sampling follow from the formula in section
 
 Nothing in steps 3 and 4 was selected by its own result: the soup takes every finished seed-2 RL run that starts from the step-2 average, including the two that scored below it on navdev.
 
-Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl`, `methods.C_tuned`, `methods.C_tuned_rl_start`), [heads_r28_single_pick](../navsim_eval/results/heads_r28_single_pick_2026-12-02.json), [`rl_screen.py`](../../pilot_sft/heads/rl_screen.py), [`single_pick.py`](../../pilot_sft/heads/single_pick.py); scene counts from [the plan](../HEADS_PLAN.md) (R23, R24, R27). File checksums are in [MODELS.md](../../pilot_sft/MODELS.md).
+Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl`, `methods.C_tuned`, `methods.C_tuned_rl_start`), [heads_r28_single_pick](../navsim_eval/results/heads_r28_single_pick_2026-12-02.json), [`rl_screen.py`](../../pilot_sft/heads/rl_screen.py), [`single_pick.py`](../../pilot_sft/heads/single_pick.py); scene counts from [the plan](../archive/HEADS_PLAN.md) (R23, R24, R27). File checksums are in [MODELS.md](../../pilot_sft/MODELS.md).
 
 ---
 
@@ -391,7 +391,7 @@ Off-road failures are more frequent at turns for every system. H1 leaves the dri
 
 Times are throughput on an RTX 4090 at batch 128 from stored features. They exclude H1 and are not single-scene latency.
 
-Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`runs`, `layer_tests`, `methods`), [heads_by_command](../navsim_eval/results/heads_by_command_2026-11-20.json). Steps and times: [GAPS.md](../GAPS.md), items H7 and H8 (the per-run files are not in the repository).
+Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`runs`, `layer_tests`, `methods`), [heads_by_command](../navsim_eval/results/heads_by_command_2026-11-20.json). Steps and times: [GAPS.md](../archive/GAPS.md), items H7 and H8 (the per-run files are not in the repository).
 
 ### 7.2 Continuity series: how continuous should the discrete tokens be?
 
@@ -481,9 +481,9 @@ Sources: [heads_method_seeds](../navsim_eval/results/heads_method_seeds_2026-11-
 - RL4 had the highest mean gain and RL6 was 0.08 behind it. Both went into the matched stage.
 - RL pulls the candidates together. The end points of A's six samples were 6.4 m apart at the start. After 500 updates they were 2.0 m apart under RL0, 0.8 m under RL4 and 2.2 m under RL6.
 
-The three changes tested in the second round (Dr. GRPO, the BC term, the SD floor) come from published RL stages listed in [the plan, rule R13](../HEADS_PLAN.md).
+The three changes tested in the second round (Dr. GRPO, the BC term, the SD floor) come from published RL stages listed in [the plan, rule R13](../archive/HEADS_PLAN.md).
 
-Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl.*-rlrecipe*`, `rl.a1-l24-rl-trial`, `methods.rl_recipe`); the trial's intervals from [the plan, rule R12](../HEADS_PLAN.md). By route command: [heads_rl_by_command](../navsim_eval/results/heads_rl_by_command_2026-11-20.json).
+Sources: [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl.*-rlrecipe*`, `rl.a1-l24-rl-trial`, `methods.rl_recipe`); the trial's intervals from [the plan, rule R12](../archive/HEADS_PLAN.md). By route command: [heads_rl_by_command](../navsim_eval/results/heads_rl_by_command_2026-11-20.json).
 
 ### 7.5 Matched RL stage: 1,500 updates for every method
 
@@ -757,11 +757,11 @@ Seeds 0 and 1 were later also continued from 5,000 to 15,000 updates with unchan
 
 **Training scenes against held-out scenes** (seed 2, 4,000 of its own RL scenes): single-path PDMS 88.51 before RL, 94.39 at 2,500 updates, 95.48 at 7,500, 95.68 at 15,000, and 95.91 for the weight average of saves 13,000–15,000. The same weight average scores 88.58 on navdev.
 
-Sources: [heads_r20_seed_replication](../navsim_eval/results/heads_r20_seed_replication_2026-11-29.json), [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl.c-r152-l12-18-24-s2-rlfull6`). Not in a result JSON: the 15,000-update continuations ([MODELS.md](../../pilot_sft/MODELS.md), [STATUS.md](../STATUS.md)) and the training-scene check ([the plan, rule R24](../HEADS_PLAN.md)).
+Sources: [heads_r20_seed_replication](../navsim_eval/results/heads_r20_seed_replication_2026-11-29.json), [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json) (`rl.c-r152-l12-18-24-s2-rlfull6`). Not in a result JSON: the 15,000-update continuations ([MODELS.md](../../pilot_sft/MODELS.md), [STATUS.md](../archive/STATUS.md)) and the training-scene check ([the plan, rule R24](../archive/HEADS_PLAN.md)).
 
 ### 7.11 Getting more from flow matching with RL6
 
-From here on every experiment is on C/RL6, is judged on navdev at 2 steps, and was designed after the navtest scores of section 7.10 were known. The navdev numbers of this subsection come from [the plan](../HEADS_PLAN.md) and [MODELS.md](../../pilot_sft/MODELS.md). The candidates' final values are also in the result file of section 7.13.
+From here on every experiment is on C/RL6, is judged on navdev at 2 steps, and was designed after the navtest scores of section 7.10 were known. The navdev numbers of this subsection come from [the plan](../archive/HEADS_PLAN.md) and [MODELS.md](../../pilot_sft/MODELS.md). The candidates' final values are also in the result file of section 7.13.
 
 **a) Weight averages and a first path ensemble.**
 
@@ -903,7 +903,7 @@ Up to 2026-11-29, before the runs of section 7.11 b to g: 62 path-generator trai
 | RL recipe search (7.4) | 5.1 |
 | **Total stated in the source** | **232.7** |
 
-The parts sum to 231.8. An RL update took about 1.65 s in the later runs, so 10,000 updates take about 4.6 hours. Sources: [STUDY_HISTORY](../STUDY_HISTORY_2026-11-19_to_30.md), [the plan](../HEADS_PLAN.md) (R24). The number of RL runs, updates and selectors agrees with [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json).
+The parts sum to 231.8. An RL update took about 1.65 s in the later runs, so 10,000 updates take about 4.6 hours. Sources: [STUDY_HISTORY](../archive/STUDY_HISTORY_2026-11-19_to_30.md), [the plan](../archive/HEADS_PLAN.md) (R24). The number of RL runs, updates and selectors agrees with [heads_aggregate](../navsim_eval/results/heads_aggregate_2026-11-20.json).
 
 ---
 
@@ -952,12 +952,12 @@ The parts sum to 231.8. An RL update took about 1.65 s in the later runs, so 10,
 
 **Missing from the repository**
 - navtest scores of the tuned supervised configurations of B and D, and of C with logit-normal times.
-- Result JSONs for the RL settings screen, the runs `-scn`, `-xs`, `-xf`, `-nc`, the distillation and the weight averages. Their navdev values are in [MODELS.md](../../pilot_sft/MODELS.md) and [the plan](../HEADS_PLAN.md).
+- Result JSONs for the RL settings screen, the runs `-scn`, `-xs`, `-xf`, `-nc`, the distillation and the weight averages. Their navdev values are in [MODELS.md](../../pilot_sft/MODELS.md) and [the plan](../archive/HEADS_PLAN.md).
 - The per-run step sweeps and timing files.
 - The script that wrote the filter scores for `-xf` (`filter_scores.jsonl`: one line per scene with `token`, `navtrain`, `human` and `cv`, the PDMS of the logged and of the constant-velocity path). [`rl_screen.py`](../../pilot_sft/heads/rl_screen.py) only reads that file.
 
 **Result files**
-- The final-pick files list `driving_direction_compliance` among the causes of zero scores. It has weight 0 in NAVSIM v1.1's PDMS, and scenes with that sub-score at 0 can score above 0 ([RL_PLAN.md](../RL_PLAN.md), section 1).
+- The final-pick files list `driving_direction_compliance` among the causes of zero scores. It has weight 0 in NAVSIM v1.1's PDMS, and scenes with that sub-score at 0 can score above 0 ([RL_PLAN.md](../archive/RL_PLAN.md), section 1).
 
 ---
 
@@ -1062,7 +1062,7 @@ $PY pilot_sft/heads/predict_head.py --run $H/c-r152-l12-18-24-s2-soup --weights 
 SPLIT=navtest bash scripts/desk/score_head_run.sh $H/c-r152-l12-18-24-s2-soup
 ```
 
-For navdev use `--split navdev --cache $C/dev` and `SPLIT=navdev`. [`score_head_run.sh`](../../scripts/desk/score_head_run.sh) assumes the training workstation's folder layout and CPU pinning. It wraps NAVSIM's `run_pdm_score.py` with the agent `navsim_eval.precomputed_agent.PrecomputedTrajectoryAgent`. One navtest path set takes about 220 s on 12 threads ([EXPERIMENTS.md](../../pilot_sft/EXPERIMENTS.md)).
+For navdev use `--split navdev --cache $C/dev` and `SPLIT=navdev`. [`score_head_run.sh`](../../scripts/desk/score_head_run.sh) assumes the training workstation's folder layout and CPU pinning. It wraps NAVSIM's `run_pdm_score.py` with the agent `navsim_eval.precomputed_agent.PrecomputedTrajectoryAgent`. One navtest path set takes about 220 s on 12 threads ([EXPERIMENTS.md](../archive/EXPERIMENTS.md)).
 
 ### 10.7 What to change for another base model
 

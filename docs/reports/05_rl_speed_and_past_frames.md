@@ -1,6 +1,6 @@
 # 05. Speed step, reinforcement learning against collisions, and past camera frames
 
-**Scope.** The work recorded in [docs/RL_PLAN.md](../RL_PLAN.md) (2026-12-02 to 2026-12-14): where the model loses points on NAVSIM, the fixed speed step after the network, collision-aware reinforcement learning (RL) on the path generator and on the whole model, picking among several models' paths, the types of collision that remain, a small past-frame network that holds the plan back, and two tests of past camera frames. The second of these, **D4**, repeats the full training recipe with four camera frames.
+**Scope.** The work recorded in [RL_PLAN.md](../archive/RL_PLAN.md) (2026-12-02 to 2026-12-14): where the model loses points on NAVSIM, the fixed speed step after the network, collision-aware reinforcement learning (RL) on the path generator and on the whole model, picking among several models' paths, the types of collision that remain, a small past-frame network that holds the plan back, and two tests of past camera frames. The second of these, **D4**, repeats the full training recipe with four camera frames.
 
 **Status.** Finished. One part was prepared but never run: distilling the speed step into the weights (§5.3). Open items are in §12.
 
@@ -55,9 +55,9 @@ Sources: [heads_r32_navtest_all](../navsim_eval/results/heads_r32_navtest_all_20
 | **Default system** | H1 (frozen) + B0 + speed step 94%: 91.43 PDMS, 156 collision scenes | `rlb-b0-speed094` |
 | D2 | Short runs of H1's recipe with 1, 2 and 3 camera frames | `d2-mini-f1`, `-f2`, `-f3` |
 | **D4** | H1's full recipe with four camera frames (−1.5, −1.0, −0.5 and 0 s), then the default's whole post-training chain | `qwen35-0.8b-v1hard-pf4-p12-visfull-ep4`, `d4-c-r152-…` |
-| R*nn*, steps A–H | Labels of decision rules and steps written before their runs, in [RL_PLAN.md](../RL_PLAN.md) and [HEADS_PLAN.md](../HEADS_PLAN.md) | |
+| R*nn*, steps A–H | Labels of decision rules and steps written before their runs, in [RL_PLAN.md](../archive/RL_PLAN.md) and [HEADS_PLAN.md](../archive/HEADS_PLAN.md) | |
 
-**Name clash.** In [HEADS_PLAN.md](../HEADS_PLAN.md), in the November entries of `STATUS.md` and in the `selector-d4-*` rows of [MODELS.md](../../pilot_sft/MODELS.md), "D4" is an unrelated path-generator contender (method D under RL recipe 4). In this report D4 is always the four-frame model.
+**Name clash.** In [HEADS_PLAN.md](../archive/HEADS_PLAN.md), in the November entries of `STATUS.md` and in the `selector-d4-*` rows of [MODELS.md](../../pilot_sft/MODELS.md), "D4" is an unrelated path-generator contender (method D under RL recipe 4). In this report D4 is always the four-frame model.
 
 How H1 was chosen is in [03_supervised_finetuning.md](03_supervised_finetuning.md). The path generator and its earlier RL are in [04_path_generators.md](04_path_generators.md).
 
@@ -526,7 +526,7 @@ Sources: [rl_step_g_collision_types](../navsim_eval/results/rl_step_g_collision_
 | CNN, only where its 4-s fraction is below 0.9 | 88.95 | 30 | the same (0.0006 PDMS below "always") |
 | Teacher (recordings) | 89.18 | 17 | +1.11 (+0.22 to +2.38); −23 scenes (−42 to −8) |
 
-**navtest, scored once for the CNN.** The last three rows are references. The car-ahead guard and the probe-fed guard come from [CONTEXT_PLAN.md](../CONTEXT_PLAN.md), iterations 5 and 10; see also [06_context_and_collision_guards.md](06_context_and_collision_guards.md).
+**navtest, scored once for the CNN.** The last three rows are references. The car-ahead guard and the probe-fed guard come from [CONTEXT_PLAN.md](../archive/CONTEXT_PLAN.md), iterations 5 and 10; see also [06_context_and_collision_guards.md](06_context_and_collision_guards.md).
 
 | System, 94% speed | PDMS | Δ PDMS vs the default (95%) | Collision scenes | Δ collision share, pp (95%) | Off-road scenes | Progress | TTC |
 |---|---|---|---|---|---|---|---|
@@ -672,7 +672,7 @@ Sources: [d4_fill_desk](../navsim_eval/results/d4_fill_desk_2026-12-14.json), [d
 
 ### 8.4 Differences from the published AR-WAM
 
-AR-WAM (arXiv 2611.21851) was not run here: it has no released code or weights. Its column holds what we read in the paper ([SAFETY_SURVEY.md](../SAFETY_SURVEY.md), row 3, and a second reading on 2026-12-14). Nothing in it was measured by us.
+AR-WAM (arXiv 2611.21851) was not run here: it has no released code or weights. Its column holds what we read in the paper ([SAFETY_SURVEY.md](../research/SAFETY_SURVEY.md), row 3, and a second reading on 2026-12-14). Nothing in it was measured by us.
 
 | | AR-WAM (as recorded) | D4 |
 |---|---|---|
@@ -722,7 +722,7 @@ D4 shares the sensor setup (one camera with past frames), not the method. The ga
 | `accel 75%` | Picked by the registered R32 rule | 90.43, below every speed step from 99% to 84% |
 | Past-frame CNN against the default | +0.89 PDMS, −10 collision scenes | −0.12 PDMS, −1 collision scene |
 
-- **One plan per scene.** navtest scores a single 4-s plan. In a separate replay on 4,242 navtest scenes, the 94% step removes 24 collision scenes with single plans (60 to 36) and 12 when the model re-plans every second (30 to 18). See [08_safety_study_and_replanning.md](08_safety_study_and_replanning.md) and [SAFETY_STUDY_PLAN.md](../SAFETY_STUDY_PLAN.md) §10.1.
+- **One plan per scene.** navtest scores a single 4-s plan. In a separate replay on 4,242 navtest scenes, the 94% step removes 24 collision scenes with single plans (60 to 36) and 12 when the model re-plans every second (30 to 18). See [08_safety_study_and_replanning.md](08_safety_study_and_replanning.md) and [SAFETY_STUDY_PLAN.md](../archive/SAFETY_STUDY_PLAN.md) §10.1.
 - **Numbers without a result file.** These exist only in `RL_PLAN.md`: the loss split and training-scene diagnostics of §4, the sampled-path test, the development scores of B0–B2 (also in `MODELS.md`), the selector's training-scene scores, step H's navdev_all intervals, and D4's audit and complete-history split.
 - **Driving direction.** Some older records list driving-direction compliance as a cause of zero scores (for example [heads_r28_single_pick](../navsim_eval/results/heads_r28_single_pick_2026-12-02.json)). Per `RL_PLAN.md` §1 it is not part of the v1.1 score: 162 of the 187 scenes that fail it score above 0.
 

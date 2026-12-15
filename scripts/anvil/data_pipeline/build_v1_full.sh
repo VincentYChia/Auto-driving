@@ -8,7 +8,7 @@
 #
 #   bash scripts/anvil/data_pipeline/build_v1_full.sh setup     # login node: index, splits and archive map, sha-checked
 #   bash scripts/anvil/data_pipeline/build_v1_full.sh quota     # login node: files free on scratch (the guard's view)
-#   sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch   # until "done"
+#   sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch   # until "done"
 #
 # setup copies, never moves: index/{candidates,logs}.parquet, index/manifest.json and images/archives.json from FROM
 # (default: the v1.0-large build; v1-xl's and v1.0-pool's copies are the same files), and splits/ from the repo
@@ -79,7 +79,7 @@ setup)
     # --metadata (required): places the warm-up frames that are not index rows, independently of the plan (~1 min, D)
     python "$VERIFY" rules --out "$OUT" --metadata "$V1XL_METADATA"
     python "$VERIFY" leakage --out "$OUT" --metadata "$V1XL_METADATA" ${navsim[@]+"${navsim[@]}"}
-    echo "ready: $OUT (next: sbatch -A cis220051 -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch)"
+    echo "ready: $OUT (next: sbatch -A <cpu-allocation> -p shared --gpus-per-node=0 scripts/anvil/data_pipeline/build_v1_full.sbatch)"
     ;;
 quota)
     echo "files free on scratch: $(quota_free_files || echo unknown) (guard stops below $V1XL_MIN_FREE_FILES)"

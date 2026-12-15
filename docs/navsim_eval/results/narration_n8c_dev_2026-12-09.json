@@ -15,9 +15,9 @@
     "pairs": 2597
    }
   },
-  "det": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/det_calib_raw.json",
-  "truth": "/home/vincent/navsim_workspace/exp/heads/narration/n6b/calib_scenes.json",
-  "rule": "docs/NARRATION_PLAN.md N8c"
+  "det": "~/navsim_workspace/exp/heads/narration/n8c/det_calib_raw.json",
+  "truth": "~/navsim_workspace/exp/heads/narration/n6b/calib_scenes.json",
+  "rule": "docs/archive/NARRATION_PLAN.md N8c"
  },
  "margin": {
   "k": 1.7,
@@ -276,14 +276,14 @@
     }
    }
   ],
-  "rule": "docs/NARRATION_PLAN.md N8c",
+  "rule": "docs/archive/NARRATION_PLAN.md N8c",
   "scenes": 4666
  },
  "det_settings": {
   "det_calib": {
    "detector": "PekingU/rtdetr_v2_r50vd",
    "score_min": 0.3,
-   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "box_map": "~/navsim_workspace/exp/heads/narration/n8c/box_map.json",
    "frames": 5067,
    "detections": 122121,
    "objects": 31830,
@@ -292,12 +292,12 @@
    "lead": 1902,
    "controls_missing": 6583,
    "seconds": 68.4,
-   "rule": "docs/NARRATION_PLAN.md N7"
+   "rule": "docs/archive/NARRATION_PLAN.md N7"
   },
   "det_dev": {
    "detector": "PekingU/rtdetr_v2_r50vd",
    "score_min": 0.3,
-   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "box_map": "~/navsim_workspace/exp/heads/narration/n8c/box_map.json",
    "frames": 2000,
    "detections": 40886,
    "objects": 11170,
@@ -306,12 +306,12 @@
    "lead": 615,
    "controls_missing": 2472,
    "seconds": 28.0,
-   "rule": "docs/NARRATION_PLAN.md N7"
+   "rule": "docs/archive/NARRATION_PLAN.md N7"
   },
   "det_navtest": {
    "detector": "PekingU/rtdetr_v2_r50vd",
    "score_min": 0.3,
-   "box_map": "/home/vincent/navsim_workspace/exp/heads/narration/n8c/box_map.json",
+   "box_map": "~/navsim_workspace/exp/heads/narration/n8c/box_map.json",
    "frames": 12146,
    "detections": 238652,
    "objects": 68590,
@@ -320,11 +320,11 @@
    "lead": 5439,
    "controls_missing": 12924,
    "seconds": 354.4,
-   "rule": "docs/NARRATION_PLAN.md N7"
+   "rule": "docs/archive/NARRATION_PLAN.md N7"
   }
  },
  "dev_k1": {
-  "rule": "docs/NARRATION_PLAN.md N8",
+  "rule": "docs/archive/NARRATION_PLAN.md N8",
   "scenes": 1710,
   "truth": {
    "main cause is a road user": 796,
@@ -603,7 +603,7 @@
   }
  },
  "dev_margin": {
-  "rule": "docs/NARRATION_PLAN.md N8",
+  "rule": "docs/archive/NARRATION_PLAN.md N8",
   "scenes": 1710,
   "truth": {
    "main cause is a road user": 796,

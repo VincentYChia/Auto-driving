@@ -231,7 +231,7 @@
     "what_without": "speed up"
    }
   ],
-  "rule": "docs/NARRATION_PLAN.md N13"
+  "rule": "docs/archive/NARRATION_PLAN.md N13"
  },
  "navtest": {
   "frames": 12146,
@@ -492,6 +492,6 @@
     "what_without": "slow down, nudge left"
    }
   ],
-  "rule": "docs/NARRATION_PLAN.md N13"
+  "rule": "docs/archive/NARRATION_PLAN.md N13"
  }
 }

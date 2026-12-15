@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md: object masks (``narr_mask.py``) and the what-narration (``narr_what.py``)."""
+"""docs/archive/NARRATION_PLAN.md: object masks (``narr_mask.py``) and the what-narration (``narr_what.py``)."""
 
 import math
 import sys

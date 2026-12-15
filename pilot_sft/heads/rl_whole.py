@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step C: RL on the whole fast model, the 0.8B pilot and the path generator together.
+"""docs/archive/RL_PLAN.md step C: RL on the whole fast model, the 0.8B pilot and the path generator together.
 
     python pilot_sft/heads/rl_whole.py --model Qwen/Qwen3.5-0.8B --adapter <H1 run>/adapter --view <RL view> \\
         --only-tokens <R27's scene tokens> --writer-run <heads>/c-r152-l12-18-24-s2-soup --writer-weights soup \\
@@ -164,7 +164,7 @@ def main() -> None:
         print(f"resumed at update {u0}", flush=True)
     run = {"args": vars(args), "rl_scenes": len(items), "lora_targets": len(targets),
            "lora_parameters": int(sum(q.numel() for q in lora_params)),
-           "writer_start": {"run": args.writer_run, "weights": args.writer_weights}, "rule": "docs/RL_PLAN.md step C"}
+           "writer_start": {"run": args.writer_run, "weights": args.writer_weights}, "rule": "docs/archive/RL_PLAN.md step C"}
     with open(os.path.join(args.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     print(f"step C: {len(items)} RL scenes, LoRA on {len(targets)} layers ({run['lora_parameters']:,} parameters), "

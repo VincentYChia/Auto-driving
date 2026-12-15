@@ -173,7 +173,7 @@ def scene_record(dets: list, H, ego_speed: float, lead_x: float, lane_y: float, 
 def cmd_fit(a) -> None:
     scenes = json.load(open(a.scenes, encoding="utf-8"))["scenes"]
     res = fit(scenes)
-    json.dump(dict(res, source=os.path.abspath(a.scenes), rule="docs/NARRATION_PLAN.md N7"), open(a.out, "w"), indent=1)
+    json.dump(dict(res, source=os.path.abspath(a.scenes), rule="docs/archive/NARRATION_PLAN.md N7"), open(a.out, "w"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "H"}))
 
 
@@ -211,7 +211,7 @@ def cmd_fit_boxes(a) -> None:
     det = json.load(open(a.det, encoding="utf-8"))["scenes"]
     truth = json.load(open(a.truth_scenes, encoding="utf-8"))["scenes"]
     m = fit_boxes(det, truth)
-    json.dump({"map": m, "det": os.path.abspath(a.det), "truth": os.path.abspath(a.truth_scenes), "rule": "docs/NARRATION_PLAN.md N8c"},
+    json.dump({"map": m, "det": os.path.abspath(a.det), "truth": os.path.abspath(a.truth_scenes), "rule": "docs/archive/NARRATION_PLAN.md N8c"},
               open(a.out, "w"), indent=1)
     print(json.dumps(m))
 
@@ -267,7 +267,7 @@ def cmd_detect(a) -> None:
                 "objects_per_frame_mean": round(float(np.mean(n_obj)), 2) if n_obj else 0,
                 "frames_with_objects": sum(1 for n in n_obj if n), "lead": sum(1 for r in out.values() if any(o["lead"] for o in r["objects"])),
                 "controls_missing": sum(1 for r in out.values() for o in r["objects"] if o["ctrl"] is None),
-                "seconds": round(time.time() - t0, 1), "rule": "docs/NARRATION_PLAN.md N7"}
+                "seconds": round(time.time() - t0, 1), "rule": "docs/archive/NARRATION_PLAN.md N7"}
     with open(a.out + ".part", "w", encoding="utf-8") as f:
         json.dump({"settings": settings, "scenes": out}, f)
     os.replace(a.out + ".part", a.out)

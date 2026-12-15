@@ -12,7 +12,7 @@ import os
 
 import numpy as np
 
-E = "/anvil/scratch/x-vchia/navsim_workspace/exp"
+E = os.path.expandvars("$SCRATCH/navsim_workspace/exp")
 D = os.path.join(E, "heads", "post_1202", "navtest_all")
 TOL = 2.5e-3
 

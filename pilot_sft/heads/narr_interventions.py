@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N1: the default system re-run with road users masked out of its camera frame (GPU).
+"""docs/archive/NARRATION_PLAN.md N1: the default system re-run with road users masked out of its camera frame (GPU).
 
     python pilot_sft/heads/narr_interventions.py --adapter <H1>/adapter --view <v1-hard-p12> \\
         --scenes <heads>/narration/n1_scenes.json --writer-run <heads>/c-r152-l12-18-24-s2-soup-b0 \\

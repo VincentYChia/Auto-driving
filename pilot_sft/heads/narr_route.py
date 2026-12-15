@@ -154,7 +154,7 @@ def cmd_summarize(a) -> None:
     d = os.path.dirname(a.paths)
     paths = json.load(open(a.paths, encoding="utf-8"))
     V = verdicts(paths, json.load(open(os.path.join(d, "speeds.json"))), json.load(open(os.path.join(d, "commands.json"))))
-    res = dict(summarize(V, paths), rule="docs/NARRATION_PLAN.md N13")
+    res = dict(summarize(V, paths), rule="docs/archive/NARRATION_PLAN.md N13")
     json.dump({"summary": res, "frames": V}, open(a.out, "w", encoding="utf-8"), indent=1)
     print(json.dumps({k: v for k, v in res.items() if k != "examples"}, indent=1))
 

@@ -1,4 +1,4 @@
-"""The selector (docs/HEADS_PLAN.md R14): scores each candidate path of a scene and picks one.
+"""The selector (docs/archive/HEADS_PLAN.md R14): scores each candidate path of a scene and picks one.
 
 It predicts the five PDM sub-scores of every candidate and combines them with NAVSIM v1.1's formula,
 NC x DAC x (5 TTC + 5 EP + 2 C) / 12 (``compose``; driving-direction compliance has weight 0 in v1.1). The network
@@ -214,7 +214,7 @@ def choose_delta(score: np.ndarray, true: np.ndarray, deltas: Sequence[float] = 
 
 
 def drive_ci(x: np.ndarray, groups: Sequence[str], n: int = 10000, seed: int = 0) -> List[float]:
-    """95% interval of the mean of ``x`` by the drive-level bootstrap (docs/HEADS_PLAN.md R3)."""
+    """95% interval of the mean of ``x`` by the drive-level bootstrap (docs/archive/HEADS_PLAN.md R3)."""
     u, inv = np.unique(np.asarray(groups), return_inverse=True)
     s, c = np.bincount(inv, weights=x), np.bincount(inv)
     i = np.random.default_rng(seed).integers(0, len(u), size=(n, len(u)))

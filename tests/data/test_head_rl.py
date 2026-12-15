@@ -1,4 +1,4 @@
-"""RL policies of the path generators (docs/HEADS_PLAN.md phase 4): A's and D's sampled candidates, their exact
+"""RL policies of the path generators (docs/archive/HEADS_PLAN.md phase 4): A's and D's sampled candidates, their exact
 log-probabilities with gradients, and a policy-gradient sanity check with a toy reward. CPU, tiny network."""
 
 import sys

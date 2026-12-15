@@ -7,7 +7,7 @@
 - Compute is counted as visual tokens + action tokens × denoising steps, plus measured latency.
 - Scores are reported against compute. There is no fixed device budget (C3, agreed 2026-10-20).
 
-Evidence marks (V / R / D) as in `docs/RESEARCH_DIRECTION.md`. Facts marked V were read in NAVSIM's `main` branch and in nuplan-devkit on 2026-10-22.
+Evidence marks (V / R / D) as in `docs/archive/RESEARCH_DIRECTION.md`. Facts marked V were read in NAVSIM's `main` branch and in nuplan-devkit on 2026-10-22.
 
 ## 1. How NAVSIM turns a planned trajectory into a score (V)
 1. **The agent returns poses** `(x, y, heading)` in the current rear-axle frame.

@@ -1,4 +1,4 @@
-"""Phase 6's selector chain in ``pilot_sft/heads/driver.py`` (docs/HEADS_PLAN.md R14): from a spec file, each step
+"""Phase 6's selector chain in ``pilot_sft/heads/driver.py`` (docs/archive/HEADS_PLAN.md R14): from a spec file, each step
 queued once and only when its inputs exist: the half generators and in-fold candidates (GPU), candidate scoring
 (~/queue2), the selectors, adoption on navdev by the point estimate, and one navtest evaluation."""
 

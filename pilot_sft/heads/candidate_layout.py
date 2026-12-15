@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step F: lay several models' path folders out as one candidate folder for R14's selector tools.
+"""docs/archive/RL_PLAN.md step F: lay several models' path folders out as one candidate folder for R14's selector tools.
 
     python pilot_sft/heads/candidate_layout.py --paths <default> <e1> <e2> <e3> --names default e1 e2 e3 \\
         --speed 0.94 --out <dir>

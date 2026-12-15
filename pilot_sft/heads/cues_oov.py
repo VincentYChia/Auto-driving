@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5: out-of-view cues, what a reasoner seeing every camera could tell the front-camera driver.
+"""docs/archive/CONTEXT_PLAN.md section 5: out-of-view cues, what a reasoner seeing every camera could tell the front-camera driver.
 
     python pilot_sft/heads/cues_oov.py --filter <scene filter yaml> --logs <navsim_logs/split> --out <cues_oov.json>
 
@@ -93,7 +93,7 @@ def main() -> None:
             facts[tok] = fa
     settings = {"filter": os.path.abspath(a.filter), "logs": a.logs, "scenes": len(cues),
                 "scenes_with_oov": sum(1 for c in cues.values() if c["oov"]), "seconds": round(time.time() - t0, 1),
-                "rules": "pilot_sft/heads/cues_oov.py (docs/CONTEXT_PLAN.md section 5)"}
+                "rules": "pilot_sft/heads/cues_oov.py (docs/archive/CONTEXT_PLAN.md section 5)"}
     with open(a.out + ".part", "w") as f:
         json.dump({"settings": settings, "cues": cues, "facts": facts}, f)
     os.replace(a.out + ".part", a.out)

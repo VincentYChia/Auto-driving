@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md: is the cue information worth teaching? A cue-conditioned speed step, honest by 2-fold drive CV.
+"""docs/archive/CONTEXT_PLAN.md: is the cue information worth teaching? A cue-conditioned speed step, honest by 2-fold drive CV.
 
 Scenes with a cue of a set get speed f_in, the rest f_out, both from the single model's 19 scored speed variants
 (post_1202-speedNNN on the NAVSIM test). Nothing is rescored: each scene's PDMS depends only on its own path. Each rule

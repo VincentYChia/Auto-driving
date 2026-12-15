@@ -1,4 +1,4 @@
-"""docs/RL_PLAN.md step F: pick one path per scene among several optimized models' paths (desktop, CPU).
+"""docs/archive/RL_PLAN.md step F: pick one path per scene among several optimized models' paths (desktop, CPU).
 
     python pilot_sft/heads/pick_among.py --paths <default 94% folder> <arm folders ...> --names default e1 e2 e3 \\
         --split navdev_all --out <dir>

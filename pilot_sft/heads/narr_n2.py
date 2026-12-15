@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N2a: how often each narrator names the cause the driver actually reacted to (numpy only).
+"""docs/archive/NARRATION_PLAN.md N2a: how often each narrator names the cause the driver actually reacted to (numpy only).
 
     python pilot_sft/heads/narr_n2.py --scenes n1_scenes_v2.json --paths n1/paths.json \\
         --answers qwen35_2b=a.json,h1_0.8b=b.json,base_0.8b=c.json --out n2a_summary.json

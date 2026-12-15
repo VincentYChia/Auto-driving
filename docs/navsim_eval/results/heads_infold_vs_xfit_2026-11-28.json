@@ -117,5 +117,5 @@
   "scenes": 743
  },
  "source": "pilot_sft/heads/infold_vs_xfit.py at 48451de on the 4090 desktop, 2026-11-28 00:19, navdev (743 scenes, 11 drives)",
- "labels": "per contender: R14's registered measure 'in-fold against cross-fitted, on navdev' (docs/HEADS_PLAN.md R14, Measured), reported only; pooled_with_rl: post hoc, defined after the pattern was seen"
+ "labels": "per contender: R14's registered measure 'in-fold against cross-fitted, on navdev' (docs/archive/HEADS_PLAN.md R14, Measured), reported only; pooled_with_rl: post hoc, defined after the pattern was seen"
 }

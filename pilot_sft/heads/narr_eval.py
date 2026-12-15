@@ -1,4 +1,4 @@
-"""docs/NARRATION_PLAN.md N1: which road users the default system reacts to (numpy only; runs anywhere).
+"""docs/archive/NARRATION_PLAN.md N1: which road users the default system reacts to (numpy only; runs anywhere).
 
     python pilot_sft/heads/narr_eval.py --scenes n1_scenes.json --paths n1/paths.json \\
         --collisions n1_collisions_094.json --out n1_summary.json

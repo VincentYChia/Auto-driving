@@ -246,7 +246,7 @@
     }
    }
   ],
-  "rule": "docs/NARRATION_PLAN.md N15"
+  "rule": "docs/archive/NARRATION_PLAN.md N15"
  },
  "navtest": {
   "frames_with_traffic_control_detected": 7780,
@@ -489,6 +489,6 @@
     }
    }
   ],
-  "rule": "docs/NARRATION_PLAN.md N15"
+  "rule": "docs/archive/NARRATION_PLAN.md N15"
  }
 }

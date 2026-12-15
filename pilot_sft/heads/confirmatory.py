@@ -1,4 +1,4 @@
-"""R4's confirmatory tests on navtest, run once at the end (docs/HEADS_PLAN.md R4 and its implementation note).
+"""R4's confirmatory tests on navtest, run once at the end (docs/archive/HEADS_PLAN.md R4 and its implementation note).
 
     python pilot_sft/heads/confirmatory.py        (on the desktop, with the score CSVs; prints JSON)
 
@@ -71,7 +71,7 @@ def main(exp: str = ms.EXP, cache_root: str = ms.CACHE_ROOT) -> Optional[dict]:
     return {"tests": {k: {"what": what[k], **tests[k], **h[k]} for k in tests}, "chosen_method": leader,
             "recipe": f"RL{base}", "measure": "navtest single-path PDMS, points", "alpha_family": ALPHA,
             "seed_sd_added": {"after_rl": round(100 * fill_after, 2), "before_rl": round(100 * fill_before, 2)},
-            "rule": "docs/HEADS_PLAN.md R4 (and its implementation note), R3"}
+            "rule": "docs/archive/HEADS_PLAN.md R4 (and its implementation note), R3"}
 
 
 if __name__ == "__main__":

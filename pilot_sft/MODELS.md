@@ -1,12 +1,12 @@
 # Saved models
 
-Every trained model is kept, in two places: the lab RTX 4090 desktop (`~/navsim_workspace/exp/`) and Anvil scratch (`$NAVSIM_EXP_ROOT`, `/anvil/scratch/x-vchia/navsim_workspace/exp/`). Researcher, 2026-11-19: "Make sure we save all the models too." Nothing is deleted; a model that is no longer used stays where it is. The weights are not in this repository, only this list.
+Every trained model is kept, in two places: the lab RTX 4090 desktop (`~/navsim_workspace/exp/`) and Anvil scratch (`$NAVSIM_EXP_ROOT`, `$SCRATCH/navsim_workspace/exp/`). Nothing is deleted; a model that is no longer used stays where it is. The weights are not in this repository, only this list.
 
 ## Rules
 
 - **Pilot adapters** (`pilot_sft/<run>/adapter/`, and `epoch_<k>/` for every epoch but the last when the run snapshots): written on the machine that trained them, copied to the other one. Anvil's autopilot pulls each finished desktop run (all but `checkpoint.pt` and scratch images); runs trained on Anvil are copied to the desktop with `~/xv/to_desk_models.sh`.
 - **Path generators (heads)** (`heads/<run>/`): every epoch's weights (`epoch_<k>.pt`), the final weights, the last full checkpoint (weights + optimizer, for a resume), `run.json` and `log.jsonl`. RL runs keep every evaluated checkpoint. Each finished run is copied to Anvil scratch.
-- **Anvil scratch purges files that go unused.** Check the purge rule and the oldest files by about 2026-12-05. The desktop copy is the one that does not expire.
+- **Anvil scratch purges files that go unused.** The desktop copy is the one that does not expire.
 - **Checksums:** the first 16 hex digits of `adapter_model.safetensors`'s SHA-256 are the same on both machines for every adapter below (checked 2026-11-19).
 
 ## Pilot adapters (2026-11-19: 53 adapters, 11.5 GB)
@@ -75,7 +75,7 @@ S3's per-epoch NAVSIM runs (`qwen35-0.8b-v1fullthin-p12-visfull-ep4-e1` to `-e3`
 
 ## Path generators
 
-Each training run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `final.pt` (= epoch 20), `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl` and its prediction folders. Configurations are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions". The SHA-256 is of `final.pt`.
+Each training run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20.pt`, `final.pt` (= epoch 20), `checkpoint.pt` (with the optimizer), `run.json`, `log.jsonl` and its prediction folders. Configurations are defined in `docs/archive/EXPERIMENTS.md`, "Definitions". The SHA-256 is of `final.pt`.
 
 | Run | Configuration | Stored layers | Seed | Epochs | Parameters | Training time | GB | SHA-256 of final.pt (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -141,7 +141,7 @@ Each training run's folder (`exp/heads/<run>/`) holds `epoch_1.pt` … `epoch_20
 | `c-r153-l12-18-24` | C, R15 tuning run 3 (phase 6): logit-normal time sampling (`--time-sampling logit-normal`) | 12, 18, 24 | 0 | 20 | 41.0M | 1 h 52 min | 3.8 | `c9ddde4d79ddefae` | yes | yes |
 | `c-r152-l12-18-24-s1` | C, R15 tuning run 2, seed 1 (Beta time sampling, `--time-sampling beta`; R20's first seed of contender C6) | 12, 18, 24 | 1 | 20 | 41.0M | 1 h 51 min | 3.7 | `847ec2a09f9fbd7d` | yes | yes |
 | `c-r152-l12-18-24-s2` | C, R15 tuning run 2, seed 2 (Beta time sampling, `--time-sampling beta`; R20's second seed of contender C6) | 12, 18, 24 | 2 | 20 | 41.0M | 3 h 22 min | 3.7 | `db2822bc3476caa9` | yes | yes |
-| `d4-c-r152-l12-18-24-s2` | D4 chain stage 2 (docs/RL_PLAN.md D4): `c-r152-l12-18-24-s2`'s recipe on D4's four-frame features (`head_cache/d4_l12-18-24`), seed 2; dev ADE 0.721 / FDE 1.872 (the one-frame writer: 0.726 / 1.916); epoch 10 `88e94a69ed600cc2` starts RL6 | 12, 18, 24 | 2 | 20 | 41.0M | 2 h 23 min | 3.7 | `90dfbda52a2c6ddf` | yes | yes |
+| `d4-c-r152-l12-18-24-s2` | D4 chain stage 2 (docs/archive/RL_PLAN.md D4): `c-r152-l12-18-24-s2`'s recipe on D4's four-frame features (`head_cache/d4_l12-18-24`), seed 2; dev ADE 0.721 / FDE 1.872 (the one-frame writer: 0.726 / 1.916); epoch 10 `88e94a69ed600cc2` starts RL6 | 12, 18, 24 | 2 | 20 | 41.0M | 2 h 23 min | 3.7 | `90dfbda52a2c6ddf` | yes | yes |
 
 ### RL runs
 
@@ -206,14 +206,14 @@ An RL run's folder (`exp/heads/<run>/`) holds `rl_<u>.pt` for every saved update
 | `c-r152-l12-18-24-rlfull6` | `c-r152-l12-18-24` epoch 10 | phase 6 (R16, R15, R18), full RL stage, RL6; round 1 of 5,000 updates; navdev choice rl_4500 (87.43), not the last save, so no round 2. **Continued 2026-11-30 (salvage plan, job `500c6s0`) from 5,000 to 15,000 updates with the same settings:** navdev mean of 5 saves 86.64 (3,000-5,000), 86.64 (8,000-10,000), 87.68 (13,000-15,000) | 80,626 | 500-15,000 (30) | 5.8 | rl_4500 `0d0f3afbcb0b267e`, rl_5000 `8d91138fde9b11fa`, rl_13500 `dabc6382238f89a9`, rl_15000 `185e9588d72953f9` | yes | yes |
 | `c-r152-l12-18-24-s1-rlfull6` | `c-r152-l12-18-24-s1` epoch 10 | R20, contender C6's seed 1: full RL stage, RL6, RL seed 1; round 1 of 5,000 updates; navdev choice rl_4500 (87.05, from the start's 80.75; R11), not the last save, so no round 2. **Continued 2026-11-30 (R21's stop rule, job `500c6s1`) from 5,000 to 15,000 updates with the same settings:** navdev mean of 5 saves 86.72 (3,000-5,000), 87.23 (8,000-10,000), 87.36 (13,000-15,000) | 80,626 | 500-15,000 (30) | 5.6 | rl_4500 `3ebc39736d91ead4`, rl_5000 `ef761d8b53301d3c`, rl_13500 `7902078fef14a437`, rl_15000 `ba94c5f6abf12c27` | yes | yes |
 | `c-r152-l12-18-24-s2-rlfull6` | `c-r152-l12-18-24-s2` epoch 10 | R20, contender C6's seed 2: full RL stage, RL6, RL seed 2; 3 rounds (15,000 updates; R18 continued while a round's last save was navdev's best); navdev choice rl_13500 (88.89, from the start's 80.75; R11) | 80,626 | 500-15,000 (30) | 5.5 | rl_13500 `172cfcec8b789f9b`, rl_15000 `ca92c5224b4e90e8` | yes | yes |
-| `d4-c-r152-l12-18-24-s2-rlfull6` | `d4-c-r152-l12-18-24-s2` epoch 10 (`88e94a69ed600cc2`) | D4 chain stage 3 (docs/RL_PLAN.md D4): the default's RL6, RL seed 2, 15,000 updates in one job (no navdev picks; registered member avg 13,000-15,000) | 80,626 | 500-15,000 (30) | 5.3 | rl_500 `627a2be291462a7d`, rl_15000 `3c8c166485d35106` | yes | yes |
+| `d4-c-r152-l12-18-24-s2-rlfull6` | `d4-c-r152-l12-18-24-s2` epoch 10 (`88e94a69ed600cc2`) | D4 chain stage 3 (docs/archive/RL_PLAN.md D4): the default's RL6, RL seed 2, 15,000 updates in one job (no navdev picks; registered member avg 13,000-15,000) | 80,626 | 500-15,000 (30) | 5.3 | rl_500 `627a2be291462a7d`, rl_15000 `3c8c166485d35106` | yes | yes |
 | `d-r153-l12-18-24-rlfull4` | `d-r153-l12-18-24` epoch from R11 via R15 | phase 6 (R16, R15, R18), full RL stage, RL4; round 1 of 5,000 updates; navdev choice the start (update 0, 76.57; every save 64.9-75.2), so R19 gives D's phase-1 configuration the same stage | 80,626 | 500-5,000 (10) | 2.0 | rl_500 `3eb835caabdff946`, rl_5000 `1172f2b327c2f029` | yes | yes |
 | `d-l12-18-24-rlfull4` | `d-l12-18-24` epoch 5 | phase 6 (R16, R18, R19), full RL stage, RL4, of D's phase-1 configuration (R19: the tuned one kept its start); round 1 of 5,000 updates; navdev choice the start (77.10; saves fell from 74.6 to 20.8), so D4 deploys `d-l12-18-24` epoch 5 without RL (77.10 above the tuned start's 76.57) | 80,626 | 500-5,000 (10) | 2.0 | rl_500 `7aded266b51a3cf8`, rl_5000 `117711caf0d6cbc1` | yes | yes |
 | `d-r153-l12-18-24-rlfull6` | `d-r153-l12-18-24` epoch from R11 via R15 | phase 6 (R16, R15, R18), full RL stage, RL6; round 1 of 5,000 updates; navdev choice rl_3000 (82.65, from the start's 76.57), not the last save, so no round 2 | 80,626 | 500-5,000 (10) | 2.0 | rl_3000 `9c0dcbdadb38b287`, rl_5000 `413237c11dbb0e1c` | yes | yes |
 
 A's RL7 is the same run as its RL0 (A's steps are not Gaussian, so the SD floor does nothing). All R12 and R13 recipe runs are on both machines with matching checksums (2026-11-20 10:49).
 
-The RL trial lowered navdev's single-path PDMS (81.18 → 73.97 after 200 updates), which led to R12 in `docs/HEADS_PLAN.md`. It is kept as the evidence for that rule, not used further.
+The RL trial lowered navdev's single-path PDMS (81.18 → 73.97 after 200 updates), which led to R12 in `docs/archive/HEADS_PLAN.md`. It is kept as the evidence for that rule, not used further.
 
 ### Weight averages (salvage plan, 2026-11-30)
 
@@ -231,7 +231,7 @@ Each file is the mean of an RL run's saves (float tensors averaged in double, th
 
 ### R21's RL screen (2026-11-30)
 
-Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under RL6 with a fresh optimizer, changing up to four settings (`docs/HEADS_PLAN.md` R21, `pilot_sft/heads/rl_screen.py`). Each folder holds `rl_500`-`rl_2500`, `avg_1500_2500.pt` (the response) and `checkpoint.pt`. navdev is the single path at 2 steps.
+Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under RL6 with a fresh optimizer, changing up to four settings (`docs/archive/HEADS_PLAN.md` R21, `pilot_sft/heads/rl_screen.py`). Each folder holds `rl_500`-`rl_2500`, `avg_1500_2500.pt` (the response) and `checkpoint.pt`. navdev is the single path at 2 steps.
 
 | Run | Settings (lr, BC weight, SDE a, scenes) | navdev: saves 500-2,500; average 1,500-2,500 | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
@@ -244,11 +244,11 @@ Each run continues C6 seed 0's `rl_5000` (navdev 86.81) for 2,500 updates under 
 | `c-r152-l12-18-24-rlfull6-scr7` | 1e-5, 2.93, 1.0, all | 85.44, 85.57, 85.99, 83.95, 86.65; **86.98** | 1.4 | rl_2500 `9c82d1e83d2e2e20`, avg `5e2b84453f599598` | yes | yes |
 | `c-r152-l12-18-24-rlfull6-scr8` | 3e-5, 2.93, 1.0, informative (all four changes) | 86.20, 83.78, 82.05, 79.50, 85.27; **84.11** | 1.4 | rl_2500 `3495bc58b26360f3`, avg `b2b0ee3d10d77fd7` | yes | yes |
 
-R21's result: nothing adopted (`docs/HEADS_PLAN.md` R21, result).
+R21's result: nothing adopted (`docs/archive/HEADS_PLAN.md` R21, result).
 
 ### R23's follow-ups: the informative scenes alone (2026-11-30)
 
-Each run continues a C6 seed from its weight average over saves 13,000-15,000 for 5,000 updates under RL6 as the seed ran it, skipping the 27,629 all-perfect scenes (`docs/HEADS_PLAN.md` R23). Each folder holds `rl_500`-`rl_5000`, `avg_3000_5000.pt` (its R22 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
+Each run continues a C6 seed from its weight average over saves 13,000-15,000 for 5,000 updates under RL6 as the seed ran it, skipping the 27,629 all-perfect scenes (`docs/archive/HEADS_PLAN.md` R23). Each folder holds `rl_500`-`rl_5000`, `avg_3000_5000.pt` (its R22 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
 
 | Run | navdev: saves 500-5,000; average 3,000-5,000; minus the seed's plain average (drive interval) | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
@@ -262,7 +262,7 @@ Each run continues a C6 seed from its weight average over saves 13,000-15,000 fo
 
 ### R24's run: RL on more scenes (2026-12-01)
 
-Seed 2 continues from its R22 member (`c-r152-l12-18-24-s2-rlfull6` avg_13000_15000) for 10,000 updates under RL6 as the seed ran it, on 222,392 RL scenes: navtrain's 80,626 and 141,766 more v1-hard training scenes with a new NAVSIM metric cache (`docs/HEADS_PLAN.md` R24). The folder holds `rl_500`-`rl_10000`, `avg_8000_10000.pt` (its R25 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
+Seed 2 continues from its R22 member (`c-r152-l12-18-24-s2-rlfull6` avg_13000_15000) for 10,000 updates under RL6 as the seed ran it, on 222,392 RL scenes: navtrain's 80,626 and 141,766 more v1-hard training scenes with a new NAVSIM metric cache (`docs/archive/HEADS_PLAN.md` R24). The folder holds `rl_500`-`rl_10000`, `avg_8000_10000.pt` (its R25 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
 
 | Run | navdev: saves 500-10,000; average 8,000-10,000; minus its member (drive interval) | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
@@ -270,7 +270,7 @@ Seed 2 continues from its R22 member (`c-r152-l12-18-24-s2-rlfull6` avg_13000_15
 
 ### R27's runs: RL on navtrain plus the filtered new scenes (2026-12-01/02)
 
-Each run continues a C6 seed from its R22 member for 10,000 updates under RL6 as the seed ran it, on 101,466 RL scenes: navtrain's 80,626 and the 20,840 new v1-hard scenes that pass navtest's filter (`docs/HEADS_PLAN.md` R27). Each folder holds `rl_500`-`rl_10000`, `avg_8000_10000.pt` (its R28 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
+Each run continues a C6 seed from its R22 member for 10,000 updates under RL6 as the seed ran it, on 101,466 RL scenes: navtrain's 80,626 and the 20,840 new v1-hard scenes that pass navtest's filter (`docs/archive/HEADS_PLAN.md` R27). Each folder holds `rl_500`-`rl_10000`, `avg_8000_10000.pt` (its R28 candidate) and `checkpoint.pt`. navdev is the single path at 2 steps.
 
 | Run | navdev: average 8,000-10,000; minus its member (drive interval); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
@@ -279,7 +279,7 @@ Each run continues a C6 seed from its R22 member for 10,000 updates under RL6 as
 
 ### R30's student: R26's ensemble distilled into one path generator (2026-12-02)
 
-Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236,133 training rows (`docs/HEADS_PLAN.md` R30; teacher paths in `heads/distill/teacher_paths.npy`, sha256 in `teacher.json`). The folder holds `epoch_1`-`epoch_4`, `final.pt` (= epoch 4, its R28 candidate) and `checkpoint.pt`.
+Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236,133 training rows (`docs/archive/HEADS_PLAN.md` R30; teacher paths in `heads/distill/teacher_paths.npy`, sha256 in `teacher.json`). The folder holds `epoch_1`-`epoch_4`, `final.pt` (= epoch 4, its R28 candidate) and `checkpoint.pt`.
 
 | Run | navdev (epoch 4); minus its start, minus the teacher (drive intervals); collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|
@@ -295,7 +295,7 @@ Seed 2's R22 member trained 4 epochs on the 7-model ensemble's paths for all 236
 
 ### RL_PLAN step B: collision-aware RL on the path generator, from the single model (2026-12-02)
 
-Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/RL_PLAN.md` step B); `avg_3000_5000.pt` is its candidate.
+Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/archive/RL_PLAN.md` step B); `avg_3000_5000.pt` is its candidate.
 
 | Run | Arm | navdev (collision scenes); navdev_all collision scenes | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
@@ -306,7 +306,7 @@ Each arm continues R28's soup for 5,000 updates on R27's scenes (`docs/RL_PLAN.m
 
 ### RL_PLAN step E: collision-first RL on the default (2026-12-04)
 
-Each arm continues R28's soup for 5,000 updates on R27's scenes with B0's recipe plus a collision penalty (`docs/RL_PLAN.md` step E); `avg_3000_5000.pt` is its candidate. Copied to Anvil 2026-12-05 09:55.
+Each arm continues R28's soup for 5,000 updates on R27's scenes with B0's recipe plus a collision penalty (`docs/archive/RL_PLAN.md` step E); `avg_3000_5000.pt` is its candidate. Copied to Anvil 2026-12-05 09:55.
 
 | Run | Arm | NAVSIM test at 94%: PDMS / collision scenes | GB | SHA-256 of avg_3000_5000.pt (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
@@ -339,7 +339,7 @@ Copied to Anvil 2026-12-05 09:55 (`from_desk.sh`); the adapters' checksums match
 
 ### RL_PLAN step C: RL on the whole fast model (2026-12-02)
 
-The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and the path generator, trained together for 3,000 updates from R28's soup (`docs/RL_PLAN.md` step C); `rl_3000.pt` (the generator) with `lora_rl_3000/` (the pilot's LoRA) is its final save. Copied to Anvil without its feature folders (they are recomputed from the LoRA); 25 weight files checked by SHA-256 (2026-12-02 23:12).
+The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and the path generator, trained together for 3,000 updates from R28's soup (`docs/archive/RL_PLAN.md` step C); `rl_3000.pt` (the generator) with `lora_rl_3000/` (the pilot's LoRA) is its final save. Copied to Anvil without its feature folders (they are recomputed from the LoRA); 25 weight files checked by SHA-256 (2026-12-02 23:12).
 
 | Run | What | NAVSIM test (collision scenes) | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|
@@ -347,7 +347,7 @@ The 0.8B pilot (H1 merged) with a new LoRA (rank 16, alpha 32, every language-mo
 
 ### CONTEXT_PLAN section 4: post-training with hand-annotated instructor cues (2026-12-03)
 
-The default system's 0.8B (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and B0's path writer (`avg_3000_5000`), trained together on imitation with instructor cue lines in the system text (`pilot_sft/heads/cue_sft.py`; `docs/CONTEXT_PLAN.md` section 4). Saves every 250 updates: the writer `cue_<u>.pt` and the LoRA `lora_cue_<u>/`. Copied to Anvil without the evaluation folder; all weight files checked by SHA-256.
+The default system's 0.8B (H1 merged) with a new LoRA (rank 16, alpha 32, every language-model linear layer, vision frozen) and B0's path writer (`avg_3000_5000`), trained together on imitation with instructor cue lines in the system text (`pilot_sft/heads/cue_sft.py`; `docs/archive/CONTEXT_PLAN.md` section 4). Saves every 250 updates: the writer `cue_<u>.pt` and the LoRA `lora_cue_<u>/`. Copied to Anvil without the evaluation folder; all weight files checked by SHA-256.
 
 | Run | What | Result | GB | SHA-256 (first 16) | Desktop | Anvil |
 |---|---|---|---|---|---|---|

@@ -1,7 +1,7 @@
 {
  "about": "NARRATION_PLAN N9 on dev-v2 (desktop jobs 536s, 537d, 538t, 13:22-14:53): the truth over every road user in view (8.0 per scene), with the recordings' boxes only (dev) and with both box shapes (dev_union); 'N8b (consensus on detections)' is the N8c module at margin 1",
  "dev": {
-  "rule": "docs/NARRATION_PLAN.md N8/N9",
+  "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
   "union": false,
   "scenes": 1754,
   "truth": {
@@ -317,7 +317,7 @@
   }
  },
  "dev_union": {
-  "rule": "docs/NARRATION_PLAN.md N8/N9",
+  "rule": "docs/archive/NARRATION_PLAN.md N8/N9",
   "union": true,
   "scenes": 1754,
   "truth": {

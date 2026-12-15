@@ -158,14 +158,14 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4, help="threads building batches ahead of the GPU")
     parser.add_argument("--limit", type=int, default=None, help="only the first N rows (timing runs)")
     parser.add_argument("--cue-set", default=None, choices=cues_mod.CUE_SETS,
-                        help="docs/CONTEXT_PLAN.md: add the simulated reasoner's line to every sample")
+                        help="docs/archive/CONTEXT_PLAN.md: add the simulated reasoner's line to every sample")
     parser.add_argument("--cues", default=None, help="cue_gen.py output (needed unless --cue-set control)")
     parser.add_argument("--cue-place", default="system", choices=("system", "suffix"))
     parser.add_argument("--cue-lines", default=None,
                         help="hand-annotated cues (docs/training_data/cues_v0 annotations JSONL: token, cue): rows "
                              "with a line get it, the rest get none")
     parser.add_argument("--quant", default="none", choices=quant.KINDS,
-                        help="docs/CONTEXT_PLAN.md section 1: quantize the pilot's language model (evaluation only)")
+                        help="docs/archive/CONTEXT_PLAN.md section 1: quantize the pilot's language model (evaluation only)")
     args = parser.parse_args()
     layers = [int(x) for x in args.layers.split(",")]
     if args.frames is None:

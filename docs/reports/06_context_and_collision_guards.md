@@ -71,10 +71,10 @@ navtest, 12,146 scenes. Source: [default_speed_curve_anvil_2026-12-03.json](../n
 
 ## 4. Method common to all experiments
 
-- **Rules before runs.** Settings, measures and the decision rule of each iteration were written in [CONTEXT_PLAN.md](../CONTEXT_PLAN.md) before its runs. Choices made after seeing a result are marked *post hoc* below.
+- **Rules before runs.** Settings, measures and the decision rule of each iteration were written in [CONTEXT_PLAN.md](../archive/CONTEXT_PLAN.md) before its runs. Choices made after seeing a result are marked *post hoc* below.
 - **Scoring.** NAVSIM v1.1's own `run_pdm_score.py` on precomputed paths, through [score_many.sbatch](../../scripts/anvil/navsim_eval/score_many.sbatch), then [navtest_summary.py](../../pilot_sft/heads/navtest_summary.py) (10,000 bootstrap resamples).
 - **Seeds.** Every trained part in this report is a single seed.
-- **The † mark.** These results have no result file in the repo. They come from [CONTEXT_PLAN.md](../CONTEXT_PLAN.md) only: the dev results of the context study and iterations 1-3, iterations 15 and 18, and a few details marked in place.
+- **The † mark.** These results have no result file in the repo. They come from [CONTEXT_PLAN.md](../archive/CONTEXT_PLAN.md) only: the dev results of the context study and iterations 1-3, iterations 15 and 18, and a few details marked in place.
 
 ## 5. Experiments: text lines
 
@@ -458,7 +458,7 @@ Source: [context_it19_guard_spacing_2026-12-04.json](../navsim_eval/results/cont
 
 **Outcome.** With recorded road users, 8 fewer collision scenes and no clear change in PDMS. 100 plans were held back.
 
-**A related oracle result on navtest.** Iteration 5's car-ahead guard plus this overlap guard, both fed by the recordings, scores **91.38 / 88**. Against the default that is -0.05 PDMS (-0.32 to +0.24) and -0.56 pp collisions (-0.84 to -0.31). It was the training target of a small image network that predicts when to hold back (step H in [RL_PLAN.md](../RL_PLAN.md)).
+**A related oracle result on navtest.** Iteration 5's car-ahead guard plus this overlap guard, both fed by the recordings, scores **91.38 / 88**. Against the default that is -0.05 PDMS (-0.32 to +0.24) and -0.56 pp collisions (-0.84 to -0.31). It was the training target of a small image network that predicts when to hold back (step H in [RL_PLAN.md](../archive/RL_PLAN.md)).
 
 Sources: [context_it16_overlap_guard_dev_2026-12-04.json](../navsim_eval/results/context_it16_overlap_guard_dev_2026-12-04.json), [rl_step_h_cnn_navtest_2026-12-05.json](../navsim_eval/results/rl_step_h_cnn_navtest_2026-12-05.json).
 
@@ -570,7 +570,7 @@ Source: [narrating_driver_line_edit_2026-12-06.json](../navsim_eval/results/narr
 
 With the reasoner's line, masking the car also lengthened the path by 2.24 m at 4 s, and masking the control by 0.12 m.
 
-**Outcome.** The "what" describes the driver's own path, and the "car ahead" reason depends on the car in the image. The narration appears only when the prompt contains a line. Later narrators that work without a line are in [NARRATION_PLAN.md](../NARRATION_PLAN.md).
+**Outcome.** The "what" describes the driver's own path, and the "car ahead" reason depends on the car in the image. The narration appears only when the prompt contains a line. Later narrators that work without a line are in [NARRATION_PLAN.md](../archive/NARRATION_PLAN.md).
 
 Sources: [narrating_driver_narration_what_2026-12-06.json](../navsim_eval/results/narrating_driver_narration_what_2026-12-06.json), [narrating_driver_forced_default_2026-12-06.json](../navsim_eval/results/narrating_driver_forced_default_2026-12-06.json), [narrating_driver_why_mask_2026-12-06.json](../navsim_eval/results/narrating_driver_why_mask_2026-12-06.json). Code: [narr_view.py](../../pilot_sft/heads/narr_view.py), [narr_forced.py](../../pilot_sft/heads/narr_forced.py), [narr_why_mask.py](../../pilot_sft/heads/narr_why_mask.py).
 

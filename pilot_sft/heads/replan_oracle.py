@@ -1,4 +1,4 @@
-"""docs/SAFETY_STUDY_PLAN.md §10: the stitched replay's machinery floor, with no model. At every re-query (k = 0.5 s)
+"""docs/archive/SAFETY_STUDY_PLAN.md §10: the stitched replay's machinery floor, with no model. At every re-query (k = 0.5 s)
 the "plan" is the logged human future as the camera at t sees it (relative to the logged pose at t), optionally
 time-scaled, anchored by ``replan_stitch.hybrid_anchor`` (or at the simulated pose, ``--anchor sim``). A perfect
 machinery would score exactly the single human plan; the difference is the replay's own cost, measured per scene.

@@ -1,10 +1,11 @@
 # Backup copy of queue_stats.py from ~/xv/ on Anvil (2026-11-19); the desktop address comes from ~/.ssh/desk4090.host.
 # Queue numbers for progress reports: wait (eligible -> start) and run time per partition, since 2026-11-03
+import os
 import subprocess, datetime as dt, statistics as st, collections
 F = "%Y-%m-%dT%H:%M:%S"
-out = subprocess.run(["sacct", "-X", "-P", "-n", "-S", "2026-11-03", "-u", "x-vchia", "-o",
+out = subprocess.run(["sacct", "-X", "-P", "-n", "-S", "2026-11-03", "-u", os.environ["USER"], "-o",
                       "JobID,JobName,Partition,Account,Eligible,Start,End,ElapsedRaw,State"], stdout=subprocess.PIPE, universal_newlines=True).stdout
-open("/home/x-vchia/xv/sacct_all.txt", "w").write(out)
+open(os.path.expanduser("~/xv/sacct_all.txt"), "w").write(out)
 now = dt.datetime.now()
 started, pending = collections.defaultdict(list), collections.defaultdict(list)
 for line in out.splitlines():

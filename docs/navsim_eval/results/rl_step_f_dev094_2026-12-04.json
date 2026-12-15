@@ -1,9 +1,9 @@
 {
  "candidates": {
-  "default": "/home/vincent/navsim_workspace/exp/heads/context_1202/p0/paths/steps2/single_s094",
-  "e1": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e1/navdev_avg_3000_5000/steps2/single_s094",
-  "e2": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e2/navdev_avg_3000_5000/steps2/single_s094",
-  "e3": "/home/vincent/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e3/navdev_avg_3000_5000/steps2/single_s094"
+  "default": "~/navsim_workspace/exp/heads/context_1202/p0/paths/steps2/single_s094",
+  "e1": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e1/navdev_avg_3000_5000/steps2/single_s094",
+  "e2": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e2/navdev_avg_3000_5000/steps2/single_s094",
+  "e3": "~/navsim_workspace/exp/heads/c-r152-l12-18-24-s2-soup-e3/navdev_avg_3000_5000/steps2/single_s094"
  },
  "scenes": 2000,
  "spread_m": 2.0,

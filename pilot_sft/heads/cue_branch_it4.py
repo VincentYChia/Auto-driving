@@ -1,4 +1,4 @@
-"""docs/CONTEXT_PLAN.md section 5, iteration 4: the cue branch with a line on every training scene (GPU).
+"""docs/archive/CONTEXT_PLAN.md section 5, iteration 4: the cue branch with a line on every training scene (GPU).
 
 Three steps, each its own call:
 
@@ -133,7 +133,7 @@ def cmd_train(a) -> None:
     run = {"args": vars(a), "kind": a.kind, "train_scenes": len(train), "val_scenes": len(val),
            "probe_scenes": len(probe_rows), "store_rows": store.rows, "rows_with_lines": len(rows),
            "branch_parameters": int(sum(q.numel() for q in branch.parameters())), "writer": src,
-           "rule": "docs/CONTEXT_PLAN.md section 5, iteration 4"}
+           "rule": "docs/archive/CONTEXT_PLAN.md section 5, iteration 4"}
     with open(os.path.join(a.out, "run.json"), "w", encoding="utf-8") as f:
         json.dump(run, f, indent=1)
     print(json.dumps({k: v for k, v in run.items() if k != "args"}), flush=True)

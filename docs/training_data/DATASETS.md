@@ -2,9 +2,9 @@
 
 **Status: research input [proposed].** Nothing here is adopted. Adding any source needs the researcher's sign-off under `README.md` §4–5.
 
-Ways to obtain object motion: `docs/OBJECT_MOTION.md`.
+Ways to obtain object motion: `docs/archive/OBJECT_MOTION.md`.
 
-**Evidence:** V / R / D as in `docs/RESEARCH_DIRECTION.md`.
+**Evidence:** V / R / D as in `docs/archive/RESEARCH_DIRECTION.md`.
 - Each cell's mark is its **weakest** evidence.
 - Strengths and weaknesses are judgements for this project (D): a NAVSIM-scored, edge-deployed pilot plus a reasoner.
 - Only github.com and raw.githubusercontent.com were reachable; arXiv, Hugging Face and most dataset sites were blocked. So paper and dataset-card facts are R at best, and every score is R.

@@ -1,6 +1,6 @@
 # Path-generator study: plan to Mon 2026-11-30, with the reasoning behind each step
 
-**From 2026-12-02, the next stage (RL for the highest score, collisions first) is planned in `docs/RL_PLAN.md`; its rules continue the numbering from R31.**
+**From 2026-12-02, the next stage (RL for the highest score, collisions first) is planned in `docs/archive/RL_PLAN.md`; its rules continue the numbering from R31.**
 
 Revision 2 (2026-11-19 21:10), after the researcher's review, **approved 2026-11-19 ~21:00** with two clarifications. They take precedence over anything below. Revision 1 is in git history.
 
@@ -15,7 +15,7 @@ Revision 2 (2026-11-19 21:10), after the researcher's review, **approved 2026-11
 - Every RL improvement goes to every method still in contention, under the same settings, and is measured on navdev.
 - Work is reported when it is right, not when the calendar says.
 
-The two running layer-test runs (jobs 362, 363) are part of phase 1. They match the phase-1 rules exactly: seed 0, 20 epochs, every epoch's weights saved, the shared optimiser settings below. Terms are defined in `pilot_sft/EXPERIMENTS.md`, "Definitions".
+The two running layer-test runs (jobs 362, 363) are part of phase 1. They match the phase-1 rules exactly: seed 0, 20 epochs, every epoch's weights saved, the shared optimiser settings below. Terms are defined in `docs/archive/EXPERIMENTS.md`, "Definitions".
 
 **Goal:** the best single-path NAVSIM score we can reach, without breaking scientific integrity. Integrity means:
 - every choice is made on data the final number is not measured on;
@@ -110,12 +110,12 @@ The pre-training data of the Qwen3.5 base model cannot be audited; that is state
 
 - **navdev scoring:**
   - Extract only navdev's 40 log files from the OpenScene trainval archive already on Anvil. No need to wait for the navtrain-cache job's full unpack.
-  - Build navdev's metric cache with NAVSIM v1.1 (Anvil CPU, `cis220051`) and copy it to the desktop.
+  - Build navdev's metric cache with NAVSIM v1.1 (Anvil CPU, `<cpu-allocation>`) and copy it to the desktop.
   - Apply the difficulty filter, checked on navtest as in R1.
 - **References on navdev:** constant velocity, H1's text output, and A1 from the layer test.
 - **Statistics:** measure navdev's resolution (R3), and run the leakage audit (R6).
 - **Code before phase 1's B, C, D and R runs:** regression R; B and C's zero-noise start; scoring and the drive bootstrap for navdev.
-- **Commit R1–R9 and the phase-4 settings.** The commit hash goes in `docs/STATUS.md`.
+- **Commit R1–R9 and the phase-4 settings.** The commit hash goes in `docs/archive/STATUS.md`.
 
 ## Phase 1 — each method at its own best layers, plus regression (Fri 20 – Sat 21, 10 training runs)
 
@@ -361,7 +361,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 - **Why.** R15 picks the tuned configuration by navdev single path before RL, but R16 judges the system after RL. Without R19, a configuration that RL cannot improve would stand in for its method because of a pre-RL difference. B's tuned configuration (noise target, linear schedule) won R15 by 0.37 points (81.77 against 81.40). Under RL4 its training reward fell from 0.843 (updates 1-100) to 0.502 (updates 1,001-1,073); best of 8 fell from 0.941 to 0.638 and NC from 0.981 to 0.717. B's phase-1 configuration, under the same recipe in phase 4, rose from 0.897 to 0.926. B's navdev scores, which decide, were not made when this was written.
 - **Cost** [D]: about 3.4 h of GPU per triggered stage at B's measured 2.4 s per update (one round; more under R18). The chain still runs once per contender.
 
-**R20. Seeds 1 and 2 of the final system and of the navtest leader** (committed 2026-11-27 23:01, before any of its runs; reporting only). It was proposed in `docs/STATUS.md` at 22:49 on Nov 27 and runs unless the researcher stops it. It is post hoc: C6's navtest lead prompted it, so it is not one of R4's confirmatory tests.
+**R20. Seeds 1 and 2 of the final system and of the navtest leader** (committed 2026-11-27 23:01, before any of its runs; reporting only). It was proposed in `docs/archive/STATUS.md` at 22:49 on Nov 27 and runs unless the researcher stops it. It is post hoc: C6's navtest lead prompted it, so it is not one of R4's confirmatory tests.
 - **Why.** R16 chose A4 on navdev (88.09 against C6's 87.43), and A4 is the headline: 88.83 on navtest. C6 scores 89.50 there, 0.67 higher (+0.08 to +1.25). Each is one seed of its pipeline, and that interval resamples drives only. In phase 4, A's three RL4 seeds spread over 1.78 points on navtest (87.27 to 89.05), and its three RL6 seeds over 0.68 (88.24 to 88.92).
 - **Runs.** For each of A4 and C6, seeds 1 and 2 of the whole pipeline, as phase 4 seeded its runs:
   - the tuned configuration (R15) trained with seed s. A3's two seeds are R17's runs (`z_431`, `z_432`, with the same flags). C's `c-r152-l12-18-24` gets two new training runs (jobs `z_44c{s}_`);
@@ -495,7 +495,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - **Its saves:** 87.84, 89.44, 88.18, 87.58, 88.66, 88.44, 88.48, 87.35, 88.58, 86.98, 87.85, 88.43, 87.48, 89.46, 88.13, 89.81, 87.78, 87.99, 87.69, 87.68.
   - Unfiltered (R24), the new scenes cost −0.58. Filtered by navtest's own rule, they gain +0.47.
   - **Reported only** (R28 decides now): R26's members plus this run score 89.47 as an ensemble, against 89.32.
-- **Result, seed 0 (2026-12-02 12:15; consistency, no choice depends on it):** run `c-r152-l12-18-24-rlfull6-scn-xf` (505xf0, 10,000 updates, 0 scorer errors). navdev: its average of saves 8,000-10,000 scores **88.58** against its R22 member's 88.23 (`avg_3000_5000`): **+0.34 (−0.55 to +1.23)**; collision scenes 2.29% against 2.56%. The same direction as seed 2 (+0.47; collisions 2.15% → 1.88%). Seed 1 (505xf1) is parked until after `docs/RL_PLAN.md` step B.
+- **Result, seed 0 (2026-12-02 12:15; consistency, no choice depends on it):** run `c-r152-l12-18-24-rlfull6-scn-xf` (505xf0, 10,000 updates, 0 scorer errors). navdev: its average of saves 8,000-10,000 scores **88.58** against its R22 member's 88.23 (`avg_3000_5000`): **+0.34 (−0.55 to +1.23)**; collision scenes 2.29% against 2.56%. The same direction as seed 2 (+0.47; collisions 2.15% → 1.88%). Seed 1 (505xf1) is parked until after `docs/archive/RL_PLAN.md` step B.
 - **Amended 21:28 (6cd8c65), before any R27 result:** R26 is now the final pick, so R27's run averages join R26's member list. That ensemble (each seed's members averaged first) replaces R26's pick only if its navdev beats 89.32 by more than 0.10. Then navtest is scored once.
 
 **R28. The final pick is one model** (committed 2026-12-02 00:35 in fd33d4f, before R27's result and before any R29 run). The researcher, about 00:30 Dec 2:
@@ -598,7 +598,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
   - an added listwise term (weight 0.25);
   - an imitation term;
   - 4 boundary paths per training scene: perturbations of the logged path across the DAC and NC boundaries. In Versatile Samples (arXiv 2609.01799, WACV 2027) these add +0.2 PDMS on v1 over the plain scorer [V].
-- **If a runner-up's selector is also built** (the question in `docs/STATUS.md`), it uses this same design.
+- **If a runner-up's selector is also built** (the question in `docs/archive/STATUS.md`), it uses this same design.
 - **Implementation** (fixed 2026-11-20 13:06 with the code, `pilot_sft/heads/selector.py`, `train_selector.py`, `apply_selector.py`, before any run on real data):
   - **Size, measured:** 7.2M parameters with three stored layers: 5.8M in the 4 blocks, 0.9M for the stored-layer inputs, 0.2M for the candidate token. The estimate above (about 5M) left out the AdaLN modulation, 0.4M per block. The design is unchanged.
   - **Candidate token:** per step, the normalised x and y, the heading of the step (0 below 0.1 m), the speed, and the acceleration (from the ego speed at the first step). Each goes through 8-frequency Fourier features, then the 2-layer MLP.
@@ -622,7 +622,7 @@ R5 on navdev, then C1–C4 on navtest (R4). With a clear winner, phase 6; on a t
 ## Mon 30 — report
 
 - An HTML report on the home PC.
-- Every number in `pilot_sft/README.md`, `docs/STATUS.md` and `docs/GAPS.md`.
+- Every number in `docs/archive/PILOT_SFT_LOG.md`, `docs/archive/STATUS.md` and `docs/archive/GAPS.md`.
 
 ## Schedule risks, and what goes first
 
