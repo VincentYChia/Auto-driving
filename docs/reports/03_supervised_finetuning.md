@@ -523,7 +523,7 @@ python pilot_sft/probes.py --view <view> --model Qwen/Qwen3.5-0.8B --adapter <ru
 |---|---|
 | It loads with `AutoModelForImageTextToText` and `AutoProcessor`, and its chat template accepts an image | `main`, `prompt_text` in `train_lora.py` |
 | Its vision modules have `visual`, `vision`, `merger` or `multi_modal_projector` in their names. Otherwise LoRA is also placed on the vision encoder | `VISION_KEYS`, `language_linear_layers` |
-| For `--vision full`, the vision module is called `visual` or `vision_tower` | `vision_tower_name` |
+| For `--vision full`, the vision module is called `visual` or `vision_tower` | `vision_tower_names` |
 | The answer ends with `<\|im_end\|>`, or the tokenizer's end-of-sequence token is correct | `answer_end` |
 | The number of visual tokens for a 640 x 360 image | 220 for Qwen3.5; depends on the image processor |
 | The prompt version at prediction time | read from `run.json` beside the adapter |

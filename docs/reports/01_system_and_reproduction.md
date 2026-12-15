@@ -155,7 +155,7 @@ The path-generator results vary by training seed; see the three-seed results in 
 
 The supervised step needs only `MODEL` and `RUN_DIR` changed, provided that:
 - the model loads through `AutoModelForImageTextToText` and its processor accepts images;
-- its image encoder module is named `visual` or `vision_tower` (`vision_tower_name` in [`train_lora.py`](../../pilot_sft/train_lora.py)).
+- its image encoder module is named `visual` or `vision_tower` (`vision_tower_names` in [`train_lora.py`](../../pilot_sft/train_lora.py)).
 
 **For the path generator:**
 - **Layers:** Qwen3.5-0.8B has 24 language layers, and 12, 18 and 24 are read. Qwen3.5-4B has 32, so its layers must be chosen again. This has not been tested.

@@ -87,9 +87,12 @@ class HF:
         from PIL import Image
 
         prompts = [self.train_lora.prompt_text(self.processor, it) for it in items]
-        images = [self.images.open(n).convert("RGB") for it in items for n in self.train_lora.item_images(it)]
-        if self.blank_image:
-            images = [Image.new("RGB", im.size, (128, 128, 128)) for im in images]
+
+        def open_image(name: str):
+            im = self.images.open(name).convert("RGB")
+            return Image.new("RGB", im.size, (128, 128, 128)) if self.blank_image else im
+
+        images = self.train_lora.batch_images(self.processor, items, open_image)
         batch = self.processor(text=prompts, images=images, padding=True, return_tensors="pt").to(self.device)
         with self.torch.no_grad():
             out = self.model.generate(**batch, max_new_tokens=128, do_sample=False, eos_token_id=self.stop_ids,

@@ -150,9 +150,17 @@ def view_prompt_version(view: str) -> str:
 
 
 def answer_end(processor) -> str:
-    """The token that closes an assistant turn (``<|im_end|>`` for Qwen)."""
+    """The token that closes an assistant turn (``<|im_end|>`` for Qwen, ``<turn|>`` for Gemma 4)."""
     tok = processor.tokenizer
-    return "<|im_end|>" if "<|im_end|>" in tok.get_vocab() else tok.eos_token
+    vocab = tok.get_vocab()
+    return next((t for t in ("<|im_end|>", "<turn|>") if t in vocab), tok.eos_token)
+
+
+def batch_images(processor, items: List[Dict[str, Any]], open_image: Callable[[str], Any]) -> List[Any]:
+    """The images of ``items`` as the processor takes them: one flat list in prompt order for Qwen, one list per
+    sample for Gemma (its processor matches images to texts by sample)."""
+    nested = [[open_image(n) for n in item_images(it)] for it in items]
+    return nested if "Gemma" in type(processor).__name__ else [im for row in nested for im in row]
 
 
 class Batches:
@@ -188,7 +196,7 @@ class Batches:
         items = [mask_ego(it) if m else it for it, m in zip(items, masked)]
         prompts = [prompt_text(processor, it) for it in items]
         texts = [p + it["target"] + self.end for p, it in zip(prompts, items)]
-        pictures = [images.open(n).convert("RGB") for it in items for n in item_images(it)]  # flat, in prompt order
+        pictures = batch_images(processor, items, lambda n: images.open(n).convert("RGB"))
         batch = processor(text=texts, images=pictures, padding=True, return_tensors="pt")
         prompt_ids = processor(text=prompts, images=pictures, padding=False)["input_ids"]
         labels = batch["input_ids"].clone()
@@ -227,8 +235,8 @@ VISION_KEYS = ("visual", "vision", "merger", "multi_modal_projector")
 
 
 def language_linear_layers(model) -> List[str]:
-    """Names of every nn.Linear in the language model: not the vision tower, projector or LM head."""
-    skip = VISION_KEYS + ("lm_head",)
+    """Names of every nn.Linear in the language model: not the vision or audio tower, projector or LM head."""
+    skip = VISION_KEYS + ("audio", "lm_head")
     return sorted({name for name, module in model.named_modules()
                    if isinstance(module, torch.nn.Linear) and not any(s in name for s in skip)})
 
@@ -239,11 +247,14 @@ def vision_linear_layers(model) -> List[str]:
                    if isinstance(module, torch.nn.Linear) and any(s in name for s in VISION_KEYS)})
 
 
-def vision_tower_name(model) -> str:
-    """The module holding the vision encoder and projector (``visual`` in Qwen3.5), for ``modules_to_save``."""
-    for name, _ in model.named_modules():
-        if name.split(".")[-1] in ("visual", "vision_tower"):
-            return name.split(".")[-1]
+def vision_tower_names(model) -> List[str]:
+    """The modules holding the vision encoder and projector, for ``modules_to_save``: ``visual`` in Qwen3.5 (both);
+    ``vision_tower`` and ``embed_vision`` (its projector) in Gemma 4."""
+    last = {name.split(".")[-1] for name, _ in model.named_modules()}
+    if "visual" in last:
+        return ["visual"]
+    if "vision_tower" in last:
+        return ["vision_tower"] + [n for n in ("embed_vision", "multi_modal_projector") if n in last]
     raise SystemExit("no vision tower found (expected a module named 'visual' or 'vision_tower')")
 
 
@@ -322,7 +333,7 @@ def main() -> None:
     targets = language_linear_layers(model)
     if args.vision == "lora":
         targets += vision_linear_layers(model)
-    to_save = [vision_tower_name(model)] if args.vision == "full" else None
+    to_save = vision_tower_names(model) if args.vision == "full" else None
     model = get_peft_model(model, LoraConfig(r=args.rank, lora_alpha=args.alpha, lora_dropout=0.05,
                                              target_modules=targets, modules_to_save=to_save,
                                              task_type="CAUSAL_LM"))
