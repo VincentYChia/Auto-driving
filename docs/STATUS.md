@@ -14,6 +14,12 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **21:04 Dec 14, D4 fairness audit: four frames make no difference for this model (`docs/RL_PLAN.md` D4):**
+  - Same recipe end to end (configs, prompts, RL settings checked); the frames are in the input, none missing in training.
+  - On the 10,375 navtest scenes with full history: +0.10 PDMS (-0.43 to 0.59), collision rate -0.08 pp (-0.31 to 0.16).
+  - 1,771 navtest scenes lack the -1.5 s frame in NAVSIM's test images; the gap-filled re-run did worse, so the original stands.
+  - D4 depends on its frames: removing them drops it to 74.3 PDMS and 1,266 collision scenes. It uses history, but gains nothing over one frame.
+  - Desktop disk: 34 GB free after the two check runs (their features: `exp/heads/d4_fill`, `d4_nohist`).
 - **20:37 Dec 14, D4's first NAVSIM result (desktop preview at 94% speed; Anvil's official score is queued, job 22751726, estimated start 23:35):**
   - **Collision scenes 148 vs the default's 156** (-0.07 pp, -0.31 to 0.18): not a clear change.
   - **PDMS 91.42 vs 91.43** (0.00, -0.53 to 0.49): the same.
