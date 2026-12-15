@@ -1,0 +1,649 @@
+{
+ "what": "The default system's path generator (B0) at ten speed steps, and the lidar guard (context iteration 14, setting A, on top of the default at 94% speed), NAVSIM v1.1 on the full navtest (12,146 scenes, 44 drives). Scored on the cluster on 2026-12-02, 12-03, 12-04 and 12-12; summarised 2026-12-15 with pilot_sft/heads/navtest_summary.py. Differences are paired by scene, with 95% intervals that resample drives. rlb-b0-speed094 is the default system; it14-test-A is the lidar guard.",
+ "vs_default_094": {
+  "scenes": 12146,
+  "missing": [],
+  "ref": "rlb-b0-speed094",
+  "sets": {
+   "rlb-b0-speed100": {
+    "pdms": 90.98,
+    "collision_scenes": 220,
+    "collision_pct": 1.81,
+    "off_road_scenes": 240,
+    "progress": 87.8,
+    "ttc": 94.02,
+    "pdms_minus_ref": {
+     "diff": -0.44,
+     "interval": [
+      -0.828,
+      -0.098
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.53,
+     "interval": [
+      0.349,
+      0.737
+     ]
+    }
+   },
+   "rlb-b0-speed097": {
+    "pdms": 91.31,
+    "collision_scenes": 182,
+    "collision_pct": 1.5,
+    "off_road_scenes": 214,
+    "progress": 87.4,
+    "ttc": 94.86,
+    "pdms_minus_ref": {
+     "diff": -0.11,
+     "interval": [
+      -0.276,
+      0.027
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.21,
+     "interval": [
+      0.125,
+      0.326
+     ]
+    }
+   },
+   "rlb-b0-speed094": {
+    "pdms": 91.43,
+    "collision_scenes": 156,
+    "collision_pct": 1.28,
+    "off_road_scenes": 193,
+    "progress": 86.74,
+    "ttc": 95.43
+   },
+   "rlb-b0-speed091": {
+    "pdms": 91.32,
+    "collision_scenes": 142,
+    "collision_pct": 1.17,
+    "off_road_scenes": 180,
+    "progress": 85.82,
+    "ttc": 95.92,
+    "pdms_minus_ref": {
+     "diff": -0.11,
+     "interval": [
+      -0.21,
+      -0.006
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.12,
+     "interval": [
+      -0.18,
+      -0.061
+     ]
+    }
+   },
+   "rlb-b0-speed090": {
+    "pdms": 91.28,
+    "collision_scenes": 136,
+    "collision_pct": 1.12,
+    "off_road_scenes": 174,
+    "progress": 85.51,
+    "ttc": 96.04,
+    "pdms_minus_ref": {
+     "diff": -0.15,
+     "interval": [
+      -0.289,
+      -0.014
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.16,
+     "interval": [
+      -0.247,
+      -0.095
+     ]
+    }
+   },
+   "rlb-b0-speed088": {
+    "pdms": 91.17,
+    "collision_scenes": 129,
+    "collision_pct": 1.06,
+    "off_road_scenes": 164,
+    "progress": 84.81,
+    "ttc": 96.34,
+    "pdms_minus_ref": {
+     "diff": -0.26,
+     "interval": [
+      -0.467,
+      -0.052
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.22,
+     "interval": [
+      -0.342,
+      -0.119
+     ]
+    }
+   },
+   "rlb-b0-speed085": {
+    "pdms": 90.93,
+    "collision_scenes": 118,
+    "collision_pct": 0.97,
+    "off_road_scenes": 151,
+    "progress": 83.69,
+    "ttc": 96.71,
+    "pdms_minus_ref": {
+     "diff": -0.5,
+     "interval": [
+      -0.776,
+      -0.224
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.31,
+     "interval": [
+      -0.459,
+      -0.189
+     ]
+    }
+   },
+   "rlb-b0-speed080": {
+    "pdms": 90.26,
+    "collision_scenes": 104,
+    "collision_pct": 0.86,
+    "off_road_scenes": 137,
+    "progress": 81.55,
+    "ttc": 97.04,
+    "pdms_minus_ref": {
+     "diff": -1.17,
+     "interval": [
+      -1.568,
+      -0.749
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.43,
+     "interval": [
+      -0.639,
+      -0.233
+     ]
+    }
+   },
+   "rlb-b0-speed075": {
+    "pdms": 89.34,
+    "collision_scenes": 90,
+    "collision_pct": 0.74,
+    "off_road_scenes": 123,
+    "progress": 79.25,
+    "ttc": 96.94,
+    "pdms_minus_ref": {
+     "diff": -2.09,
+     "interval": [
+      -2.553,
+      -1.591
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.54,
+     "interval": [
+      -0.792,
+      -0.324
+     ]
+    }
+   },
+   "rlb-b0-speed070": {
+    "pdms": 88.15,
+    "collision_scenes": 90,
+    "collision_pct": 0.74,
+    "off_road_scenes": 106,
+    "progress": 76.74,
+    "ttc": 96.39,
+    "pdms_minus_ref": {
+     "diff": -3.28,
+     "interval": [
+      -3.776,
+      -2.75
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.54,
+     "interval": [
+      -0.815,
+      -0.293
+     ]
+    }
+   },
+   "it14-test-A": {
+    "pdms": 91.64,
+    "collision_scenes": 98,
+    "collision_pct": 0.81,
+    "off_road_scenes": 180,
+    "progress": 86.3,
+    "ttc": 96.36,
+    "pdms_minus_ref": {
+     "diff": 0.21,
+     "interval": [
+      -0.017,
+      0.472
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.48,
+     "interval": [
+      -0.718,
+      -0.285
+     ]
+    }
+   }
+  },
+  "cross_validation": {
+   "pdms": {
+    "folds": [
+     {
+      "pick": "it14-test-A",
+      "on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      },
+      "ref_on_other_half": {
+       "pdms": 91.77,
+       "collision_scenes": 60,
+       "collision_pct": 0.94,
+       "off_road_scenes": 95,
+       "progress": 86.63,
+       "ttc": 96.03
+      }
+     },
+     {
+      "pick": "rlb-b0-speed094",
+      "on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      },
+      "ref_on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      }
+     }
+    ],
+    "chosen_on_all": "it14-test-A"
+   },
+   "collisions": {
+    "folds": [
+     {
+      "pick": "it14-test-A",
+      "on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      },
+      "ref_on_other_half": {
+       "pdms": 91.77,
+       "collision_scenes": 60,
+       "collision_pct": 0.94,
+       "off_road_scenes": 95,
+       "progress": 86.63,
+       "ttc": 96.03
+      }
+     },
+     {
+      "pick": "rlb-b0-speed094",
+      "on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      },
+      "ref_on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      }
+     }
+    ],
+    "chosen_on_all": "it14-test-A"
+   }
+  }
+ },
+ "vs_lidar_guard": {
+  "scenes": 12146,
+  "missing": [],
+  "ref": "it14-test-A",
+  "sets": {
+   "rlb-b0-speed100": {
+    "pdms": 90.98,
+    "collision_scenes": 220,
+    "collision_pct": 1.81,
+    "off_road_scenes": 240,
+    "progress": 87.8,
+    "ttc": 94.02,
+    "pdms_minus_ref": {
+     "diff": -0.66,
+     "interval": [
+      -1.205,
+      -0.183
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 1.0,
+     "interval": [
+      0.678,
+      1.399
+     ]
+    }
+   },
+   "rlb-b0-speed097": {
+    "pdms": 91.31,
+    "collision_scenes": 182,
+    "collision_pct": 1.5,
+    "off_road_scenes": 214,
+    "progress": 87.4,
+    "ttc": 94.86,
+    "pdms_minus_ref": {
+     "diff": -0.33,
+     "interval": [
+      -0.681,
+      -0.03
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.69,
+     "interval": [
+      0.436,
+      1.01
+     ]
+    }
+   },
+   "rlb-b0-speed094": {
+    "pdms": 91.43,
+    "collision_scenes": 156,
+    "collision_pct": 1.28,
+    "off_road_scenes": 193,
+    "progress": 86.74,
+    "ttc": 95.43,
+    "pdms_minus_ref": {
+     "diff": -0.21,
+     "interval": [
+      -0.472,
+      0.017
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.48,
+     "interval": [
+      0.285,
+      0.718
+     ]
+    }
+   },
+   "rlb-b0-speed091": {
+    "pdms": 91.32,
+    "collision_scenes": 142,
+    "collision_pct": 1.17,
+    "off_road_scenes": 180,
+    "progress": 85.82,
+    "ttc": 95.92,
+    "pdms_minus_ref": {
+     "diff": -0.32,
+     "interval": [
+      -0.578,
+      -0.089
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.36,
+     "interval": [
+      0.168,
+      0.6
+     ]
+    }
+   },
+   "rlb-b0-speed090": {
+    "pdms": 91.28,
+    "collision_scenes": 136,
+    "collision_pct": 1.12,
+    "off_road_scenes": 174,
+    "progress": 85.51,
+    "ttc": 96.04,
+    "pdms_minus_ref": {
+     "diff": -0.36,
+     "interval": [
+      -0.579,
+      -0.153
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.31,
+     "interval": [
+      0.133,
+      0.526
+     ]
+    }
+   },
+   "rlb-b0-speed088": {
+    "pdms": 91.17,
+    "collision_scenes": 129,
+    "collision_pct": 1.06,
+    "off_road_scenes": 164,
+    "progress": 84.81,
+    "ttc": 96.34,
+    "pdms_minus_ref": {
+     "diff": -0.47,
+     "interval": [
+      -0.71,
+      -0.224
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.26,
+     "interval": [
+      0.076,
+      0.461
+     ]
+    }
+   },
+   "rlb-b0-speed085": {
+    "pdms": 90.93,
+    "collision_scenes": 118,
+    "collision_pct": 0.97,
+    "off_road_scenes": 151,
+    "progress": 83.69,
+    "ttc": 96.71,
+    "pdms_minus_ref": {
+     "diff": -0.71,
+     "interval": [
+      -0.988,
+      -0.429
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.16,
+     "interval": [
+      -0.026,
+      0.392
+     ]
+    }
+   },
+   "rlb-b0-speed080": {
+    "pdms": 90.26,
+    "collision_scenes": 104,
+    "collision_pct": 0.86,
+    "off_road_scenes": 137,
+    "progress": 81.55,
+    "ttc": 97.04,
+    "pdms_minus_ref": {
+     "diff": -1.38,
+     "interval": [
+      -1.732,
+      -0.995
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.05,
+     "interval": [
+      -0.183,
+      0.336
+     ]
+    }
+   },
+   "rlb-b0-speed075": {
+    "pdms": 89.34,
+    "collision_scenes": 90,
+    "collision_pct": 0.74,
+    "off_road_scenes": 123,
+    "progress": 79.25,
+    "ttc": 96.94,
+    "pdms_minus_ref": {
+     "diff": -2.3,
+     "interval": [
+      -2.705,
+      -1.856
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.07,
+     "interval": [
+      -0.3,
+      0.208
+     ]
+    }
+   },
+   "rlb-b0-speed070": {
+    "pdms": 88.15,
+    "collision_scenes": 90,
+    "collision_pct": 0.74,
+    "off_road_scenes": 106,
+    "progress": 76.74,
+    "ttc": 96.39,
+    "pdms_minus_ref": {
+     "diff": -3.49,
+     "interval": [
+      -3.913,
+      -3.024
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.07,
+     "interval": [
+      -0.329,
+      0.227
+     ]
+    }
+   },
+   "it14-test-A": {
+    "pdms": 91.64,
+    "collision_scenes": 98,
+    "collision_pct": 0.81,
+    "off_road_scenes": 180,
+    "progress": 86.3,
+    "ttc": 96.36
+   }
+  },
+  "cross_validation": {
+   "pdms": {
+    "folds": [
+     {
+      "pick": "it14-test-A",
+      "on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      },
+      "ref_on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      }
+     },
+     {
+      "pick": "rlb-b0-speed094",
+      "on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      },
+      "ref_on_other_half": {
+       "pdms": 91.62,
+       "collision_scenes": 51,
+       "collision_pct": 0.88,
+       "off_road_scenes": 94,
+       "progress": 86.94,
+       "ttc": 95.83
+      }
+     }
+    ],
+    "chosen_on_all": "it14-test-A"
+   },
+   "collisions": {
+    "folds": [
+     {
+      "pick": "it14-test-A",
+      "on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      },
+      "ref_on_other_half": {
+       "pdms": 91.66,
+       "collision_scenes": 47,
+       "collision_pct": 0.74,
+       "off_road_scenes": 86,
+       "progress": 85.73,
+       "ttc": 96.84
+      }
+     },
+     {
+      "pick": "it14-test-A",
+      "on_other_half": {
+       "pdms": 91.62,
+       "collision_scenes": 51,
+       "collision_pct": 0.88,
+       "off_road_scenes": 94,
+       "progress": 86.94,
+       "ttc": 95.83
+      },
+      "ref_on_other_half": {
+       "pdms": 91.62,
+       "collision_scenes": 51,
+       "collision_pct": 0.88,
+       "off_road_scenes": 94,
+       "progress": 86.94,
+       "ttc": 95.83
+      }
+     }
+    ],
+    "chosen_on_all": "it14-test-A"
+   }
+  }
+ }
+}

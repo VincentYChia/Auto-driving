@@ -46,6 +46,9 @@ EXTRA=()
 # built ahead (with WORKERS) [D4, 2026-12-11]
 [ -n "${FRAMES:-}" ] && EXTRA+=(--frames "$FRAMES")
 [ -n "${PREFETCH:-}" ] && EXTRA+=(--prefetch "$PREFETCH")
+# SAVE_EVERY=N optimizer steps between resume checkpoints (default 50; use more for larger models, whose checkpoints are
+# several GB). It does not change the training
+[ -n "${SAVE_EVERY:-}" ] && EXTRA+=(--save-every "$SAVE_EVERY")
 # INIT_ADAPTER=<adapter folder> starts a staged run from a saved adapter (same LORA_RANK, LORA_ALPHA and VISION),
 # e.g. one epoch of navtrain after the 490k set [proposed 2026-11-11]
 [ -n "${INIT_ADAPTER:-}" ] && EXTRA+=(--init-adapter "$INIT_ADAPTER")
