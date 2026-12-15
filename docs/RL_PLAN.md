@@ -407,6 +407,7 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
     - **548e, R24 branch, done 08:49 Dec 14** (4 h 28 min, 10,000 updates). `avg_8000_10000.pt` (`4dce3b61caf4758f`); copied to Anvil, hashes matched; in `pilot_sft/MODELS.md`. 548f (R27) started 08:49.
     - **548f, R27 branch, done 13:15 Dec 14** (4 h 26 min, 10,000 updates). `avg_8000_10000.pt` (`54d1b003bd934e37`); copied to Anvil at 15:48, hashes matched (recorded 2.5 h late: no session heartbeat in between); in `pilot_sft/MODELS.md`. 548g (R29, collision penalty) started 13:15.
     - **548g, R29 branch, done 17:41 Dec 14** (4 h 25 min). `avg_8000_10000.pt` (`1fdb55652f7fe198`). **Soup** made 17:41 from the five registered members (`soup.pt` `5770fcbb392c0aca`). Both copied to Anvil at 18:48, hashes matched; in `pilot_sft/MODELS.md`. 548h (B0, 5,000 updates from the soup) started 17:41.
+    - **548h, B0, and 548i, navtest paths, done 19:54 Dec 14.** B0 `avg_3000_5000.pt` (`eae835987086e4d5`), copied to Anvil, hashes matched; in `pilot_sft/MODELS.md`. Paths at 100/94/90% (12,146 lines each) copied; full navtest scoring on Anvil CPU, job 22751726 (submitted 19:59).
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.
