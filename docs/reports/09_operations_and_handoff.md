@@ -91,6 +91,8 @@ Both machines use the same layout under one data root (`$DATA_HOME`):
 
 All 3,490 model files on the workstation were hashed on 2026-12-15, and every hash in MODELS.md for a model file matches one of them.
 
+**Removed from the workstation on 2026-12-15:** 57 stored hidden-state files (812 GB), mostly the four-frame model's. No model, prediction or score was removed. Each folder keeps its settings in `cache.removed.json`, and `REMOVED.txt` says how to rebuild the files. Free space went from 33 GB to 789 GB.
+
 **Storage traps**
 - Stored hidden states are by far the largest files: the four-frame model's training rows alone take 598 GB on disk.
 - The feature writer creates its files at full size at the start, so `df` looks fine until the disk suddenly fills. This stopped a run on 2026-12-13. Work out the space first: rows × tokens × width × 2 bytes × layers.
