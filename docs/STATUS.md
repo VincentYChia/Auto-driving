@@ -14,6 +14,11 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **20:37 Dec 14, D4's first NAVSIM result (desktop preview at 94% speed; Anvil's official score is queued, job 22751726, estimated start 23:35):**
+  - **Collision scenes 148 vs the default's 156** (-0.07 pp, -0.31 to 0.18): not a clear change.
+  - **PDMS 91.42 vs 91.43** (0.00, -0.53 to 0.49): the same.
+  - Progress 87.40 vs 86.74 (+0.7), but off-road scenes 243 vs 193 (+50). Four frames drive a little faster and leave the road more often.
+  - 100% and 90% are scoring on the desktop now.
 - **19:59 Dec 14, D4's whole chain is trained; NAVSIM scoring has started.** B0 and its navtest paths (100/94/90% speed) finished at 19:54; copied to Anvil with matching hashes. Full navtest scoring: Anvil job 22751726 (CPU, submitted 19:59). The result, paired with the default's 91.43 PDMS / 156 collision scenes, follows in about 15 min.
 - **18:48 Dec 14, D4 chain: all four branches and the soup are done.** 548g (R29) finished at 17:41 and the soup was made from the five registered members; both copied to Anvil with matching hashes, in `pilot_sft/MODELS.md`. B0 (548h) is at 2,490 of 5,000, about 1.2 h left; then the navtest paths (548i) and the Anvil score, around 21:00. Desktop disk: 71 GB free.
 - **15:48 Dec 14, D4 chain: branch 3 of 4 done.** 548f (R27) finished at 13:15; copied to Anvil with matching hashes, in `pilot_sft/MODELS.md` (recorded 2.5 h after it finished, at this heartbeat). 548g (R29, collision penalty) is at 5,730 of 10,000, about 2 h left; then soup + B0 (~2.5 h) and the navtest paths. Anvil scoring around 22:00. Desktop disk: 73 GB free.
