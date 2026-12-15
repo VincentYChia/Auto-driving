@@ -2,7 +2,7 @@
 
 A driving model of about 1 billion parameters that plans from one front camera. It scores **91.43 PDMS** on the NAVSIM v1.1 navtest benchmark (12,146 scenes).
 
-**State (2026-12-15):** the 0.8B work is finished and documented. A fine-tune of a 4B model with the same recipe is queued.
+**State (2026-12-15):** the 0.8B work is finished and documented. Fine-tunes of Qwen3.5-4B and Gemma 4 E2B with the same recipe are queued.
 
 ## Start here
 

@@ -117,16 +117,17 @@ All 3,490 model files on the workstation were hashed on 2026-12-15, and every ha
 | Job | What it does | State on 2026-12-15 |
 |---|---|---|
 | Qwen3.5-4B fine-tune | H1's exact recipe on a 4B model, then navtest predictions and scoring. Run `qwen35-4b-v1hard-p12-visfull-ep4` | Queued on the cluster's H100 partition |
+| Gemma 4 E2B fine-tune | The same recipe on `google/gemma-4-E2B-it` (2.3B effective parameters, 5.1B in total), then navtest predictions and scoring. Run `gemma4-e2b-v1hard-p12-visfull-ep4` | Queued on the cluster's H100 partition; smoke test queued |
 | Storage inventory | Folder sizes and hashes of every model on the cluster | Queued |
 
-The 4B run uses a frozen copy of the code (`~/run_snapshots/qwen4b-sft` on the cluster), so repository changes do not affect it.
+Both runs use frozen copies of the code (`~/run_snapshots/qwen4b-sft` and `gemma4e2b-sft` on the cluster), so repository changes do not affect them. Differences from the 0.8B's recipe: resume checkpoints every 1,000 steps, and for Gemma its own image tokens (about 560 tokens per sample against about 517 for Qwen) and end-of-answer token.
 
 ## 9. Open items
 
 | Item | State |
 |---|---|
 | RL and a path generator on the 4B model | Not started. Needs the fine-tuned 4B model, a choice of layers, and about 2.5 times the 0.8B's feature storage |
-| A small Gemma model with the same recipe | Not queued. Gemma 3 has no vision model below 4B (its 270M and 1B models are text-only), so another model must be chosen |
+| RL and a path generator on Gemma 4 E2B | Not started. Gemma 3 was not used: its 270M and 1B models are text-only |
 | Safety study: survey re-check, tests on published models, a camera-only method | Not done ([08_safety_study_and_replanning.md](08_safety_study_and_replanning.md)) |
 | How much slowing is needed when re-planning every second | Not measured |
 | Four-frame model at 90% speed against the default at 94% | Seen only after the scores were known; needs a planned test to count |

@@ -161,7 +161,7 @@ A small classifier on the model's one-frame features separates risky from calm n
 
 | Item | State |
 |---|---|
-| The same supervised recipe on Qwen3.5-4B | Queued on 2026-12-15, no result |
+| The same supervised recipe on Qwen3.5-4B and Gemma 4 E2B | Queued on 2026-12-15, no result |
 | Path generator and RL on a larger model | Not started |
 | Safety study: published models under the slowing test, a camera-only method | Not started |
 | How much slowing is needed when re-planning | Not measured |
