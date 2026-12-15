@@ -1,0 +1,147 @@
+{
+ "scenes": 12146,
+ "missing": [],
+ "ref": "rlb-b0-speed094",
+ "sets": {
+  "rlb-b0-speed094": {
+   "pdms": 91.43,
+   "collision_scenes": 156,
+   "collision_pct": 1.28,
+   "off_road_scenes": 193,
+   "progress": 86.74,
+   "ttc": 95.43
+  },
+  "desk-d4-b0-speed094": {
+   "pdms": 91.42,
+   "collision_scenes": 148,
+   "collision_pct": 1.22,
+   "off_road_scenes": 243,
+   "progress": 87.4,
+   "ttc": 95.28,
+   "pdms_minus_ref": {
+    "diff": -0.0,
+    "interval": [
+     -0.527,
+     0.485
+    ]
+   },
+   "collision_pp_minus_ref": {
+    "diff": -0.07,
+    "interval": [
+     -0.307,
+     0.184
+    ]
+   }
+  },
+  "desk-d4fill-b0-speed094": {
+   "pdms": 91.24,
+   "collision_scenes": 162,
+   "collision_pct": 1.33,
+   "off_road_scenes": 255,
+   "progress": 87.27,
+   "ttc": 95.07,
+   "pdms_minus_ref": {
+    "diff": -0.19,
+    "interval": [
+     -0.659,
+     0.254
+    ]
+   },
+   "collision_pp_minus_ref": {
+    "diff": 0.05,
+    "interval": [
+     -0.205,
+     0.334
+    ]
+   }
+  }
+ },
+ "cross_validation": {
+  "pdms": {
+   "folds": [
+    {
+     "pick": "rlb-b0-speed094",
+     "on_other_half": {
+      "pdms": 91.77,
+      "collision_scenes": 60,
+      "collision_pct": 0.94,
+      "off_road_scenes": 95,
+      "progress": 86.63,
+      "ttc": 96.03
+     },
+     "ref_on_other_half": {
+      "pdms": 91.77,
+      "collision_scenes": 60,
+      "collision_pct": 0.94,
+      "off_road_scenes": 95,
+      "progress": 86.63,
+      "ttc": 96.03
+     }
+    },
+    {
+     "pick": "desk-d4-b0-speed094",
+     "on_other_half": {
+      "pdms": 90.61,
+      "collision_scenes": 82,
+      "collision_pct": 1.42,
+      "off_road_scenes": 145,
+      "progress": 87.25,
+      "ttc": 94.31
+     },
+     "ref_on_other_half": {
+      "pdms": 91.05,
+      "collision_scenes": 96,
+      "collision_pct": 1.66,
+      "off_road_scenes": 98,
+      "progress": 86.86,
+      "ttc": 94.78
+     }
+    }
+   ],
+   "chosen_on_all": "rlb-b0-speed094"
+  },
+  "collisions": {
+   "folds": [
+    {
+     "pick": "rlb-b0-speed094",
+     "on_other_half": {
+      "pdms": 91.77,
+      "collision_scenes": 60,
+      "collision_pct": 0.94,
+      "off_road_scenes": 95,
+      "progress": 86.63,
+      "ttc": 96.03
+     },
+     "ref_on_other_half": {
+      "pdms": 91.77,
+      "collision_scenes": 60,
+      "collision_pct": 0.94,
+      "off_road_scenes": 95,
+      "progress": 86.63,
+      "ttc": 96.03
+     }
+    },
+    {
+     "pick": "rlb-b0-speed094",
+     "on_other_half": {
+      "pdms": 91.05,
+      "collision_scenes": 96,
+      "collision_pct": 1.66,
+      "off_road_scenes": 98,
+      "progress": 86.86,
+      "ttc": 94.78
+     },
+     "ref_on_other_half": {
+      "pdms": 91.05,
+      "collision_scenes": 96,
+      "collision_pct": 1.66,
+      "off_road_scenes": 98,
+      "progress": 86.86,
+      "ttc": 94.78
+     }
+    }
+   ],
+   "chosen_on_all": "rlb-b0-speed094"
+  }
+ }
+}
