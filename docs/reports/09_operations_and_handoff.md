@@ -78,6 +78,19 @@ Both machines use the same layout under one data root (`$DATA_HOME`):
 | `exp/<name>_<split>_v1/` | Score tables, one row per scene | Yes, from predictions |
 | `head_cache/<model>_l<layers>/` | Stored hidden states (`*.u16`) | Yes, from the model; GPU time |
 
+**Where the large rebuildable files are (2026-12-15)**
+
+| Files | Size | Location |
+|---|---|---|
+| H1's stored hidden states, training rows | 567 GB | Cluster scratch only |
+| The same for the narrating variant of H1 | 598 GB | Cluster scratch only |
+| Stored hidden states used by the camera probes | 92 GB | Cluster scratch only |
+| H1's stored hidden states, navtest and dev | 36 GB | Workstation |
+| Metric caches for RL (navtrain and two extra parts) | 86 GB on the workstation, about 120 GB on the cluster | Both |
+| Lidar archives (guard experiments) | 909 GB | Cluster scratch only; can be downloaded again |
+
+All 3,490 model files on the workstation were hashed on 2026-12-15, and every hash in MODELS.md for a model file matches one of them.
+
 **Storage traps**
 - Stored hidden states are by far the largest files: the four-frame model's training rows alone take 598 GB on disk.
 - The feature writer creates its files at full size at the start, so `df` looks fine until the disk suddenly fills. This stopped a run on 2026-12-13. Work out the space first: rows × tokens × width × 2 bytes × layers.
