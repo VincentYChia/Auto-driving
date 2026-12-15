@@ -425,7 +425,7 @@ The researcher, 2026-12-11: "try training a new model, in basically the exact sa
       | 90% | 123 / 91.51 | 136 / 91.28 | +0.23 (-0.19 to 0.66) | -0.11 pp (-0.35 to 0.14) |
 
       No speed shows a difference; D4 makes a little more progress and leaves the road more often at every speed. D4 at 90% against the default (94%): 123 vs 156 collision scenes (-0.27 pp, -0.52 to -0.03), PDMS +0.09 (-0.39 to 0.54); a post hoc speed choice, not the registered test.
-    - **Replay page (21:50 Dec 14, local only):** `navsim_demo_renders/replay_v2_d4_vs_default094.html`, D4 against the default, both at 94%, on the 10 replay drives (past frames from NAVSIM's test logs; 383 of 410 re-plans have all three). D4's plans sit closer to the human's on 7 of 10 drives (mean distance 0.41-2.21 m vs 0.46-2.40 m). The D4 chain is complete.
+    - **Replay page (21:50 Dec 14, local only):** `navsim_demo_renders/replay_v2_d4_vs_default094.html`, D4 against the default, both at 94%, on the 10 replay drives (past frames from NAVSIM's test logs; 383 of 410 re-plans have all three). D4's plans sit closer to the human's on 8 of 10 drives (mean distance 0.41-2.21 m vs 0.46-2.40 m). The D4 chain is complete.
     - It resumed exactly from the checkpoint copied at 21:51 (step 12,150), with the same data order.
     - The desktop training was stopped at 22:22 (step 12,733; its later steps are redone on the H100). The chain jobs 548a-c were parked first.
     - No checkpoint was copied after the start.
