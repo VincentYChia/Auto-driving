@@ -14,6 +14,7 @@ Terms (path generator, configuration, training run, layer test, continuity serie
 - Read up to: no notes yet in `docs/INBOX.md` or `docs/CHAT.md` (last read Dec 2 21:19). `docs/CHAT.md` was added 13:28 at your request; a check every 30 minutes reads both and also updates this page when the desktop logs a new result.
 
 ## Headline (Dec 4 13:01): a deployable guard on the lidar cuts collision scenes by 37% at no score cost
+- **21:50 Dec 14, D4 on the 20-s replay page** (local: `navsim_demo_renders/replay_v2_d4_vs_default094.html`, D4 against the default at 94%). Every registered D4 step is done.
 - **21:36 Dec 14, D4's official NAVSIM test (Anvil 22751726) confirms the preview exactly:** at 94%, 148 collision scenes / 91.42 PDMS vs the default's 156 / 91.43 (no difference). At the same speed, no difference at 100% or 90% either (90%: 123 vs 136, +0.23 PDMS, -0.19 to 0.66). The D4 chain is complete.
 - **21:04 Dec 14, D4 fairness audit: four frames make no difference for this model (`docs/RL_PLAN.md` D4):**
   - Same recipe end to end (configs, prompts, RL settings checked); the frames are in the input, none missing in training.
