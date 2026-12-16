@@ -8,7 +8,7 @@ RELEASE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export PYTHONPATH="${RELEASE_ROOT}:${RELEASE_ROOT}/train:${PYTHONPATH}"
 
 # --- Conda environment (this project) ----------------------------------------
-# conda activate /depot/ziran/apps/jiaru/envs/vladiffusion
+# conda activate <your environment>
 
 # --- Foundation models (HuggingFace repo id or local snapshot path) ----------
 export LLADA_V_PATH="${LLADA_V_PATH:-GSAI-ML/LLaDA-V}"

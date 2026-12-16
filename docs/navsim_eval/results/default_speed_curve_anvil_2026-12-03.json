@@ -1,0 +1,216 @@
+{
+ "what": "The default system (B0 avg_3000_5000, the flow path writer on H1's 0.8B features) at every speed step scored on Anvil with NAVSIM v1.1's own scorer on the full navtest (12,146 scenes each, none invalid): 100/97/94/90% scored 2026-12-02 18:36-18:42, 85/80% on 2026-12-03 19:41-19:42 (job 22545541). Differences against 90% (the default since 2026-12-03) are paired by scene with 95% intervals resampling navtest's drives (pilot_sft/heads/navtest_summary.py).",
+ "summary": {
+  "scenes": 12146,
+  "missing": [],
+  "ref": "rlb-b0-speed090",
+  "sets": {
+   "rlb-b0-speed100": {
+    "pdms": 90.98,
+    "collision_scenes": 220,
+    "collision_pct": 1.81,
+    "off_road_scenes": 240,
+    "progress": 87.8,
+    "ttc": 94.02,
+    "pdms_minus_ref": {
+     "diff": -0.29,
+     "interval": [
+      -0.757,
+      0.144
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.69,
+     "interval": [
+      0.482,
+      0.946
+     ]
+    }
+   },
+   "rlb-b0-speed097": {
+    "pdms": 91.31,
+    "collision_scenes": 182,
+    "collision_pct": 1.5,
+    "off_road_scenes": 214,
+    "progress": 87.4,
+    "ttc": 94.86,
+    "pdms_minus_ref": {
+     "diff": 0.04,
+     "interval": [
+      -0.22,
+      0.276
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.38,
+     "interval": [
+      0.248,
+      0.543
+     ]
+    }
+   },
+   "rlb-b0-speed094": {
+    "pdms": 91.43,
+    "collision_scenes": 156,
+    "collision_pct": 1.28,
+    "off_road_scenes": 193,
+    "progress": 86.74,
+    "ttc": 95.43,
+    "pdms_minus_ref": {
+     "diff": 0.15,
+     "interval": [
+      0.014,
+      0.289
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": 0.16,
+     "interval": [
+      0.095,
+      0.247
+     ]
+    }
+   },
+   "rlb-b0-speed090": {
+    "pdms": 91.28,
+    "collision_scenes": 136,
+    "collision_pct": 1.12,
+    "off_road_scenes": 174,
+    "progress": 85.51,
+    "ttc": 96.04
+   },
+   "rlb-b0-speed085": {
+    "pdms": 90.93,
+    "collision_scenes": 118,
+    "collision_pct": 0.97,
+    "off_road_scenes": 151,
+    "progress": 83.69,
+    "ttc": 96.71,
+    "pdms_minus_ref": {
+     "diff": -0.35,
+     "interval": [
+      -0.518,
+      -0.177
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.15,
+     "interval": [
+      -0.25,
+      -0.061
+     ]
+    }
+   },
+   "rlb-b0-speed080": {
+    "pdms": 90.26,
+    "collision_scenes": 104,
+    "collision_pct": 0.86,
+    "off_road_scenes": 137,
+    "progress": 81.55,
+    "ttc": 97.04,
+    "pdms_minus_ref": {
+     "diff": -1.02,
+     "interval": [
+      -1.302,
+      -0.708
+     ]
+    },
+    "collision_pp_minus_ref": {
+     "diff": -0.26,
+     "interval": [
+      -0.434,
+      -0.099
+     ]
+    }
+   }
+  },
+  "cross_validation": {
+   "pdms": {
+    "folds": [
+     {
+      "pick": "rlb-b0-speed094",
+      "on_other_half": {
+       "pdms": 91.77,
+       "collision_scenes": 60,
+       "collision_pct": 0.94,
+       "off_road_scenes": 95,
+       "progress": 86.63,
+       "ttc": 96.03
+      },
+      "ref_on_other_half": {
+       "pdms": 91.54,
+       "collision_scenes": 52,
+       "collision_pct": 0.82,
+       "off_road_scenes": 86,
+       "progress": 85.32,
+       "ttc": 96.56
+      }
+     },
+     {
+      "pick": "rlb-b0-speed094",
+      "on_other_half": {
+       "pdms": 91.05,
+       "collision_scenes": 96,
+       "collision_pct": 1.66,
+       "off_road_scenes": 98,
+       "progress": 86.86,
+       "ttc": 94.78
+      },
+      "ref_on_other_half": {
+       "pdms": 90.99,
+       "collision_scenes": 84,
+       "collision_pct": 1.45,
+       "off_road_scenes": 88,
+       "progress": 85.72,
+       "ttc": 95.47
+      }
+     }
+    ],
+    "chosen_on_all": "rlb-b0-speed094"
+   },
+   "collisions": {
+    "folds": [
+     {
+      "pick": "rlb-b0-speed090",
+      "on_other_half": {
+       "pdms": 91.54,
+       "collision_scenes": 52,
+       "collision_pct": 0.82,
+       "off_road_scenes": 86,
+       "progress": 85.32,
+       "ttc": 96.56
+      },
+      "ref_on_other_half": {
+       "pdms": 91.54,
+       "collision_scenes": 52,
+       "collision_pct": 0.82,
+       "off_road_scenes": 86,
+       "progress": 85.32,
+       "ttc": 96.56
+      }
+     },
+     {
+      "pick": "rlb-b0-speed090",
+      "on_other_half": {
+       "pdms": 90.99,
+       "collision_scenes": 84,
+       "collision_pct": 1.45,
+       "off_road_scenes": 88,
+       "progress": 85.72,
+       "ttc": 95.47
+      },
+      "ref_on_other_half": {
+       "pdms": 90.99,
+       "collision_scenes": 84,
+       "collision_pct": 1.45,
+       "off_road_scenes": 88,
+       "progress": 85.72,
+       "ttc": 95.47
+      }
+     }
+    ],
+    "chosen_on_all": "rlb-b0-speed090"
+   }
+  }
+ }
+}

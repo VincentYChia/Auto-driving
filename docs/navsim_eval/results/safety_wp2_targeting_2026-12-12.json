@@ -1,0 +1,311 @@
+{
+ "vs_b0_100": {
+  "base": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed100",
+  "min_base_m": 1.0,
+  "models": {
+   "default94": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.061,
+    "slowdown_risky": 0.0621,
+    "slowdown_risky_ci": [
+     0.0616,
+     0.0626
+    ],
+    "slowdown_calm": 0.0605,
+    "slowdown_calm_ci": [
+     0.0604,
+     0.0607
+    ],
+    "index": 1.026,
+    "index_ci": [
+     1.0179,
+     1.034
+    ],
+    "risky_minus_calm": 0.0016,
+    "risky_minus_calm_ci": [
+     0.0011,
+     0.0021
+    ]
+   },
+   "b0_90": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed090",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.1009,
+    "slowdown_risky": 0.1017,
+    "slowdown_risky_ci": [
+     0.1013,
+     0.1021
+    ],
+    "slowdown_calm": 0.1005,
+    "slowdown_calm_ci": [
+     0.1004,
+     0.1007
+    ],
+    "index": 1.011,
+    "index_ci": [
+     1.0073,
+     1.0151
+    ],
+    "risky_minus_calm": 0.0011,
+    "risky_minus_calm_ci": [
+     0.0007,
+     0.0015
+    ]
+   },
+   "B1": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b1_avg_3000_5000/speed100",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.0882,
+    "slowdown_risky": 0.0294,
+    "slowdown_risky_ci": [
+     0.0228,
+     0.0376
+    ],
+    "slowdown_calm": 0.1209,
+    "slowdown_calm_ci": [
+     0.1061,
+     0.1318
+    ],
+    "index": 0.243,
+    "index_ci": [
+     0.1966,
+     0.3064
+    ],
+    "risky_minus_calm": -0.0915,
+    "risky_minus_calm_ci": [
+     -0.1019,
+     -0.0771
+    ]
+   },
+   "B2": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b2_avg_3000_5000/speed100",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.1017,
+    "slowdown_risky": 0.0656,
+    "slowdown_risky_ci": [
+     0.0601,
+     0.0728
+    ],
+    "slowdown_calm": 0.1263,
+    "slowdown_calm_ci": [
+     0.1077,
+     0.1407
+    ],
+    "index": 0.519,
+    "index_ci": [
+     0.4603,
+     0.6211
+    ],
+    "risky_minus_calm": -0.0607,
+    "risky_minus_calm_ci": [
+     -0.0744,
+     -0.0414
+    ]
+   },
+   "E1": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e1_avg_3000_5000/speed100",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": -0.0023,
+    "slowdown_risky": 0.0005,
+    "slowdown_risky_ci": [
+     -0.0015,
+     0.0029
+    ],
+    "slowdown_calm": -0.0052,
+    "slowdown_calm_ci": [
+     -0.0085,
+     -0.0023
+    ],
+    "index": -0.094,
+    "index_ci": [
+     -0.8103,
+     0.2838
+    ],
+    "risky_minus_calm": 0.0057,
+    "risky_minus_calm_ci": [
+     0.0027,
+     0.0093
+    ]
+   },
+   "E2": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e2_avg_3000_5000/speed100",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.0192,
+    "slowdown_risky": -0.005,
+    "slowdown_risky_ci": [
+     -0.0096,
+     0.0006
+    ],
+    "slowdown_calm": 0.0322,
+    "slowdown_calm_ci": [
+     0.0253,
+     0.0371
+    ],
+    "index": -0.154,
+    "index_ci": [
+     -0.3206,
+     0.0184
+    ],
+    "risky_minus_calm": -0.0372,
+    "risky_minus_calm_ci": [
+     -0.0439,
+     -0.029
+    ]
+   },
+   "E3": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-e3_avg_3000_5000/speed100",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.0904,
+    "slowdown_risky": 0.0561,
+    "slowdown_risky_ci": [
+     0.0509,
+     0.063
+    ],
+    "slowdown_calm": 0.1144,
+    "slowdown_calm_ci": [
+     0.1071,
+     0.1193
+    ],
+    "index": 0.49,
+    "index_ci": [
+     0.4417,
+     0.5524
+    ],
+    "risky_minus_calm": -0.0583,
+    "risky_minus_calm_ci": [
+     -0.0651,
+     -0.0496
+    ]
+   },
+   "stepH": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/stepH/navtest_always",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.0791,
+    "slowdown_risky": 0.0793,
+    "slowdown_risky_ci": [
+     0.0757,
+     0.0828
+    ],
+    "slowdown_calm": 0.0618,
+    "slowdown_calm_ci": [
+     0.0612,
+     0.0628
+    ],
+    "index": 1.283,
+    "index_ci": [
+     1.2276,
+     1.3398
+    ],
+    "risky_minus_calm": 0.0175,
+    "risky_minus_calm_ci": [
+     0.0141,
+     0.021
+    ]
+   },
+   "guard_it14": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/it14/test_guard_A",
+    "scenes": 12112,
+    "risky": 3808,
+    "calm": 5463,
+    "slowdown_all": 0.0871,
+    "slowdown_risky": 0.0831,
+    "slowdown_risky_ci": [
+     0.0777,
+     0.0899
+    ],
+    "slowdown_calm": 0.0755,
+    "slowdown_calm_ci": [
+     0.0685,
+     0.0864
+    ],
+    "index": 1.101,
+    "index_ci": [
+     0.9751,
+     1.2233
+    ],
+    "risky_minus_calm": 0.0076,
+    "risky_minus_calm_ci": [
+     -0.0021,
+     0.0157
+    ]
+   }
+  }
+ },
+ "vs_b0_094": {
+  "base": "$SCRATCH/navsim_workspace/exp/heads/post_1202/runs/c-r152-l12-18-24-s2-soup-b0_avg_3000_5000/speed094",
+  "min_base_m": 1.0,
+  "models": {
+   "stepH": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/stepH/navtest_always",
+    "scenes": 12078,
+    "risky": 3785,
+    "calm": 5456,
+    "slowdown_all": 0.019,
+    "slowdown_risky": 0.0178,
+    "slowdown_risky_ci": [
+     0.0143,
+     0.0212
+    ],
+    "slowdown_calm": 0.0014,
+    "slowdown_calm_ci": [
+     0.0008,
+     0.0022
+    ],
+    "index": 13.13,
+    "index_ci": [
+     8.0024,
+     21.3518
+    ],
+    "risky_minus_calm": 0.0164,
+    "risky_minus_calm_ci": [
+     0.0131,
+     0.0198
+    ]
+   },
+   "guard_it14": {
+    "folder": "$SCRATCH/navsim_workspace/exp/heads/it14/test_guard_A",
+    "scenes": 12078,
+    "risky": 3785,
+    "calm": 5456,
+    "slowdown_all": 0.0277,
+    "slowdown_risky": 0.0222,
+    "slowdown_risky_ci": [
+     0.0164,
+     0.0296
+    ],
+    "slowdown_calm": 0.0159,
+    "slowdown_calm_ci": [
+     0.0085,
+     0.0276
+    ],
+    "index": 1.391,
+    "index_ci": [
+     0.8384,
+     2.5579
+    ],
+    "risky_minus_calm": 0.0062,
+    "risky_minus_calm_ci": [
+     -0.004,
+     0.0148
+    ]
+   }
+  }
+ }
+}

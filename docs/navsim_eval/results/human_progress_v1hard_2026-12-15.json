@@ -1,0 +1,588 @@
+{
+ "what": "NAVSIM v1.1 sub-scores of the recorded human path on every v1-hard training frame with a metric cache, the same path with its distances x1.05/1.1/1.2, and constant velocity (pilot_sft/heads/human_progress.py, human_progress_summary.py; cluster CPU job 22769032, 2026-12-15). Plus, from existing per-scene navtest scores of B0 at fixed speeds: what a per-scene speed choice would be worth. The second part is a POST HOC oracle on navtest: description only, never for choosing.",
+ "human_paths": {
+  "rows": 236133,
+  "missing_cache": 13741,
+  "errors": 0,
+  "scored": 222392,
+  "all": {
+   "n": 222392,
+   "mean_ep": 81.65,
+   "mean_pdms": 88.19,
+   "human_collides_pct": 0.88,
+   "human_offroad_pct": 4.75,
+   "human_pdms_lt80_pct": 13.16,
+   "cv_gt80_pct": 45.42,
+   "passes_navtest_filter": 101343,
+   "count_ep_ge": {
+    "50": 199579,
+    "60": 191304,
+    "70": 177738,
+    "80": 152120,
+    "85": 134208,
+    "90": 115694,
+    "95": 99539,
+    "99": 88837,
+    "100": 86481
+   },
+   "pct_ep_ge": {
+    "50": 89.7,
+    "60": 86.0,
+    "70": 79.9,
+    "80": 68.4,
+    "85": 60.3,
+    "90": 52.0,
+    "95": 44.8,
+    "99": 39.9,
+    "100": 38.9
+   },
+   "count_ep_ge_and_safe": {
+    "50": 194165,
+    "60": 185974,
+    "70": 172553,
+    "80": 147193,
+    "85": 129495,
+    "90": 111225,
+    "95": 95336,
+    "99": 84798,
+    "100": 82492
+   },
+   "count_ep_ge_safe_ref5m": {
+    "50": 172367,
+    "60": 164178,
+    "70": 150759,
+    "80": 125404,
+    "85": 107707,
+    "90": 89438,
+    "95": 73549,
+    "99": 63011,
+    "100": 60705
+   },
+   "count_ep_ge_and_filter": {
+    "50": 101343,
+    "60": 97271,
+    "70": 89252,
+    "80": 73872,
+    "85": 64041,
+    "90": 54227,
+    "95": 46356,
+    "99": 41383,
+    "100": 40331
+   },
+   "bins": [
+    {
+     "ep": "0-1e-09",
+     "n": 12015,
+     "speed_median": 4.47,
+     "ref_m_median": 15.08,
+     "ref_le5m_pct": 7.63,
+     "turn_pct": 58.85,
+     "cv_gt80_pct": 10.29
+    },
+    {
+     "ep": "1e-09-50",
+     "n": 10798,
+     "speed_median": 2.99,
+     "ref_m_median": 16.74,
+     "ref_le5m_pct": 0.05,
+     "turn_pct": 40.58,
+     "cv_gt80_pct": 62.33
+    },
+    {
+     "ep": "50-60",
+     "n": 8275,
+     "speed_median": 3.69,
+     "ref_m_median": 17.35,
+     "ref_le5m_pct": 0.02,
+     "turn_pct": 33.37,
+     "cv_gt80_pct": 44.68
+    },
+    {
+     "ep": "60-70",
+     "n": 13566,
+     "speed_median": 4.54,
+     "ref_m_median": 19.71,
+     "ref_le5m_pct": 0.01,
+     "turn_pct": 32.43,
+     "cv_gt80_pct": 39.88
+    },
+    {
+     "ep": "70-80",
+     "n": 25618,
+     "speed_median": 6.21,
+     "ref_m_median": 28.29,
+     "ref_le5m_pct": 0.02,
+     "turn_pct": 26.97,
+     "cv_gt80_pct": 38.96
+    },
+    {
+     "ep": "80-90",
+     "n": 36426,
+     "speed_median": 7.1,
+     "ref_m_median": 31.24,
+     "ref_le5m_pct": 0.01,
+     "turn_pct": 22.77,
+     "cv_gt80_pct": 44.9
+    },
+    {
+     "ep": "90-95",
+     "n": 16155,
+     "speed_median": 6.92,
+     "ref_m_median": 30.6,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 23.37,
+     "cv_gt80_pct": 49.8
+    },
+    {
+     "ep": "95-99.99",
+     "n": 13058,
+     "speed_median": 6.23,
+     "ref_m_median": 27.23,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 24.64,
+     "cv_gt80_pct": 52.47
+    },
+    {
+     "ep": "99.99-101",
+     "n": 86481,
+     "speed_median": 3.43,
+     "ref_m_median": 11.7,
+     "ref_le5m_pct": 25.8,
+     "turn_pct": 39.39,
+     "cv_gt80_pct": 49.38
+    }
+   ],
+   "speedup_on_clean_safe": {
+    "n": 101343,
+    "human_ep": 88.13,
+    "human_pdms": 95.04,
+    "1.05": {
+     "pdms": 94.94,
+     "ep": 89.34,
+     "new_collision_pct": 0.01,
+     "new_offroad_pct": 0.45,
+     "ttc_fail_pct": 0.77,
+     "better_pct": 59.47,
+     "worse_pct": 1.32
+    },
+    "1.1": {
+     "pdms": 94.64,
+     "ep": 90.33,
+     "new_collision_pct": 0.04,
+     "new_offroad_pct": 0.96,
+     "ttc_fail_pct": 1.69,
+     "better_pct": 58.84,
+     "worse_pct": 2.99
+    },
+    "1.2": {
+     "pdms": 92.86,
+     "ep": 91.39,
+     "new_collision_pct": 0.3,
+     "new_offroad_pct": 2.19,
+     "ttc_fail_pct": 4.89,
+     "better_pct": 56.34,
+     "worse_pct": 8.36
+    },
+    "best_of_4_pdms": 97.32
+   }
+  },
+  "navtrain": {
+   "n": 96353,
+   "mean_ep": 87.92,
+   "mean_pdms": 94.94,
+   "human_collides_pct": 0.0,
+   "human_offroad_pct": 0.02,
+   "human_pdms_lt80_pct": 0.06,
+   "cv_gt80_pct": 0.14,
+   "passes_navtest_filter": 96164,
+   "count_ep_ge": {
+    "50": 96319,
+    "60": 92388,
+    "70": 84669,
+    "80": 69785,
+    "85": 60256,
+    "90": 50737,
+    "95": 43216,
+    "99": 38535,
+    "100": 37557
+   },
+   "pct_ep_ge": {
+    "50": 100.0,
+    "60": 95.9,
+    "70": 87.9,
+    "80": 72.4,
+    "85": 62.5,
+    "90": 52.7,
+    "95": 44.9,
+    "99": 40.0,
+    "100": 39.0
+   },
+   "count_ep_ge_and_safe": {
+    "50": 96308,
+    "60": 92377,
+    "70": 84659,
+    "80": 69776,
+    "85": 60247,
+    "90": 50728,
+    "95": 43209,
+    "99": 38529,
+    "100": 37551
+   },
+   "count_ep_ge_safe_ref5m": {
+    "50": 90832,
+    "60": 86902,
+    "70": 79186,
+    "80": 64308,
+    "85": 54779,
+    "90": 45260,
+    "95": 37741,
+    "99": 33061,
+    "100": 32083
+   },
+   "count_ep_ge_and_filter": {
+    "50": 96164,
+    "60": 92246,
+    "70": 84532,
+    "80": 69650,
+    "85": 60126,
+    "90": 50629,
+    "95": 43124,
+    "99": 38447,
+    "100": 37469
+   },
+   "bins": [
+    {
+     "ep": "0-1e-09",
+     "n": 19,
+     "speed_median": 5.15,
+     "ref_m_median": 20.05,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 68.42,
+     "cv_gt80_pct": 0.0
+    },
+    {
+     "ep": "1e-09-50",
+     "n": 15,
+     "speed_median": 5.61,
+     "ref_m_median": 28.74,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 86.67,
+     "cv_gt80_pct": 0.0
+    },
+    {
+     "ep": "50-60",
+     "n": 3931,
+     "speed_median": 2.03,
+     "ref_m_median": 11.81,
+     "ref_le5m_pct": 0.03,
+     "turn_pct": 40.83,
+     "cv_gt80_pct": 0.0
+    },
+    {
+     "ep": "60-70",
+     "n": 7719,
+     "speed_median": 3.04,
+     "ref_m_median": 14.09,
+     "ref_le5m_pct": 0.03,
+     "turn_pct": 38.42,
+     "cv_gt80_pct": 0.05
+    },
+    {
+     "ep": "70-80",
+     "n": 14884,
+     "speed_median": 5.22,
+     "ref_m_median": 23.28,
+     "ref_le5m_pct": 0.03,
+     "turn_pct": 31.35,
+     "cv_gt80_pct": 0.01
+    },
+    {
+     "ep": "80-90",
+     "n": 19048,
+     "speed_median": 6.28,
+     "ref_m_median": 25.87,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 27.53,
+     "cv_gt80_pct": 0.14
+    },
+    {
+     "ep": "90-95",
+     "n": 7521,
+     "speed_median": 6.13,
+     "ref_m_median": 23.21,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 30.42,
+     "cv_gt80_pct": 0.19
+    },
+    {
+     "ep": "95-99.99",
+     "n": 5659,
+     "speed_median": 5.25,
+     "ref_m_median": 19.27,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 34.48,
+     "cv_gt80_pct": 0.05
+    },
+    {
+     "ep": "99.99-101",
+     "n": 37557,
+     "speed_median": 3.65,
+     "ref_m_median": 11.58,
+     "ref_le5m_pct": 14.56,
+     "turn_pct": 44.22,
+     "cv_gt80_pct": 0.22
+    }
+   ],
+   "speedup_on_clean_safe": {
+    "n": 96164,
+    "human_ep": 87.94,
+    "human_pdms": 94.96,
+    "1.05": {
+     "pdms": 94.89,
+     "ep": 89.17,
+     "new_collision_pct": 0.01,
+     "new_offroad_pct": 0.46,
+     "ttc_fail_pct": 0.74,
+     "better_pct": 60.32,
+     "worse_pct": 1.29
+    },
+    "1.1": {
+     "pdms": 94.61,
+     "ep": 90.19,
+     "new_collision_pct": 0.04,
+     "new_offroad_pct": 0.95,
+     "ttc_fail_pct": 1.64,
+     "better_pct": 59.69,
+     "worse_pct": 2.95
+    },
+    "1.2": {
+     "pdms": 92.84,
+     "ep": 91.28,
+     "new_collision_pct": 0.31,
+     "new_offroad_pct": 2.2,
+     "ttc_fail_pct": 4.81,
+     "better_pct": 57.17,
+     "worse_pct": 8.32
+    },
+    "best_of_4_pdms": 97.28
+   }
+  },
+  "extra_hard": {
+   "n": 126039,
+   "mean_ep": 76.85,
+   "mean_pdms": 83.03,
+   "human_collides_pct": 1.55,
+   "human_offroad_pct": 8.36,
+   "human_pdms_lt80_pct": 23.18,
+   "cv_gt80_pct": 80.04,
+   "passes_navtest_filter": 5179,
+   "count_ep_ge": {
+    "50": 103260,
+    "60": 98916,
+    "70": 93069,
+    "80": 82335,
+    "85": 73952,
+    "90": 64957,
+    "95": 56323,
+    "99": 50302,
+    "100": 48924
+   },
+   "pct_ep_ge": {
+    "50": 81.9,
+    "60": 78.5,
+    "70": 73.8,
+    "80": 65.3,
+    "85": 58.7,
+    "90": 51.5,
+    "95": 44.7,
+    "99": 39.9,
+    "100": 38.8
+   },
+   "count_ep_ge_and_safe": {
+    "50": 97857,
+    "60": 93597,
+    "70": 87894,
+    "80": 77417,
+    "85": 69248,
+    "90": 60497,
+    "95": 52127,
+    "99": 46269,
+    "100": 44941
+   },
+   "count_ep_ge_safe_ref5m": {
+    "50": 81535,
+    "60": 77276,
+    "70": 71573,
+    "80": 61096,
+    "85": 52928,
+    "90": 44178,
+    "95": 35808,
+    "99": 29950,
+    "100": 28622
+   },
+   "count_ep_ge_and_filter": {
+    "50": 5179,
+    "60": 5025,
+    "70": 4720,
+    "80": 4222,
+    "85": 3915,
+    "90": 3598,
+    "95": 3232,
+    "99": 2936,
+    "100": 2862
+   },
+   "bins": [
+    {
+     "ep": "0-1e-09",
+     "n": 11996,
+     "speed_median": 4.47,
+     "ref_m_median": 15.05,
+     "ref_le5m_pct": 7.64,
+     "turn_pct": 58.84,
+     "cv_gt80_pct": 10.3
+    },
+    {
+     "ep": "1e-09-50",
+     "n": 10783,
+     "speed_median": 2.99,
+     "ref_m_median": 16.74,
+     "ref_le5m_pct": 0.05,
+     "turn_pct": 40.52,
+     "cv_gt80_pct": 62.41
+    },
+    {
+     "ep": "50-60",
+     "n": 4344,
+     "speed_median": 5.02,
+     "ref_m_median": 24.13,
+     "ref_le5m_pct": 0.02,
+     "turn_pct": 26.61,
+     "cv_gt80_pct": 85.11
+    },
+    {
+     "ep": "60-70",
+     "n": 5847,
+     "speed_median": 6.4,
+     "ref_m_median": 31.61,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 24.51,
+     "cv_gt80_pct": 92.46
+    },
+    {
+     "ep": "70-80",
+     "n": 10734,
+     "speed_median": 7.68,
+     "ref_m_median": 33.7,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 20.9,
+     "cv_gt80_pct": 92.98
+    },
+    {
+     "ep": "80-90",
+     "n": 17378,
+     "speed_median": 8.16,
+     "ref_m_median": 35.21,
+     "ref_le5m_pct": 0.01,
+     "turn_pct": 17.56,
+     "cv_gt80_pct": 93.97
+    },
+    {
+     "ep": "90-95",
+     "n": 8634,
+     "speed_median": 7.5,
+     "ref_m_median": 34.74,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 17.23,
+     "cv_gt80_pct": 93.02
+    },
+    {
+     "ep": "95-99.99",
+     "n": 7399,
+     "speed_median": 6.83,
+     "ref_m_median": 31.91,
+     "ref_le5m_pct": 0.0,
+     "turn_pct": 17.12,
+     "cv_gt80_pct": 92.57
+    },
+    {
+     "ep": "99.99-101",
+     "n": 48924,
+     "speed_median": 3.24,
+     "ref_m_median": 12.03,
+     "ref_le5m_pct": 34.44,
+     "turn_pct": 35.68,
+     "cv_gt80_pct": 87.12
+    }
+   ],
+   "speedup_on_clean_safe": {
+    "n": 5179,
+    "human_ep": 91.77,
+    "human_pdms": 96.51,
+    "1.05": {
+     "pdms": 96.02,
+     "ep": 92.57,
+     "new_collision_pct": 0.02,
+     "new_offroad_pct": 0.42,
+     "ttc_fail_pct": 1.33,
+     "better_pct": 43.77,
+     "worse_pct": 1.83
+    },
+    "1.1": {
+     "pdms": 95.19,
+     "ep": 92.87,
+     "new_collision_pct": 0.02,
+     "new_offroad_pct": 1.18,
+     "ttc_fail_pct": 2.59,
+     "better_pct": 43.02,
+     "worse_pct": 3.88
+    },
+    "1.2": {
+     "pdms": 93.2,
+     "ep": 93.44,
+     "new_collision_pct": 0.19,
+     "new_offroad_pct": 2.09,
+     "ttc_fail_pct": 6.55,
+     "better_pct": 40.95,
+     "worse_pct": 8.96
+    },
+    "best_of_4_pdms": 98.04
+   }
+  }
+ },
+ "navtest_speed_choice": {
+  "scenes": 12146,
+  "default_094_lost_points": {
+   "progress": 4.33,
+   "time_to_collision": 1.35,
+   "scenes_at_zero": 2.87
+  },
+  "oracle_best_of_10_speeds": {
+   "pdms": 94.68,
+   "progress": 89.93,
+   "collision_scenes": 67,
+   "off_road_scenes": 90,
+   "scenes_kept_at_full_speed": 11232
+  },
+  "oracle_100_or_80": {
+   "pdms": 93.89,
+   "progress": 89.38,
+   "collision_scenes": 92,
+   "off_road_scenes": 128
+  },
+  "slowing_100_to_80": {
+   "helps_scenes": 641,
+   "mean_gain": 55.0,
+   "hurts_scenes": 8457,
+   "mean_loss": 5.21,
+   "same": 3048
+  },
+  "simulated_detector_100_or_80": {
+   "note": "average-case arithmetic: misses and false alarms fall at random within the helped and hurt scenes",
+   "recall_0.3_false_alarm_0.02": 91.78,
+   "recall_0.5_false_alarm_0.05": 92.25,
+   "recall_0.5_false_alarm_0.10": 92.07,
+   "recall_0.7_false_alarm_0.10": 92.65,
+   "recall_0.7_false_alarm_0.20": 92.29
+  }
+ }
+}

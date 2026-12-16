@@ -1,0 +1,26 @@
+{
+ "scenes": 103,
+ "forced": {
+  "live": {
+   "names_car_ahead": 103,
+   "of": 103,
+   "share": 1.0,
+   "mean_change_4s_m": 0.0,
+   "longer_over_1m": 0
+  },
+  "lead": {
+   "names_car_ahead": 6,
+   "of": 103,
+   "share": 0.058,
+   "mean_change_4s_m": 0.0,
+   "longer_over_1m": 0
+  },
+  "ctrl": {
+   "names_car_ahead": 100,
+   "of": 103,
+   "share": 0.971,
+   "mean_change_4s_m": 0.0,
+   "longer_over_1m": 0
+  }
+ }
+}

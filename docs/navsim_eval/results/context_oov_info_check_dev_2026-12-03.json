@@ -1,0 +1,55 @@
+{
+ "scenes": 1990,
+ "over_plan_m_by_line": {
+  "nothing out of view": {
+   "n": 1945,
+   "mean": 2.81,
+   "se": 0.09,
+   "median": 2.83,
+   "share_over_5m": 0.28
+  },
+  "out-of-view: car": {
+   "n": 36,
+   "mean": 2.87,
+   "se": 0.7,
+   "median": 1.82,
+   "share_over_5m": 0.278
+  },
+  "out-of-view: pedestrian": {
+   "n": 6,
+   "mean": 5.73,
+   "se": 1.65,
+   "median": 5.35,
+   "share_over_5m": 0.5
+  },
+  "out-of-view: bike": {
+   "n": 3,
+   "mean": 0.13,
+   "se": 0.17,
+   "median": 0.21,
+   "share_over_5m": 0.0
+  }
+ },
+ "collision_scenes_by_line": {
+  "nothing out of view": {
+   "n": 1945,
+   "collisions": 35,
+   "pct": 1.8
+  },
+  "out-of-view: car": {
+   "n": 36,
+   "collisions": 3,
+   "pct": 8.33
+  },
+  "out-of-view: pedestrian": {
+   "n": 6,
+   "collisions": 2,
+   "pct": 33.33
+  },
+  "out-of-view: bike": {
+   "n": 3,
+   "collisions": 0,
+   "pct": 0.0
+  }
+ }
+}

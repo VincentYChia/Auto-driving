@@ -1,0 +1,159 @@
+{
+ "scenes": 1710,
+ "truth": {
+  "main cause is a road user": 716,
+  "none causal": 994
+ },
+ "narrators": {
+  "plausible story (car ahead, else none)": {
+   "right_pct": 72.9,
+   "right_interval": [
+    68.2,
+    77.0
+   ],
+   "outcomes": {
+    "right": 1247,
+    "missed": 264,
+    "invented": 128,
+    "wrong cause": 52,
+    "another causal road user": 19
+   },
+   "right_when_the_cause_is_a_road_user_pct": 53.2,
+   "right_when_nothing_listed_is_causal_pct": 87.1,
+   "right_by_what_pct": {
+    "hold speed": 67.2,
+    "slow down": 69.9,
+    "speed up": 72.5,
+    "start off": 83.4,
+    "stay stopped": 100.0,
+    "stop": 89.9
+   }
+  },
+  "nearest road user": {
+   "right_pct": 13.4,
+   "right_interval": [
+    10.2,
+    17.0
+   ],
+   "outcomes": {
+    "invented": 994,
+    "wrong cause": 436,
+    "right": 229,
+    "another causal road user": 51
+   },
+   "right_when_the_cause_is_a_road_user_pct": 32.0,
+   "right_when_nothing_listed_is_causal_pct": 0.0,
+   "right_by_what_pct": {
+    "hold speed": 9.9,
+    "slow down": 15.1,
+    "speed up": 9.5,
+    "start off": 13.7,
+    "stay stopped": 45.5,
+    "stop": 39.3
+   }
+  },
+  "qwen35_2b": {
+   "right_pct": 25.1,
+   "right_interval": [
+    18.7,
+    33.4
+   ],
+   "outcomes": {
+    "invented": 990,
+    "right": 429,
+    "another causal road user": 48,
+    "wrong cause": 241,
+    "missed": 2
+   },
+   "right_when_the_cause_is_a_road_user_pct": 59.4,
+   "right_when_nothing_listed_is_causal_pct": 0.4,
+   "right_by_what_pct": {
+    "hold speed": 19.7,
+    "slow down": 34.0,
+    "speed up": 14.7,
+    "start off": 31.7,
+    "stay stopped": 81.8,
+    "stop": 49.4
+   }
+  },
+  "h1_0.8b": {
+   "right_pct": 13.0,
+   "right_interval": [
+    10.1,
+    16.6
+   ],
+   "outcomes": {
+    "invented": 926,
+    "another causal road user": 58,
+    "wrong cause": 490,
+    "right": 223,
+    "missed": 13
+   },
+   "right_when_the_cause_is_a_road_user_pct": 21.6,
+   "right_when_nothing_listed_is_causal_pct": 6.8,
+   "right_by_what_pct": {
+    "hold speed": 12.9,
+    "slow down": 12.5,
+    "speed up": 10.1,
+    "start off": 22.4,
+    "stay stopped": 12.1,
+    "stop": 10.1
+   }
+  },
+  "base_0.8b": {
+   "right_pct": 16.0,
+   "right_interval": [
+    11.3,
+    21.1
+   ],
+   "outcomes": {
+    "invented": 994,
+    "wrong cause": 387,
+    "right": 273,
+    "another causal road user": 56
+   },
+   "right_when_the_cause_is_a_road_user_pct": 38.1,
+   "right_when_nothing_listed_is_causal_pct": 0.0,
+   "right_by_what_pct": {
+    "hold speed": 11.1,
+    "slow down": 19.9,
+    "speed up": 10.1,
+    "start off": 20.5,
+    "stay stopped": 51.5,
+    "stop": 42.7
+   }
+  },
+  "live region masks (N2b)": {
+   "right_pct": 57.5,
+   "right_interval": [
+    49.8,
+    64.5
+   ],
+   "outcomes": {
+    "right": 984,
+    "missed": 403,
+    "invented": 172,
+    "wrong cause": 106,
+    "another causal road user": 45
+   },
+   "right_when_the_cause_is_a_road_user_pct": 22.6,
+   "right_when_nothing_listed_is_causal_pct": 82.7,
+   "right_by_what_pct": {
+    "hold speed": 58.2,
+    "slow down": 50.0,
+    "speed up": 64.2,
+    "start off": 65.4,
+    "stay stopped": 21.2,
+    "stop": 39.3
+   }
+  }
+ },
+ "live_region_outcomes": {
+  "truth none: other cause (no road user in the region)": 675,
+  "truth a road user: another region": 439,
+  "truth none: a region with a road user qualifies": 172,
+  "truth a road user: found": 189,
+  "truth none: quiet": 147,
+  "truth a road user: quiet (missed)": 88
+ }
+}

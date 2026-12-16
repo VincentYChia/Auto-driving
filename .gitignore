@@ -9,6 +9,10 @@ data/*.json
 
 # Inference outputs
 results/
+# ...except the pilot's aggregate scores (no per-sample answers; docs/archive/PILOT_SFT_LOG.md)
+!pilot_sft/results/
+# ...and NAVSIM aggregate scores (metric means only)
+!docs/navsim_eval/results/
 
 # Training outputs
 exp/
@@ -16,3 +20,30 @@ wandb/
 
 # Env
 .env
+.venv/
+
+# Local machine settings for the Anvil job scripts
+scripts/anvil/config.local.sh
+
+# Partial weight downloads, test caches
+*.download
+.pytest_cache/
+
+# Pretraining data built by data_pipeline/v1 (docs/training_data/PRETRAIN_V1_PLAN.md §5). Images and
+# per-frame tables stay local: nuPlan's terms for sharing derived data are not checked yet, and this
+# repo is public. Only ID lists, manifests and aggregate statistics are committed.
+data/pretrain/**
+!data/pretrain/**/
+!data/pretrain/**/manifest.json
+!data/pretrain/**/DATA_CARD.md
+!data/pretrain/**/audit/summary.json
+!data/pretrain/**/audit/report.md
+!data/pretrain/**/canonical.json
+!data/pretrain/**/qa/summary.json
+!data/pretrain/**/splits/*.txt
+# v1-xl label-conflict list: tokens with the names of the label tests they fail (an ID list, no values)
+!data/pretrain/**/splits/*_label_conflicts.tsv
+# derived sets' report (rules, counts, mixes, SHA-256s: aggregates only; data_pipeline/v1/derived_sets.py)
+!data/pretrain/**/splits/derived.json
+data/pretrain/smoke/**
+data/pretrain/downloads/
