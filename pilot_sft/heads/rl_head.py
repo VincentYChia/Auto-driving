@@ -152,6 +152,14 @@ def shaped_reward(pdms: torch.Tensor, res, nc_penalty: float, device: str) -> to
     return pdms - nc_penalty * (1.0 - nc)
 
 
+def progress_reward(res, device: str) -> torch.Tensor:
+    """Study B (docs/STUDY_PLAN_2026-12-15.md): NAVSIM's ego progress alone, 0 for any at-fault collision (static objects
+    too) or any road departure. Time to collision and comfort do not count. A scorer error gives 0, as PDMS does."""
+    return torch.tensor([[float(c["ego_progress"]) if "error" not in c and float(c["no_at_fault_collisions"]) == 1.0
+                          and float(c["drivable_area_compliance"]) == 1.0 else 0.0 for c in per] for per in res],
+                        dtype=torch.float32, device=device)
+
+
 def grad_norm(params) -> float:
     g = [p.grad.detach().float().norm() for p in params if p.grad is not None]
     return float(torch.norm(torch.stack(g))) if g else 0.0
@@ -234,6 +242,9 @@ def main() -> None:
     p.add_argument("--skip-tokens", default=None, help="R21: a file of RL-scene tokens to leave out")
     p.add_argument("--nc-penalty", type=float, default=0.0,
                    help="R29: reward = PDMS - this x (1 - no_at_fault_collisions) per candidate; 0 = PDMS alone")
+    p.add_argument("--reward", choices=("pdms", "progress"), default="pdms",
+                   help="Study B: progress = ego progress, 0 on any collision or road departure. The BC weight is "
+                        "measured with PDMS either way, so both rewards get the same weight")
     p.add_argument("--warmup", type=int, default=50)
     p.add_argument("--save-every", type=int, default=250)
     p.add_argument("--seed", type=int, default=0, help="the RL seed: sampling noise (the scene order is always seed 0)")
@@ -241,6 +252,8 @@ def main() -> None:
     p.add_argument("--resume", action="store_true")
     args = p.parse_args()
 
+    if args.reward == "progress" and (args.nc_penalty > 0 or args.margin_lambda > 0 or args.adv == "safety"):
+        raise SystemExit("--reward progress is tested alone: no --nc-penalty, --margin-lambda or --adv safety")
     device = "cuda" if torch.cuda.is_available() else "cpu"
     os.makedirs(args.out, exist_ok=True)
     src = torch.load(os.path.join(args.run, f"{args.weights}.pt"), map_location="cpu", weights_only=False)
@@ -333,7 +346,7 @@ def main() -> None:
             res = client.score([(t, paths[i].tolist()) for i, t in enumerate(tokens)])
         t2 = time.time()
         pdms = torch.tensor([[c["score"] for c in per] for per in res], dtype=torch.float32, device=device)
-        r = shaped_reward(pdms, res, args.nc_penalty, device)
+        r = progress_reward(res, device) if args.reward == "progress" else shaped_reward(pdms, res, args.nc_penalty, device)
         if args.margin_lambda > 0:  # RL_PLAN B2: the margin penalty and its multiplier
             viol = margin_violations(res, human, device)
             rate = float(viol.mean())
@@ -369,7 +382,7 @@ def main() -> None:
         sched.step()
         t3 = time.time()
         rec = {"update": u + 1, "reward": round(float(pdms.mean()), 4), "best_of_g": round(float(pdms.max(1).values.mean()), 4),
-               **({"reward_shaped": round(float(r.mean()), 4)} if args.nc_penalty > 0 else {}),
+               **({"reward_shaped": round(float(r.mean()), 4)} if args.nc_penalty > 0 or args.reward == "progress" else {}),
                "equal_reward_groups": round(float((std.squeeze(1) == 0).float().mean()), 3), "scorer_errors": errors,
                "gate_failure_samples": round(float(fail.float().mean()), 4),
                "mixed_collision_groups": round(float(((n_coll > 0) & (n_coll < args.g)).float().mean()), 3),

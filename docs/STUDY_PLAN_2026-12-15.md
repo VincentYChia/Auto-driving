@@ -95,7 +95,10 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 ### Data
 - **Scenes:** the v1-hard training scenes that have a scoring cache.
 - **Paths:** the recorded human path at several speeds, the constant-velocity path, and our path generators' plans. Generator plans are taken **out of fold**: from generators trained on the other half of the drives. Our deployed model almost never fails on scenes it has trained on (0.2%, against 1.8% on navtest), so its own plans there would mislabel hard scenes as easy.
-- **Splits:** by whole drive. Held-out training drives choose checkpoints and settings. navtest tests.
+- **Size:** 9 path generators × 7 plans on 80,626 scenes (about 5.1 million), plus five rule paths on each of 222,392 scenes: the human path at 80, 100, 120 and 150% speed, and constant velocity.
+- **Label:** any at-fault contact, with a moving or a static object.
+- **Batches:** half the scenes are drawn from those where some generator plan collides, half from all; at most half of a scene's 8 paths collide unless all do. This changes the predicted probability level, not the ranking.
+- **Splits:** by whole drive. 24 held-out training drives compare settings, at the natural collision rate, on the single plans of the four tuned flow and masked-diffusion generators (the closest to the test's plans). The last save is always used. navtest tests.
 
 ### Arms
 
@@ -107,7 +110,10 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 | **C3 Wrong image** | C1 and C2 given another scene's images at test time | check that the image is used |
 
 - C1 and C2 share the same small network, frames, paths, labels and tuning budget, so only the encoder differs.
-- **Tuning:** the same number of settings for each arm, chosen on held-out training drives. Then three seeds of the chosen setting, tested once.
+- **Inputs:** three front-camera frames (−1.0, −0.5 and 0 s, 640 × 360), the ego state with four past poses, and the path.
+- **Shared small network:** the waypoints and ego state query the image tokens (220 per frame in both arms) through a small transformer decoder.
+- **Tuning, 6 settings per arm:** learning rate 3e-5, 1e-4 or 3e-4, times encoder (ResNet-34 or ConvNeXt-Tiny, ImageNet weights) for C1, or decoder depth 2 or 4 for C2 and C0. 10,000 updates of 48 scenes each, seed 0.
+- **Final:** seeds 10, 11 and 12 of each arm's best setting, then one pass over navtest.
 
 ### Measures
 - **Primary:** AUROC on navtest for the plans of B0 at 100% speed, the default system's generator (220 collision scenes of 12,146).
@@ -125,3 +131,15 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 
 | Date | Change | Results seen? |
 |---|---|---|
+| 2026-12-15 | Study C's data sizes, batches, inputs, network and tuning grid filled in | No |
+| 2026-12-15 | C1 − C2 uses encoders of different size and pretraining (28M or 21M parameters from ImageNet; 101M from the driving model). It compares two practical choices, not one factor | No |
+
+## Code
+
+| Part | File |
+|---|---|
+| Study A's sets | [difficulty_sets.py](../data_pipeline/v1/difficulty_sets.py), counts and checksums in [difficulty.json](../data/pretrain/v1.0-full/splits/difficulty.json) |
+| Study A's runs | [study_a.sbatch](../scripts/anvil/pilot_sft/study_a.sbatch) |
+| Study B's reward | `--reward progress` in [rl_head.py](../pilot_sft/heads/rl_head.py) |
+| Study C's data, network, runs | [collision_pool.py](../pilot_sft/heads/collision_pool.py), [collision_net.py](../pilot_sft/heads/collision_net.py), [study_c.sh](../scripts/desk/study_c.sh) |
+| The comparison rule, all studies | [study_stats.py](../pilot_sft/heads/study_stats.py) |

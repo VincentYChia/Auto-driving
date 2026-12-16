@@ -337,3 +337,14 @@ def test_step_c_runs_the_whole_model_with_step_bs_recipe(queue_dirs):
     rl_screen.step_c("b0", smoke=True)
     jobs = sorted(j.name for j in (queue_dirs / "q" / "pending").iterdir())
     assert jobs == ["0_506c0_c-r152-l12-18-24-s2-soup-c0-smoke.sh"]
+
+
+def test_progress_reward_is_progress_alone_and_any_collision_or_road_departure_gives_zero():
+    def c(nc=1.0, dac=1.0, ep=0.7, ttc=1.0):
+        return {"no_at_fault_collisions": nc, "drivable_area_compliance": dac, "ego_progress": ep,
+                "time_to_collision_within_bound": ttc, "comfort": 1.0, "score": 0.5}
+    import torch
+    import rl_head
+    res = [[c(), c(ttc=0.0), c(nc=0.0), c(nc=0.5), c(dac=0.0), {"score": 0.0, "error": "x"}]]
+    got = rl_head.progress_reward(res, "cpu")
+    assert torch.allclose(got, torch.tensor([[0.7, 0.7, 0.0, 0.0, 0.0, 0.0]]))
