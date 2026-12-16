@@ -75,13 +75,13 @@ Two data arms × two rewards, three seeds each: 12 RL runs. Seed *s* uses the St
 | **A2 Hard** model | B10 | **B11, the requested system** |
 
 - **Progress-only reward** = NAVSIM's ego-progress score, set to 0 for any at-fault collision (also with static objects) or any road departure. NAVSIM already zeroes progress for moving-object collisions and road departures. Time to collision and comfort no longer count.
-- **Held equal:** path generator recipe (trained on the arm's own data), RL scenes (A2's 64,827 for all four cells), 15,000 updates, and the average of the saves at 13,000-15,000.
+- **Held equal:** path generator recipe (trained on the arm's own data, the same number of updates: 20 epochs or 73, RL from epoch 10 or 37), RL scenes (A2's 64,827 for all four cells), 15,000 updates, and the average of the saves at 13,000-15,000.
 - **The imitation term stays,** with one weight per model, measured with the PDMS reward and used for both rewards. Only the reward differs. The reward is therefore progress-only, but the training still pulls towards the recorded paths.
 
 ### Measures and comparisons
 - **Primary (Holm, 2):** PDMS at 100% speed, progress minus PDMS reward (mean over both models); and the same for the share of collision scenes.
 - **Secondary:** the data effect after RL, the interaction, progress, time to collision, road departures.
-- **The fair test against just driving faster or slower.** Each model is also scored at ten speeds (80-110%). A reward only counts as *better*, rather than *faster*, if it has the higher PDMS at the same number of collision scenes.
+- **The fair test against just driving faster or slower.** Each model is also scored at eleven speeds (80-100%, steps of 2 points). A reward only counts as *better*, rather than *faster*, if it has the higher PDMS at the same number of collision scenes.
 - The 94% speed step was chosen on navtest, so it is context only.
 
 ### Expectation, written down now
@@ -133,6 +133,7 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 |---|---|---|
 | 2026-12-15 | Study C's data sizes, batches, inputs, network and tuning grid filled in | No |
 | 2026-12-15 | C1 − C2 uses encoders of different size and pretraining (28M or 21M parameters from ImageNet; 101M from the driving model). It compares two practical choices, not one factor | No |
+| 2026-12-15 | Study B: path generator updates matched between arms; speed curve 80-100% instead of 80-110%, because the slowing tool cannot extend a path past its end | No |
 
 ## Code
 
@@ -140,6 +141,6 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 |---|---|
 | Study A's sets | [difficulty_sets.py](../data_pipeline/v1/difficulty_sets.py), counts and checksums in [difficulty.json](../data/pretrain/v1.0-full/splits/difficulty.json) |
 | Study A's runs | [study_a.sbatch](../scripts/anvil/pilot_sft/study_a.sbatch) |
-| Study B's reward | `--reward progress` in [rl_head.py](../pilot_sft/heads/rl_head.py) |
+| Study B's runs and reward | [study_b.sbatch](../scripts/anvil/pilot_sft/study_b.sbatch), `--reward progress` in [rl_head.py](../pilot_sft/heads/rl_head.py) |
 | Study C's data, network, runs | [collision_pool.py](../pilot_sft/heads/collision_pool.py), [collision_net.py](../pilot_sft/heads/collision_net.py), [study_c.sh](../scripts/desk/study_c.sh) |
 | The comparison rule, all studies | [study_stats.py](../pilot_sft/heads/study_stats.py) |
