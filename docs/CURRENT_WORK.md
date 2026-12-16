@@ -70,7 +70,9 @@ Add a row to [MODELS.md](../pilot_sft/MODELS.md), keep a second copy on the othe
 
 This repository is public, so names, addresses and account ids are not in it. They are in a private note in the cluster home folder.
 
-1. **Make a key:** `ssh-keygen -t ed25519 -f ~/.ssh/anvil_ed25519`. Each computer gets its own; never copy a private key.
+1. **Make a key.** Each computer gets its own; never copy a private key. The `.ssh` folder must exist first, and Windows does not expand `~` for `ssh-keygen`.
+   - Mac, Linux or Git Bash: `mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -t ed25519 -f ~/.ssh/anvil_ed25519`
+   - Windows PowerShell: `New-Item -ItemType Directory -Force "$HOME\.ssh"; ssh-keygen -t ed25519 -f "$HOME\.ssh\anvil_ed25519"`
 2. **Add its public line** (`~/.ssh/anvil_ed25519.pub`) to `~/.ssh/authorized_keys` on the cluster. Use a computer that already has access, or the cluster's Open OnDemand website (*Clusters > Shell Access*).
 3. **Add to `~/.ssh/config`:**
 
