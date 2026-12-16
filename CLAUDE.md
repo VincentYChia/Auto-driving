@@ -1,8 +1,9 @@
 # Notes for Claude sessions in this repo
 
-A fork of MVLAD-AD that became a single-camera driving system on Qwen3.5-0.8B, evaluated on **NAVSIM**. The 0.8B work closed on 2026-12-15. The next direction is larger models (4B).
+A fork of MVLAD-AD that became a single-camera driving system on Qwen3.5-0.8B, evaluated on **NAVSIM**. The first phase closed on 2026-12-15. Three registered studies (`docs/STUDY_PLAN_2026-12-15.md`) and two larger models are running.
 
 ## Read first
+0. `docs/CURRENT_WORK.md`: what is running now, what to do when it ends, and how to connect from a new computer.
 1. `docs/RESULTS_SUMMARY.md`: what was measured.
 2. `docs/reports/09_operations_and_handoff.md`: machines, environments, storage rules, traps, open items.
 3. `docs/reports/01_system_and_reproduction.md`: the system and the full recipe.
