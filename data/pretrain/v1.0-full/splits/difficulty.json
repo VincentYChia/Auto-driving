@@ -1,0 +1,53 @@
+{
+ "plan": "docs/STUDY_PLAN_2026-12-15.md",
+ "parent": "v1-hard",
+ "parent_train": 236133,
+ "parent_train_sha256": "51f0d56a9504fbcb76988d5441e3c1bdee5fa3a8e52a3472e937ee8e491228ca",
+ "scores_sha256": "ce0625112ba93d2c1f2a1f909fc59f6649910c0e860c0f5ab05fd7fa87af9cfe",
+ "unscored": 13741,
+ "human_min_pdms": 0.8,
+ "sets": {
+  "v1-hard-clean": {
+   "train": 193119,
+   "logs": 1212,
+   "starts_below_1_mps": 25658,
+   "train_sha256": "a904046f537eee0b5844a96e4bb7503b00e90ee913dbb0fa47cc06b64de84f85"
+  },
+  "v1-hard-cv0": {
+   "train": 64827,
+   "logs": 1159,
+   "starts_below_1_mps": 2467,
+   "train_sha256": "991328da4580a8d9faa969327d3cb8d1da223bdcf341d7b80291ae3c5565ab2f"
+  },
+  "v1-hard-rand-s0": {
+   "train": 64827,
+   "logs": 1211,
+   "starts_below_1_mps": 8643,
+   "train_sha256": "525c7b6ec70290edb971555e3fd70ff32ffc1386255146773e36015417725c33"
+  },
+  "v1-hard-rand-s1": {
+   "train": 64827,
+   "logs": 1208,
+   "starts_below_1_mps": 8511,
+   "train_sha256": "974ade88cbac6238fc3ab112a7bcd6ab7fe84fbb0bbdcd12b52caa5f952f33aa"
+  },
+  "v1-hard-rand-s2": {
+   "train": 64827,
+   "logs": 1210,
+   "starts_below_1_mps": 8458,
+   "train_sha256": "733c89f6e0e58a55ccfac412cf760cd5b83c1a6274b24251c88ff7afe88e5fe0"
+  },
+  "v1-hard-rand-s3": {
+   "train": 64827,
+   "logs": 1210,
+   "starts_below_1_mps": 8683,
+   "train_sha256": "3bd71e4c831bc957647d796c8da830f68452677232c62aa4afe9eed80160e4ee"
+  },
+  "v1-hard-rand-s4": {
+   "train": 64827,
+   "logs": 1208,
+   "starts_below_1_mps": 8551,
+   "train_sha256": "f9043bea36683185c7d72afb0673b6eb55a7b0efa9e797dae55f83568822381f"
+  }
+ }
+}
