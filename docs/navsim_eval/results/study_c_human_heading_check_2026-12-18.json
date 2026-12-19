@@ -1,0 +1,33 @@
+{
+ "what": "Study C label check, human path: pool (headings from x,y points) vs cluster (recorded headings), re-scored both ways with NAVSIM v1.1 on the 4090",
+ "date": "2026-12-18",
+ "script": "scripts/desk/study_c/check_human_heading.py",
+ "sample_seed": 20261218,
+ "evidence": "V (computed)",
+ "pool_human_collision_scenes": 2807,
+ "cluster_human_collision_scenes": 1959,
+ "scenes": 222392,
+ "agreement": 0.9946760674844419,
+ "second_build_on_cluster": "job 22782180: identical paths, moving and static collision counts for all 68 sources",
+ "disagree": {
+  "scenes": 1184,
+  "scored": 1184,
+  "pool_collides": 1016,
+  "cluster_collides": 168,
+  "recorded_heading_matches_cluster": 1.0,
+  "derived_heading_matches_pool": 1.0,
+  "recorded_collides": 168,
+  "derived_collides": 1016
+ },
+ "agree_sample": {
+  "scenes": 1000,
+  "scored": 1000,
+  "pool_collides": 7,
+  "cluster_collides": 7,
+  "recorded_heading_matches_cluster": 1.0,
+  "derived_heading_matches_pool": 1.0,
+  "recorded_collides": 7,
+  "derived_collides": 7
+ },
+ "errors": []
+}

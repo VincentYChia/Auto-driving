@@ -1,18 +1,24 @@
 # Current work: what is running and what to do next
 
-**State on 2026-12-15, 20:30 Eastern.** The plan, with its rules and change log, is [STUDY_PLAN_2026-12-15.md](STUDY_PLAN_2026-12-15.md). Nothing below depends on a personal computer staying on: the cluster's scheduler and the workstation's queue runner do the work.
+**State on 2026-12-18, 23:45 Eastern** (changes since 2026-12-15 are listed under the table). The plan, with its rules and change log, is [STUDY_PLAN_2026-12-15.md](STUDY_PLAN_2026-12-15.md). Nothing below depends on a personal computer staying on: the cluster's scheduler and the workstation's queue runner do the work.
 
 ## What is running
 
 | Work | Where | Jobs | Continues by itself until |
 |---|---|---|---|
-| **Study A**, smaller and harder data (20 runs) | Cluster | 22782116 train, 22782117 resume, 22782118 score | every run is scored |
+| **Study A**, smaller and harder data (20 runs) | Cluster | 22782116 train; 22863417 (tasks 2-6), 22863419 (7), 22863420 (8) early resumes; 22782117 resume; 22782118 score | every run is scored |
 | **Study B**, progress-only RL (12 runs) | Cluster, after A | 22782953 and 22782982 path generators, 22782983 and 22782984 RL, 22782985 score | every path set is scored |
-| **Study C**, collision predictor | Workstation queue | `610_studyC-pool`, `611_studyC-tune`, `612_studyC-final` | the navtest predictions exist |
-| Study C's labels, second copy | Cluster | 22782180 | `exp/study_c/pool` exists |
-| **Qwen3.5-4B** fine-tune | Cluster | 22768415 smoke test; 22768486-88 train; 22768489 predict; 22768490 score | scored |
-| **Gemma 4 E2B** fine-tune | Cluster | 22769040 smoke test; 22769042, 22769044 train; 22769045 predict; 22769047 score | scored |
-| Model file check | Cluster | 22768427 | `~/xv/sha_anvil.txt` exists |
+| **Study C**, collision predictor | Workstation queue | `610_studyC-pool` done; `615_studyC-check2` passed; `616_studyC-tune` running; `617_studyC-final` | the navtest predictions exist |
+| Study C's labels, second copy | Cluster | 22782180 (done: identical counts for all 68 sources) | done |
+| **Qwen3.5-4B** fine-tune | Cluster | training done (22768486); 22768487-88 held (not needed); 22768489 predict; 22768490 score | scored |
+| **Gemma 4 E2B** fine-tune | Cluster | 22769042 stopped at step 58,720 of 59,036; 22769044 finishes it (limit cut to 4 h); 22769045 predict; 22769047 score | scored |
+| Model file check | Cluster | 22768427 (done) | compare `~/xv/sha_anvil.txt` with the workstation list |
+
+**Changes on 2026-12-18**
+- *Study A:* runs 2-6 hit their time limits (the scheduler gives as little as 8 h). All saved `checkpoint.pt` every 1,000 updates. Their resume pass only started after all 20 runs, so they were resubmitted at once; 22782117 now also waits for those jobs, so no run trains twice at the same time.
+- *Qwen 4B:* training finished on 2026-12-17 (`run.json` written, exit 0). The two follow-up training jobs had nothing left to do but were holding up the prediction job. They are held and the prediction job no longer waits for them.
+- *Gemma:* the 2-day training job ended 316 updates (about 15 minutes) short. Its resume job was cut to 4 h so it can fill a gap; the H100 queue is full until about 2026-12-23 anyway (the A100 queue is worse). Its smoke test hit its 30-minute limit after the probes, while training itself ran normally.
+- *Study C:* `610`'s label check failed on the human path. The cause was found and recorded in the plan's [change log](STUDY_PLAN_2026-12-15.md#change-log): headings, not labels. The check was corrected and passed (`615`), and tuning was requeued unchanged (`616`, `617`). The workstation's GPU is shared with another user's jobs (about 9 GB). If a run runs out of memory, requeue it; finished runs are skipped.
 
 **Check the state:**
 
@@ -24,10 +30,10 @@ D 'tail -3 ~/queue/history.log; ls ~/queue/pending ~/queue/running ~/queue/faile
 
 ## What to do when each part ends
 
-### Study C (first, about 2026-12-17)
-1. **`610` ends:** read its log (`~/queue/logs/610_studyC-pool.log`). It must end with `OK`; otherwise `611` stops by itself, and the labels need explaining before any training.
-2. **`611` ends:** `~/navsim_workspace/exp/study_c/choice.txt` holds each arm's setting. Do not change it.
-3. **`612` ends:** copy `exp/study_c/navtest/` from the workstation to the same place on the cluster, then run on the cluster:
+### Study C (first, about 2026-12-20)
+1. **`610` and `615`:** done; the pool passed its check (`pool.ok`).
+2. **`616` ends:** `~/navsim_workspace/exp/study_c/choice.txt` holds each arm's setting. Do not change it.
+3. **`617` ends:** copy `exp/study_c/navtest/` from the workstation to the same place on the cluster, then run on the cluster:
 
 ```bash
 cd ~/run_snapshots/study-b && source scripts/anvil/common.sh && activate_env "$NAVSIM_CONDA_ENV"

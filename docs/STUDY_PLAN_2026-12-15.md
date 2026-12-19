@@ -134,6 +134,7 @@ Input: camera frames, ego state and one planned path. Output: the probability th
 | 2026-12-15 | Study C's data sizes, batches, inputs, network and tuning grid filled in | No |
 | 2026-12-15 | C1 − C2 uses encoders of different size and pretraining (28M or 21M parameters from ImageNet; 101M from the driving model). It compares two practical choices, not one factor | No |
 | 2026-12-15 | Study B: path generator updates matched between arms; speed curve 80-100% instead of 80-110%, because the slowing tool cannot extend a path past its end | No |
+| 2026-12-18 | Study C's label check failed on the human path (99.47% agreement, threshold 99.5%; 2,807 collision scenes in the pool, 1,959 on the cluster). Cause: the cluster scored the human path with its recorded headings, while the pool scores every path from its x, y points with headings along the direction of travel, as every model plan here (navtest included) is scored. Re-scoring both ways reproduced all 1,184 disagreeing scenes and a 1,000-scene sample of agreeing ones exactly ([result](navsim_eval/results/study_c_human_heading_check_2026-12-18.json)). A second, independent build of the pool on the cluster gave identical counts for all 68 sources. The check now passes the human path if every disagreement is explained this way; the pool's labels are unchanged. Training had not started | No (label counts only) |
 
 ## Code
 
